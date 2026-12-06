@@ -200,14 +200,16 @@ const save = k => store.set(k, S[k]);
 if (store.get('found', null) === null && store.get('sm', null) !== null){ S.found = S.sm; save('found'); }
 
 const LOOKS = [
-  {id:'natural', n:'طبيعي',      f:'',                                               g:{}},
-  {id:'cinema',  n:'سينمائي',    f:'contrast(1.14) saturate(0.92)',                 g:{con:1.14,sat:.92,tint:[1,.55,.24,.10],teal:.5,vig:.45,grain:.04}},
-  {id:'warm',    n:'دافي',       f:'brightness(1.04) saturate(1.10) sepia(.12)',    g:{bri:1.04,sat:1.10,sepia:.12,tint:[1,.67,.35,.10],vig:.2}},
-  {id:'moody',   n:'غامق',       f:'contrast(1.22) brightness(.92) saturate(.78)',  g:{con:1.22,bri:.92,sat:.78,tint:[.08,.16,.24,.18],vig:.6,grain:.05}},
-  {id:'bw',      n:'أبيض وأسود', f:'grayscale(1) contrast(1.28) brightness(1.02)',  g:{sat:0,con:1.28,bri:1.02,vig:.45,grain:.07}},
-  {id:'matte',   n:'مات',        f:'contrast(.9) brightness(1.06) saturate(.9)',    g:{con:.9,bri:1.06,sat:.9,lift:.06,vig:.15,grain:.03}},
-  {id:'studio',  n:'ستوديو',     f:'brightness(1.06) contrast(1.08) saturate(1.06)',g:{bri:1.06,con:1.08,sat:1.06,vig:.12,glow:1}},
-  {id:'street',  n:'شارع',       f:'contrast(1.18) saturate(.85) brightness(.98)',  g:{con:1.18,sat:.85,bri:.98,tint:[0,.35,.43,.10],vig:.35,grain:.06}},
+  {id:'natural',   n:'طبيعي',        g:{sharp:.25}},
+  {id:'warm',      n:'دافي كلاسيك',  g:{lut:'warm', vig:.18, grain:.02, sharp:.25}},
+  {id:'cinema',    n:'سينمائي',      g:{lut:'cinema', vig:.4, grain:.04, sharp:.3}},
+  {id:'golden',    n:'ساعة ذهبية',   g:{lut:'golden', vig:.2, glow:1, sharp:.2}},
+  {id:'studio',    n:'ستوديو',       g:{lut:'studio', vig:.1, glow:1, sharp:.3}},
+  {id:'greenfilm', n:'فيلم أخضر',    g:{lut:'greenfilm', vig:.25, grain:.04, sharp:.25}},
+  {id:'faded',     n:'فيلم باهت',    g:{lut:'faded', vig:.15, grain:.05, sharp:.15}},
+  {id:'moody',     n:'غامق',         g:{lut:'moody', vig:.5, grain:.04, sharp:.3}},
+  {id:'noir',      n:'أبيض وأسود',   g:{lut:'noir', vig:.4, grain:.07, sharp:.35}},
+  {id:'vivid',     n:'حيوي',         g:{lut:'vivid', vig:.1, sharp:.3}},
 ];
 const lookOf = id => LOOKS.find(l => l.id === id) || LOOKS[0];
 
@@ -273,10 +275,14 @@ let gl = null, prog = null, tex = null, U = {}, frameCb = 0, t0 = performance.no
 const VS = `attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision highp float;varying vec2 uv;uniform sampler2D T;
 uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uSep,uWarm,uVig,uGrain,uTime,uSm,uGlow,uTeal,uLift,uInt;uniform vec4 uTint;
+uniform sampler2D uLut;uniform float uLutOn,uSharp;
 uniform float uFace,uJawK,uTeeth,uFound;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 sl(vec3 a,vec3 b){return mix(2.*a*b+a*a*(1.-2.*b),2.*a*(1.-b)+sqrt(a)*(2.*b-1.),step(.5,b));}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec3 lut(vec3 c){c=clamp(c,0.,1.);float b=c.b*63.;float b0=floor(b),b1=min(b0+1.,63.);vec2 rg=(c.rg*63.+.5)/512.;
+ vec2 t0=vec2(mod(b0,8.),floor(b0/8.))*.125,t1=vec2(mod(b1,8.),floor(b1/8.))*.125;
+ return mix(texture2D(uLut,t0+rg).rgb,texture2D(uLut,t1+rg).rgb,b-b0);}
 vec2 eye(vec2 P,vec4 e){vec2 d=P-e.xy;float r=length(d);if(r<e.z){float f=1.-r/e.z;P=e.xy+d*(1.-e.w*f*f*(3.-2.*f));}return P;}
 float ell(vec2 P,vec2 c,vec2 rr,vec2 dn){vec2 d=P-c;vec2 rt=vec2(-dn.y,dn.x);vec2 q=vec2(dot(d,rt)/rr.x,dot(d,dn)/rr.y);return 1.-smoothstep(.75,1.,length(q));}
 void main(){
@@ -290,6 +296,8 @@ void main(){
  }
  vec2 t=P/uVid; if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){gl_FragColor=vec4(0,0,0,1);return;}
  vec3 c=texture2D(T,t).rgb;
+ if(uSharp>0.){vec3 nb=texture2D(T,t+vec2(uTx.x,0.)).rgb+texture2D(T,t-vec2(uTx.x,0.)).rgb+texture2D(T,t+vec2(0.,uTx.y)).rgb+texture2D(T,t-vec2(0.,uTx.y)).rgb;
+  c=clamp(c+(c-nb*.25)*uSharp*1.6,0.,1.);}
  float fm=uFace>0.?ell(P,uFaceE.xy,uFaceE.zw,uDown):0.;
  float smA=uSm+uFound*fm*uFace;
  if(smA>0.||uGlow>0.){vec3 s=vec3(0.);float w=0.;
@@ -301,11 +309,9 @@ void main(){
  if(uTeeth>0.&&uFace>0.){float mm=ell(P,uMouth.xy,uMouth.zw,uDown);float Y=L(c);float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
   float tm=mm*smoothstep(.28,.5,Y)*(1.-smoothstep(.16,.36,sat));c=mix(c,vec3(Y)*1.12+vec3(.02,.03,.05),uTeeth*tm*uFace);}
  vec3 c0=clamp(c,0.,1.);
- c*=uBri; c=(c-.5)*uCon+.5; c=mix(vec3(L(c)),c,uSat);
- vec3 sp=vec3(dot(c,vec3(.393,.769,.189)),dot(c,vec3(.349,.686,.168)),dot(c,vec3(.272,.534,.131))); c=mix(c,sp,uSep);
- c=max(c,vec3(uLift)); c=clamp(c,0.,1.);
- if(uTint.a>0.) c=mix(c,sl(c,uTint.rgb),uTint.a*2.);
- if(uTeal>0.){float y=L(c);vec3 tl=sl(c,vec3(.0,.43,.51));vec3 or=sl(c,vec3(1.,.6,.3));c=mix(c,mix(tl,or,smoothstep(.2,.8,y)),uTeal*.35);}
+ c*=uBri;
+ if(uLutOn>0.) c=lut(c);
+ c=(c-.5)*uCon+.5; c=mix(vec3(L(c)),c,uSat); c=clamp(c,0.,1.);
  if(uWarm!=0.) c=mix(c,sl(c,uWarm>0.?vec3(1.,.59,.2):vec3(.16,.47,1.)),abs(uWarm)*1.8);
  vec2 dd=uv-vec2(.5,.45); dd.x*=uOut.x/uOut.y; c*=1.-uVig*smoothstep(.25,.85,length(dd)*1.25);
  if(uGrain>0.) c+=(h(uv*uOut+uTime)-.5)*uGrain*1.6;
@@ -325,7 +331,7 @@ function initGL(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     for (const n of ['T','uOut','uVid','uTx','uScale','uRot','uMir','uBri','uCon','uSat','uSep','uWarm','uVig','uGrain','uTime','uSm','uGlow','uTeal','uLift','uTint','uInt',
-                     'uFace','uJawK','uTeeth','uFound','uFC','uDown','uJaw','uEyeL','uEyeR','uMouth','uFaceE']) U[n] = gl.getUniformLocation(prog, n);
+                     'uFace','uJawK','uTeeth','uFound','uLut','uLutOn','uSharp','uFC','uDown','uJaw','uEyeL','uEyeR','uMouth','uFaceE']) U[n] = gl.getUniformLocation(prog, n);
     return true;
   }catch(e){ console.warn('webgl off', e); gl = null; return false; }
 }
@@ -333,7 +339,7 @@ function initGL(){
 /* per-filter adjustable values (Snapchat-style settings per filter) */
 function adjOf(id){
   const g = lookOf(id).g, a = (S.adj && S.adj[id]) || {};
-  return { int: a.int ?? 100, con: a.con ?? Math.round((g.con || 1) * 100), sat: a.sat ?? Math.round((g.sat === undefined ? 1 : g.sat) * 100),
+  return { int: a.int ?? 100, con: a.con ?? 100, sat: a.sat ?? 100,
            warm: a.warm ?? 0, vig: a.vig ?? Math.round((g.vig || 0) * 100), grain: a.grain ?? Math.round((g.grain || 0) * 100) };
 }
 
@@ -390,20 +396,35 @@ function paintBeautyStat(){
     : faceSeen > 0 ? 'الوجه ملقوط ✓' : 'عم بدوّر على الوجه…';
 }
 
+/* LUT textures (unit 1), loaded once per look */
+const LUT_IMG = {}; let lutTex = null, lutLoaded = '';
+function lutImage(name){ if (!LUT_IMG[name]){ const im = new Image(); im.src = 'luts/' + name + '.png'; LUT_IMG[name] = im; } return LUT_IMG[name]; }
+function bindLut(name){
+  if (!name){ return false; }
+  const im = lutImage(name); if (!im.complete || !im.naturalWidth) return false;
+  if (!lutTex){ lutTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lutTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lutTex);
+  if (lutLoaded !== name){ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); lutLoaded = name; }
+  gl.activeTexture(gl.TEXTURE0); return true;
+}
+LOOKS.forEach(l => l.g.lut && lutImage(l.g.lut));
 function render(){
   if (!vid || vid.readyState < 2 || !gl) return;
   const W = cv.width, H = cv.height, vw = vid.videoWidth, vh = vid.videoHeight; if (!vw) return;
   const rot = S.rot % 360, side = rot === 90 || rot === 270, fw = side ? vh : vw, fh = side ? vw : vh;
   const scale = Math.max(W / fw, H / fh) * (S.zm / 100), g = lookOf(S.look).g, a = adjOf(S.look);
   gl.viewport(0, 0, W, H);
-  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+  const lutOn = bindLut(g.lut);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+  gl.uniform1i(U.T, 0); gl.uniform1i(U.uLut, 1); gl.uniform1f(U.uLutOn, lutOn ? 1 : 0); gl.uniform1f(U.uSharp, g.sharp || 0);
   gl.uniform2f(U.uOut, W, H); gl.uniform2f(U.uVid, vw, vh); gl.uniform2f(U.uTx, 1 / vw, 1 / vh);
   gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uRot, rot * Math.PI / 180); gl.uniform1f(U.uMir, S.mirror ? -1 : 1);
-  gl.uniform1f(U.uBri, (g.bri || 1) * (1 + S.br / 100)); gl.uniform1f(U.uCon, a.con / 100); gl.uniform1f(U.uSat, a.sat / 100);
-  gl.uniform1f(U.uSep, g.sepia || 0); gl.uniform1f(U.uWarm, (S.wm + a.warm) / 100); gl.uniform1f(U.uVig, a.vig / 100); gl.uniform1f(U.uGrain, a.grain / 100);
+  gl.uniform1f(U.uBri, 1 + S.br / 100); gl.uniform1f(U.uCon, a.con / 100); gl.uniform1f(U.uSat, a.sat / 100);
+  gl.uniform1f(U.uWarm, (S.wm + a.warm) / 100); gl.uniform1f(U.uVig, a.vig / 100); gl.uniform1f(U.uGrain, a.grain / 100);
   gl.uniform1f(U.uTime, (performance.now() - t0) % 1000); gl.uniform1f(U.uSm, 0); gl.uniform1f(U.uGlow, g.glow || 0);
-  gl.uniform1f(U.uTeal, g.teal || 0); gl.uniform1f(U.uLift, g.lift || 0); gl.uniform1f(U.uInt, a.int / 100);
-  const ti = g.tint || [0,0,0,0]; gl.uniform4f(U.uTint, ti[0], ti[1], ti[2], ti[3]);
+  gl.uniform1f(U.uInt, a.int / 100);
   const F = faceP && faceAmt > 0 ? faceP : null;
   gl.uniform1f(U.uFace, F ? faceAmt : 0);
   gl.uniform1f(U.uFound, S.found / 100 * .85);
@@ -585,14 +606,21 @@ function paintStrip(){
   $('fstrip').querySelectorAll('.f').forEach(f => { const on = f.dataset.l === S.look; f.classList.toggle('on', on);
     if (on) f.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' }); });
 }
+const LUT_PX = {};
+function lutPixels(name){ if (LUT_PX[name]) return LUT_PX[name]; const im = lutImage(name); if (!im.complete || !im.naturalWidth) return null;
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  return LUT_PX[name] = x.getImageData(0, 0, 512, 512).data; }
 function stripThumbs(){
   if (!vid || vid.readyState < 2) return;
-  const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d', { willReadFrequently:true });
   const vw = vid.videoWidth, vh = vid.videoHeight, sz = Math.min(vw, vh) * .6;
-  $('fstrip').querySelectorAll('.f').forEach(f => { const L = lookOf(f.dataset.l);
-    x.save(); x.clearRect(0, 0, 96, 96); if (S.mirror){ x.translate(96, 0); x.scale(-1, 1); }
-    x.filter = L.f || 'none'; x.drawImage(vid, (vw - sz) / 2, (vh - sz) / 2 - sz * .1, sz, sz, 0, 0, 96, 96); x.restore();
-    f.querySelector('b').style.backgroundImage = `url(${c.toDataURL('image/jpeg', .7)})`; });
+  x.save(); if (S.mirror){ x.translate(96, 0); x.scale(-1, 1); } x.drawImage(vid, (vw - sz) / 2, (vh - sz) / 2 - sz * .1, sz, sz, 0, 0, 96, 96); x.restore();
+  const base = x.getImageData(0, 0, 96, 96);
+  $('fstrip').querySelectorAll('.f').forEach(f => { const L = lookOf(f.dataset.l).g.lut, out = new ImageData(new Uint8ClampedArray(base.data), 96, 96);
+    const P = L && lutPixels(L);
+    if (P){ const d = out.data; for (let i = 0; i < d.length; i += 4){ const r = d[i] >> 2, g = d[i+1] >> 2, b = d[i+2] >> 2;
+        const o = (((b >> 3) * 64 + g) * 512 + (b & 7) * 64 + r) * 4; d[i] = P[o]; d[i+1] = P[o+1]; d[i+2] = P[o+2]; } }
+    x.putImageData(out, 0, 0); f.querySelector('b').style.backgroundImage = `url(${c.toDataURL('image/jpeg', .75)})`; });
 }
 // swipe left/right on the picture (outside the script) to change filter
 let swX = null, swY = null;
