@@ -124,6 +124,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
     <button class="tg" id="tgNoise"></button>
     <button class="tg" id="tgMirror"></button>
   </div>
+  <button class="tg" id="tgMark"></button>
   <p class="err hide" id="err"></p>
   <button class="go" id="start">افتح الكاميرا</button>
 </section>
@@ -194,7 +195,7 @@ const store = {
 };
 const DEF = { script:'صباح الخير يا جماعة\nاليوم جايبلكم أغنية بحبها كثير\nاسمعوها للآخر\nوقولولي رأيكم بالكومنتات',
   fs:38, sp:4, ph:36, cd:3, q:1080, noise:false, mirror:true, grid:false, look:'natural', sm:20, br:0, wm:0, zm:100, adj:{}, found:20, jaw:0, eyes:0, teeth:0,
-  fx:'studio', wet:30, gn:100, sfx:false, hideText:false, rot:0, fps:30 };
+  fx:'studio', wet:30, gn:100, sfx:false, hideText:false, rot:0, fps:30, mark:true };
 const S = {}; for (const k in DEF) S[k] = store.get(k, DEF[k]);
 const save = k => store.set(k, S[k]);
 if (store.get('found', null) === null && store.get('sm', null) !== null){ S.found = S.sm; save('found'); }
@@ -231,12 +232,15 @@ const paintSetup = () => {
   $('tgNoise').classList.toggle('on', S.noise);
   $('tgMirror').textContent = S.mirror ? 'مراية: شغّالة' : 'مراية: طافية';
   $('tgMirror').classList.toggle('on', S.mirror);
+  $('tgMark').textContent = S.mark ? 'علامة TrustTalk على الفيديو: شغّالة' : 'علامة TrustTalk على الفيديو: طافية';
+  $('tgMark').classList.toggle('on', S.mark);
 };
 paintSetup();
 $('script').oninput = e => { S.script = e.target.value; save('script'); };
 for (const k of ['fs','sp','ph']) $(k).oninput = e => { S[k] = +e.target.value; save(k); paintSetup(); };
 $('tgNoise').onclick = () => { S.noise = !S.noise; save('noise'); paintSetup(); };
 $('tgMirror').onclick = () => { S.mirror = !S.mirror; save('mirror'); paintSetup(); };
+$('tgMark').onclick = () => { S.mark = !S.mark; save('mark'); paintSetup(); };
 
 /* state */
 let stream = null, vid = null; const cv = $('view');
@@ -275,7 +279,7 @@ let gl = null, prog = null, tex = null, U = {}, frameCb = 0, t0 = performance.no
 const VS = `attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision highp float;varying vec2 uv;uniform sampler2D T;
 uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uSep,uWarm,uVig,uGrain,uTime,uSm,uGlow,uTeal,uLift,uInt;uniform vec4 uTint;
-uniform sampler2D uLut;uniform float uLutOn,uSharp;
+uniform sampler2D uLut,uMark;uniform float uLutOn,uSharp,uMarkOn;uniform vec4 uMarkR;
 uniform float uFace,uJawK,uTeeth,uFound;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 sl(vec3 a,vec3 b){return mix(2.*a*b+a*a*(1.-2.*b),2.*a*(1.-b)+sqrt(a)*(2.*b-1.),step(.5,b));}
@@ -316,6 +320,7 @@ void main(){
  vec2 dd=uv-vec2(.5,.45); dd.x*=uOut.x/uOut.y; c*=1.-uVig*smoothstep(.25,.85,length(dd)*1.25);
  if(uGrain>0.) c+=(h(uv*uOut+uTime)-.5)*uGrain*1.6;
  c=mix(c0*uBri,c,uInt);
+ if(uMarkOn>0.){vec2 mq=(uv-uMarkR.xy)/uMarkR.zw; if(mq.x>=0.&&mq.y>=0.&&mq.x<=1.&&mq.y<=1.){vec4 mk=texture2D(uMark,mq); c=mix(c,mk.rgb,mk.a);}}
  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
 function initGL(){
   try{
@@ -331,7 +336,7 @@ function initGL(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     for (const n of ['T','uOut','uVid','uTx','uScale','uRot','uMir','uBri','uCon','uSat','uSep','uWarm','uVig','uGrain','uTime','uSm','uGlow','uTeal','uLift','uTint','uInt',
-                     'uFace','uJawK','uTeeth','uFound','uLut','uLutOn','uSharp','uFC','uDown','uJaw','uEyeL','uEyeR','uMouth','uFaceE']) U[n] = gl.getUniformLocation(prog, n);
+                     'uFace','uJawK','uTeeth','uFound','uLut','uLutOn','uSharp','uMark','uMarkOn','uMarkR','uFC','uDown','uJaw','uEyeL','uEyeR','uMouth','uFaceE']) U[n] = gl.getUniformLocation(prog, n);
     return true;
   }catch(e){ console.warn('webgl off', e); gl = null; return false; }
 }
@@ -396,6 +401,21 @@ function paintBeautyStat(){
     : faceSeen > 0 ? 'الوجه ملقوط ✓' : 'عم بدوّر على الوجه…';
 }
 
+/* "Made with TrustTalk" watermark (unit 2) */
+let markTex = null;
+function makeMark(){
+  const c = document.createElement('canvas'); c.width = 420; c.height = 96; const x = c.getContext('2d');
+  x.fillStyle = 'rgba(0,0,0,.42)'; x.beginPath(); x.roundRect(2, 2, 416, 92, 46); x.fill();
+  x.fillStyle = '#ffd600'; x.beginPath(); x.arc(52, 48, 26, 0, 7); x.fill();
+  x.fillStyle = '#111'; x.font = '900 26px Cairo, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TT', 52, 50);
+  x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = '900 40px Cairo, sans-serif'; x.fillText('TrustTalk', 92, 50);
+  markTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, markTex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+}
 /* LUT textures (unit 1), loaded once per look */
 const LUT_IMG = {}; let lutTex = null, lutLoaded = '';
 function lutImage(name){ if (!LUT_IMG[name]){ const im = new Image(); im.src = 'luts/' + name + '.png'; LUT_IMG[name] = im; } return LUT_IMG[name]; }
@@ -418,6 +438,10 @@ function render(){
   gl.viewport(0, 0, W, H);
   const lutOn = bindLut(g.lut);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+  if (!markTex) makeMark();
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, markTex); gl.activeTexture(gl.TEXTURE0);
+  const mw = .30, mh = mw * (96 / 420) * (W / H);
+  gl.uniform1i(U.uMark, 2); gl.uniform1f(U.uMarkOn, S.mark ? 1 : 0); gl.uniform4f(U.uMarkR, .04, .955 - mh, mw, mh);
   gl.uniform1i(U.T, 0); gl.uniform1i(U.uLut, 1); gl.uniform1f(U.uLutOn, lutOn ? 1 : 0); gl.uniform1f(U.uSharp, g.sharp || 0);
   gl.uniform2f(U.uOut, W, H); gl.uniform2f(U.uVid, vw, vh); gl.uniform2f(U.uTx, 1 / vw, 1 / vh);
   gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uRot, rot * Math.PI / 180); gl.uniform1f(U.uMir, S.mirror ? -1 : 1);

@@ -1,22 +1,25 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.ahmad.prompter'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId "com.ahmad.trusttalk"
         minSdk 26
-        targetSdk 34
-        versionCode 8
-        versionName "8.0"
+        targetSdk 36
+        versionCode 9
+        versionName "1.0.0"
     }
     signingConfigs {
         tt { storeFile file('trusttalk.jks'); storePassword 'trusttalk123'; keyAlias 'trusttalk'; keyPassword 'trusttalk123' }
     }
     buildTypes {
         debug { minifyEnabled false; signingConfig signingConfigs.tt }
-        release { minifyEnabled false; signingConfig signingConfigs.tt }
+        release { minifyEnabled false }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
+dependencies {
+    implementation 'androidx.webkit:webkit:1.13.0'
+    implementation 'androidx.core:core:1.16.0'
+}
