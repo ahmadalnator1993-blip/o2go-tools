@@ -101,6 +101,18 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 #tune .sl input{flex:1}
 #tune .sl output{min-width:52px;text-align:center;font-weight:900;color:var(--y);font-size:16px}
 .tuning #prompt,.tuning #speedpill,.tuning #fstrip,.tuning #sfxrow,.tuning #bar,.tuning #rail,.tuning #meter,.tuning #paused{visibility:hidden}
+#setup.banner{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.prochip{margin-inline-start:auto;border:0;border-radius:14px;padding:6px 12px;font-weight:900;font-size:13px;background:linear-gradient(135deg,#ffd600,#ff9f1c);color:#111}
+.prochip.on{background:#1f3d2a;color:#7dffa8}
+#upsell{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#upsell .box{width:100%;max-width:520px;background:#15151b;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;border-top:3px solid var(--y)}
+#upsell h3{margin:0;font-size:22px;font-weight:900}
+#upsell h3 span{color:var(--y)}
+#upsell .why{margin:0;color:var(--y);font-weight:800;font-size:14px}
+#upsell ul{margin:0;padding-inline-start:20px;color:#ddd;font-size:15px;line-height:1.9}
+#upsell .later{background:none;border:0;color:var(--mut);font-weight:800;font-size:15px;padding:8px}
+#fstrip .f.lock b::after{content:'🔒';position:absolute;bottom:18px;right:2px;font-size:14px}
+#tune .tabs button.lock::after{content:' 🔒';font-size:11px}
 #done{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:14px 16px calc(18px + env(safe-area-inset-bottom));gap:10px}
 #done video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;border-radius:16px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -112,7 +124,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 <body>
 
 <section id="setup">
-  <div class="brand"><div class="logo">TT</div><div><h1>Trust<span>Talk</span></h1><p class="sub">الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.</p></div></div>
+  <div class="brand"><div class="logo">TT</div><div><h1>Trust<span>Talk</span></h1><p class="sub">الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.</p></div><button class="prochip" id="proChip">PRO</button></div>
   <textarea id="script" placeholder="اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله."></textarea>
   <div class="row"><label>حجم الخط <b id="fsV"></b></label><input id="fs" type="range" min="24" max="64" step="2"></div>
   <div class="row"><label>سرعة التمرير <b id="spV"></b></label><input id="sp" type="range" min="1" max="10" step="1"></div>
@@ -173,6 +185,23 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   </div>
 </section>
 
+<div id="upsell" class="hide"><div class="box">
+  <h3>TrustTalk <span>Pro</span></h3>
+  <p class="why" id="upWhy"></p>
+  <ul>
+    <li>كل الفلاتر الاحترافية</li>
+    <li>تجميل كامل: فك، عيون، أسنان</li>
+    <li>تصوير 60 فريم</li>
+    <li>كل تأثيرات الصوت (مسرح، صدى، راديو)</li>
+    <li>فيديو بدون علامة TrustTalk</li>
+    <li>بدون إعلانات</li>
+  </ul>
+  <button class="go" id="buyPro">اشتري Pro</button>
+  <button class="ghost" id="buyAdFree">بدون إعلانات بس</button>
+  <button class="later" id="upRestore">استرجاع مشترياتي</button>
+  <button class="later" id="upLater">لاحقاً</button>
+</div></div>
+
 <section id="done" class="hide">
   <video id="result" playsinline controls></video>
   <div class="btns">
@@ -214,6 +243,47 @@ const LOOKS = [
 ];
 const lookOf = id => LOOKS.find(l => l.id === id) || LOOKS[0];
 
+/* store: ads + Pro (in the Android app only; the web version is fully unlocked) */
+const ST = { app: !!window.Android, known: false, adFree: false, pro: false, priceAdFree: '', pricePro: '' };
+const isPro = () => !ST.app || ST.pro;
+const FREE_LOOKS = ['natural','warm','cinema','studio'];
+const FREE_FX = ['none','studio'];
+const lookLocked = id => !isPro() && !FREE_LOOKS.includes(id);
+function sanitizeFree(){
+  if (isPro() || !ST.known) return;
+  let ch = false;
+  if (lookLocked(S.look)){ S.look = 'natural'; save('look'); ch = true; }
+  if (S.fps === 60){ S.fps = 30; save('fps'); ch = true; }
+  for (const k of ['jaw','eyes','teeth']) if (S[k] > 0){ S[k] = 0; save(k); ch = true; }
+  if (!FREE_FX.includes(S.fx)){ S.fx = 'studio'; save('fx'); ch = true; }
+  if (!S.mark){ S.mark = true; save('mark'); ch = true; }
+  return ch;
+}
+function upsell(why){
+  if (isPro()) return;
+  $('upWhy').textContent = why || 'افتح كل مزايا TrustTalk';
+  $('buyPro').textContent = 'اشتري Pro' + (ST.pricePro ? ' • ' + ST.pricePro : '');
+  $('buyAdFree').textContent = 'بدون إعلانات بس' + (ST.priceAdFree ? ' • ' + ST.priceAdFree : '');
+  $('buyAdFree').classList.toggle('hide', ST.adFree);
+  $('upsell').classList.remove('hide');
+}
+window.onStore = st => {
+  Object.assign(ST, st, { known: true });
+  $('proChip').textContent = ST.pro ? 'PRO ✓' : (ST.adFree ? 'بدون إعلانات ✓' : 'PRO');
+  $('proChip').classList.toggle('on', ST.pro);
+  if (ST.pro) $('upsell').classList.add('hide');
+  sanitizeFree(); try{ paintSetup(); }catch(e){}
+  try{ if ($('fstrip').children.length) paintStrip(); }catch(e){}
+};
+window.onBanner = v => $('setup').classList.toggle('banner', !!v);
+$('proChip').onclick = () => upsell();
+$('upLater').onclick = () => $('upsell').classList.add('hide');
+$('upsell').onclick = e => { if (e.target.id === 'upsell') $('upsell').classList.add('hide'); };
+$('buyPro').onclick = () => { try{ Android.buy('pro'); }catch(e){} };
+$('buyAdFree').onclick = () => { try{ Android.buy('ad_free'); }catch(e){} };
+$('upRestore').onclick = () => { try{ Android.restore(); }catch(e){} };
+if (!ST.app) $('proChip').classList.add('hide');
+
 /* setup */
 $('script').value = S.script; $('fs').value = S.fs; $('sp').value = S.sp; $('ph').value = S.ph;
 function segment(el, items, key, after){
@@ -224,7 +294,7 @@ function segment(el, items, key, after){
   paint();
 }
 segment($('cdSeg'), [[0,'بدون'],[3,'3 ثواني'],[5,'5 ثواني'],[10,'10 ثواني']], 'cd');
-segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم)']], 'fps');
+segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']], 'fps', () => { if (S.fps === 60 && !isPro()){ S.fps = 30; save('fps'); segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']], 'fps'); upsell('تصوير 60 فريم من مزايا Pro'); } });
 segment($('qSeg'), [[720,'720×1280 أخف'],[1080,'1080×1920 أوضح']], 'q');
 const paintSetup = () => {
   $('fsV').textContent = S.fs; $('spV').textContent = S.sp; $('phV').textContent = S.ph + '%';
@@ -240,14 +310,14 @@ $('script').oninput = e => { S.script = e.target.value; save('script'); };
 for (const k of ['fs','sp','ph']) $(k).oninput = e => { S[k] = +e.target.value; save(k); paintSetup(); };
 $('tgNoise').onclick = () => { S.noise = !S.noise; save('noise'); paintSetup(); };
 $('tgMirror').onclick = () => { S.mirror = !S.mirror; save('mirror'); paintSetup(); };
-$('tgMark').onclick = () => { S.mark = !S.mark; save('mark'); paintSetup(); };
+$('tgMark').onclick = () => { if (S.mark && !isPro()){ upsell('شيل علامة TrustTalk عن الفيديو مع Pro'); return; } S.mark = !S.mark; save('mark'); paintSetup(); };
 
 /* state */
 let stream = null, vid = null; const cv = $('view');
 let drawRaf = 0;
 let actx = null, A = {}, rec = null, chunks = [], blob = null, mime = '', ext = 'mp4';
 let y = 0, scrolling = false, last = 0, raf = 0, tStart = 0, tickT = 0, wake = null;
-const show = id => { for (const s of ['setup','cam','done']) $(s).classList.toggle('hide', s !== id); };
+const show = id => { for (const s of ['setup','cam','done']) $(s).classList.toggle('hide', s !== id); try{ window.Android && Android.banner(id === 'setup'); }catch(e){} };
 const err = m => { $('err').textContent = m; $('err').classList.toggle('hide', !m); };
 
 /* prompter */
@@ -624,10 +694,10 @@ function buildStrip(){
   };
   paintStrip(); setTimeout(stripThumbs, 500);
 }
-function setLook(id){ S.look = id; save('look'); paintStrip(); toast(lookOf(id).n);
+function setLook(id){ if (lookLocked(id)){ upsell('فلتر «' + lookOf(id).n + '» من مزايا Pro'); return; } S.look = id; save('look'); paintStrip(); toast(lookOf(id).n);
   if (tuneMode === 'filter'){ adjId = id; paintTune(); } }
 function paintStrip(){
-  $('fstrip').querySelectorAll('.f').forEach(f => { const on = f.dataset.l === S.look; f.classList.toggle('on', on);
+  $('fstrip').querySelectorAll('.f').forEach(f => { const on = f.dataset.l === S.look; f.classList.toggle('on', on); f.classList.toggle('lock', lookLocked(f.dataset.l));
     if (on) f.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' }); });
 }
 const LUT_PX = {};
@@ -652,7 +722,7 @@ $('cam').addEventListener('touchstart', e => { if (e.target.closest('#prompt,#ra
   swX = e.touches[0].clientX; swY = e.touches[0].clientY; }, { passive:true });
 $('cam').addEventListener('touchend', e => { if (swX === null) return; const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY; swX = null;
   if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
-  const i = LOOKS.findIndex(l => l.id === S.look), n = LOOKS.length; setLook(LOOKS[(i + (dx < 0 ? 1 : -1) + n) % n].id); }, { passive:true });
+  const avail = LOOKS.filter(l => !lookLocked(l.id)), i = avail.findIndex(l => l.id === S.look), n = avail.length; setLook(avail[((i < 0 ? 0 : i) + (dx < 0 ? 1 : -1) + n) % n].id); }, { passive:true });
 
 /* compact live tuning panel (camera stays visible, like Snapchat's selfie settings) */
 let tuneMode = null, tuneTab = 0, adjId = null;
@@ -687,11 +757,14 @@ function paintTune(){
   $('tTitle').textContent = tuneMode === 'beauty' ? 'تجميل' : lookOf(adjId).n;
   $('tTabs').innerHTML = tabs.map((x, i) => {
     const changed = tuneMode === 'beauty' ? x.get() > 0 : false;
-    return `<button data-i="${i}" class="${i === tuneTab ? 'on' : ''}">${changed ? '<i></i>' : ''}${x.n}</button>`; }).join('');
+    const lk = tuneMode === 'beauty' && i > 0 && !isPro();
+    return `<button data-i="${i}" class="${i === tuneTab ? 'on' : ''}${lk ? ' lock' : ''}">${changed ? '<i></i>' : ''}${x.n}</button>`; }).join('');
   const sl = $('tSl'); sl.min = t.min; sl.max = t.max; sl.step = t.step; sl.value = t.get(); $('tVal').textContent = t.f(t.get());
   paintBeautyStat();
 }
-$('tTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tuneTab = +b.dataset.i; paintTune(); };
+$('tTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (tuneMode === 'beauty' && +b.dataset.i > 0 && !isPro()){ upsell('التجميل الكامل (فك، عيون، أسنان) من مزايا Pro'); return; }
+  tuneTab = +b.dataset.i; paintTune(); };
 $('tSl').oninput = e => { const t = tabsFor(tuneMode)[tuneTab], v = +e.target.value; t.set(v); $('tVal').textContent = t.f(v);
   if (tuneMode === 'beauty'){ if (needFace()) loadFace(); paintBeautyStat();
     $('tTabs').querySelectorAll('button').forEach((b, i) => { const on = tabsFor('beauty')[i].get() > 0; const dot = b.querySelector('i');
@@ -703,7 +776,9 @@ $('tReset').onclick = () => {
   paintTune(); };
 
 function paintVoiceSheet(){
-  segment($('fxSeg'), [['none','بدون'],['studio','استوديو'],['stage','مسرح'],['echo','صدى'],['radio','راديو']], 'fx', () => { setFx(S.fx); paintRail(); });
+  segment($('fxSeg'), [['none','بدون'],['studio','استوديو'],['stage','مسرح'],['echo','صدى'],['radio','راديو']], 'fx', () => {
+    if (!FREE_FX.includes(S.fx) && !isPro()){ S.fx = 'studio'; save('fx'); paintVoiceSheet(); upsell('تأثيرات المسرح والصدى والراديو من مزايا Pro'); }
+    setFx(S.fx); paintRail(); });
   $('wet').value = S.wet; $('wetV').textContent = S.wet + '%';
   $('wet').oninput = e => { S.wet = +e.target.value; save('wet'); $('wetV').textContent = S.wet + '%'; setFx(S.fx); };
   $('gn').value = S.gn; $('gnV').textContent = S.gn + '%';
@@ -784,6 +859,7 @@ async function share(){ if (!blob) return; if (window.Android) return toApp(true
   download(); }
 
 $('start').onclick = openCam;
+try{ if (window.Android){ Android.state(); Android.banner(true); } }catch(e){}
 $('rec').onclick = () => rec ? stopRec() : startRec();
 $('restart').onclick = () => { y = 0; applyY(); };
 $('back').onclick = () => { closeCam(); show('setup'); };
