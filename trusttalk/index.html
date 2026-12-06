@@ -522,7 +522,11 @@ async function openCam(){
   const hi = S.q === 1080, fps = S.fps;
   const aud = { echoCancellation:false, noiseSuppression:S.noise, autoGainControl:false, channelCount:{ ideal:2 }, sampleRate:{ ideal:48000 } };
   const res = { width:{ ideal: hi ? 1920 : 1280 }, height:{ ideal: hi ? 1080 : 720 } };
+  const r720 = { width:{ ideal:1280 }, height:{ ideal:720 } };
   const tries = [
+    { facingMode:'user', ...res, frameRate:{ min:fps, ideal:fps } },
+    { facingMode:'user', ...r720, frameRate:{ min:fps, ideal:fps } },
+    { facingMode:'user', ...res, frameRate:{ min:30, ideal:30 } },
     { facingMode:'user', ...res, frameRate:{ ideal:fps, min:Math.min(24, fps) } },
     { facingMode:'user', ...res, frameRate:{ ideal:fps } },
     { facingMode:'user', frameRate:{ ideal:fps } },
@@ -531,6 +535,8 @@ async function openCam(){
   for (const v of tries){ try{ stream = await navigator.mediaDevices.getUserMedia({ video:v, audio:aud }); break; }catch(e){} }
   if (!stream){ try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user' }, audio:true }); }catch(e){} }
   if (!stream){ err('ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.'); return; }
+  try{ const vt = stream.getVideoTracks()[0], st = vt.getSettings();
+    if ((st.frameRate || 0) < fps - 1) await vt.applyConstraints({ ...vt.getConstraints(), frameRate:{ min:Math.min(fps, 30), ideal:fps } }); }catch(e){}
   vid = document.createElement('video'); vid.playsInline = true; vid.muted = true; vid.srcObject = stream;
   try{ await vid.play(); }catch(e){}
   cv.width = hi ? 1080 : 720; cv.height = hi ? 1920 : 1280;
