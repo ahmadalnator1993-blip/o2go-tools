@@ -173,14 +173,14 @@ const S = {}; for (const k in DEF) S[k] = store.get(k, DEF[k]);
 const save = k => store.set(k, S[k]);
 
 const LOOKS = [
-  {id:'natural', n:'طبيعي',      f:'',                                               tint:null, vig:0,   grain:0},
-  {id:'cinema',  n:'سينمائي',    f:'contrast(1.14) saturate(0.92)',                 tint:['rgba(255,140,60,.10)','soft-light'], vig:.45, grain:.04, teal:true},
-  {id:'warm',    n:'دافي',       f:'brightness(1.04) saturate(1.10) sepia(.12)',    tint:['rgba(255,170,90,.10)','soft-light'], vig:.2,  grain:0},
-  {id:'moody',   n:'غامق',       f:'contrast(1.22) brightness(.92) saturate(.78)',  tint:['rgba(20,40,60,.18)','soft-light'],   vig:.6,  grain:.05},
-  {id:'bw',      n:'أبيض وأسود', f:'grayscale(1) contrast(1.28) brightness(1.02)',  tint:null, vig:.45, grain:.07},
-  {id:'matte',   n:'مات',        f:'contrast(.9) brightness(1.06) saturate(.9)',    tint:['rgba(40,40,46,.16)','lighten'],      vig:.15, grain:.03},
-  {id:'studio',  n:'ستوديو',     f:'brightness(1.06) contrast(1.08) saturate(1.06)',tint:null, vig:.12, grain:0, glow:true},
-  {id:'street',  n:'شارع',       f:'contrast(1.18) saturate(.85) brightness(.98)',  tint:['rgba(0,90,110,.10)','soft-light'],   vig:.35, grain:.06},
+  {id:'natural', n:'طبيعي',      f:'',                                               g:{}},
+  {id:'cinema',  n:'سينمائي',    f:'contrast(1.14) saturate(0.92)',                 g:{con:1.14,sat:.92,tint:[1,.55,.24,.10],teal:.5,vig:.45,grain:.04}},
+  {id:'warm',    n:'دافي',       f:'brightness(1.04) saturate(1.10) sepia(.12)',    g:{bri:1.04,sat:1.10,sepia:.12,tint:[1,.67,.35,.10],vig:.2}},
+  {id:'moody',   n:'غامق',       f:'contrast(1.22) brightness(.92) saturate(.78)',  g:{con:1.22,bri:.92,sat:.78,tint:[.08,.16,.24,.18],vig:.6,grain:.05}},
+  {id:'bw',      n:'أبيض وأسود', f:'grayscale(1) contrast(1.28) brightness(1.02)',  g:{sat:0,con:1.28,bri:1.02,vig:.45,grain:.07}},
+  {id:'matte',   n:'مات',        f:'contrast(.9) brightness(1.06) saturate(.9)',    g:{con:.9,bri:1.06,sat:.9,lift:.06,vig:.15,grain:.03}},
+  {id:'studio',  n:'ستوديو',     f:'brightness(1.06) contrast(1.08) saturate(1.06)',g:{bri:1.06,con:1.08,sat:1.06,vig:.12,glow:1}},
+  {id:'street',  n:'شارع',       f:'contrast(1.18) saturate(.85) brightness(.98)',  g:{con:1.18,sat:.85,bri:.98,tint:[0,.35,.43,.10],vig:.35,grain:.06}},
 ];
 const lookOf = id => LOOKS.find(l => l.id === id) || LOOKS[0];
 
@@ -209,9 +209,8 @@ $('tgNoise').onclick = () => { S.noise = !S.noise; save('noise'); paintSetup(); 
 $('tgMirror').onclick = () => { S.mirror = !S.mirror; save('mirror'); paintSetup(); };
 
 /* state */
-let stream = null, vid = null; const cv = $('view'), cx = cv.getContext('2d', { alpha:false });
-const small = document.createElement('canvas'), sx = small.getContext('2d');
-let vigC = null, grainC = null, drawRaf = 0;
+let stream = null, vid = null; const cv = $('view');
+let drawRaf = 0;
 let actx = null, A = {}, rec = null, chunks = [], blob = null, mime = '', ext = 'mp4';
 let y = 0, scrolling = false, last = 0, raf = 0, tStart = 0, tickT = 0, wake = null;
 const show = id => { for (const s of ['setup','cam','done']) $(s).classList.toggle('hide', s !== id); };
@@ -241,51 +240,73 @@ $('prompt').addEventListener('pointerup', () => { if (!moved) setScroll(!scrolli
 const setSp = v => { S.sp = Math.max(1, Math.min(10, v)); save('sp'); $('spLive').textContent = S.sp; $('sp').value = S.sp; paintSetup(); };
 $('slower').onclick = () => setSp(S.sp - 1); $('faster').onclick = () => setSp(S.sp + 1);
 
-/* video: always drawn into a 9:16 canvas, whatever the camera gives */
-function makeOverlays(W, H){
-  vigC = document.createElement('canvas'); vigC.width = W; vigC.height = H;
-  const v = vigC.getContext('2d'), g = v.createRadialGradient(W/2, H*0.45, Math.min(W,H)*0.35, W/2, H*0.45, Math.hypot(W,H)*0.6);
-  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); v.fillStyle = g; v.fillRect(0, 0, W, H);
-  grainC = document.createElement('canvas'); grainC.width = 256; grainC.height = 256;
-  const gx = grainC.getContext('2d'), id = gx.createImageData(256, 256);
-  for (let i = 0; i < id.data.length; i += 4){ const n = Math.random() * 255; id.data[i] = id.data[i+1] = id.data[i+2] = n; id.data[i+3] = 255; }
-  gx.putImageData(id, 0, 0);
+/* video: GPU (WebGL) renderer into a fixed 9:16 canvas, one draw per camera frame */
+let gl = null, prog = null, tex = null, U = {}, frameCb = 0, t0 = performance.now();
+const VS = `attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+const FS = `precision mediump float;varying vec2 uv;uniform sampler2D T;
+uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uSep,uWarm,uVig,uGrain,uTime,uSm,uGlow,uTeal,uLift;uniform vec4 uTint;
+float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+vec3 sl(vec3 a,vec3 b){return mix(2.*a*b+a*a*(1.-2.*b),2.*a*(1.-b)+sqrt(a)*(2.*b-1.),step(.5,b));}
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+ vec2 q=(uv-.5)*uOut/uScale; q.x*=uMir; float cs=cos(-uRot),sn=sin(-uRot); q=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y);
+ vec2 t=q/uVid+.5; if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){gl_FragColor=vec4(0,0,0,1);return;}
+ vec3 c=texture2D(T,t).rgb;
+ if(uSm>0.||uGlow>0.){vec3 s=vec3(0.);float w=0.;
+  for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a),sin(a))*uTx*3.5;vec3 k=texture2D(T,t+o).rgb;float ww=exp(-dot(k-c,k-c)*40.);s+=k*ww;w+=ww;}
+  vec3 bl=(s+c)/(w+1.);
+  float Y=L(c),cb=(c.b-Y)*.564,cr=(c.r-Y)*.713;float skin=smoothstep(.02,.06,cr)*(1.-smoothstep(.16,.22,cr))*(1.-smoothstep(.0,.08,abs(cb+.05)-.04));
+  c=mix(c,bl,uSm*(.35+.65*skin)); c=mix(c,max(c,bl*1.06),uGlow*.25);}
+ c*=uBri; c=(c-.5)*uCon+.5; c=mix(vec3(L(c)),c,uSat);
+ vec3 sp=vec3(dot(c,vec3(.393,.769,.189)),dot(c,vec3(.349,.686,.168)),dot(c,vec3(.272,.534,.131))); c=mix(c,sp,uSep);
+ c=max(c,vec3(uLift)); c=clamp(c,0.,1.);
+ if(uTint.a>0.) c=mix(c,sl(c,uTint.rgb),uTint.a*2.);
+ if(uTeal>0.){float y=L(c);vec3 tl=sl(c,vec3(.0,.43,.51));vec3 or=sl(c,vec3(1.,.6,.3));c=mix(c,mix(tl,or,smoothstep(.2,.8,y)),uTeal*.35);}
+ if(uWarm!=0.) c=mix(c,sl(c,uWarm>0.?vec3(1.,.59,.2):vec3(.16,.47,1.)),abs(uWarm)*1.8);
+ vec2 d=uv-vec2(.5,.45); d.x*=uOut.x/uOut.y; c*=1.-uVig*smoothstep(.25,.85,length(d)*1.25);
+ if(uGrain>0.) c+= (h(uv*uOut+uTime)-.5)*uGrain*1.6;
+ gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
+function initGL(){
+  try{
+    gl = cv.getContext('webgl', { alpha:false, antialias:false, preserveDrawingBuffer:false, powerPreference:'high-performance' });
+    if (!gl) return false;
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(prog);
+    const bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    for (const n of ['T','uOut','uVid','uTx','uScale','uRot','uMir','uBri','uCon','uSat','uSep','uWarm','uVig','uGrain','uTime','uSm','uGlow','uTeal','uLift','uTint']) U[n] = gl.getUniformLocation(prog, n);
+    return true;
+  }catch(e){ console.warn('webgl off', e); gl = null; return false; }
 }
-function draw(){
-  drawRaf = requestAnimationFrame(draw);
-  if (!vid || vid.readyState < 2) return;
-  const W = cv.width, H = cv.height; let vw = vid.videoWidth, vh = vid.videoHeight; if (!vw) return;
-  const rot = S.rot % 360, side = rot === 90 || rot === 270;
-  const fw = side ? vh : vw, fh = side ? vw : vh;              // frame size after rotation
-  const z = S.zm / 100, scale = Math.max(W / fw, H / fh) * z;  // cover 9:16, then zoom
-  const L = lookOf(S.look), bri = 1 + S.br / 100, warm = S.wm / 100;
-  cx.save();
-  cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
-  cx.translate(W / 2, H / 2);
-  if (S.mirror) cx.scale(-1, 1);
-  cx.rotate(rot * Math.PI / 180);
-  cx.scale(scale, scale);
-  cx.filter = (L.f + ` brightness(${bri})`).trim();
-  cx.drawImage(vid, -vw / 2, -vh / 2, vw, vh);
-  cx.restore(); cx.filter = 'none';
-  if (S.sm > 0 || L.glow){
-    small.width = W >> 2; small.height = H >> 2;
-    sx.filter = 'blur(2px)'; sx.drawImage(cv, 0, 0, W, H, 0, 0, small.width, small.height); sx.filter = 'none';
-    cx.globalAlpha = Math.min(0.5, S.sm / 100 * 0.45 + (L.glow ? 0.12 : 0)); cx.globalCompositeOperation = 'lighten'; cx.drawImage(small, 0, 0, W, H);
-    cx.globalAlpha = Math.min(0.35, S.sm / 100 * 0.3); cx.globalCompositeOperation = 'source-over'; cx.drawImage(small, 0, 0, W, H);
-  }
-  cx.globalAlpha = 1;
-  if (L.tint){ cx.globalCompositeOperation = L.tint[1]; cx.fillStyle = L.tint[0]; cx.fillRect(0, 0, W, H); }
-  if (L.teal){ cx.globalCompositeOperation = 'soft-light'; const g = cx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(0,110,130,.12)'); g.addColorStop(1, 'rgba(0,80,110,.18)'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
-  if (warm){ cx.globalCompositeOperation = 'soft-light'; cx.fillStyle = warm > 0 ? `rgba(255,150,50,${warm*0.9})` : `rgba(40,120,255,${-warm*0.9})`; cx.fillRect(0, 0, W, H); }
-  cx.globalCompositeOperation = 'source-over';
-  if (L.vig){ cx.globalAlpha = L.vig; cx.drawImage(vigC, 0, 0); }
-  if (L.grain){ cx.globalAlpha = L.grain; cx.globalCompositeOperation = 'overlay';
-    const ox = Math.random() * 256 | 0, oy = Math.random() * 256 | 0;
-    for (let x = -ox; x < W; x += 256) for (let yy = -oy; yy < H; yy += 256) cx.drawImage(grainC, x, yy); }
-  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+function render(){
+  if (!vid || vid.readyState < 2 || !gl) return;
+  const W = cv.width, H = cv.height, vw = vid.videoWidth, vh = vid.videoHeight; if (!vw) return;
+  const rot = S.rot % 360, side = rot === 90 || rot === 270, fw = side ? vh : vw, fh = side ? vw : vh;
+  const scale = Math.max(W / fw, H / fh) * (S.zm / 100), g = lookOf(S.look).g;
+  gl.viewport(0, 0, W, H);
+  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+  gl.uniform2f(U.uOut, W, H); gl.uniform2f(U.uVid, vw, vh); gl.uniform2f(U.uTx, 1 / vw, 1 / vh);
+  gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uRot, rot * Math.PI / 180); gl.uniform1f(U.uMir, S.mirror ? -1 : 1);
+  gl.uniform1f(U.uBri, (g.bri || 1) * (1 + S.br / 100)); gl.uniform1f(U.uCon, g.con || 1); gl.uniform1f(U.uSat, g.sat === undefined ? 1 : g.sat);
+  gl.uniform1f(U.uSep, g.sepia || 0); gl.uniform1f(U.uWarm, S.wm / 100); gl.uniform1f(U.uVig, g.vig || 0); gl.uniform1f(U.uGrain, g.grain || 0);
+  gl.uniform1f(U.uTime, (performance.now() - t0) % 1000); gl.uniform1f(U.uSm, Math.min(.85, S.sm / 100 * .85)); gl.uniform1f(U.uGlow, g.glow || 0);
+  gl.uniform1f(U.uTeal, g.teal || 0); gl.uniform1f(U.uLift, g.lift || 0);
+  const ti = g.tint || [0,0,0,0]; gl.uniform4f(U.uTint, ti[0], ti[1], ti[2], ti[3]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
+function startDraw(){
+  stopDraw();
+  if ('requestVideoFrameCallback' in HTMLVideoElement.prototype){
+    const cb = () => { if (!vid) return; render(); frameCb = vid.requestVideoFrameCallback(cb); };
+    frameCb = vid.requestVideoFrameCallback(cb);
+  } else { const f = () => { render(); drawRaf = requestAnimationFrame(f); }; drawRaf = requestAnimationFrame(f); }
+}
+function stopDraw(){ cancelAnimationFrame(drawRaf); try{ vid && frameCb && vid.cancelVideoFrameCallback(frameCb); }catch(e){} frameCb = 0; }
 
 /* audio: clean chain (no phone processing), optional effects, SFX bus */
 let noiseBuf = null;
@@ -374,7 +395,7 @@ async function openCam(){
   const hi = S.q === 1080;
   try{
     stream = await navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:'user', width:{ ideal: hi ? 1920 : 1280 }, height:{ ideal: hi ? 1920 : 1280 }, frameRate:{ ideal:30 } },
+      video:{ facingMode:'user', width:{ ideal: hi ? 1920 : 1280 }, height:{ ideal: hi ? 1080 : 720 }, frameRate:{ ideal:30, min:24 } },
       audio:{ echoCancellation:false, noiseSuppression:S.noise, autoGainControl:false, channelCount:{ ideal:2 }, sampleRate:{ ideal:48000 } }
     });
   }catch(e){
@@ -383,10 +404,11 @@ async function openCam(){
   }
   vid = document.createElement('video'); vid.playsInline = true; vid.muted = true; vid.srcObject = stream;
   try{ await vid.play(); }catch(e){}
-  cv.width = hi ? 1080 : 720; cv.height = hi ? 1920 : 1280; makeOverlays(cv.width, cv.height);
+  cv.width = hi ? 1080 : 720; cv.height = hi ? 1920 : 1280;
+  if (!gl && !initGL()){ err('الجهاز ما بيدعم المعالجة السريعة للفيديو.'); closeCam(); return; }
   buildAudio(); try{ await actx.resume(); }catch(e){}
   buildScript(); show('cam'); keepAwake(); paintRail(); paintLookSheet(); paintVoiceSheet();
-  cancelAnimationFrame(drawRaf); draw();
+  startDraw();
   cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
 }
 
@@ -417,11 +439,11 @@ function paintLookSheet(){
     box.onclick = e => { const b = e.target.closest('button'); if (!b) return; S.look = b.dataset.l; save('look'); paintLookSheet(); paintRail(); };
   }
   box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === S.look));
-  setTimeout(() => { box.querySelectorAll('button').forEach(b => { const L = lookOf(b.dataset.l), c = b.firstElementChild.getContext('2d');
-      const s = Math.min(cv.width, cv.height * 0.6); c.filter = 'none';
-      c.drawImage(cv, (cv.width - s) / 2, cv.height * 0.2, s, s, 0, 0, 128, 128);
-      if (L.f){ c.filter = L.f; c.drawImage(b.firstElementChild, 0, 0); c.filter = 'none'; }
-      if (L.tint){ c.globalCompositeOperation = L.tint[1]; c.fillStyle = L.tint[0]; c.fillRect(0, 0, 128, 128); c.globalCompositeOperation = 'source-over'; } }); }, 350);
+  setTimeout(() => { if (!vid || vid.readyState < 2) return;
+    const vw = vid.videoWidth, vh = vid.videoHeight, sz = Math.min(vw, vh) * 0.7;
+    box.querySelectorAll('button').forEach(b => { const L = lookOf(b.dataset.l), c = b.firstElementChild.getContext('2d');
+      c.save(); if (S.mirror){ c.translate(128, 0); c.scale(-1, 1); }
+      c.filter = L.f || 'none'; c.drawImage(vid, (vw - sz) / 2, (vh - sz) / 2, sz, sz, 0, 0, 128, 128); c.restore(); }); }, 300);
   const sl = (id, key, fmt) => { $(id).value = S[key]; $(id + 'V').textContent = fmt(S[key]);
     $(id).oninput = e => { S[key] = +e.target.value; save(key); $(id + 'V').textContent = fmt(S[key]); paintRail(); }; };
   sl('sm', 'sm', v => v + '%'); sl('br', 'br', v => (v > 0 ? '+' : '') + v);
@@ -475,7 +497,7 @@ function finish(){
 }
 function closeCam(){
   if (rec && rec.state !== 'inactive'){ rec.onstop = null; rec.stop(); rec = null; }
-  clearInterval(tickT); cancelAnimationFrame(raf); cancelAnimationFrame(drawRaf); scrolling = false;
+  clearInterval(tickT); cancelAnimationFrame(raf); stopDraw(); scrolling = false;
   if (stream){ stream.getTracks().forEach(t => t.stop()); stream = null; }
   if (actx){ try{ actx.close(); }catch(e){} actx = null; A = {}; }
   vid = null; try{ wake && wake.release(); }catch(e){} wake = null;
