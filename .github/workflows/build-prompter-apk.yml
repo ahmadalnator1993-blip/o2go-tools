@@ -20,9 +20,9 @@ jobs:
       - name: Commit APK
         run: |
           mkdir -p apk
-          cp android/prompter/app/build/outputs/apk/debug/app-debug.apk apk/Prompter-Ahmad.apk
+          cp android/prompter/app/build/outputs/apk/debug/app-debug.apk apk/TrustTalk.apk
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add apk/Prompter-Ahmad.apk
+          git add apk/TrustTalk.apk
           git commit -m "Build Prompter APK [skip ci]" || echo "no change"
           git push

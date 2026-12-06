@@ -86,10 +86,10 @@ public class MainActivity extends Activity {
         v.put(MediaStore.Video.Media.MIME_TYPE, mime);
         Uri col;
         if (Build.VERSION.SDK_INT >= 29) {
-            v.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Prompter");
+            v.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/TrustTalk");
             col = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
         } else {
-            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Prompter");
+            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "TrustTalk");
             dir.mkdirs();
             v.put(MediaStore.Video.Media.DATA, new File(dir, name).getAbsolutePath());
             col = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
                 tmp.delete();
                 final Uri u = lastUri; final String m = mime;
                 runOnUiThread(() -> {
-                    Toast.makeText(MainActivity.this, "انحفظ الفيديو بالمعرض (Movies/Prompter)", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, "انحفظ الفيديو بالمعرض (Movies/TrustTalk)", Toast.LENGTH_LONG).show();
                     if (share) {
                         Intent i = new Intent(Intent.ACTION_SEND);
                         i.setType(m);
