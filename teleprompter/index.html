@@ -271,13 +271,33 @@ input[type=range]{width:100%;accent-color:var(--y)}
     const d = new Date(), p = n => String(n).padStart(2,'0');
     return `prompter_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
   };
+  async function toApp(shareIt){
+    const btns = [$('share'), $('download')]; btns.forEach(b => b.disabled = true);
+    const old = $('fmt').textContent; $('fmt').textContent = 'عم بحفظ الفيديو…';
+    try{
+      Android.begin();
+      const CH = 768 * 1024;
+      for (let i = 0; i < blob.size; i += CH){
+        const buf = new Uint8Array(await blob.slice(i, i + CH).arrayBuffer());
+        let bin = ''; for (let j = 0; j < buf.length; j += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(j, j + 0x8000));
+        Android.chunk(btoa(bin));
+        $('fmt').textContent = 'عم بحفظ الفيديو… ' + Math.min(100, Math.round((i + CH) / blob.size * 100)) + '%';
+      }
+      const r = Android.finish(fileName(), blob.type.split(';')[0] || 'video/mp4', shareIt);
+      $('fmt').textContent = r === 'ok' ? 'انحفظ بالمعرض: Movies/Prompter' : 'صار خطأ بالحفظ: ' + r;
+    }catch(e){ $('fmt').textContent = 'صار خطأ بالحفظ.'; }
+    btns.forEach(b => b.disabled = false);
+    setTimeout(() => { if ($('fmt').textContent.startsWith('انحفظ')) $('fmt').textContent = old; }, 6000);
+  }
   function download(){
     if (!blob) return;
+    if (window.Android) return toApp(false);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
     document.body.appendChild(a); a.click(); a.remove();
   }
   async function share(){
     if (!blob) return;
+    if (window.Android) return toApp(true);
     const file = new File([blob], fileName(), { type: blob.type });
     if (navigator.canShare && navigator.canShare({ files:[file] })){
       try{ await navigator.share({ files:[file] }); return; }catch(e){ if (e.name === 'AbortError') return; }
