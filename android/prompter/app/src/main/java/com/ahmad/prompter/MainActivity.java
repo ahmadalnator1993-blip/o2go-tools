@@ -265,7 +265,7 @@ public class MainActivity extends Activity {
             ps.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
         billing.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (r, res) -> {
             if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res == null) return;
-            for (ProductDetails d : res.getProductDetailsList()) products.put(d.getProductId(), d);
+            for (ProductDetails d : res) products.put(d.getProductId(), d);
             runOnUiThread(this::pushState);
         });
     }
