@@ -94,6 +94,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <div class="row"><label>طول منطقة الكلام <b id="phV"></b></label><input id="ph" type="range" min="25" max="60" step="5"></div>
   <div class="row"><label>العدّاد قبل التسجيل</label><div class="seg" id="cdSeg"></div></div>
   <div class="row"><label>الجودة (دايماً 9:16 للريلز)</label><div class="seg" id="qSeg"></div></div>
+  <div class="row"><label>السلاسة</label><div class="seg" id="fpsSeg"></div></div>
   <div class="grid2">
     <button class="tg" id="tgNoise"></button>
     <button class="tg" id="tgMirror"></button>
@@ -119,6 +120,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
   <div id="timer" class="chip hide">00:00</div>
   <div id="paused" class="chip hide">موقّف – اكبس عالكلام</div>
   <div id="meter"><i></i></div>
+  <div id="fpsChip" style="position:absolute;right:8px;bottom:calc(270px + env(safe-area-inset-bottom));background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:10px;direction:ltr">-- fps</div>
   <div id="sfxrow" class="hide"></div>
   <div id="count" class="hide"></div>
   <div id="bar">
@@ -168,7 +170,7 @@ const store = {
 };
 const DEF = { script:'صباح الخير يا جماعة\nاليوم جايبلكم أغنية بحبها كثير\nاسمعوها للآخر\nوقولولي رأيكم بالكومنتات',
   fs:38, sp:4, ph:36, cd:3, q:1080, noise:false, mirror:true, grid:false, look:'natural', sm:20, br:0, wm:0, zm:100,
-  fx:'studio', wet:30, gn:100, sfx:false, hideText:false, rot:0 };
+  fx:'studio', wet:30, gn:100, sfx:false, hideText:false, rot:0, fps:30 };
 const S = {}; for (const k in DEF) S[k] = store.get(k, DEF[k]);
 const save = k => store.set(k, S[k]);
 
@@ -194,6 +196,7 @@ function segment(el, items, key, after){
   paint();
 }
 segment($('cdSeg'), [[0,'بدون'],[3,'3 ثواني'],[5,'5 ثواني'],[10,'10 ثواني']], 'cd');
+segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم)']], 'fps');
 segment($('qSeg'), [[720,'720×1280 أخف'],[1080,'1080×1920 أوضح']], 'q');
 const paintSetup = () => {
   $('fsV').textContent = S.fs; $('spV').textContent = S.sp; $('phV').textContent = S.ph + '%';
@@ -241,7 +244,7 @@ const setSp = v => { S.sp = Math.max(1, Math.min(10, v)); save('sp'); $('spLive'
 $('slower').onclick = () => setSp(S.sp - 1); $('faster').onclick = () => setSp(S.sp + 1);
 
 /* video: GPU (WebGL) renderer into a fixed 9:16 canvas, one draw per camera frame */
-let gl = null, prog = null, tex = null, U = {}, frameCb = 0, t0 = performance.now();
+let gl = null, prog = null, tex = null, U = {}, frameCb = 0, t0 = performance.now(), fpsN = 0, fpsT = 0;
 const VS = `attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision mediump float;varying vec2 uv;uniform sampler2D T;
 uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uSep,uWarm,uVig,uGrain,uTime,uSm,uGlow,uTeal,uLift;uniform vec4 uTint;
@@ -302,11 +305,14 @@ function render(){
 function startDraw(){
   stopDraw();
   if ('requestVideoFrameCallback' in HTMLVideoElement.prototype){
-    const cb = () => { if (!vid) return; render(); frameCb = vid.requestVideoFrameCallback(cb); };
+    const cb = () => { if (!vid) return; render(); fpsN++; frameCb = vid.requestVideoFrameCallback(cb); };
     frameCb = vid.requestVideoFrameCallback(cb);
-  } else { const f = () => { render(); drawRaf = requestAnimationFrame(f); }; drawRaf = requestAnimationFrame(f); }
+  } else { const f = () => { render(); fpsN++; drawRaf = requestAnimationFrame(f); }; drawRaf = requestAnimationFrame(f); }
+  clearInterval(fpsT); fpsN = 0;
+  fpsT = setInterval(() => { const cam = stream && stream.getVideoTracks()[0]?.getSettings(); 
+    $('fpsChip').textContent = fpsN + ' fps' + (cam && cam.width ? ` • ${cam.width}×${cam.height}` : ''); fpsN = 0; }, 1000);
 }
-function stopDraw(){ cancelAnimationFrame(drawRaf); try{ vid && frameCb && vid.cancelVideoFrameCallback(frameCb); }catch(e){} frameCb = 0; }
+function stopDraw(){ clearInterval(fpsT); cancelAnimationFrame(drawRaf); try{ vid && frameCb && vid.cancelVideoFrameCallback(frameCb); }catch(e){} frameCb = 0; }
 
 /* audio: clean chain (no phone processing), optional effects, SFX bus */
 let noiseBuf = null;
@@ -392,16 +398,18 @@ async function openCam(){
   err('');
   if (!S.script.trim()){ err('اكتب الكلام أول.'); return; }
   if (!navigator.mediaDevices?.getUserMedia){ err('ما في وصول للكاميرا هون.'); return; }
-  const hi = S.q === 1080;
-  try{
-    stream = await navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:'user', width:{ ideal: hi ? 1920 : 1280 }, height:{ ideal: hi ? 1080 : 720 }, frameRate:{ ideal:30, min:24 } },
-      audio:{ echoCancellation:false, noiseSuppression:S.noise, autoGainControl:false, channelCount:{ ideal:2 }, sampleRate:{ ideal:48000 } }
-    });
-  }catch(e){
-    try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user' }, audio:{ echoCancellation:false, noiseSuppression:S.noise, autoGainControl:false } }); }
-    catch(e2){ err('ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.'); return; }
-  }
+  const hi = S.q === 1080, fps = S.fps;
+  const aud = { echoCancellation:false, noiseSuppression:S.noise, autoGainControl:false, channelCount:{ ideal:2 }, sampleRate:{ ideal:48000 } };
+  const res = { width:{ ideal: hi ? 1920 : 1280 }, height:{ ideal: hi ? 1080 : 720 } };
+  const tries = [
+    { facingMode:'user', ...res, frameRate:{ ideal:fps, min:Math.min(24, fps) } },
+    { facingMode:'user', ...res, frameRate:{ ideal:fps } },
+    { facingMode:'user', frameRate:{ ideal:fps } },
+    { facingMode:'user' } ];
+  stream = null;
+  for (const v of tries){ try{ stream = await navigator.mediaDevices.getUserMedia({ video:v, audio:aud }); break; }catch(e){} }
+  if (!stream){ try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user' }, audio:true }); }catch(e){} }
+  if (!stream){ err('ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.'); return; }
   vid = document.createElement('video'); vid.playsInline = true; vid.muted = true; vid.srcObject = stream;
   try{ await vid.play(); }catch(e){}
   cv.width = hi ? 1080 : 720; cv.height = hi ? 1920 : 1280;
@@ -475,9 +483,9 @@ async function startRec(){
   y = 0; applyY(); setScroll(false);
   await countdown();
   try{ await actx.resume(); }catch(e){}
-  const out = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...A.dest.stream.getAudioTracks()]);
+  const out = new MediaStream([...cv.captureStream(S.fps).getVideoTracks(), ...A.dest.stream.getAudioTracks()]);
   mime = pickMime(); chunks = [];
-  const opts = { videoBitsPerSecond: S.q === 1080 ? 10_000_000 : 6_000_000, audioBitsPerSecond: 256_000 };
+  const opts = { videoBitsPerSecond: (S.q === 1080 ? 10_000_000 : 6_000_000) * (S.fps === 60 ? 1.6 : 1), audioBitsPerSecond: 256_000 };
   try{ rec = new MediaRecorder(out, mime ? { mimeType:mime, ...opts } : opts); }catch(e){ rec = new MediaRecorder(out); }
   mime = rec.mimeType || mime; ext = mime.includes('mp4') ? 'mp4' : 'webm';
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
