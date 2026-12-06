@@ -86,6 +86,21 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 #toast{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);background:rgba(0,0,0,.55);color:#fff;font-size:26px;font-weight:900;padding:8px 22px;border-radius:30px;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast.show{opacity:1}
 .bstat{font-size:13px;font-weight:800;color:var(--y);text-align:center;margin:0}
+#tune{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.78) 28%);display:flex;flex-direction:column;gap:8px}
+#tune .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tune .top b{font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000}
+#tune .top .st{flex:1;text-align:center;font-size:12px;font-weight:800;color:var(--y);text-shadow:0 1px 4px #000}
+#tune .ok{border:0;background:var(--y);color:#111;border-radius:16px;padding:6px 16px;font-weight:900;font-size:15px}
+#tune .rs{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:16px;padding:6px 12px;font-weight:800;font-size:13px}
+#tune .tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#tune .tabs button{flex:none;border:0;border-radius:18px;padding:7px 14px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:14px;position:relative}
+#tune .tabs button.on{background:#fff;color:#111}
+#tune .tabs button i{position:absolute;top:3px;left:6px;width:6px;height:6px;border-radius:50%;background:var(--y)}
+#tune .sl{display:flex;align-items:center;gap:12px}
+#tune .sl input{flex:1}
+#tune .sl output{min-width:52px;text-align:center;font-weight:900;color:var(--y);font-size:16px}
+.tuning #prompt,.tuning #speedpill,.tuning #fstrip,.tuning #sfxrow,.tuning #bar,.tuning #rail,.tuning #meter,.tuning #paused{visibility:hidden}
 #done{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:14px 16px calc(18px + env(safe-area-inset-bottom));gap:10px}
 #done video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;border-radius:16px}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -141,27 +156,10 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
     <button class="ic" id="restart" title="الكلام من الأول">↺</button>
   </div>
 
-  <div class="sheet hide" id="adjSheet">
-    <h3><span id="adjTitle">ضبط الفلتر</span> <button data-close>تم</button></h3>
-    <div class="lbl">قوة الفلتر <b id="aIntV"></b></div><input id="aInt" type="range" min="0" max="100" step="5">
-    <div class="lbl">التباين <b id="aConV"></b></div><input id="aCon" type="range" min="70" max="140" step="2">
-    <div class="lbl">الألوان <b id="aSatV"></b></div><input id="aSat" type="range" min="0" max="150" step="5">
-    <div class="lbl">الدفا <b id="aWarmV"></b></div><input id="aWarm" type="range" min="-20" max="20" step="1">
-    <div class="lbl">تظليل الأطراف <b id="aVigV"></b></div><input id="aVig" type="range" min="0" max="80" step="5">
-    <div class="lbl">حبيبات الفيلم <b id="aGrainV"></b></div><input id="aGrain" type="range" min="0" max="12" step="1">
-    <div class="lbl">الإضاءة (لكل الفلاتر) <b id="brV"></b></div><input id="br" type="range" min="-20" max="20" step="1">
-    <div class="lbl">زوم <b id="zmV"></b></div><input id="zm" type="range" min="100" max="200" step="5">
-    <button class="ghost" id="adjReset">رجّع الفلتر للأصل</button>
-  </div>
-
-  <div class="sheet hide" id="beautySheet">
-    <h3>تجميل السيلفي <button data-close>تم</button></h3>
-    <p class="bstat" id="bStat"></p>
-    <div class="lbl">فاونديشن <b id="foundV"></b></div><input id="found" type="range" min="0" max="100" step="5">
-    <div class="lbl">فك أعرض <b id="jawV"></b></div><input id="jaw" type="range" min="0" max="100" step="5">
-    <div class="lbl">عيون أوسع <b id="eyesV"></b></div><input id="eyes" type="range" min="0" max="100" step="5">
-    <div class="lbl">تبييض الأسنان <b id="teethV"></b></div><input id="teeth" type="range" min="0" max="100" step="5">
-    <button class="ghost" id="beautyReset">صفّر التجميل</button>
+  <div id="tune" class="hide">
+    <div class="top"><button class="rs" id="tReset">رجّع</button><span class="st" id="tStat"></span><b id="tTitle"></b><button class="ok" id="tOk">تم</button></div>
+    <div class="tabs" id="tTabs"></div>
+    <div class="sl"><output id="tVal"></output><input id="tSl" type="range"></div>
   </div>
 
   <div class="sheet hide" id="voiceSheet">
@@ -295,8 +293,7 @@ void main(){
  float fm=uFace>0.?ell(P,uFaceE.xy,uFaceE.zw,uDown):0.;
  float smA=uSm+uFound*fm*uFace;
  if(smA>0.||uGlow>0.){vec3 s=vec3(0.);float w=0.;
-  for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a),sin(a))*uTx*4.;vec3 k=texture2D(T,t+o).rgb;float ww=exp(-dot(k-c,k-c)*36.);s+=k*ww;w+=ww;}
-  for(int i=0;i<8;i++){float a=float(i)*.785398+.39;vec2 o=vec2(cos(a),sin(a))*uTx*8.;vec3 k=texture2D(T,t+o).rgb;float ww=exp(-dot(k-c,k-c)*36.)*.6;s+=k*ww;w+=ww;}
+  for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a),sin(a))*uTx*5.;vec3 k=texture2D(T,t+o).rgb;float ww=exp(-dot(k-c,k-c)*36.);s+=k*ww;w+=ww;}
   vec3 bl=(s+c)/(w+1.);
   float Y=L(c),cr=(c.r-Y)*.713;float skin=smoothstep(.015,.05,cr)*(1.-smoothstep(.17,.24,cr));
   float m=clamp(uSm*(.35+.65*skin)+uFound*fm*uFace*(.5+.5*skin),0.,.9);
@@ -347,6 +344,8 @@ const MP_MODEL = IN_APP ? new URL('mp/face_landmarker.task', location.href).href
   : 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 let fl = null, flState = 'off', faceP = null, faceSeen = 0, faceAmt = 0, frameNo = 0;
 const beautyOn = () => S.jaw > 0 || S.eyes > 0 || S.teeth > 0 || S.found > 0;
+const needFace = () => S.jaw > 0 || S.eyes > 0 || S.teeth > 0;
+let detBusy = false, lastDet = 0;
 async function loadFace(){
   if (fl || flState === 'loading') return; flState = 'loading'; paintBeautyStat();
   try{
@@ -359,8 +358,7 @@ async function loadFace(){
   paintBeautyStat();
 }
 function track(){
-  if (!fl || !vid || !beautyOn()) { faceAmt = Math.max(0, faceAmt - .1); return; }
-  frameNo++; if (S.fps === 60 && frameNo % 2) return;
+  if (!fl || !vid || !needFace()) { faceAmt = Math.max(0, faceAmt - .1); return; }
   let r; try{ r = fl.detectForVideo(vid, performance.now()); }catch(e){ return; }
   const lm = r && r.faceLandmarks && r.faceLandmarks[0];
   if (!lm){ faceSeen = Math.max(0, faceSeen - 1); faceAmt = Math.max(0, faceAmt - .08); paintBeautyStatSoon(); return; }
@@ -379,17 +377,17 @@ function track(){
   const fcen = mid(top, chin), frx = len(sub(rc, lc)) / 2 * .98, fry = fh / 2 * 1.02;
   const n = { fc, dn, jaw:[jawLevel, jawHalf, fh * .11], eL:[...eyeL, eLr], eR:[...eyeR, eRr], m:[...mo, mrx, mry], fe:[...fcen, frx, fry] };
   if (!faceP) faceP = n;
-  else { const k = .45, mix = (a, b) => a.map((v, i) => v + (b[i] - v) * k);
+  else { const k = .6, mix = (a, b) => a.map((v, i) => v + (b[i] - v) * k);
     faceP = { fc:mix(faceP.fc, n.fc), dn:mix(faceP.dn, n.dn), jaw:mix(faceP.jaw, n.jaw), eL:mix(faceP.eL, n.eL), eR:mix(faceP.eR, n.eR), m:mix(faceP.m, n.m), fe:mix(faceP.fe, n.fe) };
     const l = Math.hypot(faceP.dn[0], faceP.dn[1]); faceP.dn = [faceP.dn[0] / l, faceP.dn[1] / l]; }
   paintBeautyStatSoon();
 }
 let statT = 0; const paintBeautyStatSoon = () => { if (!statT) statT = setTimeout(() => { statT = 0; paintBeautyStat(); }, 500); };
 function paintBeautyStat(){
-  const el = $('bStat'); if (!el) return;
-  el.textContent = !beautyOn() ? 'حرّك أي سلايدر ليشتغل التجميل'
-    : flState === 'loading' ? 'عم بجهّز التجميل…' : flState === 'fail' ? 'التجميل ما اشتغل على هالجهاز (الفاونديشن شغّال)'
-    : faceSeen > 0 ? 'الوجه ملقوط ✓' : 'عم بدوّر على الوجه… قرّب وجهك للكاميرا';
+  const el = $('tStat'); if (!el) return; if (tuneMode !== 'beauty'){ el.textContent = ''; return; }
+  el.textContent = !needFace() ? ''
+    : flState === 'loading' ? 'عم بجهّز التجميل…' : flState === 'fail' ? 'لقط الوجه ما اشتغل (الفاونديشن شغّال)'
+    : faceSeen > 0 ? 'الوجه ملقوط ✓' : 'عم بدوّر على الوجه…';
 }
 
 function render(){
@@ -420,14 +418,20 @@ function render(){
 }
 function startDraw(){
   stopDraw();
-  if (beautyOn()) loadFace();
+  if (needFace()) loadFace();
   if ('requestVideoFrameCallback' in HTMLVideoElement.prototype){
-    const cb = () => { if (!vid) return; track(); render(); fpsN++; frameCb = vid.requestVideoFrameCallback(cb); };
+    const cb = () => { if (!vid) return; render(); fpsN++; frameCb = vid.requestVideoFrameCallback(cb); scheduleTrack(); };
     frameCb = vid.requestVideoFrameCallback(cb);
-  } else { const f = () => { track(); render(); fpsN++; drawRaf = requestAnimationFrame(f); }; drawRaf = requestAnimationFrame(f); }
+  } else { const f = () => { render(); fpsN++; drawRaf = requestAnimationFrame(f); scheduleTrack(); }; drawRaf = requestAnimationFrame(f); }
   clearInterval(fpsT); fpsN = 0;
   fpsT = setInterval(() => { const cam = stream && stream.getVideoTracks()[0]?.getSettings();
-    $('fpsChip').textContent = fpsN + ' fps' + (cam && cam.width ? ` • ${cam.width}×${cam.height}` : ''); fpsN = 0; }, 1000);
+    $('fpsChip').textContent = fpsN + ' fps' + (cam && cam.frameRate ? ` (كاميرا ${Math.round(cam.frameRate)})` : '') + (cam && cam.width ? ` • ${cam.width}×${cam.height}` : ''); fpsN = 0; }, 1000);
+}
+function scheduleTrack(){
+  if (detBusy) return; const now = performance.now();
+  if (!needFace()){ if (faceAmt > 0) faceAmt = Math.max(0, faceAmt - .1); return; }
+  if (now - lastDet < 66) return; detBusy = true; lastDet = now;
+  setTimeout(() => { try{ track(); } finally { detBusy = false; } }, 0);
 }
 function stopDraw(){ clearInterval(fpsT); cancelAnimationFrame(drawRaf); try{ vid && frameCb && vid.cancelVideoFrameCallback(frameCb); }catch(e){} frameCb = 0; }
 
@@ -532,7 +536,7 @@ async function openCam(){
   cv.width = hi ? 1080 : 720; cv.height = hi ? 1920 : 1280;
   if (!gl && !initGL()){ err('الجهاز ما بيدعم المعالجة السريعة للفيديو.'); closeCam(); return; }
   buildAudio(); try{ await actx.resume(); }catch(e){}
-  buildScript(); show('cam'); keepAwake(); paintRail(); paintVoiceSheet(); paintBeautySheet(); buildStrip();
+  buildScript(); show('cam'); keepAwake(); paintRail(); paintVoiceSheet(); buildStrip();
   startDraw();
   cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
 }
@@ -547,14 +551,14 @@ function paintRail(){
   $('prompt').classList.toggle('hide', S.hideText); $('speedpill').classList.toggle('hide', S.hideText);
   $('bText').textContent = S.hideText ? 'إظهار الكلام' : 'إخفاء الكلام';
 }
-const sheet = id => { for (const s of ['adjSheet','beautySheet','voiceSheet']){ const el = $(s); el.classList.toggle('hide', s !== id || !el.classList.contains('hide')); } };
+const sheet = id => { closeTune(); for (const s of ['voiceSheet']){ const el = $(s); el.classList.toggle('hide', s !== id || !el.classList.contains('hide')); } };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.sheet').classList.add('hide'));
 $('bMirror').onclick = () => { S.mirror = !S.mirror; save('mirror'); paintRail(); paintSetup(); };
 $('bGrid').onclick = () => { S.grid = !S.grid; save('grid'); paintRail(); };
 $('bSfx').onclick = () => { S.sfx = !S.sfx; save('sfx'); paintRail(); };
 $('bRot').onclick = () => { S.rot = (S.rot + 90) % 360; save('rot'); paintRail(); };
 $('bText').onclick = () => { S.hideText = !S.hideText; save('hideText'); paintRail(); setScroll(scrolling); };
-$('bBeauty').onclick = () => { sheet('beautySheet'); paintBeautySheet(); if (beautyOn()) loadFace(); };
+$('bBeauty').onclick = () => openTune('beauty');
 $('bVoice').onclick = () => sheet('voiceSheet');
 
 /* Snapchat-style live filter strip: tap or swipe, gear opens that filter's settings */
@@ -564,13 +568,13 @@ function buildStrip(){
   const st = $('fstrip');
   st.innerHTML = LOOKS.map(l => `<div class="f" data-l="${l.id}"><button class="gear" data-g="${l.id}">⚙</button><b></b><span>${l.n}</span></div>`).join('');
   st.onclick = e => {
-    const gear = e.target.closest('.gear'); if (gear){ openAdj(gear.dataset.g); return; }
+    const gear = e.target.closest('.gear'); if (gear){ openTune('filter', gear.dataset.g); return; }
     const f = e.target.closest('.f'); if (!f) return; setLook(f.dataset.l);
   };
   paintStrip(); setTimeout(stripThumbs, 500);
 }
 function setLook(id){ S.look = id; save('look'); paintStrip(); toast(lookOf(id).n);
-  if (!$('adjSheet').classList.contains('hide')) openAdj(id); }
+  if (tuneMode === 'filter'){ adjId = id; paintTune(); } }
 function paintStrip(){
   $('fstrip').querySelectorAll('.f').forEach(f => { const on = f.dataset.l === S.look; f.classList.toggle('on', on);
     if (on) f.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' }); });
@@ -592,30 +596,53 @@ $('cam').addEventListener('touchend', e => { if (swX === null) return; const dx 
   if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
   const i = LOOKS.findIndex(l => l.id === S.look), n = LOOKS.length; setLook(LOOKS[(i + (dx < 0 ? 1 : -1) + n) % n].id); }, { passive:true });
 
-let adjId = null;
-function openAdj(id){
-  adjId = id; if (S.look !== id){ S.look = id; save('look'); paintStrip(); }
-  $('adjTitle').textContent = 'ضبط فلتر: ' + lookOf(id).n;
-  for (const s of ['beautySheet','voiceSheet']) $(s).classList.add('hide'); $('adjSheet').classList.remove('hide');
-  const a = adjOf(id);
-  const bind = (el, key, fmt) => { $(el).value = a[key]; $(el + 'V').textContent = fmt(a[key]);
-    $(el).oninput = e => { S.adj = S.adj || {}; S.adj[id] = { ...adjOf(id), [key]: +e.target.value }; save('adj'); $(el + 'V').textContent = fmt(+e.target.value); }; };
-  bind('aInt', 'int', v => v + '%'); bind('aCon', 'con', v => v + '%'); bind('aSat', 'sat', v => v + '%');
-  bind('aWarm', 'warm', v => v > 0 ? 'دافي ' + v : v < 0 ? 'بارد ' + (-v) : '0'); bind('aVig', 'vig', v => v + '%'); bind('aGrain', 'grain', v => v);
-  const gl1 = (el, key, fmt) => { $(el).value = S[key]; $(el + 'V').textContent = fmt(S[key]);
-    $(el).oninput = e => { S[key] = +e.target.value; save(key); $(el + 'V').textContent = fmt(S[key]); }; };
-  gl1('br', 'br', v => (v > 0 ? '+' : '') + v); gl1('zm', 'zm', v => (v / 100).toFixed(2) + 'x');
+/* compact live tuning panel (camera stays visible, like Snapchat's selfie settings) */
+let tuneMode = null, tuneTab = 0, adjId = null;
+const pct = v => v + '%';
+const setAdj = (id, k, v) => { S.adj = S.adj || {}; S.adj[id] = { ...adjOf(id), [k]: v }; save('adj'); };
+function tabsFor(mode){
+  if (mode === 'beauty') return [
+    { n:'فاونديشن', min:0, max:100, step:5, get:() => S.found, set:v => { S.found = v; save('found'); }, f:pct },
+    { n:'فك أعرض', min:0, max:100, step:5, get:() => S.jaw, set:v => { S.jaw = v; save('jaw'); }, f:pct },
+    { n:'عيون أوسع', min:0, max:100, step:5, get:() => S.eyes, set:v => { S.eyes = v; save('eyes'); }, f:pct },
+    { n:'تبييض الأسنان', min:0, max:100, step:5, get:() => S.teeth, set:v => { S.teeth = v; save('teeth'); }, f:pct } ];
+  const id = adjId, A2 = k => ({ get:() => adjOf(id)[k], set:v => setAdj(id, k, v) });
+  return [
+    { n:'القوة', min:0, max:100, step:5, ...A2('int'), f:pct },
+    { n:'التباين', min:70, max:140, step:2, ...A2('con'), f:pct },
+    { n:'الألوان', min:0, max:150, step:5, ...A2('sat'), f:pct },
+    { n:'الدفا', min:-20, max:20, step:1, ...A2('warm'), f:v => v > 0 ? '+' + v : '' + v },
+    { n:'تظليل', min:0, max:80, step:5, ...A2('vig'), f:pct },
+    { n:'حبيبات', min:0, max:12, step:1, ...A2('grain'), f:v => '' + v },
+    { n:'الإضاءة', min:-20, max:20, step:1, get:() => S.br, set:v => { S.br = v; save('br'); }, f:v => v > 0 ? '+' + v : '' + v },
+    { n:'زوم', min:100, max:200, step:5, get:() => S.zm, set:v => { S.zm = v; save('zm'); }, f:v => (v / 100).toFixed(2) + 'x' } ];
 }
-$('adjReset').onclick = () => { if (!adjId) return; if (S.adj) delete S.adj[adjId]; save('adj'); openAdj(adjId); };
-
-function paintBeautySheet(){
-  const bind = (el, fmt) => { $(el).value = S[el]; $(el + 'V').textContent = fmt(S[el]);
-    $(el).oninput = e => { S[el] = +e.target.value; save(el); $(el + 'V').textContent = fmt(S[el]); paintRail();
-      if (beautyOn()) loadFace(); paintBeautyStat(); }; };
-  ['found','jaw','eyes','teeth'].forEach(k => bind(k, v => v + '%'));
+function openTune(mode, id){
+  tuneMode = mode; if (mode === 'filter'){ adjId = id; if (S.look !== id){ S.look = id; save('look'); paintStrip(); } }
+  if (tuneTab >= tabsFor(mode).length) tuneTab = 0;
+  $('voiceSheet').classList.add('hide'); $('tune').classList.remove('hide'); $('cam').classList.add('tuning');
+  paintTune(); if (mode === 'beauty' && needFace()) loadFace();
+}
+function closeTune(){ tuneMode = null; $('tune').classList.add('hide'); $('cam').classList.remove('tuning'); paintRail(); }
+function paintTune(){
+  const tabs = tabsFor(tuneMode), t = tabs[tuneTab];
+  $('tTitle').textContent = tuneMode === 'beauty' ? 'تجميل' : lookOf(adjId).n;
+  $('tTabs').innerHTML = tabs.map((x, i) => {
+    const changed = tuneMode === 'beauty' ? x.get() > 0 : false;
+    return `<button data-i="${i}" class="${i === tuneTab ? 'on' : ''}">${changed ? '<i></i>' : ''}${x.n}</button>`; }).join('');
+  const sl = $('tSl'); sl.min = t.min; sl.max = t.max; sl.step = t.step; sl.value = t.get(); $('tVal').textContent = t.f(t.get());
   paintBeautyStat();
 }
-$('beautyReset').onclick = () => { for (const k of ['found','jaw','eyes','teeth']){ S[k] = 0; save(k); } paintBeautySheet(); paintRail(); };
+$('tTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; tuneTab = +b.dataset.i; paintTune(); };
+$('tSl').oninput = e => { const t = tabsFor(tuneMode)[tuneTab], v = +e.target.value; t.set(v); $('tVal').textContent = t.f(v);
+  if (tuneMode === 'beauty'){ if (needFace()) loadFace(); paintBeautyStat();
+    $('tTabs').querySelectorAll('button').forEach((b, i) => { const on = tabsFor('beauty')[i].get() > 0; const dot = b.querySelector('i');
+      if (on && !dot) b.insertAdjacentHTML('afterbegin', '<i></i>'); if (!on && dot) dot.remove(); }); } };
+$('tOk').onclick = closeTune;
+$('tReset').onclick = () => {
+  if (tuneMode === 'beauty'){ for (const k of ['found','jaw','eyes','teeth']){ S[k] = 0; save(k); } }
+  else { if (S.adj) delete S.adj[adjId]; save('adj'); }
+  paintTune(); };
 
 function paintVoiceSheet(){
   segment($('fxSeg'), [['none','بدون'],['studio','استوديو'],['stage','مسرح'],['echo','صدى'],['radio','راديو']], 'fx', () => { setFx(S.fx); paintRail(); });
@@ -639,7 +666,7 @@ async function countdown(){
   c.classList.add('hide');
 }
 async function startRec(){
-  for (const x of ['adjSheet','beautySheet','voiceSheet']) $(x).classList.add('hide');
+  $('voiceSheet').classList.add('hide'); closeTune();
   y = 0; applyY(); setScroll(false);
   await countdown();
   try{ await actx.resume(); }catch(e){}
