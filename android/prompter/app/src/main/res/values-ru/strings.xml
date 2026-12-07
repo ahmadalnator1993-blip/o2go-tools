@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="buy_failed">Покупка не удалась, попробуй снова</string>
+    <string name="store_not_ready">Магазин ещё не готов, попробуй чуть позже</string>
+    <string name="saved">Видео сохранено в галерею (Movies/TrustTalk)</string>
+    <string name="share">Поделиться видео</string>
+</resources>

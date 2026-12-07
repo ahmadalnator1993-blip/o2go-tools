@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="buy_failed">購入に失敗しました。もう一度お試しください</string>
+    <string name="store_not_ready">ストアの準備ができていません。少し待ってからお試しください</string>
+    <string name="saved">動画をギャラリーに保存しました（Movies/TrustTalk）</string>
+    <string name="share">動画を共有</string>
+</resources>

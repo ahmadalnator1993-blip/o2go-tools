@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="buy_failed">Pembelian gagal, coba lagi</string>
+    <string name="store_not_ready">Toko belum siap, coba sebentar lagi</string>
+    <string name="saved">Video tersimpan di galeri (Movies/TrustTalk)</string>
+    <string name="share">Bagikan video</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="buy_failed">Satın alma başarısız, tekrar dene</string>
+    <string name="store_not_ready">Mağaza henüz hazır değil, birazdan tekrar dene</string>
+    <string name="saved">Video galeriye kaydedildi (Movies/TrustTalk)</string>
+    <string name="share">Videoyu paylaş</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="buy_failed">Purchase failed, please try again</string>
+    <string name="store_not_ready">Store not ready yet, try again shortly</string>
+    <string name="saved">Video saved to gallery (Movies/TrustTalk)</string>
+    <string name="share">Share video</string>
+</resources>

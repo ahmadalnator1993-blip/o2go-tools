@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="buy_failed">ما زبط الشراء، جرّب كمان مرة</string>
+    <string name="store_not_ready">المتجر مش جاهز، جرّب بعد شوي</string>
+    <string name="saved">انحفظ الفيديو بالمعرض (Movies/TrustTalk)</string>
+    <string name="share">ابعت الفيديو</string>
+</resources>

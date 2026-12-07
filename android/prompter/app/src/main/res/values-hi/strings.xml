@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="buy_failed">खरीदारी नहीं हुई, फिर कोशिश करें</string>
+    <string name="store_not_ready">स्टोर अभी तैयार नहीं, थोड़ी देर में कोशिश करें</string>
+    <string name="saved">वीडियो गैलरी में सेव हुआ (Movies/TrustTalk)</string>
+    <string name="share">वीडियो शेयर करें</string>
+</resources>
