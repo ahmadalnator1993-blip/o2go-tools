@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
                 if (res.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) handlePurchases(purchases);
                 else if (res.getResponseCode() == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) refreshPurchases();
                 else if (res.getResponseCode() != BillingClient.BillingResponseCode.USER_CANCELED)
-                    toast("ما زبط الشراء، جرّب كمان مرة");
+                    toast(t("ما زبط الشراء، جرّب كمان مرة", "Purchase failed, please try again"));
             })
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .build();
@@ -272,7 +272,7 @@ public class MainActivity extends Activity {
 
     private void buy(String sku) {
         ProductDetails d = products.get(sku);
-        if (d == null) { toast("المتجر مش جاهز، جرّب بعد شوي"); if (billing.isReady()) queryProducts(); else connectBilling(); return; }
+        if (d == null) { toast(t("المتجر مش جاهز، جرّب بعد شوي", "Store not ready yet, try again shortly")); if (billing.isReady()) queryProducts(); else connectBilling(); return; }
         List<BillingFlowParams.ProductDetailsParams> l = new ArrayList<>();
         l.add(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build());
         billing.launchBillingFlow(this, BillingFlowParams.newBuilder().setProductDetailsParamsList(l).build());
@@ -294,6 +294,7 @@ public class MainActivity extends Activity {
     }
 
     /* ---------------- helpers ---------------- */
+    private String t(String ar, String en) { return "ar".equals(java.util.Locale.getDefault().getLanguage()) ? ar : en; }
     private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
     private void toast(String t) { runOnUiThread(() -> Toast.makeText(this, t, Toast.LENGTH_LONG).show()); }
 
@@ -333,13 +334,13 @@ public class MainActivity extends Activity {
                 saves++;
                 final Uri u = lastUri; final String m = mime;
                 runOnUiThread(() -> {
-                    Toast.makeText(MainActivity.this, "انحفظ الفيديو بالمعرض (Movies/TrustTalk)", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, t("انحفظ الفيديو بالمعرض (Movies/TrustTalk)", "Video saved to gallery (Movies/TrustTalk)"), Toast.LENGTH_LONG).show();
                     if (share) {
                         Intent i = new Intent(Intent.ACTION_SEND);
                         i.setType(m);
                         i.putExtra(Intent.EXTRA_STREAM, u);
                         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        startActivity(Intent.createChooser(i, "ابعت الفيديو"));
+                        startActivity(Intent.createChooser(i, t("ابعت الفيديو", "Share video")));
                     } else {
                         maybeShowInterstitial();
                     }
