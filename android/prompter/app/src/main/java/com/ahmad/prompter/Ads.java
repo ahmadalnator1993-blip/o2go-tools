@@ -1,12 +1,8 @@
 package com.ahmad.prompter;
 
-/**
- * AdMob ad unit IDs.
- * These are Google's official TEST IDs. Before publishing, replace them with the real
- * IDs from the AdMob account (and the App ID in AndroidManifest.xml).
- */
+/** AdMob ad unit IDs: Google test IDs in debug builds, real TrustTalk IDs in release (see build.gradle). */
 final class Ads {
-    static final String BANNER = "ca-app-pub-3940256099942544/9214589741";
-    static final String INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712";
+    static final String BANNER = BuildConfig.AD_BANNER;
+    static final String INTERSTITIAL = BuildConfig.AD_INTERSTITIAL;
     private Ads() { }
 }

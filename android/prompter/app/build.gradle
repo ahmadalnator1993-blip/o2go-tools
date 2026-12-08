@@ -6,16 +6,29 @@ android {
         applicationId "com.ahmad.trusttalk"
         minSdk 26
         targetSdk 36
-        versionCode 11
+        versionCode 12
         versionName "1.0.0"
     }
     signingConfigs {
         tt { storeFile file('trusttalk.jks'); storePassword 'trusttalk123'; keyAlias 'trusttalk'; keyPassword 'trusttalk123' }
     }
     buildTypes {
-        debug { minifyEnabled false; signingConfig signingConfigs.tt }
-        release { minifyEnabled false }
+        // Debug builds (the APK for testing) use Google's TEST ads so clicks never count as invalid traffic.
+        debug {
+            minifyEnabled false; signingConfig signingConfigs.tt
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-3940256099942544/9214589741"'
+            buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-3940256099942544/1033173712"'
+        }
+        // Release (Play Store) uses the real TrustTalk AdMob IDs.
+        release {
+            minifyEnabled false
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-4647899953334911~5693202303']
+            buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-4647899953334911/9496715941"'
+            buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-4647899953334911/7285485573"'
+        }
     }
+    buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
