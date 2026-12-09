@@ -6,8 +6,8 @@ android {
         applicationId "com.ahmad.trusttalk"
         minSdk 26
         targetSdk 36
-        versionCode 13
-        versionName "1.0.1"
+        versionCode 14
+        versionName "1.0.2"
     }
     signingConfigs {
         tt { storeFile file('trusttalk.jks'); storePassword 'trusttalk123'; keyAlias 'trusttalk'; keyPassword 'trusttalk123' }
@@ -37,5 +37,5 @@ dependencies {
     implementation 'androidx.core:core:1.16.0'
     implementation 'com.google.android.gms:play-services-ads:23.6.0'
     implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
-    implementation 'com.android.billingclient:billing:7.1.1'
+    implementation 'com.android.billingclient:billing:8.0.0'
 }

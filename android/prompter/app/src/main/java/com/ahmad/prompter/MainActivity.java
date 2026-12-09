@@ -264,8 +264,8 @@ public class MainActivity extends Activity {
         for (String id : new String[]{SKU_AD_FREE, SKU_PRO})
             ps.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
         billing.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (r, res) -> {
-            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res == null) return;
-            for (ProductDetails d : res) products.put(d.getProductId(), d);
+            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res == null || res.getProductDetailsList() == null) return;
+            for (ProductDetails d : res.getProductDetailsList()) products.put(d.getProductId(), d);
             runOnUiThread(this::pushState);
         });
     }
