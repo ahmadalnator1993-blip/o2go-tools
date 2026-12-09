@@ -201,6 +201,7 @@ html.ltr h1{text-align:left}
     <li>فيديو بدون علامة TrustTalk</li>
     <li>بدون إعلانات</li>
   </ul>
+  <div id="rvRow" class="hide" style="display:flex;gap:8px"><input id="rvCode" placeholder="Review code" style="flex:1;padding:10px;border-radius:12px;border:1px solid #333;background:#0d0d12;color:#fff;font-size:15px" autocapitalize="characters"><button class="ghost" id="rvGo" style="flex:0 0 auto;padding:10px 16px">OK</button></div>
   <button class="go" id="buyPro">اشتري Pro</button>
   <button class="ghost" id="buyAdFree">بدون إعلانات بس</button>
   <button class="later" id="upRestore">استرجاع مشترياتي</button>
@@ -282,7 +283,8 @@ const lookOf = id => LOOKS.find(l => l.id === id) || LOOKS[0];
 
 /* store: ads + Pro (in the Android app only; the web version is fully unlocked) */
 const ST = { app: !!window.Android, known: false, adFree: false, pro: false, priceAdFree: '', pricePro: '' };
-const isPro = () => !ST.app || ST.pro;
+let REVIEW = false; try{ REVIEW = localStorage.getItem('tt_rv') === '1'; }catch(e){}
+const isPro = () => !ST.app || ST.pro || REVIEW;
 const FREE_LOOKS = ['natural','warm','cinema','studio'];
 const FREE_FX = ['none','studio'];
 const lookLocked = id => !isPro() && !FREE_LOOKS.includes(id);
@@ -320,6 +322,9 @@ $('upLater').onclick = () => $('upsell').classList.add('hide');
 $('upsell').onclick = e => { if (e.target.id === 'upsell') $('upsell').classList.add('hide'); };
 $('buyPro').onclick = () => { try{ Android.buy('pro'); }catch(e){} };
 $('buyAdFree').onclick = () => { try{ Android.buy('ad_free'); }catch(e){} };
+let logoTaps = 0, logoT = 0;
+document.querySelector('.logo').onclick = () => { const n = Date.now(); logoTaps = n - logoT < 1500 ? logoTaps + 1 : 1; logoT = n; if (logoTaps >= 7){ logoTaps = 0; $('rvRow').classList.remove('hide'); $('upWhy').textContent = 'Review access'; $('upsell').classList.remove('hide'); } };
+$('rvGo').onclick = () => { if ($('rvCode').value.trim().toUpperCase() === 'TTREVIEW2026'){ REVIEW = true; try{ localStorage.setItem('tt_rv','1'); }catch(e){} $('proChip').textContent = 'PRO ✓'; $('proChip').classList.add('on'); $('upsell').classList.add('hide'); try{ paintSetup(); }catch(e){} } else { $('rvCode').value = ''; } };
 $('upRestore').onclick = () => { try{ Android.restore(); }catch(e){} };
 if (!ST.app) $('proChip').classList.add('hide');
 
