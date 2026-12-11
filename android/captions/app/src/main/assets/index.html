@@ -164,10 +164,15 @@ input[type=range]{flex:1}
 <div id="pay" onclick="if(event.target===this)closePay()">
   <div class="sheet">
     <h3 data-t>TrustTalk Captions Pro</h3>
-    <p class="small" data-t>كل الستايلات والخطوط المميزة، الترجمة لأي لغة، وبدون علامة مائية.</p>
-    <button class="plan main" onclick="Android.buy('captions_yearly')"><b data-t>سنوي $39.99</b><br><span data-t>جرّب 3 أيام مجاناً</span></button>
-    <button class="plan" onclick="Android.buy('captions_monthly')"><b data-t>شهري $6.99</b><br><span data-t>جرّب 3 أيام مجاناً</span></button>
+    <p class="small" data-t>كل الستايلات والخطوط المميزة، وبدون علامة مائية.</p>
+    <button class="plan main" onclick="Android.buy('captions_yearly')"><b><span data-t>سنوي</span> <span id="pYear">$39.99</span></b><br><span id="tYear" data-t>جرّب 3 أيام مجاناً</span></button>
+    <button class="plan" onclick="Android.buy('captions_monthly')"><b><span data-t>شهري</span> <span id="pMonth">$6.99</span></b><br><span id="tMonth" data-t>جرّب 3 أيام مجاناً</span></button>
     <button class="plan" onclick="closePay()" data-t>مش هلأ</button>
+    <p class="small" style="text-align:center;margin:6px 0 0">
+      <a href="#" style="color:var(--mut)" onclick="try{Android.restore()}catch(e){};return false" data-t>استرجاع الاشتراك</a> ·
+      <a href="#" style="color:var(--mut)" onclick="try{Android.manage()}catch(e){};return false" data-t>إدارة الاشتراك</a>
+    </p>
+    <p class="small" style="text-align:center;font-size:11px" data-t>الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من Google Play.</p>
   </div>
 </div>
 
@@ -181,7 +186,10 @@ const EN={
  "لون التمييز":"Highlight","الحجم":"Size","المكان":"Position","أحرف كبيرة":"Uppercase","اكتب النص يدوي":"Type text manually",
  "عدّل أي سطر، والتوقيت بيضل زي ما هو.":"Edit any line; timing is kept.","احفظ الفيديو":"Save video","احفظ وشارك":"Save & share",
  "كل الستايلات والخطوط المميزة، الترجمة لأي لغة، وبدون علامة مائية.":"All premium styles and fonts, captions in any language, no watermark.",
- "سنوي $39.99":"Yearly $39.99","شهري $6.99":"Monthly $6.99","جرّب 3 أيام مجاناً":"3-day free trial","مش هلأ":"Not now",
+ "سنوي":"Yearly","شهري":"Monthly","استرجاع الاشتراك":"Restore","إدارة الاشتراك":"Manage subscription",
+ "الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من Google Play.":"Renews automatically. Cancel anytime in Google Play.",
+ "كل الستايلات والخطوط المميزة، وبدون علامة مائية.":"All premium styles and fonts, and no watermark.",
+ "الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.":"That style or font is Pro — subscribe or pick a free one.","أنت مشترك Pro ✓":"You're Pro ✓","جرّب 3 أيام مجاناً":"3-day free trial","مش هلأ":"Not now",
  "نفس لغة الكلام":"Same as speech","تلقائي":"Auto detect","خط":"Line","صندوق":"Box","كاريوكي":"Karaoke","حدود":"Outline",
  "بسيط":"Minimal","نيون":"Neon","بوب":"Pop","كتابة":"Typewriter","عم نستخرج الصوت ونفرّغه…":"Extracting and transcribing audio…",
  "عم نترجم…":"Translating…","أول مرة: عم نحمّل نموذج التفريغ (حوالي 180 ميغا)…":"First time: downloading the speech model (~180 MB)…","أول مرة: عم نحمّل نموذج التفريغ…":"First time: downloading the speech model…","عم نجهّز النموذج…":"Loading the model…","عم نستخرج الصوت…":"Extracting audio…","عم نفرّغ الكلام…":"Transcribing…","ما لقينا كلام واضح بالفيديو. تقدر تكتبه يدوي.":"No clear speech found. You can type it manually.","الترجمة ما زبطت — تأكد إنك متصل بالنت أول مرة عشان ينزل نموذج اللغة. ":"Translation failed — make sure you are online the first time so the language model can download. ","عم نحمّل نموذج الترجمة…":"Downloading translation model…","عم نجهّز الفيديو…":"Rendering video…",
@@ -210,6 +218,16 @@ function toggleUi(){UI=UI==='ar'?'en':'ar';try{localStorage.setItem('ui',UI)}cat
 
 /* ---------- state ---------- */
 const PRO=()=>!!(window.Android&&Android.isPro());
+window.onStore=st=>{
+  if(st.priceYearly)document.getElementById('pYear').textContent=st.priceYearly;
+  if(st.priceMonthly)document.getElementById('pMonth').textContent=st.priceMonthly;
+  if(st.priceYearly&&!st.trialYearly)document.getElementById('tYear').style.display='none';
+  if(st.priceMonthly&&!st.trialMonthly)document.getElementById('tMonth').style.display='none';
+  if(st.pro&&document.getElementById('pay').classList.contains('on')){closePay();toast(tr('أنت مشترك Pro ✓'))}
+  try{buildStyles();buildFonts();draw()}catch(e){}
+};
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function usesPremium(){const st=STYLES.find(x=>x[0]===S.style);const f=fonts.find(x=>x.id===S.font);return !!((st&&st[2])||(f&&f.pro))}
 const S={style:'pop',font:'montserrat',weight:800,variable:false,size:.075,color:'#ffffff',accent:'#ffd84d',posY:.72,upper:false,rtl:false};
 let video=null, srcWords=[], srcLangDetected='', segs=[], fonts=[];
 const STYLES=[['line','خط',0],['pop','بوب',0],['outline','حدود',0],['minimal','بسيط',0],['box','صندوق',1],['karaoke','كاريوكي',1],['neon','نيون',1],['type','كتابة',1]];
@@ -444,6 +462,7 @@ function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.
 /* ---------- export ---------- */
 function doExport(share){
   if(!segs.length){alert(tr('ما في ترجمة بعد. استخرج الكلام أو اكتبه.'));return}
+  if(!PRO()&&usesPremium()){alert(tr('الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.'));openPay();return}
   V.pause();busy(true,tr('عم نجهّز الفيديو…'),0);
   const spec={...S,mark:!PRO(),segs:segs.map(s=>({start:s.start,end:s.end,words:s.words}))};
   Android.exportVideo(JSON.stringify(spec),share);
@@ -455,7 +474,7 @@ window.onExport=r=>{
 window.onBack=()=>{if(document.getElementById('pay').classList.contains('on')){closePay();return true}if(document.getElementById('sEdit').classList.contains('on')){V.pause();show('sStart');return true}return false};
 
 /* ---------- init ---------- */
-if(!window.Android)window.Android={lang:()=>navigator.language,isPro:()=>false,buy:()=>{},serverReady:()=>true,modelReady:()=>true,pickVideo(){},recordVideo(){},transcribe(){},translate(){},exportVideo(){}};
+if(!window.Android)window.Android={lang:()=>navigator.language,isPro:()=>false,buy:()=>{},restore(){},manage(){},state(){},serverReady:()=>true,modelReady:()=>true,pickVideo(){},recordVideo(){},transcribe(){},translate(){},exportVideo(){}};
 applyUi();swatches('cols',COLS,'color');swatches('accs',ACCS,'accent');loadFonts();
 </script>
 </body>

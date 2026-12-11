@@ -226,6 +226,7 @@ html.ltr h1{text-align:left}
     <button class="go" id="share">مشاركة / حفظ</button>
     <button class="ghost" id="download">حفظ بالمعرض</button>
   </div>
+  <button id="capBtn" class="hide" style="width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#7c5cff,#4dd2ff);box-shadow:0 6px 18px rgba(124,92,255,.35)"><span id="capTxt"></span></button>
   <div class="post" id="post">
     <div class="lbl">عدّل تأثير الصوت على نفس الفيديو</div>
     <div class="seg" id="pfxSeg"></div>
@@ -1054,6 +1055,21 @@ $('rec').onclick = () => rec ? stopRec() : startRec();
 $('restart').onclick = () => { y = 0; applyY(); };
 $('back').onclick = () => { closeCam(); show('setup'); };
 $('share').onclick = share; $('download').onclick = download;
+/* «أضف كابشن ✨» → TrustTalk Captions (Android only; hidden where the bridge lacks it, e.g. iOS) */
+(() => {
+  const ok = !!(window.Android && typeof Android.openCaptions === 'function');
+  $('capBtn').classList.toggle('hide', !ok);
+  $('capTxt').textContent = LANG === 'ar' ? 'أضف كابشن ✨' : 'Add captions ✨';
+  $('capBtn').onclick = async () => {
+    if (rendering) return;
+    try{
+      if (natRec){ Android.openCaptions(natRec.name); return; }
+      if (!blob) return;
+      await toApp(false);
+      Android.openCaptions('');
+    }catch(e){}
+  };
+})();
 function fxGraph(cx, id, w, irs){
   const inp = cx.createGain(), out = cx.createGain(), dry = cx.createGain(), wet = cx.createGain();
   inp.connect(dry); dry.connect(out); wet.connect(out); dry.gain.value = 1; wet.gain.value = 0;

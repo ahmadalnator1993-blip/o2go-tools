@@ -44,6 +44,9 @@ public class MainActivity extends Activity {
     private File input, lastOut;
     private Uri recUri;
     private boolean busy = false;
+    private Billing billing;
+    private boolean pageReady = false;
+    private Uri pendingIncoming;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -66,10 +69,51 @@ public class MainActivity extends Activity {
             .build();
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return loader.shouldInterceptRequest(r.getUrl()); }
+            @Override public void onPageFinished(WebView v, String url) {
+                pageReady = true; pushStore();
+                if (pendingIncoming != null) { Uri u = pendingIncoming; pendingIncoming = null; loadVideo(u, false); }
+            }
         });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl(HOST + "/assets/index.html");
+        billing = new Billing(this, new Billing.Listener() {
+            @Override public void onState() { pushStore(); }
+            @Override public void onMessage(String what) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                    "store_not_ready".equals(what) ? getString(R.string.store_not_ready) : what, Toast.LENGTH_SHORT).show());
+            }
+        });
+        handleIncoming(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); handleIncoming(i); }
+
+    @Override protected void onResume() { super.onResume(); if (billing != null) billing.refresh(); }
+
+    /** A video shared to us (e.g. from TrustTalk's «أضف كابشن») or opened with us. */
+    private void handleIncoming(Intent i) {
+        if (i == null) return;
+        Uri u = null;
+        if (Intent.ACTION_SEND.equals(i.getAction())) {
+            if (Build.VERSION.SDK_INT >= 33) u = i.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
+            else u = i.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u == null && i.getClipData() != null && i.getClipData().getItemCount() > 0) u = i.getClipData().getItemAt(0).getUri();
+        } else if (Intent.ACTION_VIEW.equals(i.getAction())) u = i.getData();
+        if (u == null) return;
+        i.setAction(Intent.ACTION_MAIN);   // don't re-import on rotation / recreate
+        if (pageReady) loadVideo(u, false); else pendingIncoming = u;
+    }
+
+    void pushStore() {
+        if (!pageReady || billing == null) return;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("pro", billing.isPro());
+            o.put("priceMonthly", billing.price("monthly")); o.put("priceYearly", billing.price("yearly"));
+            o.put("trialMonthly", billing.hasTrial("monthly")); o.put("trialYearly", billing.hasTrial("yearly"));
+            js("window.onStore && onStore(" + o + ")");
+        } catch (Exception ignored) { }
     }
 
     void js(final String code) { runOnUiThread(() -> web.evaluateJavascript(code, null)); }
@@ -85,13 +129,16 @@ public class MainActivity extends Activity {
         if (res != RESULT_OK) { js("window.onVideo && onVideo({ok:false,err:'cancel'})"); return; }
         Uri u = req == REQ_REC ? (data != null && data.getData() != null ? data.getData() : recUri) : (data == null ? null : data.getData());
         if (u == null) { js("window.onVideo && onVideo({ok:false,err:'nodata'})"); return; }
-        final Uri src = u;
+        loadVideo(u, req == REQ_REC && recUri != null && u.equals(recUri));
+    }
+
+    void loadVideo(final Uri src, final boolean fromCapture) {
         js("window.onBusy && onBusy(true)");
         new Thread(() -> {
             try {
                 for (File f : mediaDir.listFiles()) if (!f.getName().startsWith("rec_")) f.delete();
                 input = new File(mediaDir, "in_" + System.currentTimeMillis() + ".mp4");
-                if (req == REQ_REC && recUri != null && src.equals(recUri)) {
+                if (fromCapture) {
                     File tmp = new File(mediaDir, "rec_capture.mp4");
                     tmp.renameTo(input);
                 } else {
@@ -144,8 +191,16 @@ public class MainActivity extends Activity {
 
     final class Bridge {
         @JavascriptInterface public String lang() { return Locale.getDefault().getLanguage(); }
-        @JavascriptInterface public boolean isPro() { return false; }   // subscriptions: captions_monthly / captions_yearly (stub)
-        @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> Toast.makeText(MainActivity.this, getString(R.string.pro_soon), Toast.LENGTH_SHORT).show()); }
+        @JavascriptInterface public boolean isPro() { return billing != null && billing.isPro(); }
+        @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> billing.buy(MainActivity.this, sku)); }
+        @JavascriptInterface public void restore() { runOnUiThread(() -> { billing.refresh(); Toast.makeText(MainActivity.this, getString(R.string.restoring), Toast.LENGTH_SHORT).show(); }); }
+        @JavascriptInterface public void state() { runOnUiThread(MainActivity.this::pushStore); }
+        @JavascriptInterface public void manage() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions?sku=" + Billing.PRODUCT + "&package=" + getPackageName()))); }
+                catch (Exception ignored) { }
+            });
+        }
         @JavascriptInterface public boolean serverReady() { return true; }
 
         @JavascriptInterface public void pickVideo() {

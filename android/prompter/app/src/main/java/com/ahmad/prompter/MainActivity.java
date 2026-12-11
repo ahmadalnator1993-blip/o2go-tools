@@ -61,6 +61,7 @@ import com.google.android.ump.UserMessagingPlatform;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.util.Locale;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -344,6 +345,29 @@ public class MainActivity extends Activity {
         return uri;
     }
 
+    static final String CAPTIONS_PKG = "com.ahmad.ttcaptions";
+    private String capRecName; private Uri capUri;
+
+    private void launchCaptions(Uri video) {
+        boolean installed;
+        try { getPackageManager().getPackageInfo(CAPTIONS_PKG, 0); installed = true; } catch (Exception e) { installed = false; }
+        if (installed && video != null) {
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setPackage(CAPTIONS_PKG);
+            i.setType("video/mp4");
+            i.putExtra(Intent.EXTRA_STREAM, video);
+            i.setClipData(android.content.ClipData.newRawUri("video", video));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { startActivity(i); return; } catch (Exception ignored) { }
+        }
+        if (installed) {
+            Intent l = getPackageManager().getLaunchIntentForPackage(CAPTIONS_PKG);
+            if (l != null) { startActivity(l); return; }
+        }
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + CAPTIONS_PKG)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        catch (Exception e) { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + CAPTIONS_PKG))); }
+    }
+
     class Bridge {
         @JavascriptInterface public void begin() {
             try { tmp = new File(getCacheDir(), "rec.bin"); new FileOutputStream(tmp, false).close(); } catch (Exception e) { }
@@ -418,6 +442,23 @@ public class MainActivity extends Activity {
                         startActivity(Intent.createChooser(i, getString(R.string.share)));
                     } else maybeShowInterstitial();
                 });
+                return "ok";
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        /** «أضف كابشن»: hand the finished video to TrustTalk Captions, or open its store page if it isn't installed. */
+        @JavascriptInterface public String openCaptions(String recName) {
+            try {
+                Uri u = lastUri;
+                if (recName != null && !recName.isEmpty()) {
+                    if (!recName.equals(capRecName) || capUri == null) {
+                        String d = new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new java.util.Date());
+                        capUri = saveToGallery(nc.file(recName), "TrustTalk_" + d + ".mp4", "video/mp4");
+                        capRecName = recName; saves++;
+                    }
+                    u = capUri;
+                }
+                final Uri video = u;
+                runOnUiThread(() -> launchCaptions(video));
                 return "ok";
             } catch (Exception e) { return "err:" + e.getMessage(); }
         }
