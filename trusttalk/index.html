@@ -198,7 +198,7 @@ html.ltr h1{text-align:left}
   <ul>
     <li>كل الفلاتر الاحترافية</li>
     <li>تجميل كامل: فك، عيون، أسنان</li>
-    <li>تصوير 60 فريم</li>
+    <li id="up60">تصوير 60 فريم</li>
     <li>كل تأثيرات الصوت (مسرح، صدى، راديو)</li>
     <li>فيديو بدون علامة TrustTalk</li>
     <li>بدون إعلانات</li>
@@ -352,6 +352,9 @@ const CAPS = (() => { try{ return NAT ? JSON.parse(Android.camCaps()) : {}; }cat
 const QOPTS = [[720,'720×1280 أخف'],[1080,'1080×1920 أوضح']].concat(CAPS.uhd ? [[2160,'4K 2160×3840']] : []);
 if (!QOPTS.some(o => o[0] === S.q)){ S.q = 1080; save('q'); }
 segment($('qSeg'), QOPTS, 'q');
+const CAN60 = (CAPS.fps1080 || 0) >= 60;
+if (!CAN60){ if (S.fps !== 30){ S.fps = 30; save('fps'); } const r60 = $('fpsSeg').closest('.row'); if (r60) r60.classList.add('hide'); const u60 = $('up60'); if (u60) u60.remove(); }
+
 const paintSetup = () => {
   $('fsV').textContent = S.fs; $('spV').textContent = S.sp; $('phV').textContent = S.ph + '%';
   $('tgNoise').textContent = S.noise ? 'تنقية الضجة: شغّالة' : 'تنقية الضجة: طافية';
