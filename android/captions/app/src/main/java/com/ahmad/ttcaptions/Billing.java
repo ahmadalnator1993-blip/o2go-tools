@@ -102,7 +102,7 @@ final class Billing {
         return trial != null ? trial : base;
     }
 
-    /** Recurring price of a base plan (last pricing phase), e.g. "$6.99" — "" when unknown. */
+    /** Recurring price of a base plan (last pricing phase), e.g. "$9.99" — "" when unknown. */
     String price(String basePlan) {
         ProductDetails.SubscriptionOfferDetails o = offer(basePlan);
         if (o == null) return "";
