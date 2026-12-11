@@ -421,10 +421,10 @@ final class NativeCam {
                 EGL14.eglMakeCurrent(dpy, previewSurf, previewSurf, eglCtx);
                 draw(prevW, prevH); EGL14.eglSwapBuffers(dpy, previewSurf);
             }
-            if (recording && encSurf != EGL14.EGL_NO_SURFACE) {
+            if (recording && !paused && encSurf != EGL14.EGL_NO_SURFACE) {
                 EGL14.eglMakeCurrent(dpy, encSurf, encSurf, eglCtx);
                 draw(outW, outH);
-                long ns = System.nanoTime();
+                long ns = System.nanoTime() - pauseTotNs;
                 EGLExt.eglPresentationTimeANDROID(dpy, encSurf, ns);
                 EGL14.eglSwapBuffers(dpy, encSurf);
                 video.drain(false);
@@ -479,7 +479,9 @@ final class NativeCam {
     }
 
     /* ------------------------------------------------------------ recording */
-    private volatile boolean recording = false;
+    private volatile boolean recording = false, paused = false;
+    private volatile long pausedAtNs = 0, pauseTotNs = 0;
+    void pause(boolean on) { if (!recording || on == paused) return; long now = System.nanoTime(); if (on) pausedAtNs = now; else pauseTotNs += now - pausedAtNs; paused = on; }
     private Mux mux;
     private VideoEnc video;
     private File outFile, cleanFile;
@@ -495,6 +497,7 @@ final class NativeCam {
                 video = new VideoEnc(outW, outH, camFps, mux);
                 encSurf = EGL14.eglCreateWindowSurface(dpy, eglCfg, video.input, new int[]{EGL14.EGL_NONE}, 0);
                 audio.beginRecord(mux, cleanFile);
+                paused = false; pauseTotNs = 0;
                 recording = true;
             } catch (Exception e) {
                 recording = false;
@@ -506,7 +509,7 @@ final class NativeCam {
     void stopRecord(final boolean report) {
         if (gl == null || !recording) return;
         gl.post(() -> {
-            recording = false;
+            recording = false; paused = false;
             try {
                 audio.endRecord();
                 video.finish();
@@ -656,6 +659,7 @@ final class NativeCam {
                 long now = System.currentTimeMillis();
                 if (now - lastMeter > 70) { lastMeter = now; host.js("window.onMeter && onMeter(" + pk + ")"); pk = 0; }
                 Mux m = recMux;
+                if (m != null && aac != null && paused && !endReq) continue;
                 if (m != null && aac != null) {
                     if (startNs == 0) startNs = readNs;
                     for (int i = 0; i < n; i++) {

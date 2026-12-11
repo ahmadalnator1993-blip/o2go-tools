@@ -65,6 +65,9 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 #sfxrow button.hit{background:var(--y);color:#111}
 #bar{position:absolute;left:0;right:0;bottom:0;padding:12px 18px calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.65))}
 .ic{width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:900;backdrop-filter:blur(6px)}
+#pauseB{height:52px;min-width:52px;border-radius:26px;border:0;background:rgba(255,255,255,.18);color:#fff;font-weight:900;font-size:13px;padding:0 14px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(6px)}
+#pauseB.on{background:var(--y);color:#111}
+#pauseB.hide{display:none}
 #rec{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
 #rec i{display:block;width:58px;height:58px;border-radius:50%;background:var(--red);transition:all .2s}
 #rec.on i{width:30px;height:30px;border-radius:8px}
@@ -168,7 +171,7 @@ html.ltr h1{text-align:left}
   <div id="timer" class="chip hide">00:00</div>
   <div id="paused" class="chip hide">موقّف – اكبس عالكلام</div>
   <div id="meter"><i></i></div>
-  <div id="fpsChip" style="position:absolute;right:8px;bottom:calc(368px + env(safe-area-inset-bottom));background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:10px;direction:ltr">-- fps</div>
+  <div id="fpsChip" style="position:absolute;left:calc(50% + 50px);bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;opacity:.85;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:10px;direction:ltr">-- fps</div>
   <div id="sfxrow" class="hide"></div>
   <div id="fstrip" class="hide"></div>
   <button id="bWand" title="فلاتر"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" d="M4 20L15 9"/><path fill="#111" d="M17 2l1 2.6L20.6 6 18 7l-1 2.6L16 7l-2.6-1L16 4.6zM8.5 3l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4L6.5 5l1.4-.6zM20 12l.6 1.4 1.4.6-1.4.6L20 16l-.6-1.4-1.4-.6 1.4-.6z"/></svg></button>
@@ -176,6 +179,7 @@ html.ltr h1{text-align:left}
   <div id="count" class="hide"></div>
   <div id="bar">
     <button class="ic" id="back" title="رجوع">✕</button>
+    <button id="pauseB" class="hide"><b>❚❚</b><span>إيقاف مؤقت</span></button>
     <button id="rec" title="تسجيل"><i></i></button>
     <button class="ic" id="restart" title="الكلام من الأول">↺</button>
   </div>
@@ -242,7 +246,7 @@ const LANG_NAMES = [["ar", "العربية"], ["en", "English"], ["es", "Españo
 const LANG = (() => { try{ const v = localStorage.getItem('tt_lang'); if (v) return JSON.parse(v); }catch(e){}
   let c = (navigator.language || 'en').toLowerCase().split(/[-_]/)[0]; if (c === 'in') c = 'id';
   return c === 'ar' ? 'ar' : (L10N[c] ? c : 'en'); })();
-const EN = {"الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.": "Paste your script, pick your settings, and film a 9:16 reel while you read.", "اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله.": "Type or paste your script here… each line scrolls on its own.", "حجم الخط": "Text size", "سرعة التمرير": "Scroll speed", "طول منطقة الكلام": "Text area height", "العدّاد قبل التسجيل": "Countdown", "الجودة (دايماً 9:16 للريلز)": "Quality (always 9:16 for Reels)", "السلاسة": "Smoothness", "افتح الكاميرا": "Open camera", "مراية": "Mirror", "شبكة": "Grid", "تجميل": "Beauty", "صوت": "Voice", "مؤثرات": "SFX", "تدوير": "Rotate", "إخفاء الكلام": "Hide text", "إظهار الكلام": "Show text", "موقّف – اكبس عالكلام": "Paused – tap the text", "رجوع": "Back", "تسجيل": "Record", "الكلام من الأول": "Restart text", "رجّع": "Reset", "تم": "Done", "الصوت": "Audio", "تأثير الصوت": "Voice effect", "قوة التأثير": "Effect strength", "علو المايك": "Mic level", "المؤشر جنب الزر: أخضر وأصفر تمام، أحمر يعني عالي كثير، نزّل علو المايك.": "Meter next to the button: green/yellow is fine, red means too loud — lower the mic level.", "كل الفلاتر الاحترافية": "All pro filters", "تجميل كامل: فك، عيون، أسنان": "Full beauty: jaw, eyes, teeth", "تصوير 60 فريم": "60 fps recording", "كل تأثيرات الصوت (مسرح، صدى، راديو)": "All voice effects (stage, echo, radio)", "فيديو بدون علامة TrustTalk": "No TrustTalk watermark", "بدون إعلانات بس": "Remove ads only", "بدون إعلانات ✓": "Ad-free ✓", "بدون إعلانات": "No ads", "اشتري Pro": "Get Pro", "استرجاع مشترياتي": "Restore purchases", "لاحقاً": "Later", "مشاركة / حفظ": "Share / Save", "حفظ بالمعرض": "Save to gallery", "صوّر مرة ثانية": "Record again", "عدّل الكلام": "Edit script", "طبيعي": "Natural", "دافي كلاسيك": "Warm Classic", "سينمائي": "Cinematic", "ساعة ذهبية": "Golden Hour", "ستوديو": "Studio", "فيلم أخضر": "Green Film", "فيلم باهت": "Faded Film", "غامق": "Moody", "أبيض وأسود": "Black & White", "حيوي": "Vivid", "افتح كل مزايا TrustTalk": "Unlock everything in TrustTalk", "3 ثواني": "3 sec", "5 ثواني": "5 sec", "10 ثواني": "10 sec", "30 فريم": "30 fps", "60 فريم (أنعم) Pro": "60 fps (smoother) Pro", "تصوير 60 فريم من مزايا Pro": "60 fps recording is a Pro feature", "720×1280 أخف": "720×1280 lighter", "1080×1920 أوضح": "1080×1920 sharper", "تنقية الضجة: شغّالة": "Noise reduction: on", "تنقية الضجة: طافية": "Noise reduction: off", "مراية: شغّالة": "Mirror: on", "مراية: طافية": "Mirror: off", "علامة TrustTalk على الفيديو: شغّالة": "TrustTalk watermark: on", "علامة TrustTalk على الفيديو: طافية": "TrustTalk watermark: off", "شيل علامة TrustTalk عن الفيديو مع Pro": "Remove the TrustTalk watermark with Pro", "عم بجهّز التجميل…": "Preparing beauty…", "لقط الوجه ما اشتغل (الفاونديشن شغّال)": "Face tracking unavailable (foundation still works)", "الوجه ملقوط ✓": "Face detected ✓", "عم بدوّر على الوجه…": "Looking for your face…", "كاميرا": "camera", "تصفيق 👏": "Applause 👏", "با دُم تسّ 🥁": "Ba dum tss 🥁", "دينغ 🔔": "Ding 🔔", "ووش 💨": "Whoosh 💨", "بوق 📯": "Horn 📯", "دراما 🎭": "Drama 🎭", "بوم 💥": "Boom 💥", "اكتب الكلام أول.": "Write your script first.", "ما في وصول للكاميرا هون.": "No camera access here.", "ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.": "Couldn't open the camera or mic. Allow them in Settings and try again.", "الجهاز ما بيدعم المعالجة السريعة للفيديو.": "This device doesn't support fast video processing.", "فلتر «": "The “", "» من مزايا Pro": "” filter is a Pro feature", "فاونديشن": "Foundation", "فك أعرض": "Wider jaw", "عيون أوسع": "Bigger eyes", "تبييض الأسنان": "Teeth whitening", "القوة": "Strength", "التباين": "Contrast", "الألوان": "Color", "الدفا": "Warmth", "تظليل": "Vignette", "حبيبات": "Grain", "الإضاءة": "Brightness", "زوم": "Zoom", "التجميل الكامل (فك، عيون، أسنان) من مزايا Pro": "Full beauty (jaw, eyes, teeth) is a Pro feature", "استوديو": "Studio", "مسرح": "Stage", "صدى": "Echo", "راديو": "Radio", "تأثيرات المسرح والصدى والراديو من مزايا Pro": "Stage, echo and radio effects are Pro features", "جاهز للريلز": "ready for Reels", "عم بحفظ الفيديو…": "Saving video…", "انحفظ بالمعرض: Movies/TrustTalk": "Saved to gallery: Movies/TrustTalk", "صار خطأ بالحفظ:": "Save error:", "صار خطأ بالحفظ.": "Save error.", "بدون": "None", "عدّل تأثير الصوت على نفس الفيديو": "Change the voice effect on this video", "طبّق على الفيديو": "Apply to video", "عم بطبّق التأثير…": "Applying effect…", "تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة": "Voice updated ✓ — save or share the new version", "ما زبط التعديل، جرّب مرة ثانية.": "Couldn't apply it, try again.", "ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.": "Can't edit this video's voice, please record it again.", "اسمح للكاميرا والمايك وجرّب ثاني.": "Allow camera and mic, then try again.", "انقطع التسجيل لأنك طلعت من التطبيق.": "Recording stopped because you left the app.", "صار خطأ بالتسجيل. جرّب ثاني.": "Recording failed. Try again."};
+const EN = {"الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.": "Paste your script, pick your settings, and film a 9:16 reel while you read.", "اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله.": "Type or paste your script here… each line scrolls on its own.", "حجم الخط": "Text size", "سرعة التمرير": "Scroll speed", "طول منطقة الكلام": "Text area height", "العدّاد قبل التسجيل": "Countdown", "الجودة (دايماً 9:16 للريلز)": "Quality (always 9:16 for Reels)", "السلاسة": "Smoothness", "افتح الكاميرا": "Open camera", "مراية": "Mirror", "شبكة": "Grid", "تجميل": "Beauty", "صوت": "Voice", "مؤثرات": "SFX", "تدوير": "Rotate", "إخفاء الكلام": "Hide text", "إظهار الكلام": "Show text", "موقّف – اكبس عالكلام": "Paused – tap the text", "رجوع": "Back", "تسجيل": "Record", "الكلام من الأول": "Restart text", "رجّع": "Reset", "تم": "Done", "الصوت": "Audio", "تأثير الصوت": "Voice effect", "قوة التأثير": "Effect strength", "علو المايك": "Mic level", "المؤشر جنب الزر: أخضر وأصفر تمام، أحمر يعني عالي كثير، نزّل علو المايك.": "Meter next to the button: green/yellow is fine, red means too loud — lower the mic level.", "كل الفلاتر الاحترافية": "All pro filters", "تجميل كامل: فك، عيون، أسنان": "Full beauty: jaw, eyes, teeth", "تصوير 60 فريم": "60 fps recording", "كل تأثيرات الصوت (مسرح، صدى، راديو)": "All voice effects (stage, echo, radio)", "فيديو بدون علامة TrustTalk": "No TrustTalk watermark", "بدون إعلانات بس": "Remove ads only", "بدون إعلانات ✓": "Ad-free ✓", "بدون إعلانات": "No ads", "اشتري Pro": "Get Pro", "استرجاع مشترياتي": "Restore purchases", "لاحقاً": "Later", "مشاركة / حفظ": "Share / Save", "حفظ بالمعرض": "Save to gallery", "صوّر مرة ثانية": "Record again", "عدّل الكلام": "Edit script", "طبيعي": "Natural", "دافي كلاسيك": "Warm Classic", "سينمائي": "Cinematic", "ساعة ذهبية": "Golden Hour", "ستوديو": "Studio", "فيلم أخضر": "Green Film", "فيلم باهت": "Faded Film", "غامق": "Moody", "أبيض وأسود": "Black & White", "حيوي": "Vivid", "افتح كل مزايا TrustTalk": "Unlock everything in TrustTalk", "3 ثواني": "3 sec", "5 ثواني": "5 sec", "10 ثواني": "10 sec", "30 فريم": "30 fps", "60 فريم (أنعم) Pro": "60 fps (smoother) Pro", "تصوير 60 فريم من مزايا Pro": "60 fps recording is a Pro feature", "720×1280 أخف": "720×1280 lighter", "1080×1920 أوضح": "1080×1920 sharper", "تنقية الضجة: شغّالة": "Noise reduction: on", "تنقية الضجة: طافية": "Noise reduction: off", "مراية: شغّالة": "Mirror: on", "مراية: طافية": "Mirror: off", "علامة TrustTalk على الفيديو: شغّالة": "TrustTalk watermark: on", "علامة TrustTalk على الفيديو: طافية": "TrustTalk watermark: off", "شيل علامة TrustTalk عن الفيديو مع Pro": "Remove the TrustTalk watermark with Pro", "عم بجهّز التجميل…": "Preparing beauty…", "لقط الوجه ما اشتغل (الفاونديشن شغّال)": "Face tracking unavailable (foundation still works)", "الوجه ملقوط ✓": "Face detected ✓", "عم بدوّر على الوجه…": "Looking for your face…", "كاميرا": "camera", "تصفيق 👏": "Applause 👏", "با دُم تسّ 🥁": "Ba dum tss 🥁", "دينغ 🔔": "Ding 🔔", "ووش 💨": "Whoosh 💨", "بوق 📯": "Horn 📯", "دراما 🎭": "Drama 🎭", "بوم 💥": "Boom 💥", "اكتب الكلام أول.": "Write your script first.", "ما في وصول للكاميرا هون.": "No camera access here.", "ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.": "Couldn't open the camera or mic. Allow them in Settings and try again.", "الجهاز ما بيدعم المعالجة السريعة للفيديو.": "This device doesn't support fast video processing.", "فلتر «": "The “", "» من مزايا Pro": "” filter is a Pro feature", "فاونديشن": "Foundation", "فك أعرض": "Wider jaw", "عيون أوسع": "Bigger eyes", "تبييض الأسنان": "Teeth whitening", "القوة": "Strength", "التباين": "Contrast", "الألوان": "Color", "الدفا": "Warmth", "تظليل": "Vignette", "حبيبات": "Grain", "الإضاءة": "Brightness", "زوم": "Zoom", "التجميل الكامل (فك، عيون، أسنان) من مزايا Pro": "Full beauty (jaw, eyes, teeth) is a Pro feature", "استوديو": "Studio", "مسرح": "Stage", "صدى": "Echo", "راديو": "Radio", "تأثيرات المسرح والصدى والراديو من مزايا Pro": "Stage, echo and radio effects are Pro features", "جاهز للريلز": "ready for Reels", "عم بحفظ الفيديو…": "Saving video…", "انحفظ بالمعرض: Movies/TrustTalk": "Saved to gallery: Movies/TrustTalk", "صار خطأ بالحفظ:": "Save error:", "صار خطأ بالحفظ.": "Save error.", "بدون": "None", "عدّل تأثير الصوت على نفس الفيديو": "Change the voice effect on this video", "طبّق على الفيديو": "Apply to video", "عم بطبّق التأثير…": "Applying effect…", "تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة": "Voice updated ✓ — save or share the new version", "ما زبط التعديل، جرّب مرة ثانية.": "Couldn't apply it, try again.", "ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.": "Can't edit this video's voice, please record it again.", "اسمح للكاميرا والمايك وجرّب ثاني.": "Allow camera and mic, then try again.", "انقطع التسجيل لأنك طلعت من التطبيق.": "Recording stopped because you left the app.", "صار خطأ بالتسجيل. جرّب ثاني.": "Recording failed. Try again.", "إيقاف مؤقت": "Pause", "كمّل": "Resume"};
 const DICT = (() => { if (LANG === 'en' || !L10N[LANG]) return EN; const idx = {}; L10N_KEYS.forEach((e, i) => idx[e] = i);
   const d = {}; for (const a in EN) d[a] = L10N[LANG][idx[EN[a]]] ?? EN[a]; return d; })();
 const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
@@ -380,7 +384,8 @@ let stream = null, vid = null; const cv = $('view');
 let drawRaf = 0;
 let actx = null, A = {}, rec = null, chunks = [], blob = null, mime = '', ext = 'mp4';
 let crec = null, cchunks = [], cleanBlob = null, cleanReady = null, baseBlob = null, recOpts = {}, rendering = false;
-let y = 0, scrolling = false, last = 0, raf = 0, tStart = 0, tickT = 0, wake = null;
+let y = 0, scrolling = false, last = 0, raf = 0, tStart = 0, tickT = 0, wake = null, recPaused = false, pausedAt = 0, pausedTot = 0;
+const recSecs = () => ((recPaused ? pausedAt : Date.now()) - tStart - pausedTot) / 1000;
 const show = id => { if (id !== 'done'){ try{ const r = $('result'); r.pause(); }catch(e){} } for (const s of ['setup','cam','done']) $(s).classList.toggle('hide', s !== id); try{ window.Android && Android.banner(id === 'setup'); }catch(e){} };
 const err = m => { $('err').textContent = m; $('err').classList.toggle('hide', !m); };
 
@@ -720,7 +725,7 @@ function openNative(){
 window.onPerm = () => {};
 window.onCamStats = s => { if (natOn) $('fpsChip').textContent = s.fps + ' fps (كاميرا ' + s.camFps + ') • ' + s.w + '×' + s.h; };
 window.onMeter = pk => { if (!natOn) return; const bar = $('meter').firstElementChild; if (bar) bar.style.height = Math.min(100, Math.round(pk * 110)) + '%'; };
-window.onCamLost = () => { if (!natOn) return; const wasRec = !!rec; rec = null; clearInterval(tickT); setScroll(false);
+window.onCamLost = () => { if (!natOn) return; const wasRec = !!rec; rec = null; recPaused = false; recUI(false); clearInterval(tickT); setScroll(false);
   $('rec').classList.remove('on'); $('timer').classList.add('hide'); closeCam(); show('setup'); if (wasRec) err('انقطع التسجيل لأنك طلعت من التطبيق.'); };
 const SFX_PCM = {};
 async function natSfx(id){
@@ -737,7 +742,7 @@ async function natSfx(id){
   try{ Android.camSfx(SFX_PCM[id]); }catch(e){}
 }
 window.onRecDone = r => {
-  rec = null; $('rec').classList.remove('on'); $('timer').classList.add('hide'); $('paused').classList.add('hide');
+  rec = null; recUI(false); $('rec').classList.remove('on'); $('timer').classList.add('hide'); $('paused').classList.add('hide');
   if (!r || !r.ok){ closeCam(); show('setup'); err('صار خطأ بالتسجيل. جرّب ثاني.'); return; }
   natRec = { name:r.name, url:r.url }; natIdx = 0; blob = null; baseBlob = null; cleanBlob = null; ext = 'mp4';
   S.pfx = S.fx; S.pwet = S.wet;
@@ -942,8 +947,8 @@ async function startRec(){
   if (natOn){
     natSend(); Android.camRecord(true); rec = { native:true, state:'recording' };
     $('rec').classList.add('on'); $('timer').classList.remove('hide');
-    tStart = Date.now(); $('timer').textContent = '00:00';
-    tickT = setInterval(() => { $('timer').textContent = fmt((Date.now() - tStart) / 1000); }, 250);
+    tStart = Date.now(); pausedTot = 0; recPaused = false; $('timer').textContent = '00:00'; recUI(true);
+    tickT = setInterval(() => { $('timer').textContent = fmt(recSecs()); }, 250);
     if (!S.hideText) setScroll(true);
     return;
   }
@@ -963,11 +968,21 @@ async function startRec(){
   }catch(e){ crec = null; cleanReady = Promise.resolve(); }
   rec.onstop = finish; rec.start(); try{ crec && crec.start(); }catch(e){ crec = null; }
   $('rec').classList.add('on'); $('timer').classList.remove('hide');
-  tStart = Date.now(); $('timer').textContent = '00:00';
-  tickT = setInterval(() => { $('timer').textContent = fmt((Date.now() - tStart) / 1000); }, 250);
+  tStart = Date.now(); pausedTot = 0; recPaused = false; $('timer').textContent = '00:00'; recUI(true);
+  tickT = setInterval(() => { $('timer').textContent = fmt(recSecs()); }, 250);
   if (!S.hideText) setScroll(true);
 }
-function stopRec(){ if (natOn && rec && rec.native){ rec.state = 'stopping'; clearInterval(tickT); setScroll(false); $('timer').textContent = '…'; Android.camRecord(false); return; } try{ crec && crec.state !== 'inactive' && crec.stop(); }catch(e){} if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(tickT); setScroll(false); }
+function recUI(on){ $('back').classList.toggle('hide', on); $('pauseB').classList.toggle('hide', !on); paintPause(); }
+function paintPause(){ $('pauseB').classList.toggle('on', recPaused); $('pauseB').querySelector('b').textContent = recPaused ? '▶' : '❚❚';
+  $('pauseB').querySelector('span').textContent = recPaused ? 'كمّل' : 'إيقاف مؤقت'; }
+function togglePause(){
+  if (!rec) return; recPaused = !recPaused;
+  if (recPaused){ pausedAt = Date.now(); setScroll(false); } else { pausedTot += Date.now() - pausedAt; if (!S.hideText) setScroll(true); }
+  try{ if (natOn && rec.native) Android.camPause(recPaused); else if (rec.pause){ recPaused ? rec.pause() : rec.resume(); if (crec){ recPaused ? crec.pause() : crec.resume(); } } }catch(e){}
+  paintPause();
+}
+$('pauseB').onclick = togglePause;
+function stopRec(){ if (recPaused){ recPaused = false; try{ if (natOn) Android.camPause(false); }catch(e){} } recUI(false); if (natOn && rec && rec.native){ rec.state = 'stopping'; clearInterval(tickT); setScroll(false); $('timer').textContent = '…'; Android.camRecord(false); return; } try{ crec && crec.state !== 'inactive' && crec.stop(); }catch(e){} if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(tickT); setScroll(false); }
 function finish(){
   $('rec').classList.remove('on'); $('timer').classList.add('hide'); $('paused').classList.add('hide');
   blob = new Blob(chunks, { type: mime || 'video/webm' }); baseBlob = blob; rec = null;
