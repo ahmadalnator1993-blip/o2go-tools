@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Whisker Bean Café</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="coins"><span class="ico">🪙</span><b id="coins">0</b><small id="ips">+0/s</small></div>
+    <div class="fish" id="fishBtn"><span class="ico">🐟</span><b id="fish">0</b></div>
+    <button id="gear" class="icon-btn" aria-label="Settings">⚙️</button>
+  </header>
+
+  <section id="scene">
+    <div class="wall"></div>
+    <div class="window" id="win"><div class="sky"></div><div class="sun"></div><div class="frame"></div></div>
+    <div class="sign">Whisker Bean</div>
+    <div class="board" id="board"><span>Today</span><b id="special">☕</b></div>
+    <div class="plant">🪴</div>
+    <div class="shelf"></div>
+    <div class="floor"></div>
+    <div class="door" id="door"><div class="knob"></div><div class="peek" id="peek"></div></div>
+    <div class="counter"><div class="machine"><i></i><i></i></div><div class="cups">☕</div></div>
+    <div id="cats"></div>
+    <div id="guests"></div>
+    <div id="fx"></div>
+    <div id="rushChip" class="chip hidden">☕ Coffee Rush ×2 <b id="rushLeft"></b></div>
+  </section>
+
+  <div id="strip">
+    <button id="visitBtn" class="pill"><span>🔔</span><span id="visitTxt">Visitor</span></button>
+    <div id="hint"></div>
+    <button id="rushBtn" class="pill hot"><span>☕</span><span>Rush ×2</span></button>
+  </div>
+
+  <main id="panel"></main>
+
+  <nav id="tabs">
+    <button data-tab="menu" class="on"><span>🍰</span>Menu</button>
+    <button data-tab="upgrades"><span>🛠️</span>Café</button>
+    <button data-tab="cats"><span>🐱</span>Cats<i class="dot hidden" id="catsDot"></i></button>
+    <button data-tab="shop"><span>🛍️</span>Shop</button>
+  </nav>
+</div>
+
+<div id="modal" class="hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script src="i18n.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

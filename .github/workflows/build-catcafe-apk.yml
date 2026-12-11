@@ -1,0 +1,70 @@
+name: Build Whisker Bean Café APK
+on:
+  push:
+    paths: ['android/catcafe/**', '.github/workflows/build-catcafe-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: catcafe, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Android SDK 36
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: Build APK
+        working-directory: android/catcafe
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Store screenshots (headless Chrome)
+        run: |
+          sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null
+          mkdir -p /tmp/shot && cd /tmp/shot && npm init -y >/dev/null && npm i puppeteer-core@23 >/dev/null
+          cp $GITHUB_WORKSPACE/android/catcafe/tools/screens.mjs /tmp/shot/
+          node /tmp/shot/screens.mjs $GITHUB_WORKSPACE/android/catcafe $GITHUB_WORKSPACE/android/catcafe/store/screenshots
+      - uses: actions/upload-artifact@v4
+        with: { name: whisker-bean-apk, path: android/catcafe/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Commit APK and screenshots
+        run: |
+          mkdir -p apk
+          cp android/catcafe/app/build/outputs/apk/debug/app-debug.apk apk/WhiskerBeanCafe-test.apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add apk/WhiskerBeanCafe-test.apk android/catcafe/store/screenshots
+          git commit -m "Build Whisker Bean Café test APK [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+  phone-check:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: whisker-bean-apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            adb install -r app-debug.apk
+            adb shell am start -n com.techevo.whiskerbean/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > emulator-start.png
+            adb shell input tap 540 700; sleep 1; adb shell input tap 540 700; sleep 1
+            adb exec-out screencap -p > emulator-tap.png
+            adb logcat -d | grep -iE "chromium|AndroidRuntime|whiskerbean" | tail -60 > logcat.txt || true
+      - uses: actions/upload-artifact@v4
+        with: { name: emulator-check, path: "emulator-*.png\nlogcat.txt" }

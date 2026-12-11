@@ -1,0 +1,4 @@
+-keepattributes JavascriptInterface,*Annotation*
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class com.techevo.whiskerbean.MainActivity$Bridge { *; }
+-dontwarn com.google.android.gms.**
