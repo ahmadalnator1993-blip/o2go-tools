@@ -46,11 +46,10 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     private var snapReq = false
     private lazy var mark: CIImage = Self.makeMark()
 
-    static let recDir: URL = {
-        let d = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("rec", isDirectory: true)
-        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-        return d
-    }()
+    static let recDir: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("rec", isDirectory: true)
+    static func ensureRecDir() {
+        do { try FileManager.default.createDirectory(at: recDir, withIntermediateDirectories: true) } catch { }
+    }
 
     init(js: @escaping JS) {
         self.js = js
@@ -360,6 +359,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
 
     /* ---------------------------------------------------------------- recording */
     func start() {
+        Self.ensureRecDir()
         videoQ.async {
             let name = "rec_\(Int(Date().timeIntervalSince1970 * 1000))"
             let url = Self.recDir.appendingPathComponent(name + "_raw.mp4")

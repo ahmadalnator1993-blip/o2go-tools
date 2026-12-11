@@ -38,15 +38,19 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         // copy the bundled UI to Documents so the page can also read the recordings in Documents/rec
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let dst = CamEngine.webDir()
-        if let src = Bundle.main.url(forResource: "Web", withExtension: nil) {
-            try? FileManager.default.removeItem(at: dst)
-            try? FileManager.default.copyItem(at: src, to: dst)
-        }
-        _ = CamEngine.recDir
+        Self.installWeb(to: dst)
+        CamEngine.ensureRecDir()
         web.loadFileURL(dst.appendingPathComponent("index.html"), allowingReadAccessTo: docs)
     }
 
     /// JS bridge: synchronous getters return values baked in at load time; actions post messages.
+    static func installWeb(to dst: URL) {
+        guard let src = Bundle.main.url(forResource: "Web", withExtension: nil) else { return }
+        let fm = FileManager.default
+        do { if fm.fileExists(atPath: dst.path) { try fm.removeItem(at: dst) } } catch { }
+        do { try fm.copyItem(at: src, to: dst) } catch { }
+    }
+
     private func makeJS() -> (String) -> Void {
         return { [weak self] code in
             DispatchQueue.main.async {
