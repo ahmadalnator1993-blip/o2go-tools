@@ -98,6 +98,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
             state: () => { post('state'); return JSON.stringify(window.__ttState || { app:true, pro:false, adFree:false }); },
             buy: sku => post('buy', [sku]),
             restore: () => post('restore'),
+            manageSubs: () => post('manageSubs'),
             banner: on => post('banner', [!!on]),
             begin: (mime, name) => { post('begin', [mime, name]); return 'ok'; },
             chunk: b64 => post('chunk', [b64]),
@@ -127,15 +128,22 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
                 cam.addSfx(CamEngine.pcm16(d))
             }
         case "camReFx": if a.count >= 4 { cam.reFxByName(a[0] as? String ?? "", fx: a[1] as? String ?? "none", wet: (a[2] as? NSNumber)?.intValue ?? 30, idx: (a[3] as? NSNumber)?.intValue ?? 1) }
-        case "camSave": if a.count >= 3 { _ = cam.save(name: a[0] as? String ?? "", share: (a[2] as? Bool) ?? false, from: self) }
+        case "camSave":
+            if a.count >= 3 {
+                let r = cam.save(name: a[0] as? String ?? "", share: (a[2] as? Bool) ?? false, from: self)
+                if r == "ok" { store.useFreeVideo() }
+            }
         case "begin": Saver.shared.begin(name: a.count > 1 ? (a[1] as? String ?? "TrustTalk.mp4") : "TrustTalk.mp4")
         case "chunk": if let s = a.first as? String { Saver.shared.chunk(s) }
-        case "finish": Saver.shared.finish(share: a.first as? Bool ?? false, from: self)
+        case "finish":
+            Saver.shared.finish(share: a.first as? Bool ?? false, from: self)
+            store.useFreeVideo()
         case "state": pushState()
         case "buy":
             let sku = a.first as? String ?? ""
             Task { @MainActor in _ = await self.store.buy(sku); self.pushState() }
         case "restore": Task { @MainActor in await self.store.restore(); self.pushState() }
+        case "manageSubs": Task { @MainActor in await self.store.manage(); await self.store.refresh() }
         case "banner": ads.show((a.first as? Bool) ?? false)
         default: break
         }

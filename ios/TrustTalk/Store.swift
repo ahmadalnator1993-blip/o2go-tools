@@ -1,19 +1,21 @@
 import Foundation
 import StoreKit
+import UIKit
 
-/// StoreKit 2 one-time purchases, mirroring the Android SKUs: "ad_free" and "pro" (pro also removes ads).
+/// StoreKit 2 auto-renewable subscription "TrustTalk Pro" (monthly / yearly). Pro = everything + no ads.
+/// Non-subscribers get FREE_PRO_VIDEOS saved videos with full Pro features first.
 @MainActor
 final class Store {
-    static let ids: [String: String] = ["ad_free": "com.ahmad.trusttalk.ad_free", "pro": "com.ahmad.trusttalk.pro"]
+    static let ids: [String: String] = ["monthly": "com.ahmad.trusttalk.monthly", "yearly": "com.ahmad.trusttalk.yearly"]
+    static let freeProVideos = 2
     private(set) var products: [String: Product] = [:]
-    private(set) var adFree = false
     private(set) var pro = false
+    var adFree: Bool { pro }
     var onChange: (() -> Void)?
     private var updates: Task<Void, Never>?
 
     init() {
-        let d = UserDefaults.standard
-        adFree = d.bool(forKey: "tt_adFree"); pro = d.bool(forKey: "tt_pro")
+        pro = UserDefaults.standard.bool(forKey: "tt_pro")
         updates = Task { [weak self] in
             for await r in Transaction.updates {
                 if case .verified(let t) = r { await t.finish() }
@@ -25,32 +27,46 @@ final class Store {
 
     deinit { updates?.cancel() }
 
+    var freeLeft: Int {
+        let d = UserDefaults.standard
+        if d.object(forKey: "tt_freePro") == nil { return Self.freeProVideos }
+        return d.integer(forKey: "tt_freePro")
+    }
+
+    /// every saved video while not subscribed uses one free Pro video
+    func useFreeVideo() {
+        if pro { return }
+        let left = freeLeft
+        if left > 0 { UserDefaults.standard.set(left - 1, forKey: "tt_freePro") }
+        onChange?()
+    }
+
     func load() async {
         do {
             for p in try await Product.products(for: Array(Self.ids.values)) {
-                if let sku = Self.ids.first(where: { $0.value == p.id })?.key { products[sku] = p }
+                if let plan = Self.ids.first(where: { $0.value == p.id })?.key { products[plan] = p }
             }
             onChange?()
         } catch { }
     }
 
     func refresh() async {
-        var a = false, p = false
+        var p = false
         for await r in Transaction.currentEntitlements {
             guard case .verified(let t) = r, t.revocationDate == nil else { continue }
-            if t.productID == Self.ids["pro"] { p = true }
-            if t.productID == Self.ids["ad_free"] { a = true }
+            if Self.ids.values.contains(t.productID) { p = true }
         }
-        pro = p; adFree = a || p
-        UserDefaults.standard.set(adFree, forKey: "tt_adFree"); UserDefaults.standard.set(pro, forKey: "tt_pro")
+        pro = p
+        UserDefaults.standard.set(p, forKey: "tt_pro")
         onChange?()
     }
 
-    func price(_ sku: String) -> String { products[sku]?.displayPrice ?? "" }
+    func price(_ plan: String) -> String { products[plan]?.displayPrice ?? "" }
 
     func buy(_ sku: String) async -> String {
-        if products[sku] == nil { await load() }
-        guard let p = products[sku] else { return "unavailable" }
+        let plan = sku.contains("year") ? "yearly" : "monthly"
+        if products[plan] == nil { await load() }
+        guard let p = products[plan] else { return "unavailable" }
         do {
             switch try await p.purchase() {
             case .success(let v):
@@ -68,8 +84,14 @@ final class Store {
         await refresh()
     }
 
+    func manage() async {
+        guard let scene = UIApplication.shared.connectedScenes.first(where: { $0 is UIWindowScene }) as? UIWindowScene else { return }
+        do { try await AppStore.showManageSubscriptions(in: scene) } catch { }
+    }
+
     func stateJSON() -> String {
-        let o: [String: Any] = ["app": true, "adFree": adFree, "pro": pro, "priceAdFree": price("ad_free"), "pricePro": price("pro")]
+        let o: [String: Any] = ["app": true, "adFree": pro, "pro": pro, "priceMonthly": price("monthly"), "priceYearly": price("yearly"),
+                                "freeLeft": pro ? 0 : freeLeft]
         guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return "{}" }
         return s
     }

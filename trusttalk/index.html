@@ -124,6 +124,9 @@ html.ltr h1{text-align:left}
 #upsell h3 span{color:var(--y)}
 #upsell .why{margin:0;color:var(--y);font-weight:800;font-size:14px}
 #upsell ul{margin:0;padding-inline-start:20px;color:#ddd;font-size:15px;line-height:1.9}
+#upsell .renew{margin:-4px 0 0;color:var(--mut);font-size:12px;text-align:center}
+#upsell .freeleft{margin:0;background:rgba(255,214,10,.12);color:var(--y);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;text-align:center}
+.freebadge{display:block;margin:8px auto 0;width:max-content;max-width:100%;background:rgba(255,214,10,.14);color:var(--y);border:1px solid rgba(255,214,10,.35);border-radius:20px;padding:5px 12px;font-weight:800;font-size:13px}
 #upsell .later{background:none;border:0;color:var(--mut);font-weight:800;font-size:15px;padding:8px}
 #fstrip .f.lock b::after{content:'🔒';position:absolute;bottom:18px;right:2px;font-size:14px}
 #tune .tabs button.lock::after{content:' 🔒';font-size:11px}
@@ -140,6 +143,7 @@ html.ltr h1{text-align:left}
 
 <section id="setup">
   <div class="brand"><div class="logo">TT</div><div><h1>Trust<span>Talk</span></h1><p class="sub">الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.</p></div><select class="langchip" id="langChip" aria-label="Language"></select><button class="prochip" id="proChip">PRO</button></div>
+  <button class="freebadge hide" id="freeBadge"></button>
   <textarea id="script" dir="auto" placeholder="اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله."></textarea>
   <div class="row"><label>حجم الخط <b id="fsV"></b></label><input id="fs" type="range" min="24" max="64" step="2"></div>
   <div class="row"><label>سرعة التمرير <b id="spV"></b></label><input id="sp" type="range" min="1" max="10" step="1"></div>
@@ -214,9 +218,11 @@ html.ltr h1{text-align:left}
     <li>بدون إعلانات</li>
   </ul>
   <div id="rvRow" class="hide" style="display:flex;gap:8px"><input id="rvCode" placeholder="Review code" style="flex:1;padding:10px;border-radius:12px;border:1px solid #333;background:#0d0d12;color:#fff;font-size:15px" autocapitalize="characters"><button class="ghost" id="rvGo" style="flex:0 0 auto;padding:10px 16px">OK</button></div>
-  <button class="go" id="buyPro">اشتري Pro</button>
-  <button class="ghost" id="buyAdFree">بدون إعلانات بس</button>
-  <button class="later" id="upRestore">استرجاع مشترياتي</button>
+  <p class="freeleft hide" id="upFree"></p>
+  <button class="go" id="buyYear">سنوي $39.99 • الأوفر</button>
+  <button class="ghost" id="buyMonth">شهري $6.99</button>
+  <p class="renew">الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت.</p>
+  <div style="display:flex;gap:4px;justify-content:center"><button class="later" id="upRestore">استرجاع الاشتراك</button><button class="later" id="upManage">إدارة الاشتراك</button></div>
   <button class="later" id="upLater">لاحقاً</button>
 </div></div>
 
@@ -249,7 +255,7 @@ const LANG_NAMES = [["ar", "العربية"], ["en", "English"], ["es", "Españo
 const LANG = (() => { try{ const v = localStorage.getItem('tt_lang'); if (v) return JSON.parse(v); }catch(e){}
   let c = (navigator.language || 'en').toLowerCase().split(/[-_]/)[0]; if (c === 'in') c = 'id';
   return c === 'ar' ? 'ar' : (L10N[c] ? c : 'en'); })();
-const EN = {"الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.": "Paste your script, pick your settings, and film a 9:16 reel while you read.", "اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله.": "Type or paste your script here… each line scrolls on its own.", "حجم الخط": "Text size", "سرعة التمرير": "Scroll speed", "طول منطقة الكلام": "Text area height", "العدّاد قبل التسجيل": "Countdown", "الجودة (دايماً 9:16 للريلز)": "Quality (always 9:16 for Reels)", "السلاسة": "Smoothness", "افتح الكاميرا": "Open camera", "مراية": "Mirror", "شبكة": "Grid", "تجميل": "Beauty", "صوت": "Voice", "مؤثرات": "SFX", "تدوير": "Rotate", "إخفاء الكلام": "Hide text", "إظهار الكلام": "Show text", "موقّف – اكبس عالكلام": "Paused – tap the text", "رجوع": "Back", "تسجيل": "Record", "الكلام من الأول": "Restart text", "رجّع": "Reset", "تم": "Done", "الصوت": "Audio", "تأثير الصوت": "Voice effect", "قوة التأثير": "Effect strength", "علو المايك": "Mic level", "المؤشر جنب الزر: أخضر وأصفر تمام، أحمر يعني عالي كثير، نزّل علو المايك.": "Meter next to the button: green/yellow is fine, red means too loud — lower the mic level.", "كل الفلاتر الاحترافية": "All pro filters", "تجميل كامل: فك، عيون، أسنان": "Full beauty: jaw, eyes, teeth", "تصوير 60 فريم": "60 fps recording", "كل تأثيرات الصوت (مسرح، صدى، راديو)": "All voice effects (stage, echo, radio)", "فيديو بدون علامة TrustTalk": "No TrustTalk watermark", "بدون إعلانات بس": "Remove ads only", "بدون إعلانات ✓": "Ad-free ✓", "بدون إعلانات": "No ads", "اشتري Pro": "Get Pro", "استرجاع مشترياتي": "Restore purchases", "لاحقاً": "Later", "مشاركة / حفظ": "Share / Save", "حفظ بالمعرض": "Save to gallery", "صوّر مرة ثانية": "Record again", "عدّل الكلام": "Edit script", "طبيعي": "Natural", "دافي كلاسيك": "Warm Classic", "سينمائي": "Cinematic", "ساعة ذهبية": "Golden Hour", "ستوديو": "Studio", "فيلم أخضر": "Green Film", "فيلم باهت": "Faded Film", "غامق": "Moody", "أبيض وأسود": "Black & White", "حيوي": "Vivid", "افتح كل مزايا TrustTalk": "Unlock everything in TrustTalk", "3 ثواني": "3 sec", "5 ثواني": "5 sec", "10 ثواني": "10 sec", "30 فريم": "30 fps", "60 فريم (أنعم) Pro": "60 fps (smoother) Pro", "تصوير 60 فريم من مزايا Pro": "60 fps recording is a Pro feature", "720×1280 أخف": "720×1280 lighter", "1080×1920 أوضح": "1080×1920 sharper", "تنقية الضجة: شغّالة": "Noise reduction: on", "تنقية الضجة: طافية": "Noise reduction: off", "مراية: شغّالة": "Mirror: on", "مراية: طافية": "Mirror: off", "علامة TrustTalk على الفيديو: شغّالة": "TrustTalk watermark: on", "علامة TrustTalk على الفيديو: طافية": "TrustTalk watermark: off", "شيل علامة TrustTalk عن الفيديو مع Pro": "Remove the TrustTalk watermark with Pro", "عم بجهّز التجميل…": "Preparing beauty…", "لقط الوجه ما اشتغل (الفاونديشن شغّال)": "Face tracking unavailable (foundation still works)", "الوجه ملقوط ✓": "Face detected ✓", "عم بدوّر على الوجه…": "Looking for your face…", "كاميرا": "camera", "تصفيق 👏": "Applause 👏", "با دُم تسّ 🥁": "Ba dum tss 🥁", "دينغ 🔔": "Ding 🔔", "ووش 💨": "Whoosh 💨", "بوق 📯": "Horn 📯", "دراما 🎭": "Drama 🎭", "بوم 💥": "Boom 💥", "اكتب الكلام أول.": "Write your script first.", "ما في وصول للكاميرا هون.": "No camera access here.", "ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.": "Couldn't open the camera or mic. Allow them in Settings and try again.", "الجهاز ما بيدعم المعالجة السريعة للفيديو.": "This device doesn't support fast video processing.", "فلتر «": "The “", "» من مزايا Pro": "” filter is a Pro feature", "فاونديشن": "Foundation", "فك أعرض": "Wider jaw", "عيون أوسع": "Bigger eyes", "تبييض الأسنان": "Teeth whitening", "القوة": "Strength", "التباين": "Contrast", "الألوان": "Color", "الدفا": "Warmth", "تظليل": "Vignette", "حبيبات": "Grain", "الإضاءة": "Brightness", "زوم": "Zoom", "التجميل الكامل (فك، عيون، أسنان) من مزايا Pro": "Full beauty (jaw, eyes, teeth) is a Pro feature", "استوديو": "Studio", "مسرح": "Stage", "صدى": "Echo", "راديو": "Radio", "تأثيرات المسرح والصدى والراديو من مزايا Pro": "Stage, echo and radio effects are Pro features", "جاهز للريلز": "ready for Reels", "عم بحفظ الفيديو…": "Saving video…", "انحفظ بالمعرض: Movies/TrustTalk": "Saved to gallery: Movies/TrustTalk", "صار خطأ بالحفظ:": "Save error:", "صار خطأ بالحفظ.": "Save error.", "بدون": "None", "عدّل تأثير الصوت على نفس الفيديو": "Change the voice effect on this video", "طبّق على الفيديو": "Apply to video", "عم بطبّق التأثير…": "Applying effect…", "تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة": "Voice updated ✓ — save or share the new version", "ما زبط التعديل، جرّب مرة ثانية.": "Couldn't apply it, try again.", "ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.": "Can't edit this video's voice, please record it again.", "اسمح للكاميرا والمايك وجرّب ثاني.": "Allow camera and mic, then try again.", "انقطع التسجيل لأنك طلعت من التطبيق.": "Recording stopped because you left the app.", "صار خطأ بالتسجيل. جرّب ثاني.": "Recording failed. Try again.", "إيقاف مؤقت": "Pause", "كمّل": "Resume"};
+const EN = {"الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.": "Paste your script, pick your settings, and film a 9:16 reel while you read.", "اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله.": "Type or paste your script here… each line scrolls on its own.", "حجم الخط": "Text size", "سرعة التمرير": "Scroll speed", "طول منطقة الكلام": "Text area height", "العدّاد قبل التسجيل": "Countdown", "الجودة (دايماً 9:16 للريلز)": "Quality (always 9:16 for Reels)", "السلاسة": "Smoothness", "افتح الكاميرا": "Open camera", "مراية": "Mirror", "شبكة": "Grid", "تجميل": "Beauty", "صوت": "Voice", "مؤثرات": "SFX", "تدوير": "Rotate", "إخفاء الكلام": "Hide text", "إظهار الكلام": "Show text", "موقّف – اكبس عالكلام": "Paused – tap the text", "رجوع": "Back", "تسجيل": "Record", "الكلام من الأول": "Restart text", "رجّع": "Reset", "تم": "Done", "الصوت": "Audio", "تأثير الصوت": "Voice effect", "قوة التأثير": "Effect strength", "علو المايك": "Mic level", "المؤشر جنب الزر: أخضر وأصفر تمام، أحمر يعني عالي كثير، نزّل علو المايك.": "Meter next to the button: green/yellow is fine, red means too loud — lower the mic level.", "كل الفلاتر الاحترافية": "All pro filters", "تجميل كامل: فك، عيون، أسنان": "Full beauty: jaw, eyes, teeth", "تصوير 60 فريم": "60 fps recording", "كل تأثيرات الصوت (مسرح، صدى، راديو)": "All voice effects (stage, echo, radio)", "فيديو بدون علامة TrustTalk": "No TrustTalk watermark", "بدون إعلانات": "No ads", "سنوي": "Yearly", "شهري": "Monthly", "الأوفر": "Best value", "الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت.": "Subscription renews automatically. Cancel anytime.", "استرجاع الاشتراك": "Restore subscription", "إدارة الاشتراك": "Manage subscription", "باقيلك فيديوهين Pro ببلاش": "2 free Pro videos left", "باقيلك فيديو Pro واحد ببلاش": "1 free Pro video left", "خلّصت فيديوهاتك المجانية — كمّل بكل المزايا مع Pro": "Your free Pro videos are used up — keep everything with Pro", "لاحقاً": "Later", "مشاركة / حفظ": "Share / Save", "حفظ بالمعرض": "Save to gallery", "صوّر مرة ثانية": "Record again", "عدّل الكلام": "Edit script", "طبيعي": "Natural", "دافي كلاسيك": "Warm Classic", "سينمائي": "Cinematic", "ساعة ذهبية": "Golden Hour", "ستوديو": "Studio", "فيلم أخضر": "Green Film", "فيلم باهت": "Faded Film", "غامق": "Moody", "أبيض وأسود": "Black & White", "حيوي": "Vivid", "افتح كل مزايا TrustTalk": "Unlock everything in TrustTalk", "3 ثواني": "3 sec", "5 ثواني": "5 sec", "10 ثواني": "10 sec", "30 فريم": "30 fps", "60 فريم (أنعم) Pro": "60 fps (smoother) Pro", "تصوير 60 فريم من مزايا Pro": "60 fps recording is a Pro feature", "720×1280 أخف": "720×1280 lighter", "1080×1920 أوضح": "1080×1920 sharper", "تنقية الضجة: شغّالة": "Noise reduction: on", "تنقية الضجة: طافية": "Noise reduction: off", "مراية: شغّالة": "Mirror: on", "مراية: طافية": "Mirror: off", "علامة TrustTalk على الفيديو: شغّالة": "TrustTalk watermark: on", "علامة TrustTalk على الفيديو: طافية": "TrustTalk watermark: off", "شيل علامة TrustTalk عن الفيديو مع Pro": "Remove the TrustTalk watermark with Pro", "عم بجهّز التجميل…": "Preparing beauty…", "لقط الوجه ما اشتغل (الفاونديشن شغّال)": "Face tracking unavailable (foundation still works)", "الوجه ملقوط ✓": "Face detected ✓", "عم بدوّر على الوجه…": "Looking for your face…", "كاميرا": "camera", "تصفيق 👏": "Applause 👏", "با دُم تسّ 🥁": "Ba dum tss 🥁", "دينغ 🔔": "Ding 🔔", "ووش 💨": "Whoosh 💨", "بوق 📯": "Horn 📯", "دراما 🎭": "Drama 🎭", "بوم 💥": "Boom 💥", "اكتب الكلام أول.": "Write your script first.", "ما في وصول للكاميرا هون.": "No camera access here.", "ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.": "Couldn't open the camera or mic. Allow them in Settings and try again.", "الجهاز ما بيدعم المعالجة السريعة للفيديو.": "This device doesn't support fast video processing.", "فلتر «": "The “", "» من مزايا Pro": "” filter is a Pro feature", "فاونديشن": "Foundation", "فك أعرض": "Wider jaw", "عيون أوسع": "Bigger eyes", "تبييض الأسنان": "Teeth whitening", "القوة": "Strength", "التباين": "Contrast", "الألوان": "Color", "الدفا": "Warmth", "تظليل": "Vignette", "حبيبات": "Grain", "الإضاءة": "Brightness", "زوم": "Zoom", "التجميل الكامل (فك، عيون، أسنان) من مزايا Pro": "Full beauty (jaw, eyes, teeth) is a Pro feature", "استوديو": "Studio", "مسرح": "Stage", "صدى": "Echo", "راديو": "Radio", "تأثيرات المسرح والصدى والراديو من مزايا Pro": "Stage, echo and radio effects are Pro features", "جاهز للريلز": "ready for Reels", "عم بحفظ الفيديو…": "Saving video…", "انحفظ بالمعرض: Movies/TrustTalk": "Saved to gallery: Movies/TrustTalk", "صار خطأ بالحفظ:": "Save error:", "صار خطأ بالحفظ.": "Save error.", "بدون": "None", "عدّل تأثير الصوت على نفس الفيديو": "Change the voice effect on this video", "طبّق على الفيديو": "Apply to video", "عم بطبّق التأثير…": "Applying effect…", "تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة": "Voice updated ✓ — save or share the new version", "ما زبط التعديل، جرّب مرة ثانية.": "Couldn't apply it, try again.", "ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.": "Can't edit this video's voice, please record it again.", "اسمح للكاميرا والمايك وجرّب ثاني.": "Allow camera and mic, then try again.", "انقطع التسجيل لأنك طلعت من التطبيق.": "Recording stopped because you left the app.", "صار خطأ بالتسجيل. جرّب ثاني.": "Recording failed. Try again.", "إيقاف مؤقت": "Pause", "كمّل": "Resume"};
 const DICT = (() => { if (LANG === 'en' || !L10N[LANG]) return EN; const idx = {}; L10N_KEYS.forEach((e, i) => idx[e] = i);
   const d = {}; for (const a in EN) d[a] = L10N[LANG][idx[EN[a]]] ?? EN[a]; return d; })();
 const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
@@ -301,9 +307,11 @@ const LOOKS = [
 const lookOf = id => LOOKS.find(l => l.id === id) || LOOKS[0];
 
 /* store: ads + Pro (in the Android app only; the web version is fully unlocked) */
-const ST = { app: !!window.Android, known: false, adFree: false, pro: false, priceAdFree: '', pricePro: '' };
+const ST = { app: !!window.Android, known: false, adFree: false, pro: false, priceMonthly: '', priceYearly: '', freeLeft: 0 };
 let REVIEW = false; try{ REVIEW = localStorage.getItem('tt_rv') === '1'; }catch(e){}
-const isPro = () => !ST.app || ST.pro || REVIEW;
+const isPro = () => !ST.app || ST.pro || REVIEW || (ST.known && ST.freeLeft > 0);
+const subbed = () => !ST.app || ST.pro || REVIEW;
+const freeTxt = n => n >= 2 ? 'باقيلك فيديوهين Pro ببلاش' : n === 1 ? 'باقيلك فيديو Pro واحد ببلاش' : '';
 const FREE_LOOKS = ['natural','warm','cinema','studio'];
 const FREE_FX = ['none','studio'];
 const lookLocked = id => !isPro() && !FREE_LOOKS.includes(id);
@@ -317,35 +325,41 @@ function sanitizeFree(){
   if (!S.mark){ S.mark = true; save('mark'); ch = true; }
   return ch;
 }
-function upsell(why){
-  if (isPro()) return;
+function upsell(why, force){
+  if (subbed() || (!force && isPro())) return;
   $('upWhy').textContent = why || 'افتح كل مزايا TrustTalk';
-  $('buyPro').textContent = 'اشتري Pro' + (ST.pricePro ? ' • ' + ST.pricePro : '');
-  $('buyAdFree').textContent = 'بدون إعلانات بس' + (ST.priceAdFree ? ' • ' + ST.priceAdFree : '');
-  $('buyAdFree').classList.toggle('hide', ST.adFree);
+  $('buyYear').textContent = 'سنوي ' + (ST.priceYearly || '$39.99') + ' • الأوفر';
+  $('buyMonth').textContent = 'شهري ' + (ST.priceMonthly || '$6.99');
+  const f = freeTxt(ST.freeLeft); $('upFree').textContent = f; $('upFree').classList.toggle('hide', !f);
   $('upsell').classList.remove('hide');
 }
 window.onStore = st => {
+  const hadFree = ST.known && ST.freeLeft > 0;
   Object.assign(ST, st, { known: true });
-  $('proChip').textContent = ST.pro ? 'PRO ✓' : (ST.adFree ? 'بدون إعلانات ✓' : 'PRO');
-  $('proChip').classList.toggle('on', ST.pro);
-  if (ST.pro) $('upsell').classList.add('hide');
+  $('proChip').textContent = subbed() ? 'PRO ✓' : 'PRO';
+  $('proChip').classList.toggle('on', subbed());
+  const f = subbed() ? '' : freeTxt(ST.freeLeft);
+  $('freeBadge').textContent = f; $('freeBadge').classList.toggle('hide', !f);
+  if (subbed()) $('upsell').classList.add('hide');
+  else if (hadFree && ST.freeLeft <= 0) setTimeout(() => upsell('خلّصت فيديوهاتك المجانية — كمّل بكل المزايا مع Pro', true), 1200);
   sanitizeFree(); try{ paintSetup(); }catch(e){}
   try{ if ($('fstrip').children.length) paintStrip(); }catch(e){}
 };
 window.onBanner = v => $('setup').classList.toggle('banner', !!v);
-$('proChip').onclick = () => upsell();
+$('proChip').onclick = () => upsell('', true);
+$('freeBadge').onclick = () => upsell('', true);
 $('langChip').innerHTML = LANG_NAMES.map(([c, n]) => `<option value="${c}"${c === LANG ? ' selected' : ''}>${n}</option>`).join('');
 $('langChip').onchange = e => { try{ localStorage.setItem('tt_lang', JSON.stringify(e.target.value)); }catch(er){} location.reload(); };
 $('upLater').onclick = () => $('upsell').classList.add('hide');
 $('upsell').onclick = e => { if (e.target.id === 'upsell') $('upsell').classList.add('hide'); };
-$('buyPro').onclick = () => { try{ Android.buy('pro'); }catch(e){} };
-$('buyAdFree').onclick = () => { try{ Android.buy('ad_free'); }catch(e){} };
+$('buyYear').onclick = () => { try{ Android.buy('yearly'); }catch(e){} };
+$('buyMonth').onclick = () => { try{ Android.buy('monthly'); }catch(e){} };
+$('upManage').onclick = () => { try{ Android.manageSubs(); }catch(e){} };
 let logoTaps = 0, logoT = 0;
 document.querySelector('.logo').onclick = () => { const n = Date.now(); logoTaps = n - logoT < 1500 ? logoTaps + 1 : 1; logoT = n; if (logoTaps >= 7){ logoTaps = 0; $('rvRow').classList.remove('hide'); $('upWhy').textContent = 'Review access'; $('upsell').classList.remove('hide'); } };
 $('rvGo').onclick = () => { if ($('rvCode').value.trim().toUpperCase() === 'TTREVIEW2026'){ REVIEW = true; try{ localStorage.setItem('tt_rv','1'); }catch(e){} $('proChip').textContent = 'PRO ✓'; $('proChip').classList.add('on'); $('upsell').classList.add('hide'); try{ paintSetup(); }catch(e){} } else { $('rvCode').value = ''; } };
 $('upRestore').onclick = () => { try{ Android.restore(); }catch(e){} };
-if (!ST.app) $('proChip').classList.add('hide');
+if (!ST.app){ $('proChip').classList.add('hide'); $('upManage').classList.add('hide'); }
 
 /* setup */
 $('script').value = S.script; $('fs').value = S.fs; $('sp').value = S.sp; $('ph').value = S.ph;

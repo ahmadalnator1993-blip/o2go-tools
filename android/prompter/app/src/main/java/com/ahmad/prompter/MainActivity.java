@@ -74,8 +74,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Activity {
     // ---- IDs: replace the AdMob test IDs with the real ones before publishing (see Ads.java) ----
-    static final String SKU_AD_FREE = "ad_free";
-    static final String SKU_PRO = "pro";
 
     private WebView web;
     private FrameLayout root;
@@ -85,8 +83,7 @@ public class MainActivity extends Activity {
     private File tmp;
     private Uri lastUri;
 
-    private BillingClient billing;
-    private final Map<String, ProductDetails> products = new HashMap<>();
+    private Billing bill;
     private volatile boolean adFree = false, pro = false;
     private boolean bannerWanted = false;
     private int saves = 0;
@@ -174,6 +171,12 @@ public class MainActivity extends Activity {
         if (hasPerms()) js("window.onPerm && onPerm()");
     }
     @Override
+    protected void onResume() {
+        super.onResume();
+        refreshPurchases();
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         if (camOn) { camOn = false; nc.close(); camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); js("window.onCamLost && onCamLost()"); }
@@ -242,78 +245,39 @@ public class MainActivity extends Activity {
         }
     }
 
-    /* ---------------- Google Play Billing ---------------- */
+    /* ---------------- Google Play Billing: subscription "trusttalk_pro" (monthly / yearly) ---------------- */
+    static final int FREE_PRO_VIDEOS = 2;
     private void setupBilling() {
-        billing = BillingClient.newBuilder(this)
-            .setListener((res, purchases) -> {
-                if (res.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) handlePurchases(purchases);
-                else if (res.getResponseCode() == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) refreshPurchases();
-                else if (res.getResponseCode() != BillingClient.BillingResponseCode.USER_CANCELED)
-                    toast(getString(R.string.buy_failed));
-            })
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
-            .build();
-        connectBilling();
-    }
-
-    private void connectBilling() {
-        billing.startConnection(new BillingClientStateListener() {
-            @Override public void onBillingSetupFinished(@NonNull BillingResult r) {
-                if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) { refreshPurchases(); queryProducts(); }
+        bill = new Billing(this, new Billing.Listener() {
+            @Override public void onState() { pro = bill.isPro(); adFree = pro; runOnUiThread(() -> { updateBanner(); pushState(); }); }
+            @Override public void onMessage(String what) {
+                toast(getString("store_not_ready".equals(what) ? R.string.store_not_ready : R.string.buy_failed));
             }
-            @Override public void onBillingServiceDisconnected() { }
         });
+        pro = bill.isPro(); adFree = pro;
     }
 
-    private void refreshPurchases() {
-        billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(),
-            (r, list) -> { if (r.getResponseCode() == BillingClient.BillingResponseCode.OK) handlePurchases(list); });
-    }
+    private void refreshPurchases() { if (bill != null) bill.refresh(); }
 
-    private void handlePurchases(List<Purchase> list) {
-        boolean a = false, p = false;
-        for (Purchase pu : list) {
-            if (pu.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
-            if (pu.getProducts().contains(SKU_AD_FREE)) a = true;
-            if (pu.getProducts().contains(SKU_PRO)) p = true;
-            if (!pu.isAcknowledged()) {
-                billing.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(pu.getPurchaseToken()).build(), r -> { });
-            }
-        }
-        adFree = a; pro = p;
-        runOnUiThread(() -> { updateBanner(); pushState(); });
-    }
+    private void buy(String sku) { bill.buy(this, sku); }
 
-    private void queryProducts() {
-        List<QueryProductDetailsParams.Product> ps = new ArrayList<>();
-        for (String id : new String[]{SKU_AD_FREE, SKU_PRO})
-            ps.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
-        billing.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (r, res) -> {
-            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res == null || res.getProductDetailsList() == null) return;
-            for (ProductDetails d : res.getProductDetailsList()) products.put(d.getProductId(), d);
-            runOnUiThread(this::pushState);
-        });
-    }
+    private int freeLeft() { return getSharedPreferences("store", MODE_PRIVATE).getInt("freePro", FREE_PRO_VIDEOS); }
 
-    private void buy(String sku) {
-        ProductDetails d = products.get(sku);
-        if (d == null) { toast(getString(R.string.store_not_ready)); if (billing.isReady()) queryProducts(); else connectBilling(); return; }
-        List<BillingFlowParams.ProductDetailsParams> l = new ArrayList<>();
-        l.add(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build());
-        billing.launchBillingFlow(this, BillingFlowParams.newBuilder().setProductDetailsParamsList(l).build());
-    }
-
-    private String price(String sku) {
-        ProductDetails d = products.get(sku);
-        if (d == null || d.getOneTimePurchaseOfferDetails() == null) return "";
-        return d.getOneTimePurchaseOfferDetails().getFormattedPrice();
+    /** every saved video while not subscribed uses one of the free Pro videos */
+    private void useFreeVideo() {
+        if (pro) return;
+        int left = freeLeft();
+        if (left > 0) getSharedPreferences("store", MODE_PRIVATE).edit().putInt("freePro", left - 1).apply();
+        runOnUiThread(this::pushState);
     }
 
     private void pushState() {
         try {
             JSONObject o = new JSONObject();
-            o.put("adFree", adFree); o.put("pro", pro);
-            o.put("priceAdFree", price(SKU_AD_FREE)); o.put("pricePro", price(SKU_PRO));
+            o.put("pro", pro); o.put("adFree", pro);
+            o.put("priceMonthly", bill == null ? "" : bill.price("monthly"));
+            o.put("priceYearly", bill == null ? "" : bill.price("yearly"));
+            o.put("freeLeft", pro ? 0 : freeLeft());
             js("window.onStore && window.onStore(" + o + ")");
         } catch (Exception ignored) { }
     }
@@ -379,7 +343,7 @@ public class MainActivity extends Activity {
             try {
                 lastUri = saveToGallery(tmp, name, mime);
                 tmp.delete();
-                saves++;
+                saves++; useFreeVideo();
                 final Uri u = lastUri; final String m = mime;
                 runOnUiThread(() -> {
                     Toast.makeText(MainActivity.this, getString(R.string.saved), Toast.LENGTH_LONG).show();
@@ -430,7 +394,7 @@ public class MainActivity extends Activity {
             try {
                 File f = nc.file(recName);
                 lastUri = saveToGallery(f, name, "video/mp4");
-                saves++;
+                saves++; useFreeVideo();
                 final Uri u = lastUri;
                 runOnUiThread(() -> {
                     Toast.makeText(MainActivity.this, getString(R.string.saved), Toast.LENGTH_LONG).show();
@@ -453,7 +417,7 @@ public class MainActivity extends Activity {
                     if (!recName.equals(capRecName) || capUri == null) {
                         String d = new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new java.util.Date());
                         capUri = saveToGallery(nc.file(recName), "TrustTalk_" + d + ".mp4", "video/mp4");
-                        capRecName = recName; saves++;
+                        capRecName = recName; saves++; useFreeVideo();
                     }
                     u = capUri;
                 }
@@ -464,6 +428,11 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> MainActivity.this.buy(sku)); }
         @JavascriptInterface public void restore() { runOnUiThread(MainActivity.this::refreshPurchases); }
+        @JavascriptInterface public void manageSubs() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions?sku=" + Billing.PRODUCT + "&package=" + getPackageName()))); } catch (Exception ignored) { }
+            });
+        }
         @JavascriptInterface public void banner(boolean want) { runOnUiThread(() -> { bannerWanted = want; updateBanner(); }); }
         @JavascriptInterface public void state() { runOnUiThread(MainActivity.this::pushState); }
         @JavascriptInterface public void privacyOptions() {
