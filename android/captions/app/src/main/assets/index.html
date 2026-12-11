@@ -139,7 +139,7 @@ const EN={
  "سنوي $39.99":"Yearly $39.99","شهري $6.99":"Monthly $6.99","جرّب 3 أيام مجاناً":"3-day free trial","مش هلأ":"Not now",
  "نفس لغة الكلام":"Same as speech","تلقائي":"Auto detect","خط":"Line","صندوق":"Box","كاريوكي":"Karaoke","حدود":"Outline",
  "بسيط":"Minimal","نيون":"Neon","بوب":"Pop","كتابة":"Typewriter","عم نستخرج الصوت ونفرّغه…":"Extracting and transcribing audio…",
- "عم نترجم…":"Translating…","عم نحمّل نموذج الترجمة…":"Downloading translation model…","عم نجهّز الفيديو…":"Rendering video…",
+ "عم نترجم…":"Translating…","أول مرة: عم نحمّل نموذج التفريغ (حوالي 180 ميغا)…":"First time: downloading the speech model (~180 MB)…","أول مرة: عم نحمّل نموذج التفريغ…":"First time: downloading the speech model…","عم نجهّز النموذج…":"Loading the model…","عم نستخرج الصوت…":"Extracting audio…","عم نفرّغ الكلام…":"Transcribing…","ما لقينا كلام واضح بالفيديو. تقدر تكتبه يدوي.":"No clear speech found. You can type it manually.","الترجمة ما زبطت — تأكد إنك متصل بالنت أول مرة عشان ينزل نموذج اللغة. ":"Translation failed — make sure you are online the first time so the language model can download. ","عم نحمّل نموذج الترجمة…":"Downloading translation model…","عم نجهّز الفيديو…":"Rendering video…",
  "سيرفر التفريغ مش جاهز لسا. اكتب النص يدوي وبنوزّعه على مدة الفيديو.":"The transcription server isn't set up yet. Type the text and we'll spread it over the video.",
  "اكتب الكلام اللي بالفيديو:":"Type what is said in the video:","صار خطأ: ":"Error: ","ما في ترجمة بعد. استخرج الكلام أو اكتبه.":"No captions yet. Transcribe or type the text.",
  "اللغة هاي مش مدعومة للترجمة.":"This language isn't supported for translation.","انحفظ ✔":"Saved ✔"
@@ -168,7 +168,7 @@ function fillLangs(){
   const a=document.getElementById('srcLang'),b=document.getElementById('dstLang');
   const sa=a.value||'',sb=b.value||'same';
   a.innerHTML='<option value="">'+tr('تلقائي')+'</option>'+LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
-  b.innerHTML='<option value="same">'+tr('نفس لغة الكلام')+'</option>'+LANGS.map(l=>`<option value="${l[0]}">${l[1]} ★</option>`).join('');
+  b.innerHTML='<option value="same">'+tr('نفس لغة الكلام')+'</option>'+LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
   a.value=sa;b.value=sb;
 }
 function buildStyles(){
@@ -227,15 +227,25 @@ V.ontimeupdate=()=>{if(V.paused)draw()};
 /* ---------- transcription ---------- */
 function doTranscribe(){
   if(!video)return;
-  if(!Android.serverReady()){alert(tr('سيرفر التفريغ مش جاهز لسا. اكتب النص يدوي وبنوزّعه على مدة الفيديو.'));manualText();return}
-  busy(true,tr('عم نستخرج الصوت ونفرّغه…'),10);
+  const first=Android.modelReady&&!Android.modelReady();
+  busy(true,first?tr('أول مرة: عم نحمّل نموذج التفريغ (حوالي 180 ميغا)…'):tr('عم نستخرج الصوت ونفرّغه…'),2);
   Android.transcribe(document.getElementById('srcLang').value);
 }
 window.onTranscript=r=>{
+  if(r.progress){
+    const p=r.pct|0;
+    if(r.progress==='model')busy(true,tr('أول مرة: عم نحمّل نموذج التفريغ…')+' '+p+'%',p);
+    else if(r.progress==='load')busy(true,tr('عم نجهّز النموذج…'),5);
+    else if(r.progress==='audio')busy(true,tr('عم نستخرج الصوت…'),8);
+    else busy(true,tr('عم نفرّغ الكلام…')+' '+p+'%',Math.max(10,p));
+    return;
+  }
   if(!r.ok){busy(false);if(r.err==='noserver'){manualText();return}err(r.err);return}
   srcLangDetected=(r.language||'').slice(0,2);
   srcWords=(r.words||[]).map(x=>({w:String(x.w).trim(),start:+x.start,end:+x.end})).filter(x=>x.w);
-  busy(false);rebuild();
+  busy(false);
+  if(!srcWords.length){alert(tr('ما لقينا كلام واضح بالفيديو. تقدر تكتبه يدوي.'));return}
+  rebuild();
 };
 function manualText(){
   if(!video)return;
@@ -262,7 +272,6 @@ function srcLang(){return document.getElementById('srcLang').value||srcLangDetec
 function rebuild(){
   const base=segment(srcWords);const dst=document.getElementById('dstLang').value;
   if(dst==='same'||dst===srcLang()){segs=base;S.rtl=RTL.includes(srcLang());renderSegs();draw();return}
-  if(!PRO())openPay();
   translateSegs(base,dst);
 }
 function onDst(){if(srcWords.length)rebuild();else draw()}
@@ -276,7 +285,7 @@ function translateSegs(base,dst){
 window.onTranslated=r=>{
   if(r.progress){busy(true,r.progress==='model'?tr('عم نحمّل نموذج الترجمة…'):tr('عم نترجم…')+' '+r.progress,50);return}
   busy(false);
-  if(!r.ok){err(/unsupported/.test(r.err)?tr('اللغة هاي مش مدعومة للترجمة.'):r.err);return}
+  if(!r.ok){err(/unsupported/.test(r.err)?tr('اللغة هاي مش مدعومة للترجمة.'):tr('الترجمة ما زبطت — تأكد إنك متصل بالنت أول مرة عشان ينزل نموذج اللغة. ')+r.err);return}
   const {base,dst}=pendingTr;
   segs=base.map((s,i)=>spread(s.start,s.end,r.texts[i]||''));
   S.rtl=RTL.includes(dst);renderSegs();draw();
@@ -359,7 +368,7 @@ window.onExport=r=>{
 window.onBack=()=>{if(document.getElementById('pay').classList.contains('on')){closePay();return true}if(document.getElementById('sEdit').classList.contains('on')){V.pause();show('sStart');return true}return false};
 
 /* ---------- init ---------- */
-if(!window.Android)window.Android={lang:()=>navigator.language,isPro:()=>false,buy:()=>{},serverReady:()=>false,pickVideo(){},recordVideo(){},transcribe(){},translate(){},exportVideo(){}};
+if(!window.Android)window.Android={lang:()=>navigator.language,isPro:()=>false,buy:()=>{},serverReady:()=>true,modelReady:()=>true,pickVideo(){},recordVideo(){},transcribe(){},translate(){},exportVideo(){}};
 applyUi();swatches('cols',COLS,'color');swatches('accs',ACCS,'accent');loadFonts();
 </script>
 </body>

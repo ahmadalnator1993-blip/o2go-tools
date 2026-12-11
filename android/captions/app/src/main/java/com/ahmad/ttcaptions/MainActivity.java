@@ -146,7 +146,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String lang() { return Locale.getDefault().getLanguage(); }
         @JavascriptInterface public boolean isPro() { return false; }   // subscriptions: captions_monthly / captions_yearly (stub)
         @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> Toast.makeText(MainActivity.this, getString(R.string.pro_soon), Toast.LENGTH_SHORT).show()); }
-        @JavascriptInterface public boolean serverReady() { return !BuildConfig.CAPTIONS_API.contains("<server>"); }
+        @JavascriptInterface public boolean serverReady() { return true; }
 
         @JavascriptInterface public void pickVideo() {
             runOnUiThread(() -> {
@@ -171,21 +171,26 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Extract the audio track and send it to the transcription proxy. Result: onTranscript({ok, language, words}) */
+        /** On-device Whisper. Progress: onTranscript({progress:stage,pct}); result: onTranscript({ok, language, words}) */
         @JavascriptInterface public void transcribe(final String langHint) {
             if (input == null) { js("window.onTranscript && onTranscript({ok:false,err:'novideo'})"); return; }
-            if (!serverReady()) { js("window.onTranscript && onTranscript({ok:false,err:'noserver'})"); return; }
+            final File video = input;
             new Thread(() -> {
                 try {
-                    File audio = new File(getCacheDir(), "audio.m4a");
-                    Media.extractAudio(input, audio);
-                    String res = Media.upload(BuildConfig.CAPTIONS_API, audio, langHint == null ? "" : langHint);
+                    String res = Whisper.transcribe(MainActivity.this, video, langHint == null ? "" : langHint,
+                        (stage, pct) -> js("window.onTranscript && onTranscript({progress:" + q(stage) + ",pct:" + pct + "})"));
                     JSONObject o = new JSONObject(res); o.put("ok", true);
                     js("window.onTranscript && onTranscript(" + o + ")");
-                } catch (Exception e) {
-                    js("window.onTranscript && onTranscript({ok:false,err:" + q(e.toString()) + "})");
+                } catch (Throwable e) {
+                    js("window.onTranscript && onTranscript({ok:false,err:" + q(String.valueOf(e.getMessage())) + "})");
                 }
             }).start();
+        }
+
+        @JavascriptInterface public boolean modelReady() {
+            File dir = new File(getFilesDir(), "whisper");
+            for (String[] m : Whisper.MODELS) { File f = new File(dir, m[0]); if (f.exists() && f.length() >= Long.parseLong(m[2])) return true; }
+            return false;
         }
 
         /** json {from, to, texts:[...]} -> onTranslated({ok, texts:[...]}) using on-device ML Kit models */
