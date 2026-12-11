@@ -390,6 +390,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { if (camOn) { camOn = false; nc.close(); } camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); });
         }
         @JavascriptInterface public void camParams(String json) { nc.params(json); }
+        @JavascriptInterface public void camSnap() { nc.snap(); }
         @JavascriptInterface public void camAudio(String fx, int wet, int gn) { nc.audioParams(fx, wet, gn); }
         @JavascriptInterface public void camRecord(boolean on) { if (on) nc.startRecord(); else nc.stopRecord(true); }
         @JavascriptInterface public void camSfx(String b64) {

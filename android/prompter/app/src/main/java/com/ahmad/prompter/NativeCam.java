@@ -378,8 +378,9 @@ final class NativeCam {
 
     private int u(String n) { return GLES20.glGetUniformLocation(prog, n); }
 
-    private void draw(int W, int H) {
-        JSONObject p = P;
+    private void draw(int W, int H) { draw(W, H, P, false); }
+
+    private void draw(int W, int H, JSONObject p, boolean neutral) {
         boolean side = sensorRot == 90 || sensorRot == 270;
         float vw = side ? camSize.getHeight() : camSize.getWidth(), vh = side ? camSize.getWidth() : camSize.getHeight();
         int rot = p.optInt("rot", 0) % 360; boolean rs = rot == 90 || rot == 270;
@@ -404,8 +405,8 @@ final class NativeCam {
         GLES20.glUniform1f(u("uTime"), (System.nanoTime() / 1_000_000) % 1000);
         GLES20.glUniform1f(u("uSm"), (float) p.optDouble("sm", 0)); GLES20.glUniform1f(u("uGlow"), (float) p.optDouble("glow", 0));
         GLES20.glUniform1f(u("uInt"), (float) p.optDouble("int", 1));
-        GLES20.glUniform1f(u("uLutOn"), lutOk ? 1 : 0); GLES20.glUniform1f(u("uSharp"), (float) p.optDouble("sharp", 0));
-        boolean mark = p.optBoolean("mark", true);
+        GLES20.glUniform1f(u("uLutOn"), lutOk && !neutral ? 1 : 0); GLES20.glUniform1f(u("uSharp"), (float) p.optDouble("sharp", 0));
+        boolean mark = !neutral && p.optBoolean("mark", true);
         float mw = .30f, mh = mw * (96f / 420f) * ((float) W / H);
         GLES20.glUniform1f(u("uMarkOn"), mark ? 1 : 0); GLES20.glUniform4f(u("uMarkR"), .04f, .955f - mh, mw, mh);
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
@@ -429,6 +430,7 @@ final class NativeCam {
                 video.drain(false);
             }
             EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
+            if (snapReq) doSnap();
             frames++;
             long now = System.nanoTime();
             if (fpsT0 == 0) fpsT0 = now;
@@ -437,6 +439,29 @@ final class NativeCam {
                 host.js("window.onCamStats && onCamStats({fps:" + f + ",camFps:" + camFps + ",w:" + outW + ",h:" + outH + "})");
             }
         } catch (Exception ignored) { }
+    }
+
+    private volatile boolean snapReq = false;
+    void snap() { snapReq = true; }
+    private void doSnap() {
+        snapReq = false;
+        try {
+            final int S = 160;
+            EGLSurface ss = EGL14.eglCreatePbufferSurface(dpy, eglCfg, new int[]{EGL14.EGL_WIDTH, S, EGL14.EGL_HEIGHT, S, EGL14.EGL_NONE}, 0);
+            EGL14.eglMakeCurrent(dpy, ss, ss, eglCtx);
+            JSONObject n = new JSONObject();
+            n.put("zoom", 1.7); n.put("rot", P.optInt("rot", 0)); n.put("mirror", P.optBoolean("mirror", true));
+            draw(S, S, n, true);
+            ByteBuffer px = ByteBuffer.allocateDirect(S * S * 4).order(ByteOrder.nativeOrder());
+            GLES20.glReadPixels(0, 0, S, S, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, px);
+            EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx); EGL14.eglDestroySurface(dpy, ss);
+            Bitmap b = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888); px.rewind(); b.copyPixelsFromBuffer(px);
+            android.graphics.Matrix m = new android.graphics.Matrix(); m.preScale(1, -1);
+            Bitmap f = Bitmap.createBitmap(b, 0, 0, S, S, m, false);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); f.compress(Bitmap.CompressFormat.JPEG, 80, bo);
+            b.recycle(); f.recycle();
+            host.js("window.onCamSnap && onCamSnap('data:image/jpeg;base64," + android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP) + "')");
+        } catch (Exception ignored) { EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx); }
     }
 
     private void releaseEgl() {

@@ -79,6 +79,9 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 .lbl b{color:var(--y)}
 
 #fstrip{position:absolute;left:0;right:0;bottom:calc(108px + env(safe-area-inset-bottom));display:flex;gap:12px;overflow-x:auto;padding:4px 14px;scrollbar-width:none;scroll-snap-type:x proximity}
+#bWand{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(116px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;border:0;background:var(--y);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45);padding:0}
+#bWand.hide{display:none}
+.tuning #bWand{visibility:hidden}
 #fstrip .f{flex:none;width:64px;text-align:center;scroll-snap-align:center;position:relative}
 #fstrip .f b{display:block;width:58px;height:58px;margin:0 auto;border-radius:50%;border:3px solid rgba(255,255,255,.55);background-size:cover;background-position:center;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 #fstrip .f span{display:block;font-size:11.5px;font-weight:800;color:#fff;text-shadow:0 1px 4px #000;margin-top:2px}
@@ -167,7 +170,8 @@ html.ltr h1{text-align:left}
   <div id="meter"><i></i></div>
   <div id="fpsChip" style="position:absolute;right:8px;bottom:calc(368px + env(safe-area-inset-bottom));background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:10px;direction:ltr">-- fps</div>
   <div id="sfxrow" class="hide"></div>
-  <div id="fstrip"></div>
+  <div id="fstrip" class="hide"></div>
+  <button id="bWand" title="فلاتر"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" d="M4 20L15 9"/><path fill="#111" d="M17 2l1 2.6L20.6 6 18 7l-1 2.6L16 7l-2.6-1L16 4.6zM8.5 3l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4L6.5 5l1.4-.6zM20 12l.6 1.4 1.4.6-1.4.6L20 16l-.6-1.4-1.4-.6 1.4-.6z"/></svg></button>
   <div id="toast"></div>
   <div id="count" class="hide"></div>
   <div id="bar">
@@ -705,7 +709,7 @@ function openNative(){
       if (r && r.err === 'perm'){ err('اسمح للكاميرا والمايك وجرّب ثاني.'); return; }
       webOnce = true; openCam(); return; }
     natOn = true; natLast = ''; document.documentElement.classList.add('native');
-    buildScript(); show('cam'); keepAwake(); paintRail(); paintVoiceSheet(); buildStrip();
+    snapImg = null; buildScript(); show('cam'); keepAwake(); paintRail(); paintVoiceSheet(); buildStrip(); showStrip(false);
     natSend(); clearInterval(natT); natT = setInterval(natSend, 120);
     $('fpsChip').textContent = r.camFps + ' fps • ' + r.w + '×' + r.h;
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
@@ -807,6 +811,11 @@ function buildStrip(){
   };
   paintStrip(); setTimeout(stripThumbs, 500);
 }
+let stripT = 0;
+function showStrip(on){ $('fstrip').classList.toggle('hide', !on); $('bWand').classList.toggle('hide', on); clearTimeout(stripT);
+  if (on){ stripT = setTimeout(() => showStrip(false), 4000); paintStrip(); liveThumbs(); } }
+$('bWand').onclick = () => showStrip(true);
+['touchstart','scroll','click'].forEach(ev => $('fstrip').addEventListener(ev, () => { if (!$('fstrip').classList.contains('hide')){ clearTimeout(stripT); stripT = setTimeout(() => showStrip(false), 4000); } }, { passive:true }));
 function setLook(id){ if (lookLocked(id)){ upsell('فلتر «' + lookOf(id).n + '» من مزايا Pro'); return; } S.look = id; save('look'); paintStrip(); toast(lookOf(id).n);
   if (tuneMode === 'filter'){ adjId = id; paintTune(); } }
 function paintStrip(){
@@ -817,11 +826,26 @@ const LUT_PX = {};
 function lutPixels(name){ if (LUT_PX[name]) return LUT_PX[name]; const im = lutImage(name); if (!im.complete || !im.naturalWidth) return null;
   const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
   return LUT_PX[name] = x.getImageData(0, 0, 512, 512).data; }
+let snapImg = null;
+let liveT = 0;
+const stripOpen = () => !$('fstrip').classList.contains('hide') && !$('cam').classList.contains('hide');
+function liveThumbs(){ clearTimeout(liveT); if (!stripOpen()) return;
+  if (natOn && !vid){ try{ Android.camSnap(); }catch(e){} }   // next frame arrives in onCamSnap
+  else { liveT = setTimeout(liveThumbs, 150); try{ stripThumbs(); }catch(e){} } }
+window.onCamSnap = url => { const im = new Image(); im.onload = () => { snapImg = im; try{ stripThumbs(); }catch(e){} if (stripOpen()) liveT = setTimeout(liveThumbs, 90); }; im.src = url; };
 function stripThumbs(){
+  if (natOn && !vid){
+    if (!snapImg){ try{ Android.camSnap(); }catch(e){} return; }
+    const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d', { willReadFrequently:true });
+    x.drawImage(snapImg, 0, 0, 96, 96); return thumbsFrom(c, x);
+  }
   if (!vid || vid.readyState < 2) return;
   const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d', { willReadFrequently:true });
   const vw = vid.videoWidth, vh = vid.videoHeight, sz = Math.min(vw, vh) * .6;
   x.save(); if (S.mirror){ x.translate(96, 0); x.scale(-1, 1); } x.drawImage(vid, (vw - sz) / 2, (vh - sz) / 2 - sz * .1, sz, sz, 0, 0, 96, 96); x.restore();
+  return thumbsFrom(c, x);
+}
+function thumbsFrom(c, x){
   const base = x.getImageData(0, 0, 96, 96);
   $('fstrip').querySelectorAll('.f').forEach(f => { const L = lookOf(f.dataset.l).g.lut, out = new ImageData(new Uint8ClampedArray(base.data), 96, 96);
     const P = L && lutPixels(L);
