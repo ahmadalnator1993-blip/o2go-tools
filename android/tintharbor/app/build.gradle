@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.techevo.tintharbor'
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.techevo.tintharbor"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+    }
+    signingConfigs {
+        // Test-only key so each new test APK installs over the previous one. NOT the Play upload key.
+        testKey { storeFile file('test-signing.jks'); storePassword 'android'; keyAlias 'test'; keyPassword 'android' }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.testKey
+            // Google's public TEST ad units: safe to tap, never paid out.
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
+            buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-3940256099942544/1033173712"'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // TODO before Play release: replace with the real Tint Harbor AdMob app ID and ad unit IDs.
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
+            buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-3940256099942544/1033173712"'
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.13.0'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+}

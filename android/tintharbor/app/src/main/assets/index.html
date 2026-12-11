@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFE9C9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tint Harbor">
+<title>Tint Harbor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home" class="screen">
+  <header class="bar">
+    <div class="coins"><i class="coin"></i><b>0</b></div>
+    <div class="grow"></div>
+    <button id="bGift" class="round" aria-label="Daily gift">🎁<span id="giftDot" class="dot"></span></button>
+    <button id="bSet" class="round" aria-label="Settings">⚙</button>
+  </header>
+  <div class="logo"><div class="boat"></div><h1>Tint<br>Harbor</h1><p>Sail the boats. Paint the picture.</p></div>
+  <button id="bPlay" class="btn big green"><span id="playN">Level 1</span><small id="resume" class="hide">continue where you stopped</small></button>
+  <div class="daily card">
+    <canvas id="dailyPic" width="120" height="120"></canvas>
+    <div class="grow"><b>Today’s picture</b><small id="dailyDate"></small><small>+100 coins</small></div>
+    <button id="bDaily" class="btn">Play</button>
+  </div>
+  <div class="row two">
+    <button id="bMuseum" class="btn tile">🖼<span>Museum</span><small><b id="museumN">0</b> pictures</small></button>
+    <button id="bShop" class="btn tile">🛍<span>Shop</span><small>No forced ads</small></button>
+  </div>
+</section>
+
+<section id="game" class="screen hide">
+  <header class="bar">
+    <button id="bHome" class="round" aria-label="Home">⌂</button>
+    <div class="grow center"><b id="lvl">Level 1</b></div>
+    <div class="coins"><i class="coin"></i><b>0</b></div>
+    <button id="bSet2" class="round" aria-label="Settings">⚙</button>
+  </header>
+  <canvas id="board"></canvas>
+  <div id="tip" class="tip hide"></div>
+  <footer class="tools">
+    <button id="bUndo" class="tool"><span class="ic">↶</span><span>Undo</span><em id="undoN">3</em></button>
+    <button id="bHint" class="tool"><span class="ic">💡</span><span>Hint</span></button>
+    <button id="bRain" class="tool rainbowt"><span class="ic">✦</span><span>Rainbow</span></button>
+  </footer>
+</section>
+
+<div id="modal" class="hide"></div>
+<div id="toast"></div>
+<div id="adwait" class="cover hide"><div class="card"><p>Loading video…</p></div></div>
+<div id="fakead" class="cover hide"><div class="card"><h2>Test video</h2><p>In the real app a short video plays here.</p><p class="prize"><b>3</b></p></div></div>
+
+<script src="levels.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

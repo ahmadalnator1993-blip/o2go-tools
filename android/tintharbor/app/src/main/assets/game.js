@@ -1,0 +1,347 @@
+/* Tint Harbor — drawing the board, canal, harbor and boats, and reading taps and drags. */
+(function () {
+  'use strict';
+  const C = TH.COLORS;
+  const TAU = Math.PI * 2;
+
+  function shade(hex, f) { // f<0 darker, f>0 lighter
+    const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; } else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+    return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
+  }
+  function mixHex(h1, h2, t) {
+    const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+    const r = ((a >> 16) * (1 - t) + (b >> 16) * t) | 0, g = (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t) | 0, bl = ((a & 255) * (1 - t) + (b & 255) * t) | 0;
+    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+  }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+  const RAINBOW = ['#E8484A', '#F5862A', '#F5C02E', '#46B866', '#4A90E2', '#8E5BD6'];
+
+  function View(canvas, hooks) {
+    const ctx = canvas.getContext('2d');
+    let E = null, L = null, W = 0, H = 0, dpr = 1, time = 0;
+    let shown = null, pop = null;            // tile visuals lag the rules until the paint lands
+    const shots = [], parts = [], flyers = [], launches = {}, shakes = {}, floaters = [];
+    let hl = null, drag = null, symbols = false, hits = [];
+
+    function setEngine(e) {
+      E = e; shown = Uint8Array.from(E.s.painted); pop = new Float32Array(E.N * E.N);
+      shots.length = parts.length = flyers.length = floaters.length = 0; hl = null; drag = null;
+      for (const k in launches) delete launches[k];
+      resize();
+    }
+    function syncTiles() { shown = Uint8Array.from(E.s.painted); shots.length = 0; flyers.length = 0; for (const k in launches) delete launches[k]; }
+
+    function resize() {
+      const r = canvas.getBoundingClientRect(); dpr = Math.min(3, window.devicePixelRatio || 1);
+      W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      if (E) layout();
+    }
+    function layout() {
+      const N = E.N, slots = E.s.harbor.length + (E.s.extraDock || E.s.id === 1 ? 0 : 1), lanes = E.s.lanes.length;
+      const S = Math.min(W - 14, H * 0.55);
+      const cw = Math.max(20, S * 0.085), ox = (W - S) / 2, oy = 4;
+      const fs = S - 2 * cw, pad = Math.max(5, fs * 0.025), t = Math.floor((fs - 2 * pad) / N);
+      const tx = ox + cw + (fs - N * t) / 2, ty = oy + cw + (fs - N * t) / 2;
+      const py = oy + S + 8;
+      const hy = py + 56, hw = W - 36, sw = Math.min(86, (hw - 8 * (slots - 1)) / slots);
+      const hh = Math.min(sw + 10, 84);
+      const ly = hy + hh + 22, lh = H - ly - 4;
+      const lw = Math.min(118, (W - 20) / lanes - 8);
+      L = { N, S, cw, ox, oy, t, tx, ty, py, hy, hh, sw, ly, lh, lw, slots, lanes };
+      L.pts = [];
+      const a = cw / 2, P = E.P;
+      for (let k = 0; k < P; k++) {
+        const ln = TH.laneOf(N, k);
+        if (!ln) {
+          const corner = k === 0 ? [ox + a, oy + a] : k === N + 1 ? [ox + S - a, oy + a] : k === 2 * N + 2 ? [ox + S - a, oy + S - a] : [ox + a, oy + S - a];
+          L.pts.push(corner);
+        } else if (ln.side === 0) L.pts.push([tx + ln.i * t + t / 2, oy + a]);
+        else if (ln.side === 1) L.pts.push([ox + S - a, ty + ln.i * t + t / 2]);
+        else if (ln.side === 2) L.pts.push([tx + ln.i * t + t / 2, oy + S - a]);
+        else L.pts.push([ox + a, ty + ln.i * t + t / 2]);
+      }
+    }
+    function canalPos(s) {
+      const P = E.P, pts = L.pts;
+      if (s <= 0.5) return pts[0].slice();
+      const u = s - 0.5, k = Math.floor(u), f = u - k;
+      const A = pts[k % P], B = pts[(k + 1) % P];
+      return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f];
+    }
+    function tileCenter(idx) { const N = E.N; return [L.tx + (idx % N) * L.t + L.t / 2, L.ty + Math.floor(idx / N) * L.t + L.t / 2]; }
+    function slotCenter(i) {
+      const n = L.slots, gap = 8, total = n * L.sw + (n - 1) * gap, x0 = (W - total) / 2;
+      return [x0 + i * (L.sw + gap) + L.sw / 2, L.hy + L.hh / 2 + 4];
+    }
+    function laneX(i) { const total = L.lanes * (L.lw + 8) - 8; return (W - total) / 2 + i * (L.lw + 8) + L.lw / 2; }
+    function laneScale(k) { return Math.min(L.lw / 122, (L.lh * 0.5) / 84) * (k ? 0.62 : 1); }
+    function laneBoatPos(i, k) { return [laneX(i), L.ly + (k ? L.lh * 0.8 : L.lh * 0.42)]; }
+    function srcPos(src) { return src.t === 'lane' ? laneBoatPos(src.i, 0) : slotCenter(src.i); }
+
+    /* ---------------- boats ---------------- */
+    function drawBoat(x, y, sc, b, o) {
+      o = o || {};
+      const col = b.c === '*' ? '#ffffff' : C[b.c].hex;
+      ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+      if (o.alpha != null) ctx.globalAlpha = o.alpha;
+      if (o.glow) { ctx.shadowColor = 'rgba(255,240,150,.95)'; ctx.shadowBlur = 26; }
+      ctx.fillStyle = 'rgba(0,40,70,.16)'; ctx.beginPath(); ctx.ellipse(0, 26, 48, 8, 0, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+      if (b.pot) {
+        // raft with a paint pot that has to be mixed
+        ctx.fillStyle = '#B98450'; rr(ctx, -44, 8, 88, 16, 6); ctx.fill();
+        ctx.fillStyle = '#A37040'; for (let i = -30; i <= 30; i += 20) ctx.fillRect(i, 8, 3, 16);
+        ctx.fillStyle = shade(col, -0.25); ctx.beginPath(); ctx.ellipse(0, -10, 34, 26, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -13, 32, 23, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = shade(col, 0.45); ctx.beginPath(); ctx.ellipse(-12, -24, 10, 5, -0.4, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#fff'; rr(ctx, -22, -46, 44, 14, 7); ctx.fill();
+        ctx.fillStyle = '#4D5670'; ctx.font = '900 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MIX', 0, -38.5);
+      } else {
+        const hullTop = -4;
+        if (b.c === '*') {
+          const g = ctx.createLinearGradient(-56, 0, 56, 0); RAINBOW.forEach((c, i) => g.addColorStop(i / 5, c)); ctx.fillStyle = g;
+        } else ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(-56, hullTop); ctx.lineTo(56, hullTop); ctx.lineTo(40, 26); ctx.lineTo(-40, 26); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.moveTo(-46, 13); ctx.lineTo(46, 13); ctx.lineTo(40, 26); ctx.lineTo(-40, 26); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-56, hullTop - 1, 112, 4);
+        ctx.fillStyle = '#FAFAFC'; ctx.beginPath(); ctx.moveTo(-26, -50); ctx.lineTo(26, -50); ctx.lineTo(21, -4); ctx.lineTo(-21, -4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = b.c === '*' ? '#F5C02E' : col; ctx.strokeStyle = '#FAFAFC'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, -50, 26, 9, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = b.c === '*' ? '#8E5BD6' : col; rr(ctx, 6, -48, 7, 16, 3.5); ctx.fill();
+      }
+      // number
+      const ny = b.pot ? -8 : -29;
+      ctx.fillStyle = '#2C3145'; ctx.beginPath(); ctx.arc(0, ny, 16, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '900 20px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(b.c === '*' ? '✦' : String(b.p), 0, ny + 1);
+      if (symbols && b.c !== '*' && C[b.c]) {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(34, -40, 13, 0, TAU); ctx.fill();
+        ctx.fillStyle = shade(col, -0.35); ctx.font = '900 15px system-ui,sans-serif'; ctx.fillText(C[b.c].sym, 34, -39);
+      }
+      if (b.c === '*' && b.p) { ctx.fillStyle = '#2C3145'; ctx.font = '900 13px system-ui'; ctx.fillText(b.p, 0, 18); }
+      ctx.restore();
+    }
+
+    /* ---------------- frame ---------------- */
+    function draw(dt) {
+      time += dt;
+      if (!E || !L) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      hits = [];
+      const N = E.N, s = E.s;
+      // rim + water
+      ctx.save(); ctx.shadowColor = 'rgba(60,40,10,.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#D9B27C'; rr(ctx, L.ox - 6, L.oy - 2, L.S + 12, L.S + 12, 30); ctx.fill(); ctx.restore();
+      const wg = ctx.createLinearGradient(0, L.oy, 0, L.oy + L.S); wg.addColorStop(0, '#62C1E4'); wg.addColorStop(1, '#3FA4D2');
+      ctx.fillStyle = wg; rr(ctx, L.ox, L.oy, L.S, L.S, 26); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2;
+      const per = L.S * 4;
+      for (let i = 0; i < 26; i++) {
+        const d = ((i / 26) * per + time * 22) % per; let x, y;
+        if (d < L.S) { x = L.ox + d; y = L.oy + L.cw * 0.3; } else if (d < 2 * L.S) { x = L.ox + L.S - L.cw * 0.3; y = L.oy + d - L.S; }
+        else if (d < 3 * L.S) { x = L.ox + 3 * L.S - d; y = L.oy + L.S - L.cw * 0.3; } else { x = L.ox + L.cw * 0.3; y = L.oy + 4 * L.S - d; }
+        ctx.beginPath(); ctx.arc(x, y, 5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      }
+      // frame
+      const fx = L.ox + L.cw, fy = L.oy + L.cw, fsz = L.S - 2 * L.cw;
+      ctx.fillStyle = '#C49A62'; rr(ctx, fx - 3, fy - 3, fsz + 6, fsz + 6, 14); ctx.fill();
+      ctx.fillStyle = '#6E5A4A'; rr(ctx, fx, fy, fsz, fsz, 12); ctx.fill();
+      // tiles
+      const t = L.t, g = E.lv.grid, rad = Math.max(2, t * 0.18);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let i = 0; i < N * N; i++) {
+        const x = L.tx + (i % N) * t, y = L.ty + Math.floor(i / N) * t, hex = C[g[i]].hex;
+        if (shown[i]) {
+          let sc = 1; if (pop[i] > 0) { sc = 1 + 0.16 * Math.sin(Math.min(1, pop[i]) * Math.PI); pop[i] -= dt * 4; }
+          const w = (t - 2) * sc, o = (t - w) / 2;
+          ctx.fillStyle = hex; rr(ctx, x + o, y + o, w, w, rad); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(ctx, x + o + t * 0.14, y + o + t * 0.1, w - t * 0.3, t * 0.13, 2); ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(x + o + 2, y + o + w - t * 0.1, w - 4, t * 0.08);
+        } else {
+          ctx.fillStyle = mixHex('#BFC5D0', hex, 0.42); rr(ctx, x + 1, y + 1, t - 2, t - 2, rad); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(ctx, x + 2, y + 2, t - 4, (t - 4) * 0.45, rad); ctx.fill();
+          if (symbols) { ctx.fillStyle = shade(hex, -0.3); ctx.font = '700 ' + Math.floor(t * 0.5) + 'px system-ui'; ctx.fillText(C[g[i]].sym, x + t / 2, y + t / 2 + 1); }
+        }
+      }
+      // hint ring for tiles is not needed; canal boats
+      for (const b of s.canal) {
+        let p = canalPos(Math.max(0, b.s));
+        const lf = launches[b.id];
+        if (lf) { lf.t += dt; const f = Math.min(1, lf.t / 0.28); const e = 1 - (1 - f) * (1 - f); p = [lf.x + (p[0] - lf.x) * e, lf.y + (p[1] - lf.y) * e]; if (f >= 1) delete launches[b.id]; }
+        if (b.s < 0) continue;
+        drawBoat(p[0], p[1] + Math.sin(time * 6 + b.id) * 1.5, L.cw / 62, b);
+      }
+      // shots in flight
+      for (let i = shots.length - 1; i >= 0; i--) {
+        const sh = shots[i]; sh.t += dt; const f = Math.min(1, sh.t / 0.2);
+        const x = sh.x0 + (sh.x1 - sh.x0) * f, y = sh.y0 + (sh.y1 - sh.y0) * f - Math.sin(f * Math.PI) * 18;
+        ctx.fillStyle = sh.hex; ctx.beginPath(); ctx.arc(x, y, Math.max(3, L.t * 0.22), 0, TAU); ctx.fill();
+        if (f >= 1) {
+          shown[sh.idx] = 1; pop[sh.idx] = 1; shots.splice(i, 1);
+          for (let k = 0; k < 6; k++) parts.push({ x: sh.x1, y: sh.y1, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.8) * 160, life: 0.45, hex: sh.hex, r: 2 + Math.random() * 3 });
+          hooks.onLand && hooks.onLand();
+        }
+      }
+      // progress
+      const pr = E.progress();
+      ctx.fillStyle = '#fff'; rr(ctx, 24, L.py, W - 48, 18, 9); ctx.fill();
+      ctx.fillStyle = '#F5862A'; rr(ctx, 27, L.py + 3, Math.max(12, (W - 54) * pr), 12, 6); ctx.fill();
+      ctx.fillStyle = '#3A3F55'; ctx.font = '900 12px system-ui'; ctx.fillText(Math.round(pr * 100) + '% PAINTED', W / 2, L.py + 9.5);
+      // mix guide
+      const gy = L.py + 30; let gx = W / 2 - 132;
+      [['R', 'Y', 'O'], ['Y', 'B', 'G'], ['R', 'B', 'P']].forEach((m) => {
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; rr(ctx, gx - 4, gy - 10, 84, 20, 10); ctx.fill();
+        [m[0], '+', m[1], '=', m[2]].forEach((c, j) => {
+          const cx = gx + 7 + j * 17;
+          if (C[c]) { ctx.fillStyle = C[c].hex; ctx.beginPath(); ctx.arc(cx, gy, 6.5, 0, TAU); ctx.fill(); }
+          else { ctx.fillStyle = '#4D5670'; ctx.font = '900 12px system-ui'; ctx.fillText(c, cx, gy + 1); }
+        });
+        gx += 92;
+      });
+      // harbor
+      const hx0 = 12, hw = W - 24;
+      ctx.save(); ctx.shadowColor = 'rgba(60,40,10,.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#B98450'; rr(ctx, hx0, L.hy, hw, L.hh + 10, 18); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.lineWidth = 2; for (let y = L.hy + 12; y < L.hy + L.hh; y += 14) { ctx.beginPath(); ctx.moveTo(hx0 + 8, y); ctx.lineTo(hx0 + hw - 8, y); ctx.stroke(); }
+      const nslots = L.slots;
+      for (let i = 0; i < nslots; i++) {
+        const [cx, cy] = slotCenter(i), w = L.sw, h = L.hh - 6;
+        if (i >= s.harbor.length) {
+          ctx.fillStyle = '#6B5B4E'; rr(ctx, cx - w / 2, cy - h / 2, w, h, 12); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '900 18px system-ui'; ctx.fillText('+1', cx, cy - 8);
+          ctx.fillStyle = '#46B866'; rr(ctx, cx - w * 0.36, cy + 6, w * 0.72, 18, 9); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = '900 10px system-ui'; ctx.fillText('▶ AD', cx, cy + 15.5);
+          hits.push({ kind: 'adddock', x: cx - w / 2, y: cy - h / 2, w, h });
+          continue;
+        }
+        ctx.fillStyle = '#8FCFEA'; rr(ctx, cx - w / 2, cy - h / 2, w, h, 12); ctx.fill();
+        ctx.strokeStyle = '#FFF4E0'; ctx.lineWidth = 3; ctx.stroke();
+        const b = s.harbor[i];
+        if (b && !(drag && drag.moved && drag.src.t === 'dock' && drag.src.i === i) && !flyers.some((f) => f.id === b.id)) {
+          const isHl = hl && hl.srcs.some((x) => x.t === 'dock' && x.i === i);
+          const sk = shakes[b.id] ? Math.sin(time * 60) * 4 * shakes[b.id] : 0;
+          drawBoat(cx + sk, cy + 12, Math.min(w / 124, h / 80), b, { glow: isHl });
+        }
+        hits.push({ kind: 'src', src: { t: 'dock', i }, x: cx - w / 2, y: cy - h / 2, w, h });
+      }
+      ctx.fillStyle = '#8A5E36'; rr(ctx, W / 2 - 52, L.hy - 11, 104, 20, 10); ctx.fill();
+      ctx.fillStyle = '#FFE9C9'; ctx.font = '900 11px system-ui'; ctx.fillText('HARBOR  ' + s.harbor.filter(Boolean).length + '/' + s.harbor.length, W / 2, L.hy - 0.5);
+      // lanes
+      for (let i = 0; i < L.lanes; i++) {
+        const x = laneX(i), lane = s.lanes[i];
+        ctx.fillStyle = 'rgba(255,255,255,.5)'; rr(ctx, x - L.lw / 2, L.ly, L.lw, L.lh, 18); ctx.fill();
+        for (let k = Math.min(1, lane.length - 1); k >= 0; k--) {
+          if (k === 0 && drag && drag.moved && drag.src.t === 'lane' && drag.src.i === i) continue;
+          const [bx, by] = laneBoatPos(i, k), sc = laneScale(k);
+          const isHl = k === 0 && hl && hl.srcs.some((q) => q.t === 'lane' && q.i === i);
+          const b = lane[k]; const sk = k === 0 && shakes[b.id] ? Math.sin(time * 60) * 4 * shakes[b.id] : 0;
+          drawBoat(bx + sk, by, sc, b, { glow: isHl, alpha: k === 0 ? 1 : 0.85 });
+        }
+        if (lane.length > 2) { ctx.fillStyle = '#fff'; rr(ctx, x + L.lw / 2 - 30, L.ly + L.lh - 26, 26, 20, 10); ctx.fill(); ctx.fillStyle = '#7A8499'; ctx.font = '900 12px system-ui'; ctx.fillText('+' + (lane.length - 2), x + L.lw / 2 - 17, L.ly + L.lh - 15.5); }
+        if (!lane.length) { ctx.fillStyle = 'rgba(122,132,153,.6)'; ctx.font = '800 12px system-ui'; ctx.fillText('empty', x, L.ly + L.lh / 2); }
+        if (lane.length) hits.push({ kind: 'src', src: { t: 'lane', i }, x: x - L.lw / 2, y: L.ly, w: L.lw, h: L.lh * 0.62 });
+      }
+      for (const k in shakes) { shakes[k] -= dt * 3; if (shakes[k] <= 0) delete shakes[k]; }
+      if (hl && time > hl.until) hl = null;
+      // dock flyers
+      for (let i = flyers.length - 1; i >= 0; i--) {
+        const f = flyers[i]; f.t += dt; const u = Math.min(1, f.t / 0.35), e = u * (2 - u);
+        const [tx2, ty2] = f.to ? f.to : [f.x, f.y - 30];
+        const x = f.x + (tx2 - f.x) * e, y = f.y + (ty2 - f.y) * e - Math.sin(u * Math.PI) * 30;
+        drawBoat(x, y, (L.cw / 62) + ((L.sw / 128) - (L.cw / 62)) * e, f.b, { alpha: f.to ? 1 : 1 - u });
+        if (u >= 1) flyers.splice(i, 1);
+      }
+      // particles
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; }
+        p.vy += 380 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = Math.min(1, p.life * 3); ctx.fillStyle = p.hex; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        const f = floaters[i]; f.t += dt; if (f.t > 1.1) { floaters.splice(i, 1); continue; }
+        ctx.globalAlpha = 1 - f.t / 1.1; ctx.font = '900 ' + f.size + 'px system-ui'; ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.strokeText(f.text, f.x, f.y - f.t * 40);
+        ctx.fillStyle = f.hex; ctx.fillText(f.text, f.x, f.y - f.t * 40); ctx.globalAlpha = 1;
+      }
+      // drag ghost
+      if (drag && drag.moved) {
+        const b = E.boatAt(drag.src);
+        if (b) {
+          drawBoat(drag.x, drag.y - 20, L.sw / 110, b, { alpha: 0.95 });
+          const tg = hitAt(drag.x, drag.y);
+          if (tg && tg.kind === 'src' && !(tg.src.t === drag.src.t && tg.src.i === drag.src.i)) {
+            const tb = E.boatAt(tg.src);
+            if (tb) { ctx.strokeStyle = E.canMix(b, tb) ? '#46B866' : '#E8484A'; ctx.lineWidth = 4; rr(ctx, tg.x, tg.y, tg.w, tg.h, 12); ctx.stroke(); }
+          }
+        }
+      }
+    }
+
+    /* ---------------- events from the rules ---------------- */
+    function onEvents(evs) {
+      for (const e of evs) {
+        if (e.t === 'shot') {
+          const b = E.s.canal.find((x) => x.id === e.boat);
+          const p = b ? canalPos(b.s) : L.pts[e.k], [x1, y1] = tileCenter(e.idx);
+          shots.push({ x0: p[0], y0: p[1] - 8, x1, y1, t: 0, idx: e.idx, hex: C[E.lv.grid[e.idx]].hex });
+        } else if (e.t === 'dock') {
+          const b = E.s.harbor[e.slot];
+          flyers.push({ id: b.id, b: Object.assign({}, b), x: L.pts[0][0], y: L.pts[0][1], to: slotCenter(e.slot), t: 0 });
+        } else if (e.t === 'empty') {
+          const p = L.pts[0];
+          flyers.push({ id: -1, b: { c: e.c, p: 0 }, x: p[0], y: p[1], t: 0 });
+          for (let k = 0; k < 10; k++) parts.push({ x: p[0], y: p[1], vx: (Math.random() - 0.5) * 220, vy: -Math.random() * 220, life: 0.6, hex: k % 2 ? '#FFD84D' : '#fff', r: 2 + Math.random() * 3 });
+        }
+      }
+    }
+    function noteLaunch(src, id) { const [x, y] = srcPos(src); launches[id] = { x, y, t: 0 }; }
+    function shake(src) { const b = E.boatAt(src); if (b) shakes[b.id] = 1; }
+    function burst(src, hex, text) {
+      const [x, y] = srcPos(src);
+      for (let k = 0; k < 16; k++) parts.push({ x, y, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 260, life: 0.7, hex: k % 3 ? hex : '#fff', r: 2 + Math.random() * 4 });
+      if (text) floaters.push({ x, y: y - 40, text, hex, size: 22, t: 0 });
+    }
+    function highlight(srcs, sec) { hl = { srcs, until: time + (sec || 3) }; }
+
+    /* ---------------- input ---------------- */
+    function hitAt(x, y) { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return null; }
+    function pt(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!E) return; const [x, y] = pt(e); const h = hitAt(x, y);
+      hooks.onAnyTouch && hooks.onAnyTouch();
+      if (!h) return;
+      if (h.kind === 'adddock') { hooks.onAddDock && hooks.onAddDock(); return; }
+      if (!E.boatAt(h.src)) return;
+      drag = { src: h.src, x0: x, y0: y, x, y, moved: false };
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drag) return; const [x, y] = pt(e); drag.x = x; drag.y = y;
+      if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) > 14) drag.moved = true;
+    });
+    function up(e, cancel) {
+      if (!drag) return; const d = drag; drag = null;
+      if (cancel) return;
+      if (!d.moved) { hooks.onTap(d.src); return; }
+      const h = hitAt(d.x, d.y);
+      if (h && h.kind === 'src' && !(h.src.t === d.src.t && h.src.i === d.src.i)) hooks.onDrop(d.src, h.src);
+    }
+    canvas.addEventListener('pointerup', (e) => up(e, false));
+    canvas.addEventListener('pointercancel', (e) => up(e, true));
+
+    return { setEngine, syncTiles, resize, draw, onEvents, noteLaunch, shake, burst, highlight, setSymbols(v) { symbols = !!v; }, layoutInfo() { return L; }, srcPos, flyCount() { return shots.length + flyers.length; } };
+  }
+
+  /* small picture renderer for the museum and the win card */
+  function drawPicture(canvas, grid, N, painted) {
+    const c = canvas.getContext('2d'), s = canvas.width / N;
+    for (let i = 0; i < N * N; i++) {
+      c.fillStyle = (!painted || painted[i]) ? C[grid[i]].hex : '#E2E5EC';
+      c.fillRect((i % N) * s, Math.floor(i / N) * s, Math.ceil(s), Math.ceil(s));
+    }
+  }
+
+  window.TintView = View;
+  window.drawPicture = drawPicture;
+})();

@@ -1,0 +1,85 @@
+name: Build Tint Harbor APK
+on:
+  push:
+    paths: ['android/tintharbor/**', '.github/workflows/build-tintharbor-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: tintharbor, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Android SDK 36
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: Build APK
+        working-directory: android/tintharbor
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Store screenshots (headless Chrome)
+        run: |
+          sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null
+          mkdir -p /tmp/shot && cd /tmp/shot && npm init -y >/dev/null && npm i puppeteer-core@23 >/dev/null
+          cp $GITHUB_WORKSPACE/android/tintharbor/tools/screens.mjs /tmp/shot/
+          node /tmp/shot/screens.mjs $GITHUB_WORKSPACE/android/tintharbor $GITHUB_WORKSPACE/android/tintharbor/store/screenshots
+      - uses: actions/upload-artifact@v4
+        with: { name: tint-harbor-apk, path: android/tintharbor/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Commit APK and screenshots
+        run: |
+          mkdir -p apk
+          cp android/tintharbor/app/build/outputs/apk/debug/app-debug.apk apk/TintHarbor-test.apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add apk/TintHarbor-test.apk android/tintharbor/store/screenshots
+          git commit -m "Build Tint Harbor test APK [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+  phone-check:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: tint-harbor-apk, path: /tmp/apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            mkdir -p /tmp/emu
+            adb install -r /tmp/apk/app-debug.apk
+            adb shell am start -n com.techevo.tintharbor/.MainActivity
+            sleep 30
+            adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png /tmp/emu/1-start.png || true
+            adb shell input keyevent KEYCODE_BACK || true
+            sleep 1
+            adb shell input tap 540 1350 || true
+            sleep 3
+            adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png /tmp/emu/2-level.png || true
+            adb shell input tap 300 1900; sleep 4
+            adb shell screencap -p /sdcard/s3.png && adb pull /sdcard/s3.png /tmp/emu/3-tap.png || true
+            adb logcat -d -t 400 > /tmp/emu/logcat-full.txt || true
+      - name: Commit phone screenshots
+        run: |
+          mkdir -p android/tintharbor/store/emulator && cp /tmp/emu/*.png android/tintharbor/store/emulator/ || true
+          grep -iE 'chromium|AndroidRuntime|tintharbor|Ads' /tmp/emu/logcat-full.txt | tail -80 > android/tintharbor/store/emulator/logcat.txt || true
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add android/tintharbor/store/emulator
+          git commit -m "Tint Harbor emulator check [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
