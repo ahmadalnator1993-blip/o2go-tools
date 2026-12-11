@@ -73,6 +73,14 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front)
     }
 
+    static func pcm16(_ d: Data) -> [Float] {
+        let n = d.count / 2
+        var out = [Float](repeating: 0, count: n)
+        let bytes = [UInt8](d)
+        for i in 0..<n { out[i] = Float(Int16(bitPattern: UInt16(bytes[2 * i]) | (UInt16(bytes[2 * i + 1]) << 8))) / 32768 }
+        return out
+    }
+
     static func caps() -> String {
         guard let d = frontCamera() else { return "{\"ok\":false}" }
         var f1080 = 0, f4k = 0, uhd = false

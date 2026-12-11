@@ -95,8 +95,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         case "camSnap": cam.snap()
         case "camSfx":
             if let b = a.first as? String, let d = Data(base64Encoded: b) {
-                let pcm: [Float] = d.withUnsafeBytes { raw in raw.bindMemory(to: Int16.self).map { Float($0) / 32768 } }
-                cam.addSfx(pcm)
+                cam.addSfx(CamEngine.pcm16(d))
             }
         case "camReFx": if a.count >= 4 { cam.reFxByName(a[0] as? String ?? "", fx: a[1] as? String ?? "none", wet: (a[2] as? NSNumber)?.intValue ?? 30, idx: (a[3] as? NSNumber)?.intValue ?? 1) }
         case "camSave": if a.count >= 3 { _ = cam.save(name: a[0] as? String ?? "", share: (a[2] as? Bool) ?? false, from: self) }
