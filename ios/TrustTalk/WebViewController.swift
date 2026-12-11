@@ -15,7 +15,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
-        cam = CamEngine { [weak self] code in DispatchQueue.main.async { self?.web?.evaluateJavaScript(code, completionHandler: nil) } }
+        cam = CamEngine(js: makeJS())
         cam.preview.frame = view.bounds
         cam.preview.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(cam.preview)
@@ -47,6 +47,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
     }
 
     /// JS bridge: synchronous getters return values baked in at load time; actions post messages.
+    private func makeJS() -> (String) -> Void {
+        return { [weak self] code in
+            DispatchQueue.main.async {
+                guard let s = self, let w = s.web else { return }
+                w.evaluateJavaScript(code, completionHandler: nil)
+            }
+        }
+    }
+
     static func shim() -> String {
         let caps = CamEngine.caps().replacingOccurrences(of: "'", with: "")
         return """
