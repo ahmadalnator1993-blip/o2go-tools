@@ -24,5 +24,5 @@ jobs:
         run: |
           xcodebuild -project TrustTalk.xcodeproj -scheme TrustTalk -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E "error:|warning: unre" build.log | head -60; exit 1; }
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -nE "error|failed" build.log | head -40; tail -60 build.log; exit 1; }
           tail -5 build.log
