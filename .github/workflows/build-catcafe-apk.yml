@@ -44,6 +44,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     continue-on-error: true
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -59,8 +60,6 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          ram-size: 4096M
-          cores: 4
           script: |
             mkdir -p /tmp/emu
             adb install -r /tmp/apk/app-debug.apk
