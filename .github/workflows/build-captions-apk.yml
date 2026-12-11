@@ -1,0 +1,37 @@
+name: Build Captions APK
+on:
+  push:
+    paths: ['android/captions/**', 'captions/**', '.github/workflows/build-captions-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Android SDK 36
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: Fetch caption fonts
+        working-directory: android/captions
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: python3 fetch_fonts.py
+      - name: Build
+        working-directory: android/captions
+        run: gradle assembleDebug bundleRelease --no-daemon --stacktrace
+      - name: Commit APK
+        run: |
+          mkdir -p apk
+          cp android/captions/app/build/outputs/apk/debug/app-debug.apk apk/TrustTalkCaptions.apk
+          cp android/captions/app/build/outputs/bundle/release/app-release.aab apk/TrustTalkCaptions-release-unsigned.aab
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add apk/TrustTalkCaptions.apk apk/TrustTalkCaptions-release-unsigned.aab
+          git commit -m "Build Captions APK [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

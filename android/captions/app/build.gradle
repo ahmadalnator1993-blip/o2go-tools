@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.ahmad.ttcaptions'
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.ahmad.ttcaptions"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "0.1.0"
+        // Transcription proxy (captions/server/transcribe_proxy.py). Placeholder until the server is deployed.
+        buildConfigField 'String', 'CAPTIONS_API', '"https://<server>/transcribe"'
+    }
+    buildTypes {
+        debug { minifyEnabled false }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'ttf' }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.13.0'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'com.google.mlkit:translate:17.0.3'
+}

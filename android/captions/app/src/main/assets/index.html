@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TrustTalk Captions</title>
+<style>
+:root{--bg:#0d0f14;--card:#171a22;--line:#262a35;--fg:#f2f3f5;--mut:#8a90a0;--acc:#ffd84d;--pro:#b78cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0;flex:1}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+button.main{background:var(--acc);color:#111;border:0;font-weight:700}
+button:disabled{opacity:.5}
+.small{font-size:12px;color:var(--mut)}
+.screen{display:none;padding:14px}
+.screen.on{display:block}
+.big{display:flex;flex-direction:column;gap:12px;margin-top:30px}
+.big button{padding:18px;font-size:17px}
+#stage{position:relative;background:#000;border-radius:14px;overflow:hidden;margin:0 auto}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#stage canvas{pointer-events:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.row label{min-width:72px;color:var(--mut);font-size:13px}
+select,input[type=text],textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+input[type=range]{flex:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px}
+.tabs button{flex:none;padding:8px 12px;font-size:14px}
+.tabs button.on{background:var(--fg);color:#111}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{position:relative;padding:12px 4px;text-align:center;font-size:13px;border-radius:12px;background:var(--card);border:2px solid transparent}
+.chip.on{border-color:var(--acc)}
+.pro{position:absolute;top:-6px;inset-inline-end:-4px;background:var(--pro);color:#111;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px}
+.fonts{grid-template-columns:repeat(3,1fr)}
+.fonts .chip{font-size:18px;padding:14px 4px}
+.fonts .chip small{display:block;font:11px system-ui;color:var(--mut);margin-top:4px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
+.sw.on{border-color:#fff}
+.seg{display:flex;gap:6px;align-items:flex-start;margin:6px 0;background:var(--card);border-radius:10px;padding:6px}
+.seg .t{font:12px monospace;color:var(--mut);min-width:84px;padding-top:8px;direction:ltr}
+.seg textarea{flex:1;min-height:38px;resize:vertical;border:0;background:transparent}
+.seg.cur{outline:1px solid var(--acc)}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:9}
+#busy.on{display:flex}
+#bar{width:70%;height:8px;background:#333;border-radius:4px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--acc)}
+#pay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;z-index:8}
+#pay.on{display:flex}
+#pay .sheet{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:18px}
+#pay .plan{display:block;width:100%;margin:8px 0;text-align:start}
+#pay .plan b{font-size:17px}
+.foot{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px}
+.foot button{flex:1}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">TrustTalk Captions</h1><button id="langBtn" onclick="toggleUi()">EN</button></header>
+
+<!-- start -->
+<section class="screen on" id="sStart">
+  <p data-t>حط ترجمة متحركة على فيديوهاتك بأي لغة.</p>
+  <div class="big">
+    <button class="main" onclick="Android.recordVideo()" data-t>صوّر فيديو</button>
+    <button onclick="Android.pickVideo()" data-t>اختار فيديو من المعرض</button>
+  </div>
+</section>
+
+<!-- editor -->
+<section class="screen" id="sEdit">
+  <div id="stage"><video id="vid" playsinline loop></video><canvas id="ov"></canvas></div>
+  <div class="row">
+    <button onclick="togglePlay()" id="playBtn" data-t>تشغيل</button>
+    <button onclick="Android.pickVideo()" data-t>فيديو ثاني</button>
+  </div>
+
+  <div class="row">
+    <label data-t>لغة الكلام</label>
+    <select id="srcLang"></select>
+    <button class="main" onclick="doTranscribe()" data-t>استخرج الكلام</button>
+  </div>
+  <div class="row">
+    <label data-t>لغة الترجمة</label>
+    <select id="dstLang" onchange="onDst()"></select>
+  </div>
+
+  <div class="tabs">
+    <button class="on" data-p="pStyle" data-t>الستايل</button>
+    <button data-p="pFont" data-t>الخط</button>
+    <button data-p="pLook" data-t>الألوان والمكان</button>
+    <button data-p="pText" data-t>النص</button>
+  </div>
+  <div class="pane on" id="pStyle"><div class="grid" id="styles"></div></div>
+  <div class="pane" id="pFont"><div class="grid fonts" id="fonts"></div></div>
+  <div class="pane" id="pLook">
+    <div class="row"><label data-t>لون النص</label><div id="cols" class="row" style="margin:0"></div></div>
+    <div class="row"><label data-t>لون التمييز</label><div id="accs" class="row" style="margin:0"></div></div>
+    <div class="row"><label data-t>الحجم</label><input type="range" id="size" min="4" max="13" step="0.5" value="7.5" oninput="S.size=this.value/100;draw()"></div>
+    <div class="row"><label data-t>المكان</label><input type="range" id="pos" min="10" max="90" value="72" oninput="S.posY=this.value/100;draw()"></div>
+    <div class="row"><label data-t>أحرف كبيرة</label><input type="checkbox" id="upper" onchange="S.upper=this.checked;draw()"></div>
+  </div>
+  <div class="pane" id="pText">
+    <div class="row">
+      <button onclick="manualText()" data-t>اكتب النص يدوي</button>
+      <span class="small" data-t>عدّل أي سطر، والتوقيت بيضل زي ما هو.</span>
+    </div>
+    <div id="segs"></div>
+  </div>
+
+  <div class="foot">
+    <button class="main" onclick="doExport(false)" data-t>احفظ الفيديو</button>
+    <button onclick="doExport(true)" data-t>احفظ وشارك</button>
+  </div>
+</section>
+
+<div id="busy"><div id="busyTxt"></div><div id="bar"><i></i></div></div>
+
+<div id="pay" onclick="if(event.target===this)closePay()">
+  <div class="sheet">
+    <h3 data-t>TrustTalk Captions Pro</h3>
+    <p class="small" data-t>كل الستايلات والخطوط المميزة، الترجمة لأي لغة، وبدون علامة مائية.</p>
+    <button class="plan main" onclick="Android.buy('captions_yearly')"><b data-t>سنوي $39.99</b><br><span data-t>جرّب 3 أيام مجاناً</span></button>
+    <button class="plan" onclick="Android.buy('captions_monthly')"><b data-t>شهري $6.99</b><br><span data-t>جرّب 3 أيام مجاناً</span></button>
+    <button class="plan" onclick="closePay()" data-t>مش هلأ</button>
+  </div>
+</div>
+
+<script>
+/* ---------- i18n: Arabic source strings + EN map ---------- */
+const EN={
+ "حط ترجمة متحركة على فيديوهاتك بأي لغة.":"Put animated captions on your videos, in any language.",
+ "صوّر فيديو":"Record a video","اختار فيديو من المعرض":"Pick a video from gallery","تشغيل":"Play","إيقاف":"Pause",
+ "فيديو ثاني":"Another video","لغة الكلام":"Spoken language","استخرج الكلام":"Transcribe","لغة الترجمة":"Caption language",
+ "الستايل":"Style","الخط":"Font","الألوان والمكان":"Colors & position","النص":"Text","لون النص":"Text color",
+ "لون التمييز":"Highlight","الحجم":"Size","المكان":"Position","أحرف كبيرة":"Uppercase","اكتب النص يدوي":"Type text manually",
+ "عدّل أي سطر، والتوقيت بيضل زي ما هو.":"Edit any line; timing is kept.","احفظ الفيديو":"Save video","احفظ وشارك":"Save & share",
+ "كل الستايلات والخطوط المميزة، الترجمة لأي لغة، وبدون علامة مائية.":"All premium styles and fonts, captions in any language, no watermark.",
+ "سنوي $39.99":"Yearly $39.99","شهري $6.99":"Monthly $6.99","جرّب 3 أيام مجاناً":"3-day free trial","مش هلأ":"Not now",
+ "نفس لغة الكلام":"Same as speech","تلقائي":"Auto detect","خط":"Line","صندوق":"Box","كاريوكي":"Karaoke","حدود":"Outline",
+ "بسيط":"Minimal","نيون":"Neon","بوب":"Pop","كتابة":"Typewriter","عم نستخرج الصوت ونفرّغه…":"Extracting and transcribing audio…",
+ "عم نترجم…":"Translating…","عم نحمّل نموذج الترجمة…":"Downloading translation model…","عم نجهّز الفيديو…":"Rendering video…",
+ "سيرفر التفريغ مش جاهز لسا. اكتب النص يدوي وبنوزّعه على مدة الفيديو.":"The transcription server isn't set up yet. Type the text and we'll spread it over the video.",
+ "اكتب الكلام اللي بالفيديو:":"Type what is said in the video:","صار خطأ: ":"Error: ","ما في ترجمة بعد. استخرج الكلام أو اكتبه.":"No captions yet. Transcribe or type the text.",
+ "اللغة هاي مش مدعومة للترجمة.":"This language isn't supported for translation.","انحفظ ✔":"Saved ✔"
+};
+let UI=(()=>{try{return localStorage.getItem('ui')}catch(e){return null}})()||((window.Android&&Android.lang()||'ar').startsWith('ar')?'ar':'en');
+const tr=s=>UI==='en'?(EN[s]||s):s;
+function applyUi(){
+  document.documentElement.lang=UI;document.documentElement.dir=UI==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(e=>{if(!e.dataset.src)e.dataset.src=e.textContent.trim();e.textContent=tr(e.dataset.src)});
+  document.getElementById('langBtn').textContent=UI==='ar'?'EN':'ع';
+  fillLangs();buildStyles();buildFonts();
+}
+function toggleUi(){UI=UI==='ar'?'en':'ar';try{localStorage.setItem('ui',UI)}catch(e){}applyUi()}
+
+/* ---------- state ---------- */
+const PRO=()=>!!(window.Android&&Android.isPro());
+const S={style:'pop',font:'montserrat',weight:800,variable:false,size:.075,color:'#ffffff',accent:'#ffd84d',posY:.72,upper:false,rtl:false};
+let video=null, srcWords=[], srcLangDetected='', segs=[], fonts=[];
+const STYLES=[['line','خط',0],['pop','بوب',0],['outline','حدود',0],['minimal','بسيط',0],['box','صندوق',1],['karaoke','كاريوكي',1],['neon','نيون',1],['type','كتابة',1]];
+const LANGS=[['ar','العربية'],['en','English'],['hi','हिन्दी'],['ur','اردو'],['fa','فارسی'],['tr','Türkçe'],['fr','Français'],['es','Español'],['de','Deutsch'],['it','Italiano'],['pt','Português'],['ru','Русский'],['id','Indonesia'],['ms','Melayu'],['bn','বাংলা'],['zh','中文'],['ja','日本語'],['ko','한국어'],['nl','Nederlands'],['pl','Polski'],['uk','Українська'],['he','עברית'],['th','ไทย'],['vi','Tiếng Việt'],['sw','Kiswahili'],['ta','தமிழ்'],['te','తెలుగు'],['mr','मराठी'],['gu','ગુજરાતી'],['tl','Tagalog']];
+const RTL=['ar','fa','ur','he'];
+const COLS=['#ffffff','#ffd84d','#111111','#ff4d6d','#4dd2ff','#7dff6a'];
+const ACCS=['#ffd84d','#ff4d6d','#4dd2ff','#7dff6a','#b78cff','#ff8a00'];
+
+function fillLangs(){
+  const a=document.getElementById('srcLang'),b=document.getElementById('dstLang');
+  const sa=a.value||'',sb=b.value||'same';
+  a.innerHTML='<option value="">'+tr('تلقائي')+'</option>'+LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
+  b.innerHTML='<option value="same">'+tr('نفس لغة الكلام')+'</option>'+LANGS.map(l=>`<option value="${l[0]}">${l[1]} ★</option>`).join('');
+  a.value=sa;b.value=sb;
+}
+function buildStyles(){
+  document.getElementById('styles').innerHTML=STYLES.map(s=>`<div class="chip${S.style===s[0]?' on':''}" onclick="pickStyle('${s[0]}',${s[2]})">${tr(s[1])}${s[2]?'<span class="pro">PRO</span>':''}</div>`).join('');
+}
+function pickStyle(id,pro){if(pro&&!PRO()){openPay()}S.style=id;buildStyles();draw()}
+function buildFonts(){
+  const el=document.getElementById('fonts');
+  el.innerHTML=fonts.map(f=>`<div class="chip${S.font===f.id?' on':''}" style="font-family:'f_${f.id}'" onclick="pickFont('${f.id}')">${sample(f)}<small>${f.label}</small>${f.pro?'<span class="pro">PRO</span>':''}</div>`).join('');
+}
+function sample(f){return f.scripts.includes('arab')?'أبجد':f.scripts.includes('deva')?'नमस्ते':'Aa'}
+function pickFont(id){const f=fonts.find(x=>x.id===id);if(f.pro&&!PRO())openPay();S.font=id;S.weight=f.weight||700;S.variable=!!f.variable;buildFonts();draw()}
+function swatches(id,list,key){document.getElementById(id).innerHTML=list.map(c=>`<div class="sw${S[key]===c?' on':''}" style="background:${c}" onclick="S.${key}='${c}';swatches('${id}',${key==='color'?'COLS':'ACCS'},'${key}');draw()"></div>`).join('')}
+
+async function loadFonts(){
+  try{fonts=await (await fetch('/assets/fonts/fonts.json')).json()}catch(e){fonts=[]}
+  for(const f of fonts){
+    try{const ff=new FontFace('f_'+f.id,`url(/assets/fonts/${f.id}.ttf)`,f.variable?{weight:'100 900'}:{});await ff.load();document.fonts.add(ff)}catch(e){}
+  }
+  if(fonts.length&&!fonts.find(f=>f.id===S.font)){S.font=fonts[0].id;S.weight=fonts[0].weight||700;S.variable=!!fonts[0].variable}
+  buildFonts();draw();
+}
+
+/* ---------- screens / tabs ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+});
+function busy(on,txt,p){const b=document.getElementById('busy');b.classList.toggle('on',!!on);if(txt!=null)document.getElementById('busyTxt').textContent=txt;document.querySelector('#bar i').style.width=(p||0)+'%'}
+window.onBusy=on=>busy(on,'');
+function openPay(){document.getElementById('pay').classList.add('on')}
+function closePay(){document.getElementById('pay').classList.remove('on')}
+function err(e){busy(false);alert(tr('صار خطأ: ')+e)}
+
+/* ---------- video ---------- */
+const V=document.getElementById('vid'),C=document.getElementById('ov'),X=C.getContext('2d');
+window.onVideo=r=>{
+  busy(false);if(!r.ok){if(r.err!=='cancel')err(r.err);return}
+  video=r;srcWords=[];segs=[];renderSegs();
+  V.src=r.url;V.load();show('sEdit');layout();
+};
+function layout(){
+  if(!video)return;const st=document.getElementById('stage');
+  const maxW=Math.min(innerWidth-28,520),maxH=innerHeight*0.55;
+  let w=maxW,h=w*video.h/video.w;if(h>maxH){h=maxH;w=h*video.w/video.h}
+  st.style.width=w+'px';st.style.height=h+'px';
+  const d=devicePixelRatio||1;C.width=Math.round(w*d);C.height=Math.round(h*d);draw();
+}
+addEventListener('resize',layout);
+function togglePlay(){if(V.paused)V.play();else V.pause()}
+V.onplay=V.onpause=()=>{document.getElementById('playBtn').textContent=tr(V.paused?'تشغيل':'إيقاف')};
+(function loop(){if(!V.paused)draw();requestAnimationFrame(loop)})();
+V.ontimeupdate=()=>{if(V.paused)draw()};
+
+/* ---------- transcription ---------- */
+function doTranscribe(){
+  if(!video)return;
+  if(!Android.serverReady()){alert(tr('سيرفر التفريغ مش جاهز لسا. اكتب النص يدوي وبنوزّعه على مدة الفيديو.'));manualText();return}
+  busy(true,tr('عم نستخرج الصوت ونفرّغه…'),10);
+  Android.transcribe(document.getElementById('srcLang').value);
+}
+window.onTranscript=r=>{
+  if(!r.ok){busy(false);if(r.err==='noserver'){manualText();return}err(r.err);return}
+  srcLangDetected=(r.language||'').slice(0,2);
+  srcWords=(r.words||[]).map(x=>({w:String(x.w).trim(),start:+x.start,end:+x.end})).filter(x=>x.w);
+  busy(false);rebuild();
+};
+function manualText(){
+  if(!video)return;
+  const cur=segs.map(s=>s.words.map(w=>w.w).join(' ')).join(' ');
+  const t=prompt(tr('اكتب الكلام اللي بالفيديو:'),cur);if(t==null||!t.trim())return;
+  const ws=t.trim().split(/\s+/),dur=video.dur||Math.max(1,V.duration||10),pad=Math.min(.3,dur*.05);
+  const tot=ws.reduce((a,w)=>a+w.length+1,0);let t0=pad;const span=dur-2*pad;
+  srcWords=ws.map(w=>{const d=span*(w.length+1)/tot;const o={w,start:t0,end:t0+d};t0+=d;return o});
+  srcLangDetected=document.getElementById('srcLang').value||(/[؀-ۿ]/.test(t)?'ar':/[ऀ-ॿ]/.test(t)?'hi':'en');
+  rebuild();
+}
+/* group words into short segments: ≤5 words, break on pause > .6s or punctuation */
+function segment(words){
+  const out=[];let cur=[];
+  words.forEach((w,i)=>{
+    const prev=words[i-1];
+    if(cur.length&&(cur.length>=5||(prev&&w.start-prev.end>.6)||/[.!?؟،,;:…]$/.test(prev.w))){out.push(cur);cur=[]}
+    cur.push({...w});
+  });
+  if(cur.length)out.push(cur);
+  return out.map(ws=>({start:ws[0].start,end:ws[ws.length-1].end,words:ws}));
+}
+function srcLang(){return document.getElementById('srcLang').value||srcLangDetected||'en'}
+function rebuild(){
+  const base=segment(srcWords);const dst=document.getElementById('dstLang').value;
+  if(dst==='same'||dst===srcLang()){segs=base;S.rtl=RTL.includes(srcLang());renderSegs();draw();return}
+  if(!PRO())openPay();
+  translateSegs(base,dst);
+}
+function onDst(){if(srcWords.length)rebuild();else draw()}
+
+/* ---------- translation (ML Kit, sentence level, timing spread by word length) ---------- */
+let pendingTr=null;
+function translateSegs(base,dst){
+  pendingTr={base,dst};busy(true,tr('عم نترجم…'),20);
+  Android.translate(JSON.stringify({from:srcLang(),to:dst,texts:base.map(s=>s.words.map(w=>w.w).join(' '))}));
+}
+window.onTranslated=r=>{
+  if(r.progress){busy(true,r.progress==='model'?tr('عم نحمّل نموذج الترجمة…'):tr('عم نترجم…')+' '+r.progress,50);return}
+  busy(false);
+  if(!r.ok){err(/unsupported/.test(r.err)?tr('اللغة هاي مش مدعومة للترجمة.'):r.err);return}
+  const {base,dst}=pendingTr;
+  segs=base.map((s,i)=>spread(s.start,s.end,r.texts[i]||''));
+  S.rtl=RTL.includes(dst);renderSegs();draw();
+};
+function spread(start,end,text){
+  const ws=text.trim().split(/\s+/).filter(Boolean);const tot=ws.reduce((a,w)=>a+w.length+1,0)||1;
+  let t=start;const words=ws.map(w=>{const d=(end-start)*(w.length+1)/tot;const o={w,start:t,end:t+d};t+=d;return o});
+  return {start,end,words};
+}
+
+/* ---------- caption list editor ---------- */
+const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=(t%60).toFixed(1);return m+':'+(s<10?'0':'')+s};
+function renderSegs(){
+  document.getElementById('segs').innerHTML=segs.length?segs.map((s,i)=>`<div class="seg" id="sg${i}"><div class="t" onclick="V.currentTime=${s.start};draw()">${fmt(s.start)}–${fmt(s.end)}</div><textarea dir="auto" oninput="editSeg(${i},this.value)">${esc(s.words.map(w=>w.w).join(' '))}</textarea></div>`).join(''):`<p class="small">${tr('ما في ترجمة بعد. استخرج الكلام أو اكتبه.')}</p>`;
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function editSeg(i,v){const s=segs[i];segs[i]=spread(s.start,s.end,v);draw()}
+
+/* ---------- preview renderer (mirrors CaptionRenderer.java) ---------- */
+let lastCur=-1;
+function draw(){
+  const W=C.width,H=C.height;X.clearRect(0,0,W,H);if(!video)return;
+  const t=V.currentTime;let si=-1;
+  for(let i=0;i<segs.length;i++)if(t>=segs[i].start&&t<segs[i].end+.15){si=i;break}
+  if(si!==lastCur){document.querySelectorAll('.seg.cur').forEach(e=>e.classList.remove('cur'));const e=document.getElementById('sg'+si);if(e)e.classList.add('cur');lastCur=si}
+  if(si>=0)drawSeg(segs[si],t,W,H);
+  if(!PRO()){X.font=`600 ${Math.round(W*.028)}px system-ui`;X.fillStyle='rgba(255,255,255,.55)';X.textAlign='right';X.fillText('TrustTalk Captions',W-W*.03,H-H*.025)}
+}
+function fontStr(px){return `${S.weight} ${px}px 'f_${S.font}', system-ui, sans-serif`}
+function drawSeg(seg,t,W,H){
+  const words=seg.words.map(w=>({...w,w:S.upper?w.w.toUpperCase():w.w}));
+  let cur=-1,spoken=0;words.forEach((w,i)=>{if(t>=w.start)spoken=i+1;if(t>=w.start&&t<w.end)cur=i});
+  if(cur<0&&spoken>0&&t<seg.end+.15)cur=Math.min(spoken-1,words.length-1);
+  const fs=S.size*W;const style=S.style;
+  X.textBaseline='middle';X.textAlign='left';X.direction='ltr';
+  if(style==='pop'){
+    if(cur<0)return;const dt=t-words[cur].start;const k=dt<.05?.7:dt<.1?1.12:dt<.16?1.04:1;
+    const px=fs*1.55*k;X.font=fontStr(px);const w=words[cur].w,tw=X.measureText(w).width;
+    const x=(W-tw)/2,y=S.posY*H;
+    stroke(w,x,y,px*.14);shadow(true);X.fillStyle=S.accent;X.fillText(w,x,y);shadow(false);return;
+  }
+  const shown=style==='type'?words.slice(0,Math.max(spoken,1)):words;
+  X.font=fontStr(fs);const sp=X.measureText(' ').width;const maxW=W*.86;
+  const lines=[];let line=[],lw=0;
+  shown.forEach((w,i)=>{const ww=X.measureText(w.w).width;if(line.length&&lw+sp+ww>maxW){lines.push({items:line,w:lw});line=[];lw=0}line.push({i,w:w.w,ww});lw+=(line.length>1?sp:0)+ww});
+  if(line.length)lines.push({items:line,w:lw});
+  const lh=fs*1.28,top=S.posY*H-lines.length*lh/2+lh/2;
+  const sw=style==='outline'?fs*.22:style==='minimal'?0:fs*.14;
+  if(style==='minimal'){const bw=Math.max(...lines.map(l=>l.w))+fs*.8,bh=lines.length*lh+fs*.4;X.fillStyle='rgba(0,0,0,.55)';rr((W-bw)/2,top-lh/2-fs*.2,bw,bh,fs*.3);X.fill()}
+  lines.forEach((l,li)=>{
+    const y=top+li*lh;let x=S.rtl?(W+l.w)/2:(W-l.w)/2;
+    l.items.forEach(it=>{
+      const xx=S.rtl?x-it.ww:x;
+      let col=S.color;
+      if((style==='line'||style==='type')&&it.i===cur)col=S.accent;
+      if(style==='karaoke'&&it.i<spoken)col=S.accent;
+      if(style==='box'&&it.i===cur){X.fillStyle=S.accent;rr(xx-fs*.15,y-fs*.62,it.ww+fs*.3,fs*1.24,fs*.22);X.fill();col='#111'}
+      if(style==='neon'){X.save();X.shadowColor=S.accent;X.shadowBlur=fs*.5;X.fillStyle=S.accent;X.fillText(it.w,xx,y);X.restore();col='#fff'}
+      if(sw>0&&!(style==='box'&&it.i===cur))stroke(it.w,xx,y,sw);
+      if(style!=='minimal')shadow(true);X.fillStyle=col;X.fillText(it.w,xx,y);shadow(false);
+      x+=S.rtl?-(it.ww+sp):(it.ww+sp);
+    });
+  });
+}
+function stroke(w,x,y,sw){X.lineJoin='round';X.lineWidth=sw;X.strokeStyle='#000';X.strokeText(w,x,y)}
+function shadow(on){X.shadowColor=on?'rgba(0,0,0,.5)':'transparent';X.shadowBlur=on?C.width*.006:0;X.shadowOffsetY=on?C.width*.003:0}
+function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()}
+
+/* ---------- export ---------- */
+function doExport(share){
+  if(!segs.length){alert(tr('ما في ترجمة بعد. استخرج الكلام أو اكتبه.'));return}
+  V.pause();busy(true,tr('عم نجهّز الفيديو…'),0);
+  const spec={...S,mark:!PRO(),segs:segs.map(s=>({start:s.start,end:s.end,words:s.words}))};
+  Android.exportVideo(JSON.stringify(spec),share);
+}
+window.onExport=r=>{
+  if(r.progress!=null){busy(true,tr('عم نجهّز الفيديو…')+' '+r.progress+'%',r.progress);return}
+  busy(false);if(!r.ok)err(r.err);
+};
+window.onBack=()=>{if(document.getElementById('pay').classList.contains('on')){closePay();return true}if(document.getElementById('sEdit').classList.contains('on')){V.pause();show('sStart');return true}return false};
+
+/* ---------- init ---------- */
+if(!window.Android)window.Android={lang:()=>navigator.language,isPro:()=>false,buy:()=>{},serverReady:()=>false,pickVideo(){},recordVideo(){},transcribe(){},translate(){},exportVideo(){}};
+applyUi();swatches('cols',COLS,'color');swatches('accs',ACCS,'accent');loadFonts();
+</script>
+</body>
+</html>
