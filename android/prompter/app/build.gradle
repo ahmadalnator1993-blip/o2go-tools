@@ -6,8 +6,8 @@ android {
         applicationId "com.ahmad.trusttalk"
         minSdk 26
         targetSdk 36
-        versionCode 16
-        versionName "1.0.4"
+        versionCode 17
+        versionName "1.0.5"
     }
     signingConfigs {
         tt { storeFile file('trusttalk.jks'); storePassword 'trusttalk123'; keyAlias 'trusttalk'; keyPassword 'trusttalk123' }

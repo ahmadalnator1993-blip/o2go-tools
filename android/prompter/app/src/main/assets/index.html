@@ -10,6 +10,7 @@
 <style>
 :root{--y:#ffd600;--bg:#0b0b0f;--card:#17171d;--line:#2a2a33;--txt:#f4f4f6;--mut:#9a9aa6;--red:#ff2d3d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html.native,html.native body,html.native #cam{background:transparent!important}html.native #view{display:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:Cairo,system-ui,sans-serif;overflow:hidden}
 button{font-family:inherit;cursor:pointer}
 .hide{display:none!important}
@@ -237,7 +238,7 @@ const LANG_NAMES = [["ar", "العربية"], ["en", "English"], ["es", "Españo
 const LANG = (() => { try{ const v = localStorage.getItem('tt_lang'); if (v) return JSON.parse(v); }catch(e){}
   let c = (navigator.language || 'en').toLowerCase().split(/[-_]/)[0]; if (c === 'in') c = 'id';
   return c === 'ar' ? 'ar' : (L10N[c] ? c : 'en'); })();
-const EN = {"الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.": "Paste your script, pick your settings, and film a 9:16 reel while you read.", "اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله.": "Type or paste your script here… each line scrolls on its own.", "حجم الخط": "Text size", "سرعة التمرير": "Scroll speed", "طول منطقة الكلام": "Text area height", "العدّاد قبل التسجيل": "Countdown", "الجودة (دايماً 9:16 للريلز)": "Quality (always 9:16 for Reels)", "السلاسة": "Smoothness", "افتح الكاميرا": "Open camera", "مراية": "Mirror", "شبكة": "Grid", "تجميل": "Beauty", "صوت": "Voice", "مؤثرات": "SFX", "تدوير": "Rotate", "إخفاء الكلام": "Hide text", "إظهار الكلام": "Show text", "موقّف – اكبس عالكلام": "Paused – tap the text", "رجوع": "Back", "تسجيل": "Record", "الكلام من الأول": "Restart text", "رجّع": "Reset", "تم": "Done", "الصوت": "Audio", "تأثير الصوت": "Voice effect", "قوة التأثير": "Effect strength", "علو المايك": "Mic level", "المؤشر جنب الزر: أخضر وأصفر تمام، أحمر يعني عالي كثير، نزّل علو المايك.": "Meter next to the button: green/yellow is fine, red means too loud — lower the mic level.", "كل الفلاتر الاحترافية": "All pro filters", "تجميل كامل: فك، عيون، أسنان": "Full beauty: jaw, eyes, teeth", "تصوير 60 فريم": "60 fps recording", "كل تأثيرات الصوت (مسرح، صدى، راديو)": "All voice effects (stage, echo, radio)", "فيديو بدون علامة TrustTalk": "No TrustTalk watermark", "بدون إعلانات بس": "Remove ads only", "بدون إعلانات ✓": "Ad-free ✓", "بدون إعلانات": "No ads", "اشتري Pro": "Get Pro", "استرجاع مشترياتي": "Restore purchases", "لاحقاً": "Later", "مشاركة / حفظ": "Share / Save", "حفظ بالمعرض": "Save to gallery", "صوّر مرة ثانية": "Record again", "عدّل الكلام": "Edit script", "طبيعي": "Natural", "دافي كلاسيك": "Warm Classic", "سينمائي": "Cinematic", "ساعة ذهبية": "Golden Hour", "ستوديو": "Studio", "فيلم أخضر": "Green Film", "فيلم باهت": "Faded Film", "غامق": "Moody", "أبيض وأسود": "Black & White", "حيوي": "Vivid", "افتح كل مزايا TrustTalk": "Unlock everything in TrustTalk", "3 ثواني": "3 sec", "5 ثواني": "5 sec", "10 ثواني": "10 sec", "30 فريم": "30 fps", "60 فريم (أنعم) Pro": "60 fps (smoother) Pro", "تصوير 60 فريم من مزايا Pro": "60 fps recording is a Pro feature", "720×1280 أخف": "720×1280 lighter", "1080×1920 أوضح": "1080×1920 sharper", "تنقية الضجة: شغّالة": "Noise reduction: on", "تنقية الضجة: طافية": "Noise reduction: off", "مراية: شغّالة": "Mirror: on", "مراية: طافية": "Mirror: off", "علامة TrustTalk على الفيديو: شغّالة": "TrustTalk watermark: on", "علامة TrustTalk على الفيديو: طافية": "TrustTalk watermark: off", "شيل علامة TrustTalk عن الفيديو مع Pro": "Remove the TrustTalk watermark with Pro", "عم بجهّز التجميل…": "Preparing beauty…", "لقط الوجه ما اشتغل (الفاونديشن شغّال)": "Face tracking unavailable (foundation still works)", "الوجه ملقوط ✓": "Face detected ✓", "عم بدوّر على الوجه…": "Looking for your face…", "كاميرا": "camera", "تصفيق 👏": "Applause 👏", "با دُم تسّ 🥁": "Ba dum tss 🥁", "دينغ 🔔": "Ding 🔔", "ووش 💨": "Whoosh 💨", "بوق 📯": "Horn 📯", "دراما 🎭": "Drama 🎭", "بوم 💥": "Boom 💥", "اكتب الكلام أول.": "Write your script first.", "ما في وصول للكاميرا هون.": "No camera access here.", "ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.": "Couldn't open the camera or mic. Allow them in Settings and try again.", "الجهاز ما بيدعم المعالجة السريعة للفيديو.": "This device doesn't support fast video processing.", "فلتر «": "The “", "» من مزايا Pro": "” filter is a Pro feature", "فاونديشن": "Foundation", "فك أعرض": "Wider jaw", "عيون أوسع": "Bigger eyes", "تبييض الأسنان": "Teeth whitening", "القوة": "Strength", "التباين": "Contrast", "الألوان": "Color", "الدفا": "Warmth", "تظليل": "Vignette", "حبيبات": "Grain", "الإضاءة": "Brightness", "زوم": "Zoom", "التجميل الكامل (فك، عيون، أسنان) من مزايا Pro": "Full beauty (jaw, eyes, teeth) is a Pro feature", "استوديو": "Studio", "مسرح": "Stage", "صدى": "Echo", "راديو": "Radio", "تأثيرات المسرح والصدى والراديو من مزايا Pro": "Stage, echo and radio effects are Pro features", "جاهز للريلز": "ready for Reels", "عم بحفظ الفيديو…": "Saving video…", "انحفظ بالمعرض: Movies/TrustTalk": "Saved to gallery: Movies/TrustTalk", "صار خطأ بالحفظ:": "Save error:", "صار خطأ بالحفظ.": "Save error.", "بدون": "None", "عدّل تأثير الصوت على نفس الفيديو": "Change the voice effect on this video", "طبّق على الفيديو": "Apply to video", "عم بطبّق التأثير…": "Applying effect…", "تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة": "Voice updated ✓ — save or share the new version", "ما زبط التعديل، جرّب مرة ثانية.": "Couldn't apply it, try again.", "ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.": "Can't edit this video's voice, please record it again."};
+const EN = {"الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.": "Paste your script, pick your settings, and film a 9:16 reel while you read.", "اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله.": "Type or paste your script here… each line scrolls on its own.", "حجم الخط": "Text size", "سرعة التمرير": "Scroll speed", "طول منطقة الكلام": "Text area height", "العدّاد قبل التسجيل": "Countdown", "الجودة (دايماً 9:16 للريلز)": "Quality (always 9:16 for Reels)", "السلاسة": "Smoothness", "افتح الكاميرا": "Open camera", "مراية": "Mirror", "شبكة": "Grid", "تجميل": "Beauty", "صوت": "Voice", "مؤثرات": "SFX", "تدوير": "Rotate", "إخفاء الكلام": "Hide text", "إظهار الكلام": "Show text", "موقّف – اكبس عالكلام": "Paused – tap the text", "رجوع": "Back", "تسجيل": "Record", "الكلام من الأول": "Restart text", "رجّع": "Reset", "تم": "Done", "الصوت": "Audio", "تأثير الصوت": "Voice effect", "قوة التأثير": "Effect strength", "علو المايك": "Mic level", "المؤشر جنب الزر: أخضر وأصفر تمام، أحمر يعني عالي كثير، نزّل علو المايك.": "Meter next to the button: green/yellow is fine, red means too loud — lower the mic level.", "كل الفلاتر الاحترافية": "All pro filters", "تجميل كامل: فك، عيون، أسنان": "Full beauty: jaw, eyes, teeth", "تصوير 60 فريم": "60 fps recording", "كل تأثيرات الصوت (مسرح، صدى، راديو)": "All voice effects (stage, echo, radio)", "فيديو بدون علامة TrustTalk": "No TrustTalk watermark", "بدون إعلانات بس": "Remove ads only", "بدون إعلانات ✓": "Ad-free ✓", "بدون إعلانات": "No ads", "اشتري Pro": "Get Pro", "استرجاع مشترياتي": "Restore purchases", "لاحقاً": "Later", "مشاركة / حفظ": "Share / Save", "حفظ بالمعرض": "Save to gallery", "صوّر مرة ثانية": "Record again", "عدّل الكلام": "Edit script", "طبيعي": "Natural", "دافي كلاسيك": "Warm Classic", "سينمائي": "Cinematic", "ساعة ذهبية": "Golden Hour", "ستوديو": "Studio", "فيلم أخضر": "Green Film", "فيلم باهت": "Faded Film", "غامق": "Moody", "أبيض وأسود": "Black & White", "حيوي": "Vivid", "افتح كل مزايا TrustTalk": "Unlock everything in TrustTalk", "3 ثواني": "3 sec", "5 ثواني": "5 sec", "10 ثواني": "10 sec", "30 فريم": "30 fps", "60 فريم (أنعم) Pro": "60 fps (smoother) Pro", "تصوير 60 فريم من مزايا Pro": "60 fps recording is a Pro feature", "720×1280 أخف": "720×1280 lighter", "1080×1920 أوضح": "1080×1920 sharper", "تنقية الضجة: شغّالة": "Noise reduction: on", "تنقية الضجة: طافية": "Noise reduction: off", "مراية: شغّالة": "Mirror: on", "مراية: طافية": "Mirror: off", "علامة TrustTalk على الفيديو: شغّالة": "TrustTalk watermark: on", "علامة TrustTalk على الفيديو: طافية": "TrustTalk watermark: off", "شيل علامة TrustTalk عن الفيديو مع Pro": "Remove the TrustTalk watermark with Pro", "عم بجهّز التجميل…": "Preparing beauty…", "لقط الوجه ما اشتغل (الفاونديشن شغّال)": "Face tracking unavailable (foundation still works)", "الوجه ملقوط ✓": "Face detected ✓", "عم بدوّر على الوجه…": "Looking for your face…", "كاميرا": "camera", "تصفيق 👏": "Applause 👏", "با دُم تسّ 🥁": "Ba dum tss 🥁", "دينغ 🔔": "Ding 🔔", "ووش 💨": "Whoosh 💨", "بوق 📯": "Horn 📯", "دراما 🎭": "Drama 🎭", "بوم 💥": "Boom 💥", "اكتب الكلام أول.": "Write your script first.", "ما في وصول للكاميرا هون.": "No camera access here.", "ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.": "Couldn't open the camera or mic. Allow them in Settings and try again.", "الجهاز ما بيدعم المعالجة السريعة للفيديو.": "This device doesn't support fast video processing.", "فلتر «": "The “", "» من مزايا Pro": "” filter is a Pro feature", "فاونديشن": "Foundation", "فك أعرض": "Wider jaw", "عيون أوسع": "Bigger eyes", "تبييض الأسنان": "Teeth whitening", "القوة": "Strength", "التباين": "Contrast", "الألوان": "Color", "الدفا": "Warmth", "تظليل": "Vignette", "حبيبات": "Grain", "الإضاءة": "Brightness", "زوم": "Zoom", "التجميل الكامل (فك، عيون، أسنان) من مزايا Pro": "Full beauty (jaw, eyes, teeth) is a Pro feature", "استوديو": "Studio", "مسرح": "Stage", "صدى": "Echo", "راديو": "Radio", "تأثيرات المسرح والصدى والراديو من مزايا Pro": "Stage, echo and radio effects are Pro features", "جاهز للريلز": "ready for Reels", "عم بحفظ الفيديو…": "Saving video…", "انحفظ بالمعرض: Movies/TrustTalk": "Saved to gallery: Movies/TrustTalk", "صار خطأ بالحفظ:": "Save error:", "صار خطأ بالحفظ.": "Save error.", "بدون": "None", "عدّل تأثير الصوت على نفس الفيديو": "Change the voice effect on this video", "طبّق على الفيديو": "Apply to video", "عم بطبّق التأثير…": "Applying effect…", "تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة": "Voice updated ✓ — save or share the new version", "ما زبط التعديل، جرّب مرة ثانية.": "Couldn't apply it, try again.", "ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.": "Can't edit this video's voice, please record it again.", "اسمح للكاميرا والمايك وجرّب ثاني.": "Allow camera and mic, then try again.", "انقطع التسجيل لأنك طلعت من التطبيق.": "Recording stopped because you left the app.", "صار خطأ بالتسجيل. جرّب ثاني.": "Recording failed. Try again."};
 const DICT = (() => { if (LANG === 'en' || !L10N[LANG]) return EN; const idx = {}; L10N_KEYS.forEach((e, i) => idx[e] = i);
   const d = {}; for (const a in EN) d[a] = L10N[LANG][idx[EN[a]]] ?? EN[a]; return d; })();
 const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
@@ -269,7 +270,7 @@ const store = {
 };
 const DEF = { script: SAMPLE[LANG] ? SAMPLE[LANG] : 'صباح الخير يا جماعة\nاليوم جايبلكم أغنية بحبها كثير\nاسمعوها للآخر\nوقولولي رأيكم بالكومنتات',
   fs:38, sp:4, ph:36, cd:3, q:1080, noise:false, mirror:true, grid:false, look:'natural', sm:20, br:0, wm:0, zm:100, adj:{}, found:20, jaw:0, eyes:0, teeth:0,
-  fx:'studio', wet:30, gn:100, sfx:false, hideText:false, rot:0, fps:30, mark:true };
+  fx:'studio', wet:30, gn:100, sfx:false, hideText:false, rot:0, fps:30, mark:true, engine:'native' };
 const S = {}; for (const k in DEF) S[k] = store.get(k, DEF[k]);
 const save = k => store.set(k, S[k]);
 if (store.get('found', null) === null && store.get('sm', null) !== null){ S.found = S.sm; save('found'); }
@@ -346,7 +347,11 @@ function segment(el, items, key, after){
 }
 segment($('cdSeg'), [[0,'بدون'],[3,'3 ثواني'],[5,'5 ثواني'],[10,'10 ثواني']], 'cd');
 segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']], 'fps', () => { if (S.fps === 60 && !isPro()){ S.fps = 30; save('fps'); segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']], 'fps'); upsell('تصوير 60 فريم من مزايا Pro'); } });
-segment($('qSeg'), [[720,'720×1280 أخف'],[1080,'1080×1920 أوضح']], 'q');
+const NAT = (() => { try{ return !!(window.Android && Android.camAvailable && Android.camAvailable()); }catch(e){ return false; } })();
+const CAPS = (() => { try{ return NAT ? JSON.parse(Android.camCaps()) : {}; }catch(e){ return {}; } })();
+const QOPTS = [[720,'720×1280 أخف'],[1080,'1080×1920 أوضح']].concat(CAPS.uhd ? [[2160,'4K 2160×3840']] : []);
+if (!QOPTS.some(o => o[0] === S.q)){ S.q = 1080; save('q'); }
+segment($('qSeg'), QOPTS, 'q');
 const paintSetup = () => {
   $('fsV').textContent = S.fs; $('spV').textContent = S.sp; $('phV').textContent = S.ph + '%';
   $('tgNoise').textContent = S.noise ? 'تنقية الضجة: شغّالة' : 'تنقية الضجة: طافية';
@@ -678,16 +683,68 @@ function playSfx(id){
   if (id === 'boom'){ tone(t, 'sine', 120, 35, 1.0, 1.0, o); noise(t, 0.4, 'lowpass', 400, 0.7, 0.6, o); }
 }
 $('sfxrow').innerHTML = SFX.map(([id, n]) => `<button data-s="${id}">${n}</button>`).join('');
-$('sfxrow').onclick = e => { const b = e.target.closest('button'); if (!b) return; playSfx(b.dataset.s);
+$('sfxrow').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (natOn) natSfx(b.dataset.s); else playSfx(b.dataset.s);
   b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 350); };
 
 /* camera */
 async function keepAwake(){ try{ if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); }catch(e){} }
+let natOn = false, natT = 0, natLast = '', natRec = null, natIdx = 0, webOnce = false;
+function natParams(){ const g = lookOf(S.look).g, a = adjOf(S.look);
+  return { lut:g.lut || '', sharp:g.sharp || 0, glow:g.glow || 0, bri:1 + S.br / 100, con:a.con / 100, sat:a.sat / 100,
+    warm:(S.wm + a.warm) / 100, vig:a.vig / 100, grain:a.grain / 100, int:a.int / 100, sm:S.found / 100 * .45,
+    zoom:S.zm / 100, rot:S.rot % 360, mirror:!!S.mirror, mark:!!S.mark, fx:S.fx, wet:S.wet, gn:S.gn }; }
+function natSend(){ const P = natParams(), j = JSON.stringify(P); if (j === natLast) return; natLast = j;
+  try{ Android.camParams(j); Android.camAudio(P.fx, P.wet, P.gn); }catch(e){} }
+function openNative(){
+  const w = S.q === 2160 ? 2160 : S.q === 1080 ? 1080 : 720, h = Math.round(w * 16 / 9);
+  window.onCam = r => { window.onCam = null;
+    if (!r || !r.ok){ try{ Android.camClose(); }catch(e){} natOn = false; document.documentElement.classList.remove('native');
+      if (r && r.err === 'perm'){ err('اسمح للكاميرا والمايك وجرّب ثاني.'); return; }
+      webOnce = true; openCam(); return; }
+    natOn = true; natLast = ''; document.documentElement.classList.add('native');
+    buildScript(); show('cam'); keepAwake(); paintRail(); paintVoiceSheet(); buildStrip();
+    natSend(); clearInterval(natT); natT = setInterval(natSend, 120);
+    $('fpsChip').textContent = r.camFps + ' fps • ' + r.w + '×' + r.h;
+    cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
+  };
+  document.documentElement.classList.add('native');
+  try{ Android.camOpen(JSON.stringify({ w, h, fps:S.fps, noise:S.noise })); }catch(e){ window.onCam({ ok:false }); }
+}
+window.onPerm = () => {};
+window.onCamStats = s => { if (natOn) $('fpsChip').textContent = s.fps + ' fps (كاميرا ' + s.camFps + ') • ' + s.w + '×' + s.h; };
+window.onMeter = pk => { if (!natOn) return; const bar = $('meter').firstElementChild; if (bar) bar.style.height = Math.min(100, Math.round(pk * 110)) + '%'; };
+window.onCamLost = () => { if (!natOn) return; const wasRec = !!rec; rec = null; clearInterval(tickT); setScroll(false);
+  $('rec').classList.remove('on'); $('timer').classList.add('hide'); closeCam(); show('setup'); if (wasRec) err('انقطع التسجيل لأنك طلعت من التطبيق.'); };
+const SFX_PCM = {};
+async function natSfx(id){
+  if (!SFX_PCM[id]){
+    const oc = new OfflineAudioContext(1, 48000 * 3, 48000), sa = actx, sA = A, sn = noiseBuf;
+    actx = oc; A = { sfx:oc.destination }; noiseBuf = oc.createBuffer(1, 96000, 48000);
+    const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    try{ playSfx(id); } finally { actx = sa; A = sA; noiseBuf = sn; }
+    const d = (await oc.startRendering()).getChannelData(0); let end = d.length; while (end > 0 && Math.abs(d[end - 1]) < 1e-4) end--;
+    const b = new Uint8Array(end * 2); for (let i = 0; i < end; i++){ const v = Math.max(-32768, Math.min(32767, Math.round(d[i] * 32767))); b[i * 2] = v & 255; b[i * 2 + 1] = (v >> 8) & 255; }
+    let bin = ''; for (let j = 0; j < b.length; j += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(j, j + 0x8000));
+    SFX_PCM[id] = btoa(bin);
+  }
+  try{ Android.camSfx(SFX_PCM[id]); }catch(e){}
+}
+window.onRecDone = r => {
+  rec = null; $('rec').classList.remove('on'); $('timer').classList.add('hide'); $('paused').classList.add('hide');
+  if (!r || !r.ok){ closeCam(); show('setup'); err('صار خطأ بالتسجيل. جرّب ثاني.'); return; }
+  natRec = { name:r.name, url:r.url }; natIdx = 0; blob = null; baseBlob = null; cleanBlob = null; ext = 'mp4';
+  S.pfx = S.fx; S.pwet = S.wet;
+  const v = $('result'); v.src = r.url;
+  $('fmt').textContent = `MP4 • ${r.w}×${r.h} (9:16) • ${r.fps} fps • جاهز للريلز`;
+  closeCam(); show('done'); paintPost();
+};
 async function openCam(){
   err('');
   if (!S.script.trim()){ err('اكتب الكلام أول.'); return; }
+  if (NAT && S.engine !== 'web' && !webOnce){ openNative(); return; }
+  webOnce = false;
   if (!navigator.mediaDevices?.getUserMedia){ err('ما في وصول للكاميرا هون.'); return; }
-  const hi = S.q === 1080, fps = S.fps;
+  const hi = S.q >= 1080, fps = S.fps;
   const aud = { echoCancellation:false, noiseSuppression:S.noise, autoGainControl:false, channelCount:{ ideal:2 }, sampleRate:{ ideal:48000 } };
   const res = { width:{ ideal: hi ? 1920 : 1280 }, height:{ ideal: hi ? 1080 : 720 } };
   const r720 = { width:{ ideal:1280 }, height:{ ideal:720 } };
@@ -855,6 +912,14 @@ async function startRec(){
   $('voiceSheet').classList.add('hide'); closeTune();
   y = 0; applyY(); setScroll(false);
   await countdown();
+  if (natOn){
+    natSend(); Android.camRecord(true); rec = { native:true, state:'recording' };
+    $('rec').classList.add('on'); $('timer').classList.remove('hide');
+    tStart = Date.now(); $('timer').textContent = '00:00';
+    tickT = setInterval(() => { $('timer').textContent = fmt((Date.now() - tStart) / 1000); }, 250);
+    if (!S.hideText) setScroll(true);
+    return;
+  }
   try{ await actx.resume(); }catch(e){}
   const out = new MediaStream([...cv.captureStream(S.fps).getVideoTracks(), ...A.dest.stream.getAudioTracks()]);
   mime = pickMime(); chunks = [];
@@ -875,7 +940,7 @@ async function startRec(){
   tickT = setInterval(() => { $('timer').textContent = fmt((Date.now() - tStart) / 1000); }, 250);
   if (!S.hideText) setScroll(true);
 }
-function stopRec(){ try{ crec && crec.state !== 'inactive' && crec.stop(); }catch(e){} if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(tickT); setScroll(false); }
+function stopRec(){ if (natOn && rec && rec.native){ rec.state = 'stopping'; clearInterval(tickT); setScroll(false); $('timer').textContent = '…'; Android.camRecord(false); return; } try{ crec && crec.state !== 'inactive' && crec.stop(); }catch(e){} if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(tickT); setScroll(false); }
 function finish(){
   $('rec').classList.remove('on'); $('timer').classList.add('hide'); $('paused').classList.add('hide');
   blob = new Blob(chunks, { type: mime || 'video/webm' }); baseBlob = blob; rec = null;
@@ -885,6 +950,7 @@ function finish(){
   closeCam(); show('done'); paintPost();
 }
 function closeCam(){
+  if (natOn){ natOn = false; clearInterval(natT); try{ Android.camClose(); }catch(e){} document.documentElement.classList.remove('native'); }
   try{ crec && crec.state !== 'inactive' && crec.stop(); }catch(e){}
   if (rec && rec.state !== 'inactive'){ rec.onstop = null; rec.stop(); rec = null; }
   clearInterval(tickT); cancelAnimationFrame(raf); stopDraw(); scrolling = false;
@@ -913,9 +979,10 @@ async function toApp(shareIt){
   }catch(e){ $('fmt').textContent = 'صار خطأ بالحفظ.'; }
   btns.forEach(b => b.disabled = false);
 }
-function download(){ if (!blob) return; if (window.Android) return toApp(false);
+function natSave(share){ const r = Android.camSave(natRec.name, fileName(), share); $('fmt').textContent = r === 'ok' ? 'انحفظ بالمعرض: Movies/TrustTalk' : 'صار خطأ بالحفظ: ' + r; }
+function download(){ if (natRec) return natSave(false); if (!blob) return; if (window.Android) return toApp(false);
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); }
-async function share(){ if (!blob) return; if (window.Android) return toApp(true);
+async function share(){ if (natRec) return natSave(true); if (!blob) return; if (window.Android) return toApp(true);
   const file = new File([blob], fileName(), { type: blob.type });
   if (navigator.canShare && navigator.canShare({ files:[file] })){ try{ await navigator.share({ files:[file] }); return; }catch(e){ if (e.name === 'AbortError') return; } }
   download(); }
@@ -955,8 +1022,19 @@ function paintPost(){
   $('pw').oninput = e => { S.pwet = +e.target.value; $('pwV').textContent = S.pwet + '%'; };
 }
 async function applyPost(){
-  if (rendering || !baseBlob) return;
   const msg = t => $('fmt').textContent = t;
+  if (natRec && !rendering){
+    rendering = true; const btns = [$('papply'), $('share'), $('download'), $('again'), $('edit')]; btns.forEach(b => b.disabled = true);
+    try{ $('result').pause(); }catch(e){}
+    window.onReFx = r => {
+      if (r && r.progress !== undefined){ msg('عم بطبّق التأثير… ' + r.progress + '%'); return; }
+      rendering = false; btns.forEach(b => b.disabled = false);
+      if (r && r.ok){ natRec.name = r.name; $('result').src = r.url; S.fx = S.pfx; S.wet = S.pwet; save('fx'); save('wet'); msg('تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة'); }
+      else msg('ما زبط التعديل، جرّب مرة ثانية.');
+    };
+    Android.camReFx(natRec.name, S.pfx, S.pwet, ++natIdx); return;
+  }
+  if (rendering || !baseBlob) return;
   if (cleanReady) await cleanReady;
   if (!cleanBlob){ msg('ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.'); return; }
   const v = $('result'); try{ v.pause(); }catch(e){}
@@ -998,8 +1076,8 @@ async function applyPost(){
 $('papply').onclick = applyPost;
 function stopResult(){ const v = $('result'); try{ v.pause(); v.currentTime = 0; }catch(e){}
   if (v.src){ try{ URL.revokeObjectURL(v.src); }catch(e){} } v.removeAttribute('src'); try{ v.load(); }catch(e){} }
-$('again').onclick = () => { if (rendering) return; stopResult(); blob = null; baseBlob = null; cleanBlob = null; openCam(); };
-$('edit').onclick = () => { if (rendering) return; stopResult(); blob = null; baseBlob = null; cleanBlob = null; show('setup'); };
+$('again').onclick = () => { if (rendering) return; stopResult(); natRec = null; blob = null; baseBlob = null; cleanBlob = null; openCam(); };
+$('edit').onclick = () => { if (rendering) return; stopResult(); natRec = null; blob = null; baseBlob = null; cleanBlob = null; show('setup'); };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ try{ $('result').pause(); }catch(e){} } if (document.visibilityState === 'visible' && stream) keepAwake(); });
 }
 </script>

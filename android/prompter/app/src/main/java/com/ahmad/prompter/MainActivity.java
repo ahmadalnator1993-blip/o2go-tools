@@ -14,6 +14,8 @@ import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.Gravity;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -90,6 +92,9 @@ public class MainActivity extends Activity {
     private long lastInterstitial = 0;
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
     private ConsentInformation consent;
+    private SurfaceView camView;
+    private NativeCam nc;
+    private boolean camOn = false;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -97,9 +102,21 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
+        camView = new SurfaceView(this);
+        camView.setVisibility(View.GONE);
+        root.addView(camView, new FrameLayout.LayoutParams(-1, -1));
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        nc = new NativeCam(new NativeCam.Host() {
+            @Override public void js(String code) { MainActivity.this.js(code); }
+            @Override public Activity act() { return MainActivity.this; }
+        }, camView);
+        camView.getHolder().addCallback(new SurfaceHolder.Callback() {
+            @Override public void surfaceCreated(@NonNull SurfaceHolder h) { }
+            @Override public void surfaceChanged(@NonNull SurfaceHolder h, int f, int w, int hh) { nc.setPreview(h.getSurface(), w, hh); }
+            @Override public void surfaceDestroyed(@NonNull SurfaceHolder h) { nc.setPreview(null, 0, 0); }
+        });
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, ins) -> {
             Insets i = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -112,7 +129,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/rec/", new WebViewAssetLoader.InternalStoragePathHandler(this, nc.recDir)).build();
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -152,6 +170,12 @@ public class MainActivity extends Activity {
             if (hasPerms()) pending.grant(pending.getResources()); else pending.deny();
             pending = null;
         }
+        if (hasPerms()) js("window.onPerm && onPerm()");
+    }
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (camOn) { camOn = false; nc.close(); camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); js("window.onCamLost && onCamLost()"); }
     }
     @Override
     public void onBackPressed() {
@@ -344,6 +368,53 @@ public class MainActivity extends Activity {
                     } else {
                         maybeShowInterstitial();
                     }
+                });
+                return "ok";
+            } catch (Exception e) { return "err:" + e.getMessage(); }
+        }
+        @JavascriptInterface public boolean camAvailable() { return Build.VERSION.SDK_INT >= 26; }
+        @JavascriptInterface public String camCaps() { return nc.caps(); }
+        @JavascriptInterface public void camOpen(String json) {
+            runOnUiThread(() -> {
+                try {
+                    if (!hasPerms()) { askPerms(); js("window.onCam && onCam({ok:false,err:'perm'})"); return; }
+                    if (camOn) nc.close();
+                    camOn = true;
+                    web.setBackgroundColor(Color.TRANSPARENT);
+                    camView.setVisibility(View.VISIBLE);
+                    nc.open(new JSONObject(json));
+                } catch (Exception e) { js("window.onCam && onCam({ok:false,err:" + JSONObject.quote(e.toString()) + "})"); }
+            });
+        }
+        @JavascriptInterface public void camClose() {
+            runOnUiThread(() -> { if (camOn) { camOn = false; nc.close(); } camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); });
+        }
+        @JavascriptInterface public void camParams(String json) { nc.params(json); }
+        @JavascriptInterface public void camAudio(String fx, int wet, int gn) { nc.audioParams(fx, wet, gn); }
+        @JavascriptInterface public void camRecord(boolean on) { if (on) nc.startRecord(); else nc.stopRecord(true); }
+        @JavascriptInterface public void camSfx(String b64) {
+            try {
+                byte[] b = Base64.decode(b64, Base64.DEFAULT); short[] s = new short[b.length / 2];
+                for (int i = 0; i < s.length; i++) s[i] = (short) ((b[i * 2] & 0xff) | (b[i * 2 + 1] << 8));
+                nc.sfx(s);
+            } catch (Exception ignored) { }
+        }
+        @JavascriptInterface public void camReFx(String name, String fx, int wet, int idx) { nc.reFx(name, fx, wet, idx); }
+        @JavascriptInterface public String camSave(String recName, String name, boolean share) {
+            try {
+                File f = nc.file(recName);
+                lastUri = saveToGallery(f, name, "video/mp4");
+                saves++;
+                final Uri u = lastUri;
+                runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this, getString(R.string.saved), Toast.LENGTH_LONG).show();
+                    if (share) {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("video/mp4");
+                        i.putExtra(Intent.EXTRA_STREAM, u);
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, getString(R.string.share)));
+                    } else maybeShowInterstitial();
                 });
                 return "ok";
             } catch (Exception e) { return "err:" + e.getMessage(); }
