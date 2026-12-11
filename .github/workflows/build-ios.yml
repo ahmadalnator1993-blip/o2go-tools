@@ -1,0 +1,27 @@
+name: Build iOS
+on:
+  push:
+    paths: ['ios/**', 'trusttalk/**', '.github/workflows/build-ios.yml']
+  workflow_dispatch: {}
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Copy shared web UI
+        run: |
+          mkdir -p ios/Web
+          cp trusttalk/index.html ios/Web/index.html
+          cp -R android/prompter/app/src/main/assets/luts ios/Web/luts
+          ls ios/Web
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build for simulator (no signing)
+        working-directory: ios
+        run: |
+          xcodebuild -project TrustTalk.xcodeproj -scheme TrustTalk -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -40

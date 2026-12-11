@@ -1,0 +1,103 @@
+import UIKit
+import WebKit
+import AVFoundation
+import Photos
+
+/// Hosts the shared TrustTalk UI (Web/index.html, the same page as Android) in a WKWebView.
+/// A small JS shim exposes `window.Android` so the page runs unchanged; native calls arrive here.
+final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
+    private var web: WKWebView!
+
+    override var prefersStatusBarHidden: Bool { true }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+        let cfg = WKWebViewConfiguration()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        let uc = WKUserContentController()
+        uc.add(self, name: "tt")
+        uc.addUserScript(WKUserScript(source: Self.shim(), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        cfg.userContentController = uc
+        web = WKWebView(frame: view.bounds, configuration: cfg)
+        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        web.isOpaque = false
+        web.backgroundColor = .black
+        web.scrollView.isScrollEnabled = false
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.uiDelegate = self
+        web.navigationDelegate = self
+        view.addSubview(web)
+        if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") {
+            web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        }
+    }
+
+    /// JS bridge: synchronous getters return values baked in at load time; actions post messages.
+    static func shim() -> String {
+        return """
+        (function(){
+          const post = (m, a) => { try{ webkit.messageHandlers.tt.postMessage({ m:m, a:a || [] }); }catch(e){} };
+          window.TT_IOS = true;
+          window.Android = {
+            camAvailable: () => false,
+            camCaps: () => '{}',
+            state: () => JSON.stringify(window.__ttState || { app:true, pro:false, adFree:false }),
+            buy: sku => post('buy', [sku]),
+            restore: () => post('restore'),
+            banner: on => post('banner', [!!on]),
+            begin: (mime, name) => { post('begin', [mime, name]); return 'ok'; },
+            chunk: b64 => post('chunk', [b64]),
+            finish: share => { post('finish', [!!share]); return 'ok'; }
+          };
+        })();
+        """
+    }
+
+    func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any], let m = body["m"] as? String else { return }
+        let a = body["a"] as? [Any] ?? []
+        switch m {
+        case "begin": Saver.shared.begin(name: a.count > 1 ? (a[1] as? String ?? "TrustTalk.mp4") : "TrustTalk.mp4")
+        case "chunk": if let s = a.first as? String { Saver.shared.chunk(s) }
+        case "finish": Saver.shared.finish(share: a.first as? Bool ?? false, from: self)
+        default: break   // buy / restore / banner arrive in the next phase (StoreKit + AdMob)
+        }
+    }
+
+    // camera + mic permission for getUserMedia inside the page
+    @available(iOS 15.0, *)
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
+                 type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.grant)
+    }
+}
+
+/// Collects the recorded video sent from the page in base64 chunks and saves it to Photos / shares it.
+final class Saver {
+    static let shared = Saver()
+    private var url: URL?
+    private var handle: FileHandle?
+
+    func begin(name: String) {
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        try? FileManager.default.removeItem(at: u)
+        FileManager.default.createFile(atPath: u.path, contents: nil)
+        handle = try? FileHandle(forWritingTo: u); url = u
+    }
+    func chunk(_ b64: String) { if let d = Data(base64Encoded: b64) { handle?.write(d) } }
+    func finish(share: Bool, from vc: UIViewController) {
+        try? handle?.close(); handle = nil
+        guard let u = url else { return }
+        if share {
+            DispatchQueue.main.async { vc.present(UIActivityViewController(activityItems: [u], applicationActivities: nil), animated: true) }
+        } else {
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
+                guard st == .authorized || st == .limited else { return }
+                PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: u) }, completionHandler: nil)
+            }
+        }
+    }
+}
