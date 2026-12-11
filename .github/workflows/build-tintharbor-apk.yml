@@ -66,12 +66,12 @@ jobs:
             adb shell am start -n com.techevo.tintharbor/.MainActivity
             sleep 30
             adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png /tmp/emu/1-start.png || true
-            adb shell input keyevent KEYCODE_BACK || true
-            sleep 1
-            adb shell input tap 540 1350 || true
+            adb shell input tap 540 1545 || true
+            sleep 2
+            adb shell input tap 540 1300 || true
             sleep 3
             adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png /tmp/emu/2-level.png || true
-            adb shell input tap 300 1900; sleep 4
+            adb shell input tap 375 1900; sleep 1.5
             adb shell screencap -p /sdcard/s3.png && adb pull /sdcard/s3.png /tmp/emu/3-tap.png || true
             adb logcat -d -t 400 > /tmp/emu/logcat-full.txt || true
       - name: Commit phone screenshots

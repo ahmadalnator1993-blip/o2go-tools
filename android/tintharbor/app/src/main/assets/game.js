@@ -160,7 +160,7 @@
           ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(ctx, x + o + t * 0.14, y + o + t * 0.1, w - t * 0.3, t * 0.13, 2); ctx.fill();
           ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(x + o + 2, y + o + w - t * 0.1, w - 4, t * 0.08);
         } else {
-          ctx.fillStyle = mixHex('#BFC5D0', hex, 0.42); rr(ctx, x + 1, y + 1, t - 2, t - 2, rad); ctx.fill();
+          ctx.fillStyle = mixHex('#BFC5D0', hex, 0.5); rr(ctx, x + 1, y + 1, t - 2, t - 2, rad); ctx.fill();
           ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(ctx, x + 2, y + 2, t - 4, (t - 4) * 0.45, rad); ctx.fill();
           if (symbols) { ctx.fillStyle = shade(hex, -0.3); ctx.font = '700 ' + Math.floor(t * 0.5) + 'px system-ui'; ctx.fillText(C[g[i]].sym, x + t / 2, y + t / 2 + 1); }
         }

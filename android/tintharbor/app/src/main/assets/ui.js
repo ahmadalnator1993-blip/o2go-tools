@@ -251,7 +251,7 @@
     $('#bDaily').classList.toggle('done', done);
     $('#museumN').textContent = S.museum.length;
     $('#giftDot').classList.toggle('hide', S.gift.last === today());
-    const pv = $('#dailyPic'), dl = window.TH.build(d); window.drawPicture(pv, dl.grid, dl.spec.N, done ? null : dl.grid.map((_, i) => (i * 7) % 5 === 0));
+    const pv = $('#dailyPic'), dl = window.TH.build(d); window.drawPicture(pv, dl.grid, dl.spec.N, done ? null : dl.grid.map((_, i) => (i % dl.spec.N) + Math.floor(i / dl.spec.N) < dl.spec.N * 0.7));
   }
   function gift() {
     const t = today(), claimed = S.gift.last === t;
@@ -298,6 +298,12 @@
       c.addEventListener('click', (e) => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'privacy') native.privacyOptions(); else closeModal(); });
     });
   }
+  // Android back button: close a window, then leave the level, then let the app close
+  window.onBack = function () {
+    if (!$('#modal').classList.contains('hide')) { const lost = E && E.s.status === 'lost' && playing; closeModal(); if (lost) home(); return true; }
+    if (!$('#game').classList.contains('hide')) { home(); return true; }
+    return false;
+  };
   window.onPurchase = function (sku, ok) { if (ok && sku === 'no_ads_pass') { S.noAds = true; save(); toast('No-Ads Pass is yours. Thank you!'); closeModal(); } };
 
   $('#bPlay').onclick = () => { sfx.tap(); start(S.level); };

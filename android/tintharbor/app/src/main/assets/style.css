@@ -21,9 +21,7 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; co
 .logo { text-align: center; margin: 10px 0 18px; }
 .logo h1 { margin: 6px 0 4px; font-size: 54px; line-height: .95; font-weight: 900; color: #2F6FB3; letter-spacing: -1px; text-shadow: 0 4px 0 #fff, 0 6px 0 rgba(0,0,0,.08); }
 .logo p { margin: 0; color: #8A6A48; font-weight: 700; }
-.logo .boat { margin: 0 auto; width: 120px; height: 70px; background:
-  linear-gradient(#F5862A, #F5862A) 50% 100%/80px 26px no-repeat,
-  linear-gradient(#fff, #fff) 50% 20%/40px 34px no-repeat; clip-path: polygon(10% 62%, 90% 62%, 76% 100%, 24% 100%, 24% 62%, 33% 20%, 67% 20%, 76% 62%); filter: drop-shadow(0 3px 0 rgba(0,0,0,.1)); }
+.logo .boat { display: block; margin: 0 auto; width: 130px; height: 88px; }
 .card { background: #fff; border-radius: 22px; padding: 14px; box-shadow: 0 5px 0 #E2B985; }
 .daily { display: flex; align-items: center; gap: 12px; margin: 16px 18px 12px; }
 .daily canvas { width: 66px; height: 66px; border-radius: 12px; image-rendering: pixelated; }
