@@ -4,7 +4,7 @@
   const DAY = 86400000;
 
   const MENU = [
-    { id: 'coffee',  icon: '☕', base: 1,      cost: 10 },
+    { id: 'coffee',  icon: '☕️', base: 1,      cost: 10 },
     { id: 'cookie',  icon: '🍪', base: 8,      cost: 150 },
     { id: 'latte',   icon: '🥛', base: 60,     cost: 3000 },
     { id: 'cake',    icon: '🍰', base: 450,    cost: 75000 },

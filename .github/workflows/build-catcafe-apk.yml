@@ -45,8 +45,9 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: whisker-bean-apk }
+        with: { name: whisker-bean-apk, path: /tmp/apk }
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -59,12 +60,19 @@ jobs:
           profile: pixel_6
           disable-animations: false
           script: |
-            adb install -r app-debug.apk
+            mkdir -p /tmp/emu
+            adb install -r /tmp/apk/app-debug.apk
             adb shell am start -n com.techevo.whiskerbean/.MainActivity
             sleep 25
-            adb exec-out screencap -p > emulator-start.png
-            adb shell input tap 540 700; sleep 1; adb shell input tap 540 700; sleep 1
-            adb exec-out screencap -p > emulator-tap.png
-            adb logcat -d | grep -iE "chromium|AndroidRuntime|whiskerbean" | tail -60 > logcat.txt || true
-      - uses: actions/upload-artifact@v4
-        with: { name: emulator-check, path: "emulator-*.png\nlogcat.txt" }
+            adb exec-out screencap -p > /tmp/emu/1-start.png
+            for i in 1 2 3 4 5 6 7 8 9 10; do adb shell input tap 700 600; sleep 0.3; done
+            sleep 1; adb exec-out screencap -p > /tmp/emu/2-taps.png
+            adb logcat -d | grep -iE "chromium|AndroidRuntime|whiskerbean" | tail -80 > /tmp/emu/logcat.txt || true
+      - name: Commit phone screenshots
+        run: |
+          mkdir -p android/catcafe/store/emulator && cp /tmp/emu/* android/catcafe/store/emulator/
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add android/catcafe/store/emulator
+          git commit -m "Whisker Bean Café emulator check [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

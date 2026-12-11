@@ -1,19 +1,19 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;width:1024px;height:500px;overflow:hidden;font-family:"Nunito","Trebuchet MS",sans-serif}
 body{background:linear-gradient(120deg,#ffe3c4,#ffb38a);position:relative}
-.t{position:absolute;left:56px;top:120px;color:#5a3520}
+.t{position:absolute;left:52px;top:110px;color:#5a3520}
 .t h1{margin:0;font-size:68px;font-weight:900;line-height:1}
 .t p{margin:16px 0 0;font-size:28px;font-weight:800;color:#8a5a3c}
 .logo{position:absolute;left:56px;top:300px}
-.cats{position:absolute;right:20px;bottom:10px;display:flex;align-items:flex-end}
-.cats svg{width:150px;height:150px;margin-left:-26px}
-.cats svg:nth-child(2){width:190px;height:190px}
+.cats{position:absolute;right:6px;bottom:6px;display:flex;align-items:flex-end}
+.cats svg{width:185px;height:185px;margin-left:-30px}
+.cats svg:nth-child(2){width:255px;height:255px}
 </style></head><body>
 <div class="t"><h1>Whisker Bean<br>Café</h1><p>A new cat visits every day</p></div>
 <div class="cats" id="c"></div>
 <script src="../app/src/main/assets/art.js"></script>
 <script src="../app/src/main/assets/game.js"></script>
 <script>
-const ids=['pepper','duchess','ziggy','clover'];
+const ids=['pepper','duchess','clover'];
 document.getElementById('c').innerHTML=ids.map(id=>Art.cat(Game.catById[id],150)).join('');
 </script></body></html>

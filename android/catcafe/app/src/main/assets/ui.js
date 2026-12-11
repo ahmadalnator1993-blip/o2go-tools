@@ -98,12 +98,12 @@
 
   /* ---------------- scene ---------------- */
   const SPOTS = [ // left%, bottom%, scale, z
-    { l: 46, b: 44, s: .82, z: 2 },   // window sill
-    { l: 60, b: 31, s: .9, z: 4 },    // counter
-    { l: 22, b: 7, s: 1, z: 6 },      // floor
-    { l: 38, b: 4, s: 1.05, z: 7 },   // floor front
-    { l: 6, b: 57, s: .7, z: 2 },     // shelf
-    { l: 80, b: 31, s: .85, z: 4 },   // counter end
+    { l: 42, b: 51, s: .8, z: 2 },    // window sill
+    { l: 57, b: 31, s: .85, z: 4 },   // counter, left of the machine
+    { l: 22, b: 6, s: 1, z: 6 },      // floor
+    { l: 40, b: 3, s: 1.05, z: 7 },   // floor front
+    { l: 80, b: 52.5, s: .7, z: 2 },  // shelf under the board
+    { l: 86, b: 31, s: .7, z: 4 },    // counter end
   ];
   function renderCats() {
     const order = { legendary: 0, epic: 1, rare: 2, common: 3 };
@@ -224,7 +224,7 @@
   function shopHtml() {
     return `<div class="ph"><span>Shop</span><small>🐟 ${S.fish} fish treats</small></div>
       <div class="row"><div class="ic">🎬</div><div class="mid"><div class="nm">Free fish treats</div><div class="sub">Watch a short video: +5 🐟</div></div><button class="buy" data-free="fish">Watch</button></div>
-      <div class="row"><div class="ic">☕</div><div class="mid"><div class="nm">Coffee Rush</div><div class="sub">×2 income for 5 minutes</div></div><button class="buy" data-fishrush="1">${G.RUSH_FISH} 🐟</button></div>
+      <div class="row"><div class="ic">☕️</div><div class="mid"><div class="nm">Coffee Rush</div><div class="sub">×2 income for 5 minutes</div></div><button class="buy" data-fishrush="1">${G.RUSH_FISH} 🐟</button></div>
       <div class="row"><div class="ic">⏩</div><div class="mid"><div class="nm">Time skip</div><div class="sub">Get 1 hour of income now</div></div><button class="buy" data-skip="1">25 🐟</button></div>
       <div class="ph" style="margin-top:14px"><span>Support the café</span></div>
       <div class="row"><div class="ic">🚫</div><div class="mid"><div class="nm">No ads</div><div class="sub">Removes breaks between play. Reward videos stay optional.</div></div><button class="buy" data-iap="no_ads">Soon</button></div>
@@ -319,7 +319,11 @@
     $('visitBtn').classList.toggle('ready', avail);
     $('visitTxt').textContent = avail ? 'New cat!' : G.fmtTime(G.msToNextDay(t));
     $('door').classList.toggle('knock', avail);
-    if (avail !== lastAvail) { lastAvail = avail; $('peek').innerHTML = avail ? '<span style="font-size:22px">❗</span>' : ''; }
+    if (avail !== lastAvail) {
+      lastAvail = avail;
+      const v = avail && G.visitorFor(S, day);
+      $('peek').innerHTML = avail ? (v ? A.cat(v, 60) : '') + '<b>!</b>' : '';
+    }
     $('catsDot').classList.toggle('hidden', !S.newCats.length);
   }
   let lastAvail = null;
@@ -332,7 +336,7 @@
     const el = $('hint');
     if (S.tutorial < msgs.length) el.textContent = msgs[S.tutorial];
     else {
-      const tips = ['A new cat knocks on the door every day 🐾', 'Pet your cats for bonus coins 💖', 'Nap Pillows let your café earn longer while you are away.', 'Every 7-day streak brings a rare visitor.', 'Seats boost all menu items.'];
+      const tips = ['A new cat visits every day 🐾', 'Pet your cats for coins 💖', 'Nap Pillows: earn longer away', 'Day 7 brings a rare cat 🎁', 'Seats boost every item'];
       el.textContent = tips[Math.floor(Date.now() / 20000) % tips.length];
     }
   }
