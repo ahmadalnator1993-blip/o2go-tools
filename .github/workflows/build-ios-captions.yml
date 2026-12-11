@@ -1,0 +1,52 @@
+name: Build iOS Captions
+on:
+  push:
+    paths: ['ios-captions/**', 'android/captions/app/src/main/assets/**', 'android/captions/fetch_fonts.py', '.github/workflows/build-ios-captions.yml']
+  workflow_dispatch: {}
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          brew install xcodegen
+          pod --version || sudo gem install cocoapods
+          xcodebuild -version
+      - name: Shared web UI + fonts
+        env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          (cd android/captions && python3 fetch_fonts.py)
+          mkdir -p ios-captions/Web
+          cp android/captions/app/src/main/assets/index.html ios-captions/Web/index.html
+          cp -R android/captions/app/src/main/assets/fonts ios-captions/Web/fonts
+          ls ios-captions/Web ios-captions/Web/fonts | head -30
+      - name: whisper.cpp xcframework (pinned v1.7.6)
+        working-directory: ios-captions
+        run: |
+          mkdir -p Frameworks
+          if curl -fsSL -o wx.zip https://github.com/ggml-org/whisper.cpp/releases/download/v1.7.6/whisper-v1.7.6-xcframework.zip; then
+            unzip -q wx.zip -d wx
+            find wx -maxdepth 4 -name "*.xcframework" -type d
+            cp -R "$(find wx -maxdepth 4 -name 'whisper.xcframework' -type d | head -1)" Frameworks/whisper.xcframework
+          else
+            echo "no prebuilt xcframework — building"
+            git clone --depth 1 --branch v1.7.6 https://github.com/ggml-org/whisper.cpp wsrc
+            (cd wsrc && ./build-xcframework.sh)
+            cp -R wsrc/build-apple/whisper.xcframework Frameworks/whisper.xcframework
+          fi
+          ls Frameworks/whisper.xcframework
+          cat Frameworks/whisper.xcframework/Info.plist | grep -A1 LibraryIdentifier | grep string
+      - name: Generate project + pods
+        working-directory: ios-captions
+        run: |
+          xcodegen generate
+          pod install --repo-update
+      - name: Build for device (no signing)
+        working-directory: ios-captions
+        run: |
+          xcodebuild -workspace TTCaptions.xcworkspace -scheme TTCaptions -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 || { grep -nE "error:|While emitting|for '|SIL function|ld: " build.log | head -60; tail -30 build.log; exit 1; }
+          grep -c "warning:" build.log || true
+          tail -5 build.log

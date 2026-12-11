@@ -1,0 +1,33 @@
+name: TTCaptions
+options:
+  bundleIdPrefix: com.ahmad
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  TTCaptions:
+    type: application
+    platform: iOS
+    sources:
+      - path: TTCaptions
+      - path: Web
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - framework: Frameworks/whisper.xcframework
+        embed: true
+      - sdk: Accelerate.framework
+      - sdk: StoreKit.framework
+    settings:
+      base:
+        PRODUCT_NAME: TTCaptions
+        PRODUCT_BUNDLE_IDENTIFIER: com.ahmad.ttcaptions
+        INFOPLIST_FILE: TTCaptions/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: NO

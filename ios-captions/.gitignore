@@ -1,0 +1,7 @@
+Web/
+Frameworks/
+Pods/
+Podfile.lock
+*.xcodeproj/
+*.xcworkspace/
+build.log
