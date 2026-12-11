@@ -8,6 +8,8 @@ import Photos
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     private var web: WKWebView!
     private var cam: CamEngine!
+    private var store: Store!
+    private var ads: Ads!
 
     override var prefersStatusBarHidden: Bool { true }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
@@ -16,6 +18,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         super.viewDidLoad()
         view.backgroundColor = .black
         cam = CamEngine(js: makeJS())
+        store = Store()
+        ads = Ads(host: self)
+        store.onChange = { [weak self] in self?.pushState() }
         cam.preview.frame = view.bounds
         cam.preview.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(cam.preview)
@@ -44,6 +49,17 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
     }
 
     /// JS bridge: synchronous getters return values baked in at load time; actions post messages.
+    private func pushState() {
+        ads.disabled = store.adFree || store.pro
+        let j = store.stateJSON()
+        web?.evaluateJavaScript("window.__ttState=\(j);window.onStore&&window.onStore(\(j))", completionHandler: nil)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if !(store.adFree || store.pro) { ads.start() }
+    }
+
     static func installWeb(to dst: URL) {
         guard let src = Bundle.main.url(forResource: "Web", withExtension: nil) else { return }
         let fm = FileManager.default
@@ -79,7 +95,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
             camSfx: b64 => post('camSfx', [b64]),
             camReFx: (n, fx, wet, idx) => post('camReFx', [n, fx, wet, idx]),
             camSave: (n, name, share) => { post('camSave', [n, name, !!share]); return 'ok'; },
-            state: () => JSON.stringify(window.__ttState || { app:true, pro:false, adFree:false }),
+            state: () => { post('state'); return JSON.stringify(window.__ttState || { app:true, pro:false, adFree:false }); },
             buy: sku => post('buy', [sku]),
             restore: () => post('restore'),
             banner: on => post('banner', [!!on]),
@@ -115,7 +131,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         case "begin": Saver.shared.begin(name: a.count > 1 ? (a[1] as? String ?? "TrustTalk.mp4") : "TrustTalk.mp4")
         case "chunk": if let s = a.first as? String { Saver.shared.chunk(s) }
         case "finish": Saver.shared.finish(share: a.first as? Bool ?? false, from: self)
-        default: break   // buy / restore / banner arrive in the next phase (StoreKit + AdMob)
+        case "state": pushState()
+        case "buy":
+            let sku = a.first as? String ?? ""
+            Task { @MainActor in _ = await self.store.buy(sku); self.pushState() }
+        case "restore": Task { @MainActor in await self.store.restore(); self.pushState() }
+        case "banner": ads.show((a.first as? Bool) ?? false)
+        default: break
         }
     }
 
