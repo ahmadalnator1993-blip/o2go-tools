@@ -52,8 +52,10 @@ input[type=range]{width:100%;accent-color:var(--y);height:28px}
 .chip{position:absolute;top:calc(var(--ph,36%) + 8px);font-weight:900;padding:4px 12px;border-radius:20px;font-size:14px}
 #timer{right:70px;background:var(--red);color:#fff}
 #paused{left:14px;background:rgba(0,0,0,.6);color:var(--y)}
-#speedpill{position:absolute;top:calc(var(--ph,36%) + 6px);left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.55);border-radius:24px;padding:4px 6px}
+#speedpill{position:absolute;right:10px;bottom:calc(150px + env(safe-area-inset-bottom));touch-action:none;z-index:4;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.55);border-radius:24px;padding:4px 6px}
 #speedpill button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;font-weight:900}
+#cam,#cam *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#speedpill.drag{outline:3px solid var(--y);transform:scale(1.06)}
 #speedpill span{min-width:30px;text-align:center;font-weight:900;color:var(--y)}
 #rail{position:absolute;right:8px;top:calc(10px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:9px;z-index:3}
 #rail button{width:50px;height:50px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:11.5px;font-weight:900;line-height:1.1;backdrop-filter:blur(6px);padding:0}
@@ -171,7 +173,7 @@ html.ltr h1{text-align:left}
   <div id="timer" class="chip hide">00:00</div>
   <div id="paused" class="chip hide">موقّف – اكبس عالكلام</div>
   <div id="meter"><i></i></div>
-  <div id="fpsChip" style="position:absolute;left:calc(50% + 50px);bottom:calc(20px + env(safe-area-inset-bottom));z-index:3;opacity:.85;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:10px;direction:ltr">-- fps</div>
+  <div id="fpsChip" style="position:absolute;right:10px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:3;opacity:.9;white-space:nowrap;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:10px;direction:ltr">-- fps</div>
   <div id="sfxrow" class="hide"></div>
   <div id="fstrip" class="hide"></div>
   <button id="bWand" title="فلاتر"><svg width="26" height="26" viewBox="0 0 24 24"><path fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" d="M4 20L15 9"/><path fill="#111" d="M17 2l1 2.6L20.6 6 18 7l-1 2.6L16 7l-2.6-1L16 4.6zM8.5 3l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4L6.5 5l1.4-.6zM20 12l.6 1.4 1.4.6-1.4.6L20 16l-.6-1.4-1.4-.6 1.4-.6z"/></svg></button>
@@ -357,7 +359,8 @@ segment($('cdSeg'), [[0,'بدون'],[3,'3 ثواني'],[5,'5 ثواني'],[10,'1
 segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']], 'fps', () => { if (S.fps === 60 && !isPro()){ S.fps = 30; save('fps'); segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']], 'fps'); upsell('تصوير 60 فريم من مزايا Pro'); } });
 const NAT = (() => { try{ return !!(window.Android && Android.camAvailable && Android.camAvailable()); }catch(e){ return false; } })();
 const CAPS = (() => { try{ return NAT ? JSON.parse(Android.camCaps()) : {}; }catch(e){ return {}; } })();
-const QOPTS = [[720,'720×1280 أخف'],[1080,'1080×1920 أوضح']].concat(CAPS.uhd ? [[2160,'4K 2160×3840']] : []);
+const QOPTS = [[720,'SD'],[1080,'HD']].concat(CAPS.uhd ? [[2160,'4K']] : []);
+const qName = h => h >= 3000 ? '4K' : h >= 1800 ? 'HD' : 'SD';
 if (!QOPTS.some(o => o[0] === S.q)){ S.q = 1080; save('q'); }
 segment($('qSeg'), QOPTS, 'q');
 const CAN60 = (CAPS.fps1080 || 0) >= 60;
@@ -411,7 +414,23 @@ $('prompt').addEventListener('pointermove', e => { if (dragY === null) return; c
   if (Math.abs(d) > 4){ moved = true; y = Math.max(0, y + d); applyY(); dragY = e.clientY; } });
 $('prompt').addEventListener('pointerup', () => { if (!moved) setScroll(!scrolling); dragY = null; });
 const setSp = v => { S.sp = Math.max(1, Math.min(10, v)); save('sp'); $('spLive').textContent = S.sp; $('sp').value = S.sp; paintSetup(); };
-$('slower').onclick = () => setSp(S.sp - 1); $('faster').onclick = () => setSp(S.sp + 1);
+$('slower').onclick = e => { if (pillMoved) return; setSp(S.sp - 1); }; $('faster').onclick = e => { if (pillMoved) return; setSp(S.sp + 1); };
+/* long-press the speed pill to drag it anywhere; position is remembered */
+let pillT = 0, pillDrag = false, pillMoved = false, pillOff = null;
+function placePill(){ const p = store.get('pillPos', null), el = $('speedpill');
+  if (!p){ el.style.left = el.style.top = ''; el.style.right = ''; el.style.bottom = ''; return; }
+  const x = Math.max(4, Math.min(innerWidth - el.offsetWidth - 4, p.x * innerWidth)), yv = Math.max(4, Math.min(innerHeight - el.offsetHeight - 4, p.y * innerHeight));
+  el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.left = x + 'px'; el.style.top = yv + 'px'; }
+$('speedpill').addEventListener('pointerdown', e => { pillMoved = false; const el = $('speedpill'), r = el.getBoundingClientRect();
+  pillOff = [e.clientX - r.left, e.clientY - r.top]; clearTimeout(pillT);
+  pillT = setTimeout(() => { pillDrag = true; el.classList.add('drag'); try{ navigator.vibrate && navigator.vibrate(20); }catch(_){}; }, 380); });
+addEventListener('pointermove', e => { if (!pillDrag) return; e.preventDefault(); pillMoved = true; const el = $('speedpill');
+  const x = Math.max(4, Math.min(innerWidth - el.offsetWidth - 4, e.clientX - pillOff[0])), yv = Math.max(4, Math.min(innerHeight - el.offsetHeight - 4, e.clientY - pillOff[1]));
+  el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.left = x + 'px'; el.style.top = yv + 'px'; }, { passive:false });
+const pillEnd = () => { clearTimeout(pillT); if (!pillDrag) return; pillDrag = false; const el = $('speedpill'); el.classList.remove('drag');
+  const r = el.getBoundingClientRect(); store.set('pillPos', { x:r.left / innerWidth, y:r.top / innerHeight }); setTimeout(() => pillMoved = false, 50); };
+addEventListener('pointerup', pillEnd); addEventListener('pointercancel', pillEnd);
+addEventListener('resize', placePill);
 
 /* video: GPU (WebGL) renderer into a fixed 9:16 canvas, one draw per camera frame */
 let gl = null, prog = null, tex = null, U = {}, frameCb = 0, t0 = performance.now(), fpsN = 0, fpsT = 0;
@@ -609,7 +628,7 @@ function startDraw(){
   } else { const f = () => { render(); fpsN++; drawRaf = requestAnimationFrame(f); scheduleTrack(); }; drawRaf = requestAnimationFrame(f); }
   clearInterval(fpsT); fpsN = 0;
   fpsT = setInterval(() => { const cam = stream && stream.getVideoTracks()[0]?.getSettings();
-    $('fpsChip').textContent = fpsN + ' fps' + (cam && cam.frameRate ? ` (كاميرا ${Math.round(cam.frameRate)})` : '') + (cam && cam.width ? ` • ${cam.width}×${cam.height}` : ''); fpsN = 0; }, 1000);
+    $('fpsChip').textContent = qName(cv.height) + ' • ' + Math.min(fpsN, Math.round((cam && cam.frameRate) || fpsN)) + ' fps'; fpsN = 0; }, 1000);
 }
 function scheduleTrack(){
   if (detBusy) return; const now = performance.now();
@@ -714,16 +733,16 @@ function openNative(){
       if (r && r.err === 'perm'){ err('اسمح للكاميرا والمايك وجرّب ثاني.'); return; }
       webOnce = true; openCam(); return; }
     natOn = true; natLast = ''; document.documentElement.classList.add('native');
-    snapImg = null; buildScript(); show('cam'); keepAwake(); paintRail(); paintVoiceSheet(); buildStrip(); showStrip(false);
+    snapImg = null; buildScript(); show('cam'); placePill(); keepAwake(); paintRail(); paintVoiceSheet(); buildStrip(); showStrip(false);
     natSend(); clearInterval(natT); natT = setInterval(natSend, 120);
-    $('fpsChip').textContent = r.camFps + ' fps • ' + r.w + '×' + r.h;
+    $('fpsChip').textContent = qName(r.h) + ' • ' + r.camFps + ' fps';
     cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
   };
   document.documentElement.classList.add('native');
   try{ Android.camOpen(JSON.stringify({ w, h, fps:S.fps, noise:S.noise })); }catch(e){ window.onCam({ ok:false }); }
 }
 window.onPerm = () => {};
-window.onCamStats = s => { if (natOn) $('fpsChip').textContent = s.fps + ' fps (كاميرا ' + s.camFps + ') • ' + s.w + '×' + s.h; };
+window.onCamStats = s => { if (natOn) $('fpsChip').textContent = qName(s.h) + ' • ' + Math.min(s.fps, s.camFps) + ' fps'; };
 window.onMeter = pk => { if (!natOn) return; const bar = $('meter').firstElementChild; if (bar) bar.style.height = Math.min(100, Math.round(pk * 110)) + '%'; };
 window.onCamLost = () => { if (!natOn) return; const wasRec = !!rec; rec = null; recPaused = false; recUI(false); clearInterval(tickT); setScroll(false);
   $('rec').classList.remove('on'); $('timer').classList.add('hide'); closeCam(); show('setup'); if (wasRec) err('انقطع التسجيل لأنك طلعت من التطبيق.'); };
@@ -779,7 +798,7 @@ async function openCam(){
   cv.width = hi ? 1080 : 720; cv.height = hi ? 1920 : 1280;
   if (!gl && !initGL()){ err('الجهاز ما بيدعم المعالجة السريعة للفيديو.'); closeCam(); return; }
   buildAudio(); try{ await actx.resume(); }catch(e){}
-  buildScript(); show('cam'); keepAwake(); paintRail(); paintVoiceSheet(); buildStrip();
+  buildScript(); show('cam'); placePill(); keepAwake(); paintRail(); paintVoiceSheet(); buildStrip();
   startDraw();
   cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
 }
