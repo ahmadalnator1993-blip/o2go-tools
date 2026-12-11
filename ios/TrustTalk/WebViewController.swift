@@ -7,6 +7,7 @@ import Photos
 /// A small JS shim exposes `window.Android` so the page runs unchanged; native calls arrive here.
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     private var web: WKWebView!
+    private var cam: CamEngine!
 
     override var prefersStatusBarHidden: Bool { true }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
@@ -14,6 +15,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
+        cam = CamEngine { [weak self] code in DispatchQueue.main.async { self?.web?.evaluateJavaScript(code, completionHandler: nil) } }
+        cam.preview.frame = view.bounds
+        cam.preview.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(cam.preview)
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
@@ -30,20 +35,37 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         web.uiDelegate = self
         web.navigationDelegate = self
         view.addSubview(web)
-        if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") {
-            web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        // copy the bundled UI to Documents so the page can also read the recordings in Documents/rec
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let dst = CamEngine.webDir()
+        if let src = Bundle.main.url(forResource: "Web", withExtension: nil) {
+            try? FileManager.default.removeItem(at: dst)
+            try? FileManager.default.copyItem(at: src, to: dst)
         }
+        _ = CamEngine.recDir
+        web.loadFileURL(dst.appendingPathComponent("index.html"), allowingReadAccessTo: docs)
     }
 
     /// JS bridge: synchronous getters return values baked in at load time; actions post messages.
     static func shim() -> String {
+        let caps = CamEngine.caps().replacingOccurrences(of: "'", with: "")
         return """
         (function(){
           const post = (m, a) => { try{ webkit.messageHandlers.tt.postMessage({ m:m, a:a || [] }); }catch(e){} };
           window.TT_IOS = true;
           window.Android = {
-            camAvailable: () => false,
-            camCaps: () => '{}',
+            camAvailable: () => true,
+            camCaps: () => '\(caps)',
+            camOpen: j => post('camOpen', [j]),
+            camClose: () => post('camClose'),
+            camParams: j => post('camParams', [j]),
+            camAudio: (fx, wet, gn) => post('camAudio', [fx, wet, gn]),
+            camRecord: on => post('camRecord', [!!on]),
+            camPause: on => post('camPause', [!!on]),
+            camSnap: () => post('camSnap'),
+            camSfx: b64 => post('camSfx', [b64]),
+            camReFx: (n, fx, wet, idx) => post('camReFx', [n, fx, wet, idx]),
+            camSave: (n, name, share) => { post('camSave', [n, name, !!share]); return 'ok'; },
             state: () => JSON.stringify(window.__ttState || { app:true, pro:false, adFree:false }),
             buy: sku => post('buy', [sku]),
             restore: () => post('restore'),
@@ -60,6 +82,24 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         guard let body = message.body as? [String: Any], let m = body["m"] as? String else { return }
         let a = body["a"] as? [Any] ?? []
         switch m {
+        case "camOpen":
+            if let j = a.first as? String, let d = j.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
+                web.isOpaque = false; web.backgroundColor = .clear; web.scrollView.backgroundColor = .clear
+                cam.open(o)
+            }
+        case "camClose": cam.close(); web.isOpaque = true; web.backgroundColor = .black
+        case "camParams": if let j = a.first as? String { cam.params(j) }
+        case "camAudio": if a.count >= 2 { cam.fx = a[0] as? String ?? "studio"; cam.wet = (a[1] as? NSNumber)?.intValue ?? 30 }
+        case "camRecord": if (a.first as? Bool) == true { cam.start() } else { cam.stop() }
+        case "camPause": cam.pause((a.first as? Bool) ?? false)
+        case "camSnap": cam.snap()
+        case "camSfx":
+            if let b = a.first as? String, let d = Data(base64Encoded: b) {
+                let pcm: [Float] = d.withUnsafeBytes { raw in raw.bindMemory(to: Int16.self).map { Float($0) / 32768 } }
+                cam.addSfx(pcm)
+            }
+        case "camReFx": if a.count >= 4 { cam.reFxByName(a[0] as? String ?? "", fx: a[1] as? String ?? "none", wet: (a[2] as? NSNumber)?.intValue ?? 30, idx: (a[3] as? NSNumber)?.intValue ?? 1) }
+        case "camSave": if a.count >= 3 { _ = cam.save(name: a[0] as? String ?? "", share: (a[2] as? Bool) ?? false, from: self) }
         case "begin": Saver.shared.begin(name: a.count > 1 ? (a[1] as? String ?? "TrustTalk.mp4") : "TrustTalk.mp4")
         case "chunk": if let s = a.first as? String { Saver.shared.chunk(s) }
         case "finish": Saver.shared.finish(share: a.first as? Bool ?? false, from: self)
