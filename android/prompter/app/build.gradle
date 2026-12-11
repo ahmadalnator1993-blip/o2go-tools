@@ -6,8 +6,8 @@ android {
         applicationId "com.ahmad.trusttalk"
         minSdk 26
         targetSdk 36
-        versionCode 14
-        versionName "1.0.2"
+        versionCode 15
+        versionName "1.0.3"
     }
     signingConfigs {
         tt { storeFile file('trusttalk.jks'); storePassword 'trusttalk123'; keyAlias 'trusttalk'; keyPassword 'trusttalk123' }
@@ -22,7 +22,9 @@ android {
         }
         // Release (Play Store) uses the real TrustTalk AdMob IDs.
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             manifestPlaceholders = [admobAppId: 'ca-app-pub-4647899953334911~5693202303']
             buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-4647899953334911/9496715941"'
             buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-4647899953334911/7285485573"'
@@ -35,6 +37,8 @@ android {
 dependencies {
     implementation 'androidx.webkit:webkit:1.13.0'
     implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.fragment:fragment:1.8.6'
+    implementation 'androidx.activity:activity:1.10.1'
     implementation 'com.google.android.gms:play-services-ads:23.6.0'
     implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
     implementation 'com.android.billingclient:billing:8.0.0'
