@@ -361,7 +361,7 @@ let stream = null, vid = null; const cv = $('view');
 let drawRaf = 0;
 let actx = null, A = {}, rec = null, chunks = [], blob = null, mime = '', ext = 'mp4';
 let y = 0, scrolling = false, last = 0, raf = 0, tStart = 0, tickT = 0, wake = null;
-const show = id => { for (const s of ['setup','cam','done']) $(s).classList.toggle('hide', s !== id); try{ window.Android && Android.banner(id === 'setup'); }catch(e){} };
+const show = id => { if (id !== 'done'){ try{ const r = $('result'); r.pause(); }catch(e){} } for (const s of ['setup','cam','done']) $(s).classList.toggle('hide', s !== id); try{ window.Android && Android.banner(id === 'setup'); }catch(e){} };
 const err = m => { $('err').textContent = m; $('err').classList.toggle('hide', !m); };
 
 /* prompter */
@@ -908,9 +908,11 @@ $('rec').onclick = () => rec ? stopRec() : startRec();
 $('restart').onclick = () => { y = 0; applyY(); };
 $('back').onclick = () => { closeCam(); show('setup'); };
 $('share').onclick = share; $('download').onclick = download;
-$('again').onclick = () => { blob = null; openCam(); };
-$('edit').onclick = () => { blob = null; show('setup'); };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream) keepAwake(); });
+function stopResult(){ const v = $('result'); try{ v.pause(); v.currentTime = 0; }catch(e){}
+  if (v.src){ try{ URL.revokeObjectURL(v.src); }catch(e){} } v.removeAttribute('src'); try{ v.load(); }catch(e){} }
+$('again').onclick = () => { stopResult(); blob = null; openCam(); };
+$('edit').onclick = () => { stopResult(); blob = null; show('setup'); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ try{ $('result').pause(); }catch(e){} } if (document.visibilityState === 'visible' && stream) keepAwake(); });
 }
 </script>
 </body>
