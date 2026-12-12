@@ -1,0 +1,5 @@
+12-12 08:27:34.529  5267  5267 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-12 08:27:34.535  5267  5267 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-12 08:27:35.036   522   573 I AppsFilter: interaction: PackageSetting{713119d com.techevo.tintharbor/10192} -> PackageSetting{ebe32f9 com.google.android.youtube/10139} BLOCKED
+12-12 08:27:35.036   522   573 I AppsFilter: interaction: PackageSetting{713119d com.techevo.tintharbor/10192} -> PackageSetting{e0dab10 com.google.android.apps.maps/10155} BLOCKED
+12-12 08:27:35.036   522   573 I AppsFilter: interaction: PackageSetting{713119d com.techevo.tintharbor/10192} -> PackageSetting{19c23e com.google.android.contacts/10154} BLOCKED
