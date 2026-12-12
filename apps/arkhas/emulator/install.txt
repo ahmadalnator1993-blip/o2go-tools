@@ -1,0 +1,10 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.ahmad.arkhas/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.ahmad.arkhas/.MainActivity
+TotalTime: 1509
+WaitTime: 1547
+Complete
+pid after back: 6880

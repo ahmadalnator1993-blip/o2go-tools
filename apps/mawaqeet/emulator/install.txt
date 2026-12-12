@@ -1,0 +1,10 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.ahmad.mawaqeet/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.ahmad.mawaqeet/.MainActivity
+TotalTime: 5553
+WaitTime: 5873
+Complete
+pid after back: 2984

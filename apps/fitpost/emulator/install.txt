@@ -1,0 +1,10 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.ahmad.fitpost/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.ahmad.fitpost/.MainActivity
+TotalTime: 2310
+WaitTime: 2312
+Complete
+pid after back: 6710

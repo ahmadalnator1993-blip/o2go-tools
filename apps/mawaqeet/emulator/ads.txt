@@ -1,0 +1,40 @@
+12-12 11:03:17.050  2984  3424 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdPersonalizationPurposeConsentStatus
+12-12 11:03:17.050  2984  3424 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdUserDataPurposeConsentStatus
+12-12 11:03:17.051  2984  3424 D UserMessagingPlatform: Stored info not exists: IABTCF_AddtlConsent
+12-12 11:03:17.158  2984  3246 W FA-Ads  : Analytics storage consent denied; will not get app instance id
+12-12 11:03:17.181  2984  2984 D UserMessagingPlatform: Wall html loaded.
+12-12 11:03:17.195  2984  2984 D UserMessagingPlatform: Receive consent action: consent://consent/?action=load_complete&args=%7B%22status%22%3A%22ok%22%7D
+12-12 11:03:17.196  2984  3424 D UserMessagingPlatform: Action[load_complete]: {"status":"ok"}
+12-12 11:03:17.272  2984  2984 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.html:1118)
+12-12 11:03:17.446  2984  2984 I Ads     : This request is sent from a test device.
+12-12 11:03:17.649  2984  3754 W Ads     : Invoke Firebase method getInstance error.
+12-12 11:03:17.649  2984  3754 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-12 11:03:18.080  1459  3090 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-12 11:03:18.115  1459  3090 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-12 11:03:18.388  1459  3090 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-12 11:03:18.394  2984  3525 W Ads     : Not retrying to fetch app settings
+12-12 11:03:20.290  1459  3552 I Ads     : Parental control value is stale. Refreshing.
+12-12 11:03:20.296  1459  3552 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-12 11:03:20.305  1459  3484 I Ads     : Parental control value is stale. Refreshing.
+12-12 11:03:20.313  1459  3484 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-12 11:03:20.313  1459  3484 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 11:03:23.470  1048  1069 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.datausage.BillingCyclePreferenceController
+12-12 11:03:23.497  1459  1459 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1114)
+12-12 11:03:23.775  1459  1459 I Ads     : Received log message: <Google:HTML> You are currently using version 244410000.244410000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 11:03:23.779  1459  3571 I Ads     : SDK version: afma-sdk-a-v244410000.244410000.0
+12-12 11:03:23.779  1459  3571 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:03:25.796  2984  2984 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.html:1118)
+12-12 11:03:29.591  1459  4227 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-12 11:03:29.651  1459  4227 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-12 11:03:29.978  1459  3558 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-12 11:03:30.009  1459  3558 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-12 11:03:30.589  1459  4808 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 11:03:32.633  1459  3953 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-12 11:03:32.669  1459  3953 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-12 11:03:32.911  1459  1490 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-12 11:03:32.946  1459  1490 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-12 11:03:41.555  2984  2984 I Ads     : This request is sent from a test device.
+12-12 11:03:42.664  1048  1069 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.datausage.BillingCyclePreferenceController
+12-12 11:03:42.820  1459  5136 I Ads     : SDK version: afma-sdk-a-v244410000.244410000.0
+12-12 11:03:42.821  1459  5136 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:03:43.122  1048  1084 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.datausage.BillingCyclePreferenceController

@@ -1,0 +1,40 @@
+12-12 11:04:34.734  6880  6880 I Ads     : This request is sent from a test device.
+12-12 11:04:34.834  6880  7017 W Ads     : Invoke Firebase method getInstance error.
+12-12 11:04:34.834  6880  7017 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-12 11:04:34.976  6880  7020 W Ads     : Not retrying to fetch app settings
+12-12 11:04:35.838  5884  5884 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1114)
+12-12 11:04:35.842  5884  5884 I Ads     : Received log message: <Google:HTML> You are currently using version 244410000.244410000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 11:04:35.861  5884  7110 I Ads     : SDK version: afma-sdk-a-v244410000.244410000.0
+12-12 11:04:35.862  5884  7110 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:04:37.043  6880  6880 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.html:1118)
+12-12 11:04:58.896  6880  6880 I Ads     : This request is sent from a test device.
+12-12 11:04:59.002  5884  7304 I Ads     : SDK version: afma-sdk-a-v244410000.244410000.0
+12-12 11:04:59.003  5884  7304 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:05:02.144  6880  6880 W Ads     : Unable to append parameter to URL: https://www.googleadservices.com/pagead/aclk?fbs_aeid=-2049294323129487360&sa=L&ai=Cv-j7Wyoda_WJDIST88AP-LqYaQDrhMiRgQnAjbcBEAEgwuzcIGDJntiH6KOgFYgBAaAB-9TS1wOpAv05pXBZ46U-qAMBqgSvAk_QjcwGbeNNg_VXqPzfnmcoUkbB-DYzYBG7BC9n_GcmOLDVYqiGYs59vvxl3qz8luwPT7A6dwonX9ozZU-yqLjed3i_9KNVaKJzqvEoKBtxfFEycLNCyhysScukrI9LVHw_dt13B-ImzwUXwbIxb-WLOgR-U52y_hrfe5DdHzgLC3eP_1Z-gDj-VreFdc1NJGY2Px36XACaPzJvbcUJPjJ2jAzo6uigEHX3qofCMh3CbaemtoLBOFAwkam5Bs9KGVOwqaXBOGpAOWJSQG1eKZA0DGu08NiQoZYfUsa11qxKepMumVqIQFGnNm-eQwpdt31LEJdfPdO4YKeWaJ63QiviXkG5ShpPQ-SrfboiNhBe5VaOtI0AJX6ZmlUKZb8SZGysqQzfOcLgtU5N_oUaQ8AEgYCkmoYCiAXd4aC5BpAGAcAGC4AH7aqtKJgHAagHqOuxAqgH_56xAqgHpr4bqAfVyRuoB7atsQKoB6GqsQKoB5m1sQKoB_PRG6gHltgbqAeo7bECqAeqm7ECqAffn7ECqAeO3BuoB_a4sQKoB-bUsQKoB4PbsQKoB6brsQKoB-fXsQLYBwGgCML_PbAIAtIIMwiAYRABGN8DMgiKgoCAgICACDoPgECAwICAgICogAKog5AYSL39wTpY5oG4vNzNmANgAYAKAsgLAaIMFpoBE3Nka19ncGhvbmU2NF94ODZfNjTaDB8KChDw-6esz-Dh8UMSAQUyAwoBN0ABUgM9Pj9aAggMqg0CVVPqDRMI4aa4vNzNmAMVhMkcAh14HSYN8A0BghQfGh1tb2JpbGVhcHA6OjItY29tLmFobWFkLmFya2hhc7AVAdAVAZgWAfgWAYAXAbIXBBgBUASqGBcJAAAAQEXiaEESCjkyMTQ1ODk3NDEYAbIYAyIBAA&ae=1&ase=3&num=1&cid=CAQS0gIAogo4dcwpu1HyGiMRL5yxOTqbYA_OuFIPN67D6179-FqXKBai4R6-BlpaCCgasfMX71-8oI_SDyCtiA8P0ayazvR3NakfRYf8aNoc_Gk9xMtEJYWxwltIyUeMk2xUQZjr6X2iCKYArFvTUfLHbQaYHJASrskZW3ZkIadADW9zYiqBPcFNJjykvw0yU1dQikiJnrcLM_J-WGyIb92Olb_qiYh0uALT0nTcD10UL0H1jiRZc7Idd5xpy3YIO0fmTWZYjAb2hvznUY06fMrPKHfvu6AQ3R-fLkwHDL7NTgHQ0tSGbwHmPrV8L9wJwC8N2wKg7DZjq06X_cwm87J6lFvKvrepyGhjNV0PXcJdbmbscXqlM6L0TgwHVEjYqYZ2Atlnn9YWEn2uc26DFeHp5xWUmZMXQqsdhgz4lD8ngSYlMbC7QThADk6PpYd0hXb9-C1vHxgB&sig=AOD64_1wh_5q8g8jXMqIyfqCMKuoFKIlxQ&rf=1&nb=8&nx=308&ny=18&mb=1&nb=8&ms=CoACoxEIyQeNdIMCTsXP2SCphwlc44-gPHn2XgWGArJTsRpA8gQ2ubnh51icXP8wDHdn6EXnMANbIvR1JqF3QcvtrOqScoCVSeuSuK3rAo8H47W3EdPQ3b9awuTdoUnf9jWDwX8SDyhN-qnJquOAoAaurhIZXWVtIxwFuhGZVWPZ8u7ZHKd9IzcBWexm1JgdZvq1DabYUPbZZXuzwbSUkORfFrOUcqluvIF5Y1G26Ex6AsJfjbd_mn7-oJrTMHmUksJ4tdRiFLJJNgr954Pznoi0e7V0SkJT82W_Db2dS0m8zH8rczZjbN7C4y-B_gyu2SNpUWejXTwIOBqmgnHndHVsKgqAAsmTWV5vPZB2nSKiSl1jV4x-ZmcB7W_0uSgVbiQDCFw3VJEI9I1dHQgONZlOhK19nkevH_TdDsERQAMWi66oCNDK4MZe9eQ4ar_uOQT-nG9quRtSJx5qu6G3cQb318sY5HnvE_RQrg1hxIh6srVdRsPkni4w9Ixg29ixnEzSwJ0oNLOms4CKHJ2pY3OPtDTZGyIeZupLeWQ19jSSZl9_a87f36PmfVWxhFzOxX6ad1Zqdl2Jy5xD691BR1QDgBKP1P60lvw79c1YBatiP2k8GJzOI0nrKZjpZcR_sfxvRUK6ZMHOEuj-qVxVKwAUHEI9W_C-5QWmTZ3tJlGrE8yv2n0SEBVgz6LfOFoz-7j-GbGnl2o&act=1&ri=1&adurl=https://developers.google.com/admob%3Fgclid%3DEAIaIQobChMItaO4vNzNmAMVhMkcAh14HSYNEAEYASAAEgICsPD_BwE
+12-12 11:05:06.733  6880  6880 W BillingClient: There was an exception while unbinding service!
+12-12 11:05:06.733  6880  6880 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbf@4ddb5e0
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:2001)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2168)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:923)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzaV(com.android.billingclient:billing@@8.0.0:1)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzaU(com.android.billingclient:billing@@8.0.0:10)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.0.0:2)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at com.ahmad.arkhas.Billing.connect(Billing.java:54)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at com.ahmad.arkhas.Billing.refresh(Billing.java:63)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at com.ahmad.arkhas.MainActivity.onResume(MainActivity.java:115)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1603)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.Activity.performResume(Activity.java:8743)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.ActivityThread.performResumeActivity(ActivityThread.java:4952)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.ActivityThread.handleResumeActivity(ActivityThread.java:4995)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.servertransaction.ResumeActivityItem.execute(ResumeActivityItem.java:57)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:180)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:98)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.os.Looper.loop(Looper.java:294)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at java.lang.reflect.Method.invoke(Native Method)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-12 11:05:06.733  6880  6880 W BillingClient: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
