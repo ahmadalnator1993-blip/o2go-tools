@@ -30,7 +30,7 @@ section[lang=en]{direction:ltr;text-align:left}
 <ul>
 <li><b>الفيديو والصوت:</b> التطبيق بيقرأ الفيديو اللي بتختاره أو بتصوّره، وبيعالجه على جهازك بس. ما بنرفعه على أي سيرفر.</li>
 <li><b>تحويل الكلام لكتابة:</b> بيصير على التلفون بنموذج Whisper. أول مرة بينزّل التطبيق ملف النموذج من الإنترنت (Hugging Face)، وبعدها بيشتغل بدون نت.</li>
-<li><b>الترجمة:</b> بتصير على التلفون بأداة Google ML Kit. أول مرة بتختار لغة، بينزّل ملف اللغة من Google، وبعدها بتشتغل بدون نت.</li>
+<li><b>الترجمة:</b> بتصير على التلفون بأداة Google ML Kit. أول مرة بتختار لغة، بينزّل ملف اللغة من Google، وبعدها بتشتغل بدون نت. مكتبة ML Kit بتبعت لـ Google معلومات تشخيصية بسيطة (نوع الجهاز، نسخة النظام، اللغات المختارة ومعرّف تثبيت) لتحسين الأداء، بدون أي فيديو أو صوت أو نص.</li>
 <li><b>الفيديو النهائي:</b> بينحفظ بمعرض الصور عندك، وبتشاركه انت بس إذا بدك.</li>
 </ul>
 <h2>الأذونات</h2>
@@ -56,7 +56,7 @@ section[lang=en]{direction:ltr;text-align:left}
 <h2>On-device processing</h2>
 <ul>
 <li><b>Video and audio:</b> the app reads the video you pick or record and processes it only on your device. We never upload it.</li>
-<li><b>Speech-to-text:</b> runs on the device with a Whisper model. On first use the app downloads the model file from the internet (Hugging Face); after that it works offline.</li>
+<li><b>Speech-to-text:</b> runs on the device with a Whisper model. On first use the app downloads the model file from the internet (Hugging Face); after that it works offline. The ML Kit library sends Google basic diagnostic data (device model, OS version, selected languages and an installation ID) for diagnostics and usage analytics. It never includes your video, audio or text.</li>
 <li><b>Translation:</b> runs on the device with Google ML Kit. The first time you choose a language, its model is downloaded from Google; after that it works offline.</li>
 <li><b>Exported video:</b> saved to your gallery and shared only if you choose to.</li>
 </ul>
@@ -69,7 +69,7 @@ section[lang=en]{direction:ltr;text-align:left}
 <h2>Subscriptions</h2>
 <p>TrustTalk Captions Pro is purchased through Google Play or the App Store. We never see your payment details; the store only tells the app whether your subscription is active. You can cancel at any time in your store account settings.</p>
 <h2>Children</h2>
-<p>The app is not directed at children under 13, and we do not collect personal data from anyone.</p>
+<p>The app is not directed at children under 13, and apart from the ML Kit diagnostics above we do not collect personal data from anyone.</p>
 <h2>Contact</h2>
 <p><a href="mailto:ahmadalnator1993@gmail.com">ahmadalnator1993@gmail.com</a></p>
 </section>
