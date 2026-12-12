@@ -1,0 +1,19 @@
+{
+  "fixed_time": 1797072000000,
+  "timezone": "Asia/Amman",
+  "seed": {"mq_cfg": {"loc": {"city": "Amman", "country": "JO", "lat": 31.9539, "lng": 35.9106, "tz": "Asia/Amman"}, "method": "mwl", "asr": 1, "clock": "12", "hadj": 0, "adj": {}, "on": {"fajr": true, "maghrib": true}, "notifAsked": true}},
+  "shots": [
+    {"name": "1-today-ar", "lang": "ar"},
+    {"name": "2-month-ar", "lang": "ar", "tab": "month"},
+    {"name": "3-qibla-ar", "lang": "ar", "tab": "qibla"},
+    {"name": "4-settings-ar", "lang": "ar", "tab": "settings"},
+    {"name": "5-today-en", "lang": "en"},
+    {"name": "6-month-en", "lang": "en", "tab": "month"},
+    {"name": "7-qibla-en", "lang": "en", "tab": "qibla"},
+    {"name": "8-settings-en", "lang": "en", "tab": "settings"},
+    {"name": "9-setup-ar", "lang": "ar", "seed": {}},
+    {"name": "10-cities-ar", "lang": "ar", "seed": {}, "actions": ["document.getElementById('pickCity').click()", "document.getElementById('citySearch').value='عم'; document.getElementById('citySearch').dispatchEvent(new Event('input'))"]},
+    {"name": "11-today-dark-ar", "lang": "ar", "dark": true},
+    {"name": "12-pick-makkah-en", "lang": "en", "seed": {}, "actions": ["document.getElementById('pickCity').click()", "document.querySelector('[data-c=\"Makkah\"]').click()"]}
+  ]
+}

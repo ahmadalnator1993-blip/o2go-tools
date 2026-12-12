@@ -1,0 +1,14 @@
+{
+  "package": "com.ahmad.fitpost",
+  "name_en": "FitPost",
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "bg_light": "#F6F5FB",
+  "bg_dark": "#0F0E1A",
+  "permissions": [],
+  "admob": null,
+  "strings": {
+    "en": {"app_name": "FitPost", "buy_failed": "Purchase failed, please try again", "store_not_ready": "Store not ready yet, try again shortly"},
+    "ar": {"app_name": "فِت بوست", "buy_failed": "ما زبط الشراء، جرّب كمان مرة", "store_not_ready": "المتجر مش جاهز، جرّب بعد شوي"}
+  }
+}

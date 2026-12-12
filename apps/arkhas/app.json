@@ -1,0 +1,14 @@
+{
+  "package": "com.ahmad.arkhas",
+  "name_en": "Arkhas",
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "bg_light": "#F3F7F4",
+  "bg_dark": "#0C1410",
+  "permissions": [],
+  "admob": null,
+  "strings": {
+    "en": {"app_name": "Arkhas", "buy_failed": "Purchase failed, please try again", "store_not_ready": "Store not ready yet, try again shortly"},
+    "ar": {"app_name": "أرخص", "buy_failed": "ما زبط الشراء، جرّب كمان مرة", "store_not_ready": "المتجر مش جاهز، جرّب بعد شوي"}
+  }
+}

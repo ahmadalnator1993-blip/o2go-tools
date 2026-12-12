@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">أرخص</string>
+    <string name="buy_failed">ما زبط الشراء، جرّب كمان مرة</string>
+    <string name="store_not_ready">المتجر مش جاهز، جرّب بعد شوي</string>
+</resources>

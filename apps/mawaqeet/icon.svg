@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F5C4D"/><stop offset="1" stop-color="#062F28"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D78B"/><stop offset="1" stop-color="#D9A441"/></linearGradient>
+</defs>
+<g id="bg"><rect width="1024" height="1024" fill="url(#g)"/>
+<circle cx="512" cy="512" r="330" fill="#ffffff" opacity="0.05"/></g>
+<g id="fg">
+<!-- crescent -->
+<path d="M560 250a170 170 0 1 0 150 250a135 135 0 1 1 -150 -250z" fill="url(#gold)"/>
+<!-- star -->
+<path d="M668 300l15 34 34 15 -34 15 -15 34 -15 -34 -34 -15 34 -15z" fill="#F6D78B"/>
+<!-- mosque dome + base -->
+<path d="M330 760v-130q0-80 92-118q90 38 90 118v130z" fill="#ffffff"/>
+<rect x="300" y="730" width="424" height="50" rx="12" fill="#ffffff"/>
+<rect x="560" y="560" width="42" height="190" rx="10" fill="#ffffff"/>
+<path d="M556 562l25-52 25 52z" fill="#ffffff"/>
+<rect x="640" y="620" width="70" height="130" rx="10" fill="#ffffff"/>
+<path d="M400 760v-60a22 22 0 0 1 44 0v60z" fill="#0A4A3E"/>
+</g>
+</svg>

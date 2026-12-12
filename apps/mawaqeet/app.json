@@ -1,0 +1,20 @@
+{
+  "package": "com.ahmad.mawaqeet",
+  "name_en": "Mawaqeet",
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "bg_light": "#F4F1EA",
+  "bg_dark": "#0E1614",
+  "permissions": [
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.SCHEDULE_EXACT_ALARM",
+    "android.permission.RECEIVE_BOOT_COMPLETED"
+  ],
+  "manifest_extra": "        <receiver android:name=\".Alarms$Fire\" android:exported=\"false\"/>\n        <receiver android:name=\".Alarms$Boot\" android:exported=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.BOOT_COMPLETED\"/>\n                <action android:name=\"android.intent.action.MY_PACKAGE_REPLACED\"/>\n                <action android:name=\"android.intent.action.TIME_SET\"/>\n                <action android:name=\"android.intent.action.TIMEZONE_CHANGED\"/>\n            </intent-filter>\n        </receiver>",
+  "admob": null,
+  "strings": {
+    "en": {"app_name": "Mawaqeet", "buy_failed": "Purchase failed, please try again", "store_not_ready": "Store not ready yet, try again shortly", "channel_name": "Prayer times"},
+    "ar": {"app_name": "مواقيت", "buy_failed": "ما زبط الشراء، جرّب كمان مرة", "store_not_ready": "المتجر مش جاهز، جرّب بعد شوي", "channel_name": "أوقات الصلاة"}
+  }
+}

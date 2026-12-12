@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Arkhas</title>
+<style>
+:root{--bg:#F3F7F4;--card:#FFFFFF;--ink:#122019;--mut:#617068;--line:#DFE8E2;--acc:#0E9F6E;--acc2:#F59E0B;--soft:#E3F4EC;--bad:#D9534F}
+@media (prefers-color-scheme:dark){:root{--bg:#0C1410;--card:#15201A;--ink:#E9F2ED;--mut:#93A59B;--line:#243229;--acc:#34D399;--acc2:#FBBF24;--soft:#1A2B22}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Arabic","Noto Sans",system-ui,sans-serif}
+body{padding-bottom:76px}
+body.ad-pad{padding-bottom:132px}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px;gap:10px}
+.logo{font-weight:800;font-size:22px}
+.logo i{font-style:normal;color:var(--acc)}
+.card{background:var(--card);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:10px;position:relative;transition:border-color .2s}
+.item.win{border-color:var(--acc);box-shadow:0 6px 18px rgba(14,159,110,.12)}
+.ihead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.badge{width:28px;height:28px;border-radius:9px;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:800;flex:none}
+.item.win .badge{background:var(--acc);color:#fff}
+.iname{flex:1;border:0;background:transparent;font-weight:600;outline:0;min-width:0;padding:4px 0}
+.iname::placeholder{color:var(--mut);font-weight:400}
+.x{width:30px;height:30px;border-radius:9px;color:var(--mut);font-size:20px;line-height:1}
+.grid{display:grid;grid-template-columns:1.1fr .7fr 1fr .9fr;gap:6px;align-items:end}
+.f label{display:block;font-size:11px;color:var(--mut);margin:0 2px 2px}
+.f input,.f select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 8px;font-size:16px;outline:0;min-width:0}
+.f input:focus,.f select:focus{border-color:var(--acc)}
+.f input{direction:ltr;text-align:center;font-variant-numeric:tabular-nums}
+.res{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);gap:8px;min-height:34px}
+.res .pu{font-weight:800;font-size:17px;direction:ltr;unicode-bidi:isolate}
+.res .tag{font-size:13px;font-weight:700;border-radius:10px;padding:4px 10px;white-space:nowrap}
+.tag.best{background:var(--acc);color:#fff}
+.tag.more{background:rgba(217,83,79,.12);color:var(--bad)}
+.tag.same{background:var(--soft);color:var(--acc)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;width:100%}
+@media (prefers-color-scheme:dark){.btn{color:#06281B}.tag.best{color:#06281B}}
+.btn.ghost{background:var(--soft);color:var(--acc)}
+.row2{display:flex;gap:8px;margin-top:4px}
+.summary{background:linear-gradient(140deg,#0E9F6E,#087A55);color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.summary b{font-size:20px;display:block}
+.summary span{opacity:.9;font-size:14px}
+.mut{color:var(--mut)}.small{font-size:13px}.center{text-align:center}
+h2{font-size:18px;margin:16px 2px 8px}
+.warn{background:rgba(245,158,11,.14);color:#9a6200;border-radius:14px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+@media (prefers-color-scheme:dark){.warn{color:var(--acc2)}}
+.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+body.ad-pad .tabs{bottom:56px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);padding:4px 0}
+.tabs button.on{color:var(--acc);font-weight:700}
+.tabs svg{width:24px;height:24px}
+.list .row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 16px;border-top:1px solid var(--line);text-align:start;gap:10px}
+.list .row:first-child{border-top:0}
+.ok{color:var(--acc);font-weight:800}
+.calc{padding:14px 16px}
+.calc .f{margin-bottom:10px}
+.calc .f input{text-align:start;direction:ltr}
+html[dir=rtl] .calc .f input{text-align:right}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.out div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.out b{display:block;font-size:20px;direction:ltr;unicode-bidi:isolate;text-align:start}
+.out span{font-size:12px;color:var(--mut)}
+.out .big{grid-column:1/3;background:var(--acc);color:#fff}
+.out .big span{color:rgba(255,255,255,.85)}
+@media (prefers-color-scheme:dark){.out .big{color:#06281B}.out .big span{color:#06281B}}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:11px;font-weight:600;color:var(--mut);font-size:14px}
+.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.hist{padding:14px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:start}
+.hist:first-child{border-top:0}
+.hist .meta{font-size:12px;color:var(--mut)}
+.empty{padding:30px 20px;text-align:center;color:var(--mut)}
+select.cur{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 10px;color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:30;font-size:14px;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ============ COMPARE ============ -->
+<section class="screen" data-screen="compare">
+  <div class="wrap">
+    <div class="top"><div class="logo" id="logo"></div><button class="btn ghost" style="width:auto;padding:8px 12px" id="saveCmp" data-t="save"></button></div>
+    <div id="summary"></div>
+    <div id="items"></div>
+    <div class="row2"><button class="btn ghost" id="addItem" data-t="add_item"></button><button class="btn ghost" id="reset" style="width:auto" data-t="reset"></button></div>
+    <p class="mut small center" data-t="hint"></p>
+  </div>
+</section>
+
+<!-- ============ DISCOUNT ============ -->
+<section class="screen" data-screen="discount" data-banner="1" hidden>
+  <div class="wrap">
+    <div class="top"><div class="logo" data-t="tab_discount"></div></div>
+    <div class="seg" id="dseg"><button data-m="pct" data-t="mode_pct"></button><button data-m="bogo" data-t="mode_bogo"></button></div>
+    <div class="card calc" id="pctCalc">
+      <div class="f"><label data-t="orig_price"></label><input id="dPrice" inputmode="decimal" placeholder="0"></div>
+      <div class="f"><label data-t="discount_pct"></label><input id="dPct" inputmode="decimal" placeholder="0"></div>
+      <div class="f"><label data-t="extra_pct"></label><input id="dExtra" inputmode="decimal" placeholder="0"></div>
+      <div class="out"><div class="big"><span data-t="you_pay"></span><b id="oPay">–</b></div><div><span data-t="you_save"></span><b id="oSave">–</b></div><div><span data-t="total_off"></span><b id="oOff">–</b></div></div>
+    </div>
+    <div class="card calc" id="bogoCalc" hidden>
+      <div class="f"><label data-t="unit_price"></label><input id="bPrice" inputmode="decimal" placeholder="0"></div>
+      <div class="f"><label data-t="buy_n"></label><input id="bBuy" inputmode="numeric" placeholder="2"></div>
+      <div class="f"><label data-t="get_n"></label><input id="bGet" inputmode="numeric" placeholder="1"></div>
+      <div class="out"><div class="big"><span data-t="eff_unit"></span><b id="bEff">–</b></div><div><span data-t="you_pay_for"></span><b id="bPay">–</b></div><div><span data-t="like_off"></span><b id="bOff">–</b></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section class="screen" data-screen="history" data-banner="1" hidden>
+  <div class="wrap">
+    <div class="top"><div class="logo" data-t="tab_history"></div></div>
+    <div class="card" id="histList"></div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="screen" data-screen="settings" data-banner="1" hidden>
+  <div class="wrap">
+    <div class="top"><div class="logo" data-t="tab_settings"></div></div>
+    <div class="card list"><label class="row"><span data-t="currency"></span><select class="cur" id="currency"></select></label></div>
+    <h2 data-t="about"></h2>
+    <div id="about"></div>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button data-tab="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v16M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0zM5 8h14M9 20h6"/></svg><span data-t="tab_compare"></span></button>
+  <button data-tab="discount"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><span data-t="tab_discount"></span></button>
+  <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/><path d="M12 8v4l3 2"/></svg><span data-t="tab_history"></span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-t="tab_settings"></span></button>
+</nav>
+
+<script src="common.js"></script>
+<script>
+'use strict';
+mergeStrings({
+  en: {
+    app_name: 'Arkhas', tab_compare: 'Compare', tab_discount: 'Discount', tab_history: 'Saved', tab_settings: 'Settings',
+    save: 'Save', add_item: '+ Add option', reset: 'Reset', hint: 'Enter price and size for each option — the cheapest per unit is highlighted.',
+    name_ph: 'Name (optional)', price: 'Price', packs: 'Packs', size: 'Size', unit: 'Unit', per: 'per', cheapest: 'Cheapest', same: 'Same price',
+    more_pct: '+{p} more', winner: '{n} is cheaper', save_per: 'You save {v} per {u}', save_vs: '{p} cheaper than the most expensive',
+    mixed: 'These units can’t be compared (e.g. weight vs volume). Use the same kind of unit.', need_two: 'Fill in at least two options',
+    saved: 'Saved ✓', opened: 'Comparison opened', deleted: 'Deleted', no_hist: 'Saved comparisons appear here. Everything stays on your phone.',
+    item: 'Option {n}', delete_: 'Delete', mode_pct: 'Percent off', mode_bogo: 'Buy X get Y',
+    orig_price: 'Original price', discount_pct: 'Discount %', extra_pct: 'Extra discount % (optional)', you_pay: 'You pay', you_save: 'You save', total_off: 'Total off',
+    unit_price: 'Price of one item', buy_n: 'Buy (items)', get_n: 'Get free (items)', eff_unit: 'Real price per item', you_pay_for: 'You pay', like_off: 'Same as',
+    pct_off: '{p} off', currency: 'Currency', about: 'About',
+    u_g: 'g', u_kg: 'kg', u_oz: 'oz', u_lb: 'lb', u_ml: 'ml', u_l: 'L', u_floz: 'fl oz', u_gal: 'gal', u_pc: 'pcs', u_m: 'm', u_cm: 'cm', u_100g: '100 g'
+  },
+  ar: {
+    app_name: 'أرخص', tab_compare: 'قارن', tab_discount: 'الخصم', tab_history: 'المحفوظ', tab_settings: 'الإعدادات',
+    save: 'احفظ', add_item: '+ ضيف خيار', reset: 'من جديد', hint: 'دخّل السعر والحجم لكل خيار — الأرخص بالوحدة بيتلوّن.',
+    name_ph: 'الاسم (اختياري)', price: 'السعر', packs: 'العدد', size: 'الحجم', unit: 'الوحدة', per: 'لكل', cheapest: 'الأرخص', same: 'نفس السعر',
+    more_pct: 'أغلى بـ {p}', winner: '{n} أرخص', save_per: 'بتوفّر {v} لكل {u}', save_vs: 'أرخص بـ {p} من الأغلى',
+    mixed: 'هالوحدات ما بتنقارن مع بعض (مثلاً وزن مع حجم). استخدم نفس نوع الوحدة.', need_two: 'عبّي خيارين على الأقل',
+    saved: 'انحفظ ✓', opened: 'انفتحت المقارنة', deleted: 'انحذف', no_hist: 'المقارنات المحفوظة بتطلع هون، وكلها بتضل على تلفونك.',
+    item: 'خيار {n}', delete_: 'احذف', mode_pct: 'نسبة خصم', mode_bogo: 'اشترِ واحصل',
+    orig_price: 'السعر الأصلي', discount_pct: 'نسبة الخصم %', extra_pct: 'خصم إضافي % (اختياري)', you_pay: 'بتدفع', you_save: 'بتوفّر', total_off: 'الخصم الكلي',
+    unit_price: 'سعر القطعة', buy_n: 'اشترِ (قطع)', get_n: 'ببلاش (قطع)', eff_unit: 'السعر الحقيقي للقطعة', you_pay_for: 'بتدفع', like_off: 'كأنه خصم',
+    pct_off: 'خصم {p}', currency: 'العملة', about: 'عن التطبيق',
+    u_g: 'غم', u_kg: 'كغ', u_oz: 'أونصة', u_lb: 'باوند', u_ml: 'مل', u_l: 'لتر', u_floz: 'أونصة سائلة', u_gal: 'غالون', u_pc: 'حبة', u_m: 'م', u_cm: 'سم', u_100g: '100 غم'
+  }
+});
+var PRIVACY = 'https://ahmadalnator1993-blip.github.io/o2go-tools/arkhas/privacy.html';
+/* unit: [dimension, factor to base unit]. Bases: g, ml, pc, m */
+var UNITS = { g: ['w', 1], kg: ['w', 1000], oz: ['w', 28.349523125], lb: ['w', 453.59237], ml: ['v', 1], l: ['v', 1000], floz: ['v', 29.5735295625], gal: ['v', 3785.411784], pc: ['c', 1], m: ['len', 1], cm: ['len', 0.01] };
+var DISPLAY = { w: ['kg', 1000], v: ['l', 1000], c: ['pc', 1], len: ['m', 1] };
+var CURRENCIES = ['JOD', 'SAR', 'AED', 'KWD', 'QAR', 'BHD', 'OMR', 'EGP', 'IQD', 'MAD', 'TRY', 'USD', 'EUR', 'GBP'];
+var cfg = Object.assign({ currency: LANG === 'ar' ? 'JOD' : 'USD' }, store_get('ak_cfg', {}));
+var LETTERS = LANG === 'ar' ? ['أ', 'ب', 'ج', 'د', 'هـ', 'و'] : ['A', 'B', 'C', 'D', 'E', 'F'];
+function blank() { return { name: '', price: '', packs: '1', size: '', unit: 'g' }; }
+var items = store_get('ak_items', null) || [blank(), blank()];
+var hist = store_get('ak_hist', []);
+
+function num(s) {
+  if (s == null) return NaN;
+  s = String(s).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 1776; })
+    .replace(/[٫,]/g, '.').replace(/[^\d.]/g, '');
+  return s ? parseFloat(s) : NaN;
+}
+function decimals() { return ['JOD', 'KWD', 'BHD', 'OMR'].indexOf(cfg.currency) >= 0 ? 3 : 2; }
+function money(v, extra) {
+  if (!isFinite(v)) return '–';
+  var d = decimals() + (extra || 0);
+  try { return new Intl.NumberFormat(LANG === 'ar' ? 'ar-u-nu-latn' : 'en', { style: 'currency', currency: cfg.currency, minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d }).format(v); }
+  catch (e) { return v.toFixed(d) + ' ' + cfg.currency; }
+}
+function pct(v) { return '\u2066' + (Math.round(v * 10) / 10).toLocaleString(LANG === 'ar' ? 'ar-u-nu-latn' : 'en') + '%\u2069'; }
+function iso(s) { return '\u2068' + s + '\u2069'; }
+
+/* ---------- compare ---------- */
+function unitOptions(sel) {
+  return Object.keys(UNITS).map(function (u) { return '<option value="' + u + '"' + (u === sel ? ' selected' : '') + '>' + T('u_' + u) + '</option>'; }).join('');
+}
+function renderItems() {
+  var el = document.getElementById('items');
+  el.innerHTML = items.map(function (it, i) {
+    return '<div class="item" data-i="' + i + '"><div class="ihead"><span class="badge">' + LETTERS[i] + '</span>' +
+      '<input class="iname" data-k="name" value="' + esc(it.name) + '" placeholder="' + esc(T('name_ph')) + '" maxlength="30">' +
+      (items.length > 2 ? '<button class="x" data-del="' + i + '" aria-label="' + esc(T('delete_')) + '">×</button>' : '') + '</div>' +
+      '<div class="grid"><div class="f"><label>' + T('price') + '</label><input data-k="price" inputmode="decimal" value="' + esc(it.price) + '" placeholder="0.00"></div>' +
+      '<div class="f"><label>' + T('packs') + '</label><input data-k="packs" inputmode="numeric" value="' + esc(it.packs) + '" placeholder="1"></div>' +
+      '<div class="f"><label>' + T('size') + '</label><input data-k="size" inputmode="decimal" value="' + esc(it.size) + '" placeholder="500"></div>' +
+      '<div class="f"><label>' + T('unit') + '</label><select data-k="unit">' + unitOptions(it.unit) + '</select></div></div>' +
+      '<div class="res" id="res' + i + '"></div></div>';
+  }).join('');
+  el.querySelectorAll('.item').forEach(function (card) {
+    var i = +card.getAttribute('data-i');
+    card.querySelectorAll('[data-k]').forEach(function (inp) {
+      var ev = inp.tagName === 'SELECT' ? 'change' : 'input';
+      inp.addEventListener(ev, function () { items[i][inp.getAttribute('data-k')] = inp.value; store_set('ak_items', items); compute(); });
+    });
+  });
+  el.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { items.splice(+b.getAttribute('data-del'), 1); store_set('ak_items', items); renderItems(); }; });
+  document.getElementById('addItem').style.display = items.length >= 6 ? 'none' : '';
+  compute();
+}
+function evaluate() {
+  var rows = items.map(function (it, i) {
+    var p = num(it.price), n = num(it.packs) || 1, s = num(it.size), u = UNITS[it.unit];
+    if (!(p > 0) || !(s > 0)) return { i: i, ok: false };
+    var base = n * s * u[1];
+    return { i: i, ok: true, dim: u[0], perBase: p / base };
+  });
+  var valid = rows.filter(function (r) { return r.ok; });
+  var dims = {}; valid.forEach(function (r) { dims[r.dim] = 1; });
+  return { rows: rows, valid: valid, mixed: Object.keys(dims).length > 1 };
+}
+function compute() {
+  var e = evaluate(), sum = document.getElementById('summary');
+  items.forEach(function (_, i) { var r = document.getElementById('res' + i); if (r) r.innerHTML = ''; document.querySelector('.item[data-i="' + i + '"]').classList.remove('win'); });
+  if (e.mixed) { sum.innerHTML = '<div class="warn">' + T('mixed') + '</div>'; return; }
+  sum.innerHTML = '';
+  if (!e.valid.length) return;
+  var dim = e.valid[0].dim, disp = DISPLAY[dim];
+  var min = Math.min.apply(null, e.valid.map(function (r) { return r.perBase; }));
+  var max = Math.max.apply(null, e.valid.map(function (r) { return r.perBase; }));
+  e.valid.forEach(function (r) {
+    var per = r.perBase * disp[1];
+    var tag = '';
+    if (e.valid.length > 1) {
+      if (Math.abs(r.perBase - min) < 1e-12) {
+        tag = max - min < 1e-12 ? '<span class="tag same">' + T('same') + '</span>' : '<span class="tag best">✓ ' + T('cheapest') + '</span>';
+        if (max - min >= 1e-12) document.querySelector('.item[data-i="' + r.i + '"]').classList.add('win');
+      } else tag = '<span class="tag more">' + T('more_pct', { p: pct((r.perBase / min - 1) * 100) }) + '</span>';
+    }
+    var extraUnit = dim === 'w' ? ' · <bdi>' + money(r.perBase * 100, 1) + ' / ' + T('u_100g') + '</bdi>' : '';
+    document.getElementById('res' + r.i).innerHTML = '<span><bdi><span class="pu">' + money(per, 1) + '</span> <span class="mut small">/ ' + T('u_' + disp[0]) + '</span></bdi><span class="mut small">' + extraUnit + '</span></span>' + tag;
+  });
+  if (e.valid.length > 1 && max - min >= 1e-12) {
+    var w = e.valid.filter(function (r) { return r.perBase === min; })[0];
+    var wn = items[w.i].name.trim() || T('item', { n: LETTERS[w.i] });
+    sum.innerHTML = '<div class="summary"><b>' + esc(T('winner', { n: wn })) + '</b><span>' + T('save_vs', { p: pct((1 - min / max) * 100) }) + ' · ' +
+      T('save_per', { v: iso(money((max - min) * disp[1], 1)), u: T('u_' + disp[0]) }) + '</span></div>';
+  }
+}
+document.getElementById('addItem').onclick = function () {
+  var last = items[items.length - 1], b = blank(); b.unit = last ? last.unit : 'g';
+  items.push(b); store_set('ak_items', items); renderItems();
+};
+document.getElementById('reset').onclick = function () { items = [blank(), blank()]; store_set('ak_items', items); renderItems(); };
+document.getElementById('saveCmp').onclick = function () {
+  var e = evaluate();
+  if (e.valid.length < 2 || e.mixed) return toast(T(e.mixed ? 'mixed' : 'need_two'));
+  hist.unshift({ at: Date.now(), items: JSON.parse(JSON.stringify(items)), currency: cfg.currency });
+  hist = hist.slice(0, 100); store_set('ak_hist', hist); toast(T('saved')); Native.milestone();
+};
+
+/* ---------- discount ---------- */
+var dmode = 'pct';
+function setMode(m) {
+  dmode = m;
+  document.querySelectorAll('#dseg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
+  document.getElementById('pctCalc').hidden = m !== 'pct';
+  document.getElementById('bogoCalc').hidden = m !== 'bogo';
+}
+document.querySelectorAll('#dseg button').forEach(function (b) { b.onclick = function () { setMode(b.getAttribute('data-m')); }; });
+function calcPct() {
+  var p = num(document.getElementById('dPrice').value), d = num(document.getElementById('dPct').value) || 0, x = num(document.getElementById('dExtra').value) || 0;
+  d = Math.min(100, d); x = Math.min(100, x);
+  var pay = p * (1 - d / 100) * (1 - x / 100);
+  var ok = p > 0;
+  document.getElementById('oPay').textContent = ok ? money(pay) : '–';
+  document.getElementById('oSave').textContent = ok ? money(p - pay) : '–';
+  document.getElementById('oOff').textContent = ok ? pct((1 - pay / p) * 100) : '–';
+}
+function calcBogo() {
+  var p = num(document.getElementById('bPrice').value), b = Math.floor(num(document.getElementById('bBuy').value)), g = Math.floor(num(document.getElementById('bGet').value));
+  var ok = p > 0 && b > 0 && g >= 0;
+  document.getElementById('bEff').textContent = ok ? money(p * b / (b + g)) : '–';
+  document.getElementById('bPay').textContent = ok ? money(p * b) : '–';
+  document.getElementById('bOff').textContent = ok ? T('pct_off', { p: pct(g / (b + g) * 100) }) : '–';
+}
+['dPrice', 'dPct', 'dExtra'].forEach(function (id) { document.getElementById(id).addEventListener('input', calcPct); });
+['bPrice', 'bBuy', 'bGet'].forEach(function (id) { document.getElementById(id).addEventListener('input', calcBogo); });
+
+/* ---------- history ---------- */
+function renderHist() {
+  var el = document.getElementById('histList');
+  if (!hist.length) { el.innerHTML = '<div class="empty">' + T('no_hist') + '</div>'; return; }
+  var df = new Intl.DateTimeFormat(LANG === 'ar' ? 'ar-u-nu-latn' : 'en', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  el.innerHTML = hist.map(function (h, i) {
+    var names = h.items.map(function (it, j) { return it.name.trim() || T('item', { n: LETTERS[j] }); });
+    var best = null, bestV = Infinity;
+    h.items.forEach(function (it, j) { var p = num(it.price), s = num(it.size), n = num(it.packs) || 1, u = UNITS[it.unit]; if (p > 0 && s > 0) { var v = p / (n * s * u[1]); if (v < bestV) { bestV = v; best = j; } } });
+    return '<div class="hist"><button style="flex:1;text-align:start" data-open="' + i + '"><b>' + esc(names.join(' · ')) + '</b><div class="meta">' + df.format(new Date(h.at)) +
+      (best != null ? ' · ✓ ' + esc(names[best]) : '') + '</div></button><button class="x" data-del="' + i + '" aria-label="' + esc(T('delete_')) + '">×</button></div>';
+  }).join('');
+  el.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { var h = hist[+b.getAttribute('data-open')]; items = JSON.parse(JSON.stringify(h.items)); store_set('ak_items', items); Router.tab('compare'); toast(T('opened')); }; });
+  el.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { hist.splice(+b.getAttribute('data-del'), 1); store_set('ak_hist', hist); renderHist(); toast(T('deleted')); }; });
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  var s = document.getElementById('currency');
+  s.innerHTML = CURRENCIES.map(function (c) {
+    var name = c; try { name = new Intl.DisplayNames([LANG], { type: 'currency' }).of(c) + ' (' + c + ')'; } catch (e) {}
+    return '<option value="' + c + '"' + (c === cfg.currency ? ' selected' : '') + '>' + name + '</option>';
+  }).join('');
+}
+document.getElementById('currency').onchange = function (e) { cfg.currency = e.target.value; store_set('ak_cfg', cfg); };
+
+document.getElementById('logo').innerHTML = LANG === 'ar' ? 'أرخص<i>؟</i>' : 'Arkhas<i>?</i>';
+Router.onShow.compare = renderItems;
+Router.onShow.discount = function () { setMode(dmode); calcPct(); calcBogo(); };
+Router.onShow.history = renderHist;
+Router.onShow.settings = renderSettings;
+Router.onLeave = function (left) { if (left !== 'compare') Native.milestone(); };
+document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { Router.tab(b.getAttribute('data-tab')); }; });
+applyI18n();
+renderAbout(document.getElementById('about'), PRIVACY);
+Router.go('compare');
+var startTab = new URLSearchParams(location.search).get('tab');
+if (startTab) Router.tab(startTab);
+</script>
+</body>
+</html>
