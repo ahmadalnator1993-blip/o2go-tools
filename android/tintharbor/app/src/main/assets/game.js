@@ -118,7 +118,7 @@
         c.fillStyle = C.X.hex; c.beginPath(); c.arc(x + t / 2, y + t / 2, t * 0.16, 0, TAU); c.fill();
         return;
       }
-      c.fillStyle = mixHex('#BFC5D0', hex, 0.5); rr(c, x + 1, y + 1, t - 2, t - 2, rad); c.fill();
+      c.fillStyle = mixHex('#BFC5D0', hex, 0.64); rr(c, x + 1, y + 1, t - 2, t - 2, rad); c.fill();
       c.fillStyle = 'rgba(255,255,255,.18)'; rr(c, x + 2, y + 2, t - 4, (t - 4) * 0.45, rad); c.fill();
       if (cov === TH.ICE) {
         c.fillStyle = 'rgba(232,248,255,.78)'; rr(c, x + 1, y + 1, t - 2, t - 2, rad); c.fill();
