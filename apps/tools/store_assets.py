@@ -8,7 +8,7 @@ data-safety.md, content-rating.md
 import base64, json, os, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FONT = '"Noto Sans Arabic","Noto Sans",sans-serif'
+FONT = "'Noto Sans Arabic','Noto Sans',system-ui,'DejaVu Sans',sans-serif"
 
 
 def b64(path):
