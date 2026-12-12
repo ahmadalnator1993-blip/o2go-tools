@@ -181,7 +181,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadInterstitial() {
-        if (!adsStarted.get()) return;
+        if (!adsStarted.get() || BuildConfig.AD_INTERSTITIAL.isEmpty()) return;
         InterstitialAd.load(this, BuildConfig.AD_INTERSTITIAL, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
             @Override public void onAdLoaded(@NonNull InterstitialAd ad) { inter = ad; }
             @Override public void onAdFailedToLoad(@NonNull LoadAdError e) { inter = null; }

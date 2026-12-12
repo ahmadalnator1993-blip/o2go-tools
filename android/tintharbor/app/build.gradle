@@ -6,8 +6,8 @@ android {
         applicationId "com.techevo.tintharbor"
         minSdk 24
         targetSdk 36
-        versionCode 4
-        versionName "0.3.1"
+        versionCode 5
+        versionName "1.0.0"
     }
     signingConfigs {
         // Test-only key so each new test APK installs over the previous one. NOT the Play upload key.
@@ -25,10 +25,10 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // TODO before Play release: replace with the real Tint Harbor AdMob app ID and ad unit IDs.
-            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
-            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
-            buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-3940256099942544/1033173712"'
+            // Real Tint Harbor AdMob IDs (app created 12 Dec 2026). Rewarded ads only; no interstitial unit.
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-4647899953334911~3980322507']
+            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-4647899953334911/2667240838"'
+            buildConfigField 'String', 'AD_INTERSTITIAL', '""'
         }
     }
     buildFeatures { buildConfig true }

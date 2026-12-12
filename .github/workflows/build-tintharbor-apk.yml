@@ -21,7 +21,7 @@ jobs:
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
       - name: Build APK
         working-directory: android/tintharbor
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: gradle assembleDebug bundleRelease --no-daemon --stacktrace
       - name: Store screenshots (headless Chrome)
         run: |
           sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq fonts-noto-color-emoji ffmpeg >/dev/null
@@ -34,9 +34,10 @@ jobs:
         run: |
           mkdir -p apk
           cp android/tintharbor/app/build/outputs/apk/debug/app-debug.apk apk/TintHarbor-test.apk
+          cp android/tintharbor/app/build/outputs/bundle/release/app-release.aab apk/TintHarbor-release-unsigned.aab
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add apk/TintHarbor-test.apk android/tintharbor/store/screenshots android/tintharbor/store/captioned android/tintharbor/store/video
+          git add apk/TintHarbor-test.apk apk/TintHarbor-release-unsigned.aab android/tintharbor/store/screenshots android/tintharbor/store/captioned android/tintharbor/store/video
           git commit -m "Build Tint Harbor test APK [skip ci]" || echo "no change"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
 
