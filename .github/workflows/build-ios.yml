@@ -1,8 +1,13 @@
 name: Build iOS
 on:
   push:
-    paths: ['ios/**', 'trusttalk/**', '.github/workflows/build-ios.yml']
-  workflow_dispatch: {}
+    paths: ['ios/**', 'trusttalk/**', 'scripts/ios-testflight.sh', '.github/workflows/build-ios.yml']
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: 'Upload to TestFlight'
+        type: boolean
+        default: false
 jobs:
   build:
     runs-on: macos-latest
@@ -26,3 +31,19 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -nE "error:|While emitting|for '|SIL function" build.log | head -40; exit 1; }
           tail -5 build.log
+      - name: Build for device (no signing)
+        working-directory: ios
+        run: |
+          xcodebuild -project TrustTalk.xcodeproj -scheme TrustTalk -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build-dev.log 2>&1 || { grep -nE "error:|While emitting|for '|ld: " build-dev.log | head -40; tail -20 build-dev.log; exit 1; }
+          tail -3 build-dev.log
+      - name: Upload to TestFlight
+        if: github.event_name == 'workflow_dispatch' && inputs.testflight
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: ../scripts/ios-testflight.sh -project TrustTalk.xcodeproj TrustTalk ${{ github.run_number }}

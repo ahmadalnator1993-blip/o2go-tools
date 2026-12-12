@@ -1,5 +1,6 @@
 import Foundation
 import StoreKit
+import CryptoKit
 import UIKit
 
 /// StoreKit 2 auto-renewable subscriptions ("Captions Pro" group). Mirrors the Android billing contract:
@@ -13,7 +14,7 @@ final class Store {
     ]
     private(set) var products: [String: Product] = [:]
     private(set) var trial: [String: Bool] = [:]
-    private(set) var pro = UserDefaults.standard.bool(forKey: "tt_pro")
+    private(set) var pro = UserDefaults.standard.bool(forKey: "tt_pro") || UserDefaults.standard.bool(forKey: "tt_rc")
     var onChange: (() -> Void)?
     private var updates: Task<Void, Never>?
 
@@ -54,9 +55,21 @@ final class Store {
                 p = true
             }
         }
-        pro = p
+        pro = p || UserDefaults.standard.bool(forKey: "tt_rc")
         UserDefaults.standard.set(p, forKey: "tt_pro")
         onChange?()
+    }
+
+    private static let rcHash = "e590e0ee51d3596bedefa4e74a34c4fafd20fb3768573516d41c6c53bdb23eaa"
+    /// Review / promo code that unlocks Pro on this device (same code as Android).
+    func redeem(_ code: String) -> Bool {
+        let c = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let hex = SHA256.hash(data: Data(c.utf8)).map { String(format: "%02x", $0) }.joined()
+        guard hex == Self.rcHash else { return false }
+        UserDefaults.standard.set(true, forKey: "tt_rc")
+        pro = true
+        onChange?()
+        return true
     }
 
     func buy(_ sku: String) async {

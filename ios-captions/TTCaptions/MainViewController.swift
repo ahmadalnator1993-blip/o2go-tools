@@ -97,7 +97,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
     static func shim() -> String {
         let lang = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
         let ready = Whisper.modelReady() ? "true" : "false"
-        let pro = UserDefaults.standard.bool(forKey: "tt_pro") ? "true" : "false"
+        let pro = (UserDefaults.standard.bool(forKey: "tt_pro") || UserDefaults.standard.bool(forKey: "tt_rc")) ? "true" : "false"
         return """
         (function(){
           const post = (m, a) => window.webkit.messageHandlers.tt.postMessage({ m: m, a: a || [] });
@@ -116,6 +116,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             buy: sku => post('buy', [sku]),
             restore: () => post('restore'),
             manage: () => post('manage'),
+            redeem: c => new Promise(res => { window.__ttRedeemCb = res; post('redeem', [c || '']); }),
             _post: post
           };
         })();
@@ -137,6 +138,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         case "buy": buy(a.first as? String ?? "captions_monthly")
         case "restore": restore()
         case "manage": manage()
+        case "redeem": redeem(a.first as? String ?? "")
         default: break
         }
     }
@@ -157,6 +159,11 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
     }
 
     private func buy(_ sku: String) { Task { @MainActor in await self.store.buy(sku); self.pushStore() } }
+    private func redeem(_ code: String) {
+        let ok = store.redeem(code)
+        if ok { pushStore() }
+        js("window.__ttRedeemCb&&__ttRedeemCb(\(ok ? "true" : "false"))")
+    }
     private func restore() { Task { @MainActor in await self.store.restore(); self.pushStore() } }
     private func manage() {
         let scene = view.window?.windowScene

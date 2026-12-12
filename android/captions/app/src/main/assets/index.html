@@ -306,7 +306,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 });
 function busy(on,txt,p){const b=document.getElementById('busy');b.classList.toggle('on',!!on);if(txt!=null)document.getElementById('busyTxt').textContent=txt;document.querySelector('#bar i').style.width=(p||0)+'%'}
 window.onBusy=on=>busy(on,'');
-function redeemCode(){const v=(document.getElementById('rcIn').value||'').trim();let ok=false;try{ok=Android.redeem(v)}catch(e){}
+async function redeemCode(){const v=(document.getElementById('rcIn').value||'').trim();let ok=false;try{ok=Android.redeem(v);if(ok&&ok.then)ok=await ok}catch(e){}
   if(ok){alert(tr('تم تفعيل Pro ✅'));closePay();try{buildStyles();buildFonts();draw()}catch(e){}}else alert(tr('الكود غلط'))}
 function openPay(){document.getElementById('pay').classList.add('on')}
 function closePay(){document.getElementById('pay').classList.remove('on')}

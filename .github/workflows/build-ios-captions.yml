@@ -2,7 +2,12 @@ name: Build iOS Captions
 on:
   push:
     paths: ['ios-captions/**', 'android/captions/app/src/main/assets/**', 'android/captions/fetch_fonts.py', '.github/workflows/build-ios-captions.yml']
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: 'Upload to TestFlight'
+        type: boolean
+        default: false
 jobs:
   build:
     runs-on: macos-latest
@@ -50,3 +55,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 || { grep -nE "error:|While emitting|for '|SIL function|ld: " build.log | head -60; tail -30 build.log; exit 1; }
           grep -c "warning:" build.log || true
           tail -5 build.log
+      - name: Upload to TestFlight
+        if: github.event_name == 'workflow_dispatch' && inputs.testflight
+        working-directory: ios-captions
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: ../scripts/ios-testflight.sh -workspace TTCaptions.xcworkspace TTCaptions ${{ github.run_number }}
