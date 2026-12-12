@@ -41,7 +41,7 @@
 
   window.store = { adFree: false, price: '', privacyOptions: false, version: '' };
   window.onStore = function (s) { window.store = s; document.dispatchEvent(new CustomEvent('store')); };
-  window.onBanner = function (show) { document.body.classList.toggle('ad-pad', !!show); };
+  window.onBanner = function () { /* banner is laid out natively above the page; nothing to pad */ };
 
   /* ---- toasts ---- */
   window.toast = function (msg) {
@@ -75,7 +75,6 @@
       document.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); b.setAttribute('aria-selected', b.getAttribute('data-tab') === name); });
       var el = document.querySelector('.screen[data-screen="' + name + '"]');
       Native.banner(!!(el && el.getAttribute('data-banner')));
-      if (!(el && el.getAttribute('data-banner'))) document.body.classList.remove('ad-pad');
       if (Router.onShow[name]) Router.onShow[name]();
       window.scrollTo(0, 0);
     }

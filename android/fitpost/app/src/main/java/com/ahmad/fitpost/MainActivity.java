@@ -19,6 +19,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -56,7 +57,8 @@ public class MainActivity extends Activity {
     private static final int MILESTONES_PER_AD = 3;
 
     WebView web;
-    private FrameLayout root;
+    private LinearLayout root;
+    private FrameLayout adSlot;
     private AdView banner;
     private InterstitialAd inter;
     private Billing bill;
@@ -74,11 +76,18 @@ public class MainActivity extends Activity {
         startedAt = SystemClock.elapsedRealtime();
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         int bg = Color.parseColor(dark ? "#0F0E1A" : "#F6F5FB");
-        root = new FrameLayout(this);
+        // Banner lives in its own native slot at the TOP, above the page — never over the page's bottom navigation.
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(bg);
+        adSlot = new FrameLayout(this);
+        adSlot.setVisibility(View.GONE);
+        int pad = Math.round(4 * getResources().getDisplayMetrics().density);
+        adSlot.setPadding(0, pad, 0, pad);
+        root.addView(adSlot, new LinearLayout.LayoutParams(-1, -2));
         web = new WebView(this);
         web.setBackgroundColor(bg);
-        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, ins) -> {
             Insets i = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
@@ -172,17 +181,14 @@ public class MainActivity extends Activity {
             banner = new AdView(this);
             banner.setAdUnitId(BuildConfig.AD_BANNER);
             banner.setAdSize(AdSize.BANNER);
-            root.addView(banner, new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+            adSlot.addView(banner, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL));
             banner.setAdListener(new AdListener() {
-                @Override public void onAdLoaded() { if (bannerWanted && !adFree) js("window.onBanner && onBanner(true)"); }
-                @Override public void onAdFailedToLoad(@NonNull LoadAdError e) { js("window.onBanner && onBanner(false)"); }
+                @Override public void onAdLoaded() { adSlot.setVisibility(bannerWanted && !adFree ? View.VISIBLE : View.GONE); }
+                @Override public void onAdFailedToLoad(@NonNull LoadAdError e) { adSlot.setVisibility(View.GONE); }
             });
             banner.loadAd(new AdRequest.Builder().build());
         }
-        if (banner != null) {
-            banner.setVisibility(show ? View.VISIBLE : View.GONE);
-            js("window.onBanner && onBanner(" + (show && banner.getResponseInfo() != null) + ")");
-        }
+        if (banner != null) adSlot.setVisibility(show && banner.getResponseInfo() != null ? View.VISIBLE : View.GONE);
     }
 
     /* ---------------- Play Billing: one-time "remove_ads" ---------------- */
