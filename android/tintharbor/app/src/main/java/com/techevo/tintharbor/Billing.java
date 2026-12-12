@@ -73,8 +73,10 @@ final class Billing {
     private void loadDetails() {
         List<QueryProductDetailsParams.Product> list = new ArrayList<>();
         for (String id : ALL) list.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
-        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (r, found) -> {
-            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || found == null) return;
+        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (r, result) -> {
+            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || result == null) return;
+            List<ProductDetails> found = result.getProductDetailsList();
+            if (found == null) return;
             JSONObject prices = new JSONObject();
             for (ProductDetails d : found) {
                 details.put(d.getProductId(), d);
