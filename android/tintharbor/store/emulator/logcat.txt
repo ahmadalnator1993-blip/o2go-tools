@@ -1,5 +1,2 @@
-12-12 09:19:28.484  1044  4548 D SettingsSliceProvider: 	at com.android.settings.slices.SettingsSliceProvider.loadSlice(SettingsSliceProvider.java:404)
-12-12 09:19:28.484  1044  4548 D SettingsSliceProvider: 	at com.android.settings.slices.SettingsSliceProvider.lambda$loadSliceInBackground$5(SettingsSliceProvider.java:435)
-12-12 09:19:29.165   519   570 I AppsFilter: interaction: PackageSetting{fa6b968 com.techevo.tintharbor/10192} -> PackageSetting{35aa330 com.google.android.as/10124} BLOCKED
-12-12 09:19:29.964  5237  5237 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-12 09:19:29.970  5237  5237 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-12 16:38:34.101  5278  5278 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-12 16:38:34.114  5278  5278 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
