@@ -194,6 +194,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean isPro() { return billing != null && billing.isPro(); }
         @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> billing.buy(MainActivity.this, sku)); }
         @JavascriptInterface public void restore() { runOnUiThread(() -> { billing.refresh(); Toast.makeText(MainActivity.this, getString(R.string.restoring), Toast.LENGTH_SHORT).show(); }); }
+        @JavascriptInterface public boolean redeem(String c) {
+            boolean ok = billing != null && billing.redeem(c);
+            if (ok) runOnUiThread(MainActivity.this::pushStore);
+            return ok;
+        }
         @JavascriptInterface public void state() { runOnUiThread(MainActivity.this::pushStore); }
         @JavascriptInterface public void manage() {
             runOnUiThread(() -> {

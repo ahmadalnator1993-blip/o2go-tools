@@ -170,8 +170,13 @@ input[type=range]{flex:1}
     <button class="plan" onclick="closePay()" data-t>مش هلأ</button>
     <p class="small" style="text-align:center;margin:6px 0 0">
       <a href="#" style="color:var(--mut)" onclick="try{Android.restore()}catch(e){};return false" data-t>استرجاع الاشتراك</a> ·
-      <a href="#" style="color:var(--mut)" onclick="try{Android.manage()}catch(e){};return false" data-t>إدارة الاشتراك</a>
+      <a href="#" style="color:var(--mut)" onclick="try{Android.manage()}catch(e){};return false" data-t>إدارة الاشتراك</a> ·
+      <a href="#" style="color:var(--mut)" onclick="document.getElementById('rcBox').style.display='flex';return false" data-t>عندك كود؟</a>
     </p>
+    <div id="rcBox" style="display:none;gap:6px;margin:6px 0">
+      <input id="rcIn" dir="ltr" autocapitalize="characters" placeholder="CODE" style="flex:1;padding:10px;border-radius:10px;border:1px solid #444;background:#111;color:#fff">
+      <button class="plan" style="width:auto;margin:0;padding:10px 14px" onclick="redeemCode()" data-t>تفعيل</button>
+    </div>
     <p class="small" style="text-align:center;font-size:11px" data-t>الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من Google Play.</p>
   </div>
 </div>
@@ -186,7 +191,7 @@ const EN={
  "لون التمييز":"Highlight","الحجم":"Size","المكان":"Position","أحرف كبيرة":"Uppercase","اكتب النص يدوي":"Type text manually",
  "عدّل أي سطر، والتوقيت بيضل زي ما هو.":"Edit any line; timing is kept.","احفظ الفيديو":"Save video","احفظ وشارك":"Save & share",
  "كل الستايلات والخطوط المميزة، الترجمة لأي لغة، وبدون علامة مائية.":"All premium styles and fonts, captions in any language, no watermark.",
- "سنوي":"Yearly","شهري":"Monthly","استرجاع الاشتراك":"Restore","إدارة الاشتراك":"Manage subscription",
+ "سنوي":"Yearly","شهري":"Monthly","استرجاع الاشتراك":"Restore","عندك كود؟":"Have a code?","تفعيل":"Activate","تم تفعيل Pro ✅":"Pro activated ✅","الكود غلط":"Invalid code","إدارة الاشتراك":"Manage subscription",
  "الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من Google Play.":"Renews automatically. Cancel anytime in Google Play.",
  "كل الستايلات والخطوط المميزة، وبدون علامة مائية.":"All premium styles and fonts, and no watermark.",
  "الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.":"That style or font is Pro — subscribe or pick a free one.","أنت مشترك Pro ✓":"You're Pro ✓","جرّب 3 أيام مجاناً":"3-day free trial","مش هلأ":"Not now",
@@ -301,6 +306,8 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 });
 function busy(on,txt,p){const b=document.getElementById('busy');b.classList.toggle('on',!!on);if(txt!=null)document.getElementById('busyTxt').textContent=txt;document.querySelector('#bar i').style.width=(p||0)+'%'}
 window.onBusy=on=>busy(on,'');
+function redeemCode(){const v=(document.getElementById('rcIn').value||'').trim();let ok=false;try{ok=Android.redeem(v)}catch(e){}
+  if(ok){alert(tr('تم تفعيل Pro ✅'));closePay();try{buildStyles();buildFonts();draw()}catch(e){}}else alert(tr('الكود غلط'))}
 function openPay(){document.getElementById('pay').classList.add('on')}
 function closePay(){document.getElementById('pay').classList.remove('on')}
 function err(e){busy(false);alert(tr('صار خطأ: ')+e)}
@@ -474,7 +481,7 @@ window.onExport=r=>{
 window.onBack=()=>{if(document.getElementById('pay').classList.contains('on')){closePay();return true}if(document.getElementById('sEdit').classList.contains('on')){V.pause();show('sStart');return true}return false};
 
 /* ---------- init ---------- */
-if(!window.Android)window.Android={lang:()=>navigator.language,isPro:()=>false,buy:()=>{},restore(){},manage(){},state(){},serverReady:()=>true,modelReady:()=>true,pickVideo(){},recordVideo(){},transcribe(){},translate(){},exportVideo(){}};
+if(!window.Android)window.Android={lang:()=>navigator.language,isPro:()=>false,redeem:()=>false,buy:()=>{},restore(){},manage(){},state(){},serverReady:()=>true,modelReady:()=>true,pickVideo(){},recordVideo(){},transcribe(){},translate(){},exportVideo(){}};
 applyUi();swatches('cols',COLS,'color');swatches('accs',ACCS,'accent');loadFonts();
 </script>
 </body>

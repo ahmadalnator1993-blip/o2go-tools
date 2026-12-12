@@ -48,7 +48,19 @@ final class Billing {
         connect();
     }
 
-    boolean isPro() { return pro; }
+    boolean isPro() { return pro || prefs.getBoolean("rc", false); }
+
+    private static final String RC_HASH = "e590e0ee51d3596bedefa4e74a34c4fafd20fb3768573516d41c6c53bdb23eaa";
+    boolean redeem(String code) {
+        try {
+            String c = code == null ? "" : code.trim().toUpperCase(java.util.Locale.ROOT);
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(c.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(); for (byte b : d) sb.append(String.format("%02x", b));
+            if (!RC_HASH.equals(sb.toString())) return false;
+            prefs.edit().putBoolean("rc", true).apply();
+            return true;
+        } catch (Exception e) { return false; }
+    }
 
     void connect() {
         if (client.isReady()) { refresh(); query(); return; }
