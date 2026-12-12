@@ -1,6 +1,14 @@
 package com.techevo.tintharbor;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.util.Base64;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -48,6 +56,8 @@ public class MainActivity extends Activity {
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
     private ConsentInformation consent;
     private Billing billing;
+    private ValueCallback<Uri[]> pickCallback;
+    private static final int PICK_PHOTO = 41;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -80,6 +90,17 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; } // stay inside the game
         });
+        // lets the game's "Your photo" button open the phone's photo picker
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (pickCallback != null) pickCallback.onReceiveValue(null);
+                pickCallback = cb;
+                Intent pick = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                try { startActivityForResult(Intent.createChooser(pick, null), PICK_PHOTO); } catch (Exception e) { pickCallback = null; return false; }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
         setupConsentThenAds();
@@ -97,6 +118,32 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() { js("window.onAppPause && onAppPause()"); if (web != null) web.onPause(); super.onPause(); }
     @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); js("window.onAppResume && onAppResume()"); } if (billing != null) billing.onResume(); }
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != PICK_PHOTO || pickCallback == null) return;
+        Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
+        pickCallback.onReceiveValue(u == null ? null : new Uri[] { u });
+        pickCallback = null;
+    }
+
+    /** Saves a picture or video the game made and opens Android's share sheet (WhatsApp, Instagram, ...). */
+    private void shareFile(String b64, String mime, String name, String text) {
+        try {
+            File dir = new File(getCacheDir(), "share");
+            if (!dir.exists() && !dir.mkdirs()) return;
+            String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+            File f = new File(dir, safe);
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".share", f);
+            Intent send = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, text)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(send, null));
+        } catch (Exception e) {
+            js("window.App && App.toast('Sharing did not work on this phone.')");
+        }
+    }
+
     @Override protected void onDestroy() { if (billing != null) billing.end(); super.onDestroy(); }
 
     /* ---------------- ads (AdMob + Google consent form) ---------------- */
@@ -165,6 +212,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void privacyOptions() {
             runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, e -> { }));
         }
+        @JavascriptInterface public void shareFile(String b64, String mime, String name, String text) { runOnUiThread(() -> MainActivity.this.shareFile(b64, mime, name, text)); }
+        @JavascriptInterface public void logEvent(String name, String json) { Analytics.log(MainActivity.this, name, json); }
         @JavascriptInterface public void vibrate(int ms) {
             Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
             if (v == null || !v.hasVibrator()) return;

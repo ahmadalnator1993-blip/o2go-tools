@@ -8,16 +8,23 @@
   const native = window.Android || null;
 
   /* ---------------- saving ---------------- */
-  const defaults = { level: 1, coins: 100, museum: [], daily: {}, gift: { last: '', streak: 0 }, set: { sound: true, music: true, vib: true, symbols: false }, noAds: false, cur: null, tips: {}, stars: {}, town: {}, weekly: {}, prices: {} };
+  const defaults = { level: 1, coins: 100, museum: [], daily: {}, gift: { last: '', streak: 0 }, set: { sound: true, music: true, vib: true, symbols: false }, noAds: false, cur: null, tips: {}, stars: {}, town: {}, weekly: {}, prices: {},
+    inv: { bomb: 0, row: 0 }, missions: {}, wheel: {}, rec: {}, skin: 'classic', skins: ['classic'], photos: [], lang: '', modes: { calm: 1, rush: 1 }, rushBest: {}, ev: {}, albums: {} };
   let S;
   try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (_) { S = Object.assign({}, defaults); }
   S.set = Object.assign({}, defaults.set, S.set); S.gift = Object.assign({}, defaults.gift, S.gift);
-  ['stars', 'town', 'weekly', 'prices'].forEach((k) => { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; });
+  ['stars', 'town', 'weekly', 'prices', 'missions', 'wheel', 'rec', 'rushBest', 'ev', 'albums'].forEach((k) => { if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {}; });
+  S.inv = Object.assign({ bomb: 0, row: 0 }, S.inv); S.modes = Object.assign({ calm: 1, rush: 1 }, S.modes);
+  if (!Array.isArray(S.skins)) S.skins = ['classic']; if (!Array.isArray(S.photos)) S.photos = [];
+  const T = (en, v) => (window.T ? window.T(en, v) : en.replace(/\{(\w+)\}/g, (_, k) => (v && v[k] != null ? v[k] : '')));
+  // listeners for the extra screens (missions, records, analytics) in extra.js
+  const listeners = {};
+  function emit(name, data) { (listeners[name] || []).forEach((f) => { try { f(data); } catch (e) { console.error(e); } }); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { /* storage full or blocked */ } }
 
   function today(off) { const d = new Date(Date.now() + (off || 0) * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   const dailyId = () => 'D-' + today();
-  function prettyDate(id) { const p = id.slice(2).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+  function prettyDate(id) { const p = id.slice(2).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(window.TLang === 'ar' ? 'ar' : 'en-US', { month: 'short', day: 'numeric' }); }
 
   /* ---------------- sound ---------------- */
   let AC = null;
@@ -94,9 +101,9 @@
 
   /* ---------------- toast & modal ---------------- */
   let toastT = 0;
-  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+  function toast(msg) { const t = $('#toast'); t.textContent = window.TX ? window.TX(msg) : msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
   function modal(html, onReady) {
-    const m = $('#modal'); m.innerHTML = '<div class="card pop">' + html + '</div>'; m.classList.remove('hide');
+    const m = $('#modal'); m.innerHTML = '<div class="card pop">' + html + '</div>'; m.classList.remove('hide'); if (window.TDom) window.TDom(m);
     if (onReady) onReady(m.firstChild);
   }
   function closeModal() { $('#modal').classList.add('hide'); $('#modal').innerHTML = ''; }
@@ -111,10 +118,29 @@
     onTap, onDrop, onLand(kind) { if (kind === 'ice') sfx.crack(); else if (kind === 'crate') sfx.unlock(); else sfx.plop(); },
     onAddDock() { askDock(); },
     onAnyTouch() { ac(); music.start(); hideTip(); },
+    onAim(kind, i) { firePower(kind, i); },
+    onAimCancel() { view.setAim(null); toast(T('Power boat put away.')); refreshButtons(); },
   });
   view.setSymbols(S.set.symbols);
 
+  function modeOf(id) {
+    if (typeof id !== 'string') return 'level';
+    return { T: 'trophy', W: 'weekly', E: 'event', C: 'calm', R: 'rush', P: 'photo' }[id[0]] || 'daily';
+  }
+  function themeFor(id) {
+    const m = modeOf(id);
+    if (m === 'event') return id.split('-')[1] === 'winter' ? 'winter' : 'night';
+    if (m === 'calm') return 'tropic';
+    if (m === 'rush') return 'desert';
+    if (m !== 'level') return 'sunny';
+    return ['sunny', 'winter', 'desert', 'night', 'tropic'][Math.floor((id - 1) / 20) % 5];
+  }
   function levelLabel(id) {
+    const m = modeOf(id);
+    if (m === 'event') { const p = id.split('-'), inf = TH.EVENT_INFO[p[1]]; return (inf ? T(inf.name) : '') + ' · ' + p[3]; }
+    if (m === 'calm') return T('Calm') + ' · ' + id.slice(2);
+    if (m === 'rush') return T('Rush') + ' · ' + id.slice(2);
+    if (m === 'photo') return T('Your photo');
     if (typeof id === 'string' && id[0] === 'T') return 'Weekly trophy · week ' + id.slice(7);
     if (typeof id === 'string' && id[0] === 'W') return 'Weekly · part ' + id.split('-')[3];
     if (typeof id === 'string') return 'Daily · ' + prettyDate(id);
@@ -124,15 +150,50 @@
     const saved = S.cur && S.cur.id === id ? S.cur : null;
     E = window.Engine.create(id, saved);
     ended = false; endTimer = 0;
-    show('game'); $('#lvl').textContent = levelLabel(id); $('#lvl').classList.toggle('boss', TH.isBoss(id));
+    show('game'); $('#lvl').textContent = window.TX ? window.TX(levelLabel(id)) : levelLabel(id); $('#lvl').classList.toggle('boss', TH.isBoss(id));
+    view.setAim(null); view.setTheme(themeFor(id)); view.setSkin(S.skin);
     requestAnimationFrame(() => { view.setEngine(E); refreshButtons(); tutorial(); });
     playing = true; S.cur = E.save(); save();
+    if (!saved) emit('start', { id, mode: modeOf(id) });
   }
   function persist() { if (E && E.s.status === 'play') { S.cur = E.save(); save(); } }
   function refreshButtons() {
     if (!E) return;
     $('#undoN').textContent = E.s.undos > 0 ? E.s.undos : '+3';
     $('#bUndo').classList.toggle('ad', E.s.undos <= 0);
+    const pw = powCount('bomb') + powCount('row');
+    $('#powN').textContent = pw > 0 ? pw : '+'; $('#bPow').classList.toggle('ad', pw <= 0); $('#bPow').classList.toggle('on', !!view.aiming());
+  }
+
+  /* ---------------- power boats: a bomb paints a 3x3 square, a row boat a whole row ---------------- */
+  const POWER = { bomb: { ic: '💣', name: 'Bomb boat', text: 'Paints a 3×3 square at once.', cost: 150 }, row: { ic: '↔', name: 'Row boat', text: 'Paints a whole row at once.', cost: 120 } };
+  function powCount(k) { return (E && E.s.powers ? E.s.powers[k] || 0 : 0) + (S.inv[k] || 0); }
+  function doPower() {
+    if (!E || E.s.status !== 'play') return;
+    if (view.aiming()) { view.setAim(null); refreshButtons(); return; }
+    const row = (k) => { const p = POWER[k], n = powCount(k);
+      return '<div class="shopitem"><span class="pic-ic">' + p.ic + '</span><div><b>' + T(p.name) + (n ? ' ×' + n : '') + '</b><small>' + T(p.text) + '</small></div>' +
+        (n ? '<button class="btn green" data-use="' + k + '">' + T('Use') + '</button>' : '<button class="btn" data-buy="' + k + '">' + p.cost + ' <i class="coin"></i></button><button class="btn green small" data-ad="' + k + '">▶</button>') + '</div>'; };
+    modal('<h2>' + T('Power boats') + '</h2><p>' + T('Earn them with Perfect combos (×4, ×6, ×8), from the daily wheel, or here.') + '</p>' + row('bomb') + row('row') + '<button class="link" data-a="x">' + T('Close') + '</button>', (c) => {
+      c.addEventListener('click', (e) => {
+        const u = e.target.closest('[data-use]'), b = e.target.closest('[data-buy]'), a = e.target.closest('[data-ad]');
+        if (u) { closeModal(); aimPower(u.dataset.use); return; }
+        if (b) { const k = b.dataset.buy; if (spend(POWER[k].cost)) { S.inv[k]++; save(); closeModal(); aimPower(k); } return; }
+        if (a) { const k = a.dataset.ad; closeModal(); reward('power', (ok) => { if (ok) { S.inv[k]++; save(); aimPower(k); } }); return; }
+        if (e.target.closest('[data-a]')) closeModal();
+      });
+    });
+  }
+  function aimPower(k) { if (!E || E.s.status !== 'play') return; view.setAim(k); sfx.tap(); toast(T('Tap the picture where the {name} should land.', { name: T(POWER[k].name) })); refreshButtons(); }
+  function firePower(k, idx) {
+    if (!(E.s.powers[k] > 0)) { if (!(S.inv[k] > 0)) { view.setAim(null); refreshButtons(); return; } S.inv[k]--; E.grantPower(k); save(); }
+    const r = E.usePower(k, idx);
+    if (r === 'empty') { toast(T('Nothing left to paint there. Pick another spot.')); if (S.inv && E.s.powers[k] > 0) { /* keep it ready */ } return; }
+    if (!Array.isArray(r)) { view.setAim(null); refreshButtons(); return; }
+    view.setAim(null); view.blast(r, k); sfx.mix(); sfx.build(); buzz(40);
+    emit('power', { kind: k, tiles: r.length });
+    if (E.s.status === 'won') { ended = 'won'; endTimer = -0.9; }
+    persist(); refreshButtons();
   }
 
   function onTap(src) {
@@ -151,9 +212,9 @@
     if (!E || E.s.status !== 'play') return;
     const A = E.boatAt(a), B = E.boatAt(b);
     const r = E.mix(a, b);
-    if (r === '') { const nb = E.boatAt(b); sfx.mix(); buzz(25); view.burst(b, TH.COLORS[nb.c].hex, TH.COLORS[nb.c].name.toUpperCase() + '!'); }
+    if (r === '') { const nb = E.boatAt(b); sfx.mix(); buzz(25); view.burst(b, TH.COLORS[nb.c].hex, T(TH.COLORS[nb.c].name).toUpperCase() + '!'); emit('mix', { c: nb.c }); }
     else if (r === 'notpot') { sfx.no(); view.shake(b); toast('Only paint pots (MIX) can be mixed.'); }
-    else if (r === 'nomix') { sfx.no(); view.shake(b); toast(TH.COLORS[A.c].name + ' and ' + TH.COLORS[B.c].name + ' don’t make a new color.'); }
+    else if (r === 'nomix') { sfx.no(); view.shake(b); toast(T('{a} and {b} don’t make a new color.', { a: TH.COLORS[A.c].name, b: TH.COLORS[B.c].name })); }
     persist();
   }
 
@@ -210,7 +271,7 @@
   };
   function tutorial() {
     const id = E.s.id; if (typeof id !== 'number' || !TIPS[id] || S.tips[id]) return;
-    const t = $('#tip'); t.textContent = TIPS[id]; t.classList.remove('hide');
+    const t = $('#tip'); t.textContent = TX(TIPS[id]); t.classList.remove('hide');
     if (id === 1 || id === 3 || id === 25) { const h = E.hint(); if (h) view.highlight(h.kind === 'mix' ? [h.a, h.b] : [h.a], 8); }
     S.tips[id] = 1; save(); setTimeout(() => t.classList.add('hide'), 9000);
   }
@@ -218,6 +279,8 @@
 
   /* ---------------- end of level ---------------- */
   function winReward(id) {
+    const m = modeOf(id);
+    if (m === 'calm') return 40; if (m === 'photo') return 30; if (m === 'rush') return 60 + 4 * Math.min(10, +id.slice(2)); if (m === 'event') return 100;
     if (typeof id === 'string') return id[0] === 'W' ? 120 : 100;
     return Math.min(80, 20 + 2 * id) * (TH.isBoss(id) ? 2 : 1);
   }
@@ -235,9 +298,17 @@
     })();
   }
   function showWin() {
-    const id = E.s.id, lv = E.lv, prize = winReward(id), st = E.stars(), weekly = typeof id === 'string' && id[0] === 'W';
-    const entry = { id, name: lv.name, N: E.N, g: lv.grid.join('') };
-    if (!weekly) { S.museum = S.museum.filter((m) => m.id !== id); S.museum.push(entry); }
+    const id = E.s.id, lv = E.lv, prize = winReward(id), st = E.stars(), weekly = typeof id === 'string' && id[0] === 'W', mode = modeOf(id);
+    const entry = { id, name: lv.name, key: lv.key, N: E.N, g: lv.grid.join('') };
+    if (!weekly && mode !== 'rush') { S.museum = S.museum.filter((m) => m.id !== id); S.museum.push(entry); }
+    let extra = '';
+    if (mode === 'rush') {
+      const tm = Math.round((E.s.clock || 0) * 10) / 10, best = S.rushBest[id];
+      if (!best || tm < best) { S.rushBest[id] = tm; extra = '<p class="trophy">⏱ ' + T('New best time: {t}s', { t: tm }) + '</p>'; } else extra = '<p class="muted">⏱ ' + tm + 's · ' + T('best') + ' ' + best + 's</p>';
+      S.modes.rush = Math.max(S.modes.rush, +id.slice(2) + 1);
+    }
+    if (mode === 'calm') S.modes.calm = Math.max(S.modes.calm, +id.slice(2) + 1);
+    if (mode === 'event') { const p = id.split('-'), k = p[1] + '-' + p[2]; S.ev[k] = Math.max(S.ev[k] || 0, +p[3]); }
     const before = S.stars[id] || 0; S.stars[id] = Math.max(before, st);
     let bonus = '';
     if (weekly) {
@@ -247,26 +318,51 @@
         S.museum = S.museum.filter((m) => m.id !== 'T-' + wk); S.museum.push({ id: 'T-' + wk, name: big.name, N: 24, g: big.grid.join(''), trophy: 1 });
         bonus = '<p class="trophy">🏆 Weekly picture finished! +400 <i class="coin"></i></p>'; S.coins += 400;
       }
-    } else if (typeof id === 'string') S.daily[id] = 1; else S.level = Math.max(S.level, id + 1);
+    } else if (mode === 'daily') S.daily[id] = 1; else if (mode === 'level') S.level = Math.max(S.level, id + 1);
     S.cur = null; save(); sfx.win(); buzz(40);
+    emit('win', { id, mode, stars: st, combo: E.s.bestCombo, perfect: E.s.perfect, time: E.s.clock || 0, N: E.N });
+    bonus += extra + (window.App && App.winExtra ? App.winExtra(id, mode) : '');
     const combo = E.s.bestCombo >= 3 ? '<p class="muted">Best combo ×' + E.s.bestCombo + ' · ' + E.s.perfect + ' perfect boats</p>' : '';
     const why = st < 3 ? '<p class="muted small">' + (E.s.used.undo ? 'Undo used. ' : '') + (E.s.used.rain + E.s.used.dock ? 'Helper used. ' : '') + 'Replay later for 3 stars.</p>' : '';
     const title = weekly ? lv.name + ' done!' : lv.name + ' restored!';
     modal('<div class="stars"><i>★</i><i>★</i><i>★</i></div><h2>' + title + '</h2>' + (TH.isBoss(id) ? '<p class="bosswin">BOSS BEATEN · double coins</p>' : '') +
       '<canvas class="pic" width="240" height="240"></canvas>' + combo + why + bonus + '<p class="prize">+' + prize + ' <i class="coin"></i></p>' +
-      '<div class="row"><button class="btn green" data-a="2x">▶ Get ' + prize * 2 + '</button><button class="btn" data-a="ok">Collect</button></div>', (c) => {
+      '<div class="row"><button class="btn green" data-a="2x">▶ ' + T('Get') + ' ' + prize * 2 + '</button><button class="btn" data-a="ok">' + T('Collect') + '</button></div>' +
+      (mode !== 'rush' ? '<button class="link" data-a="share">📤 ' + T('Share the picture') + '</button>' : ''), (c) => {
       revealPicture(c.querySelector('canvas'), lv.grid, E.N);
       c.querySelectorAll('.stars i').forEach((el, i) => { if (i < st) setTimeout(() => { el.classList.add('on'); sfx.star(i); buzz(15); }, 350 + i * 320); });
       if (bonus) coinsUI();
       c.addEventListener('click', (e) => {
         const a = e.target.closest('[data-a]'); if (!a) return;
-        const next = () => { closeModal(); if (weekly) { home(); weeklyScreen(); } else if (typeof id === 'string') home(); else start(id + 1); };
+        if (a.dataset.a === 'share') { if (window.App && App.share) App.share(lv.grid, E.N, T(lv.name)); return; }
+        const next = () => {
+          closeModal();
+          if (weekly) { home(); weeklyScreen(); }
+          else if (mode === 'calm') start('C-' + (+id.slice(2) + 1));
+          else if (mode === 'rush') { home(); App.open && App.open('modes'); }
+          else if (mode === 'event') { home(); App.open && App.open('event'); }
+          else if (typeof id === 'string') home(); else start(id + 1);
+        };
         if (a.dataset.a === 'ok') { addCoins(prize); next(); }
         else reward('double', (ok) => { addCoins(ok ? prize * 2 : prize); next(); });
       });
     });
   }
   function showLose() {
+    emit('lose', { id: E.s.id, mode: modeOf(E.s.id), why: E.s.lost });
+    if (E.s.lost === 'time') {
+      sfx.lose();
+      modal('<h2>' + T('Time’s up!') + '</h2><p>' + T('{p}% painted.', { p: Math.round(E.progress() * 100) }) + '</p><div class="col"><button class="btn green" data-a="time">▶ ' + T('+30 seconds') + '</button><button class="btn" data-a="coins">' + T('+30 seconds') + ' · 80 <i class="coin"></i></button><button class="link" data-a="retry">' + T('Start the level again') + '</button></div>', (c) => {
+        c.addEventListener('click', (e) => {
+          const a = e.target.closest('[data-a]'); if (!a) return;
+          const more = () => { E.addTime(30); closeModal(); ended = false; endTimer = 0; persist(); };
+          if (a.dataset.a === 'time') { closeModal(); reward('time', (ok) => { if (ok) more(); else showLose(); }); }
+          else if (a.dataset.a === 'coins') { if (spend(80)) more(); }
+          else { closeModal(); S.cur = null; save(); start(E.s.id); }
+        });
+      });
+      return;
+    }
     const why = E.s.lost === 'harbor' ? 'The harbor is full!' : 'No useful moves left.';
     const canUndo = E.s.snaps.length > 0;
     const dockBtn = E.s.lost === 'harbor' && !E.s.extraDock ? '<button class="btn green" data-a="dock">▶ +1 harbor spot</button>' : '';
@@ -296,9 +392,10 @@
         for (const e of ev) {
           if (e.t === 'dock') sfx.dock();
           else if (e.t === 'empty') {
-            if (e.c === '*') sfx.empty();
-            else { sfx.perfect(e.combo); buzz(e.combo >= 3 ? 22 : 12); view.float(e.combo >= 2 ? 'Perfect ×' + e.combo : 'Perfect!', e.combo >= 3 ? '#E0457B' : '#F5862A', 26 + Math.min(14, e.combo * 2)); }
+            if (e.c === '*' || e.spare) sfx.empty();
+            else { sfx.perfect(e.combo); buzz(e.combo >= 3 ? 22 : 12); view.float(e.combo >= 2 ? T('Perfect') + ' ×' + e.combo : T('Perfect') + '!', e.combo >= 3 ? '#E0457B' : '#F5862A', 26 + Math.min(14, e.combo * 2)); emit('perfect', { combo: e.combo }); }
           }
+          else if (e.t === 'power') { sfx.star(2); buzz(30); view.float((e.kind === 'bomb' ? '💣 ' : '↔ ') + T(POWER[e.kind].name) + '!', '#8E5BD6', 26); refreshButtons(); }
           if (e.t === 'won') { view.celebrate(); ended = 'won'; endTimer = -0.9; }
           if (e.t === 'lost') { ended = 'lost'; endTimer = 0; }
         }
@@ -335,6 +432,7 @@
     $('#weekN').textContent = wDone + '/4 parts'; $('#weekDot').classList.toggle('hide', !wOpen);
     $('#townDot').classList.toggle('hide', !TOWN.some((d, b) => (S.town[d.k] || 0) < 3 && starsLeft() >= townCost(b, (S.town[d.k] || 0) + 1)));
     $('#giftDot').classList.toggle('hide', S.gift.last === today());
+    emit('home');
     const pv = $('#dailyPic'), dl = window.TH.build(d); window.drawPicture(pv, dl.grid, dl.spec.N, done ? null : dl.grid.map((_, i) => (i % dl.spec.N) + Math.floor(i / dl.spec.N) < dl.spec.N * 0.7));
   }
 
@@ -491,6 +589,7 @@
       item('coins_small', 'Bag of coins', '1,000 coins for hints and rainbow boats.', '<button class="btn" data-sku="coins_small">' + price('coins_small', 'Buy') + '</button>') +
       item('coins_big', 'Chest of coins', '3,000 coins. The best value.', '<button class="btn" data-sku="coins_big">' + price('coins_big', 'Buy') + '</button>') +
       item('free', 'Free coins', 'Watch a short video for 40 coins.', '<button class="btn" data-a="free">▶ 40</button>') +
+      item('skins', '⛵ Boat styles', T('Change how your paint boats look. Colors stay the same.'), '<button class="btn" data-a="skins">' + T('Open') + '</button>') +
       '<p class="muted">The game never shows an ad unless you ask for one.</p>' +
       (native && native.restore ? '<button class="link" data-a="restore">Restore purchases</button>' : '') + '<button class="link" data-a="x">Close</button>', (c) => {
       c.addEventListener('click', (e) => {
@@ -499,6 +598,7 @@
         const a = e.target.closest('[data-a]'); if (!a) return;
         if (a.dataset.a === 'free') reward('coins', (ok) => { if (ok) addCoins(40); });
         else if (a.dataset.a === 'restore') { native.restore(); toast('Checking your purchases…'); }
+        else if (a.dataset.a === 'skins') { window.App.open('skins'); }
         else closeModal();
       });
     });
@@ -506,9 +606,11 @@
   function settings() {
     const sw = (k, label) => '<label class="sw"><span>' + label + '</span><input type="checkbox" data-k="' + k + '"' + (S.set[k] ? ' checked' : '') + '><i></i></label>';
     modal('<h2>Settings</h2>' + sw('sound', 'Sound effects') + sw('music', 'Music') + sw('vib', 'Vibration') + sw('symbols', 'Color symbols (colorblind help)') +
+      '<label class="sw"><span>' + T('Language') + '</span><select data-a="lang"><option value="">' + T('Automatic') + '</option><option value="en"' + (S.lang === 'en' ? ' selected' : '') + '>English</option><option value="ar"' + (S.lang === 'ar' ? ' selected' : '') + '>العربية</option></select></label>' +
       (native && native.privacyOptions ? '<button class="link" data-a="privacy">Privacy choices</button>' : '') + '<button class="btn" data-a="x">Done</button>', (c) => {
+      c.querySelector('select').onchange = (e) => { S.lang = e.target.value; persist(); save(); location.reload(); };
       c.querySelectorAll('input').forEach((i) => { i.onchange = () => { S.set[i.dataset.k] = i.checked; save(); view.setSymbols(S.set.symbols); music.sync(); }; });
-      c.addEventListener('click', (e) => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'privacy') native.privacyOptions(); else closeModal(); });
+      c.addEventListener('click', (e) => { const a = e.target.closest('[data-a]'); if (!a || a.tagName === 'SELECT') return; if (a.dataset.a === 'privacy') native.privacyOptions(); else closeModal(); });
     });
   }
   // Android back button: close a window, then leave the level, then let the app close
@@ -540,11 +642,16 @@
   $('#bUndo').onclick = doUndo;
   $('#bHint').onclick = doHint;
   $('#bRain').onclick = doRainbow;
+  $('#bPow').onclick = () => { sfx.tap(); doPower(); };
   $('#bSet2').onclick = () => { sfx.tap(); settings(); };
 
+  // shared with extra.js (missions, wheel, albums, modes, map, skins, photos, sharing, records, analytics, language)
+  window.App = { S, save, T, start, home, show, modal, closeModal, toast, addCoins, spend, sfx, buzz, reward, view, levelLabel, modeOf, coinsUI, native, today,
+    on(name, f) { (listeners[name] = listeners[name] || []).push(f); }, emit, get E() { return E; }, starCount, POWER };
   // test hook for automatic screenshots: ?shot=home|game|win|museum
   const q = new URLSearchParams(location.search);
   if (q.get('shot')) window.__shot = { start, home, museum, gift, shop, settings, showWin, showLose, town, weeklyScreen, view, S, save, get E() { return E; } };
-  home();
-  if (S.gift.last !== today() && !q.get('shot')) setTimeout(gift, 400);
+  S.photos.forEach((p) => TH.registerCustom(p.id, p.g.split(''), p.N, p.name));
+  document.addEventListener('DOMContentLoaded', () => {}); // extra.js loads after this file and calls App.ready()
+  App.boot = () => { home(); if (S.gift.last !== today() && !q.get('shot')) setTimeout(gift, 400); };
 })();

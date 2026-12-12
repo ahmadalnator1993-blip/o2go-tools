@@ -773,6 +773,89 @@
         return bg;
       };
     } },
+    /* ---------- seasonal pictures (tier 0: only in events) ---------- */
+    xmastree: { name: 'Festive Tree', tier: 0, season: 'winter', make(r) {
+      return (u, v, x, y) => {
+        if (poly(u, v, starPts(0, -0.78, 0.17, 0.07, 5))) return 'Y';
+        if (box(u, v, -0.12, 0.62, 0.12, 0.86)) return 'N';
+        const tri = (t, b, w) => v >= t && v <= b && Math.abs(u) <= w * (v - t) / (b - t);
+        if (tri(-0.66, -0.12, 0.42) || tri(-0.36, 0.26, 0.6) || tri(-0.04, 0.64, 0.8)) {
+          const h = hs(x, y, 41); if (h < 0.07) return 'R'; if (h < 0.12) return 'Y'; if (h < 0.15) return 'B';
+          return 'G';
+        }
+        if (v > 0.86) return 'W';
+        return hs(x, y, 42) < 0.07 ? 'W' : 'D';
+      };
+    } },
+    gift: { name: 'Gift Box', tier: 0, season: 'winter', make(r) {
+      const c = pick(r, ['R', 'P', 'B']), rb = c === 'R' ? 'Y' : 'K', bg = pick(r, ['W', 'Y']);
+      return (u, v) => {
+        if (ell(Math.abs(u), v, 0.18, -0.52, 0.2, 0.12) && !ell(Math.abs(u), v, 0.18, -0.52, 0.1, 0.05)) return rb;
+        if (box(u, v, -0.6, -0.4, 0.6, -0.16) || box(u, v, -0.5, -0.16, 0.5, 0.7)) return Math.abs(u) < 0.1 || box(u, v, -0.6, -0.33, 0.6, -0.23) ? rb : c;
+        return bg;
+      };
+    } },
+    snowflake: { name: 'Snowflake', tier: 0, season: 'winter', make(r) {
+      return (u, v) => {
+        const a = Math.atan2(v, u), d = Math.hypot(u, v);
+        for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3, cx = Math.cos(t), cy = Math.sin(t); if (segd(u, v, 0, 0, cx * 0.82, cy * 0.82) < 0.06) return 'W'; if (segd(u, v, cx * 0.45, cy * 0.45, cx * 0.45 + Math.cos(t + 0.8) * 0.22, cy * 0.45 + Math.sin(t + 0.8) * 0.22) < 0.05 || segd(u, v, cx * 0.45, cy * 0.45, cx * 0.45 + Math.cos(t - 0.8) * 0.22, cy * 0.45 + Math.sin(t - 0.8) * 0.22) < 0.05) return 'W'; }
+        if (d < 0.14) return 'W';
+        return a > 0 ? 'B' : 'P';
+      };
+    } },
+    fireworks: { name: 'New Year Sky', tier: 0, season: 'winter', make(r) {
+      const bursts = [[-0.45, -0.4, 0.38, 'R'], [0.42, -0.5, 0.32, 'Y'], [0.1, 0.12, 0.42, 'K'], [-0.5, 0.45, 0.25, 'G']];
+      return (u, v, x, y) => {
+        for (const [cx, cy, rr, c] of bursts) { const d = Math.hypot(u - cx, v - cy), a = Math.atan2(v - cy, u - cx); if (d < rr && (d < rr * 0.18 || Math.abs(Math.sin(a * 6)) < 0.22)) return c; }
+        if (v > 0.8) return 'N';
+        return hs(x, y, 44) < 0.05 ? 'W' : 'D';
+      };
+    } },
+    lantern: { name: 'Ramadan Lantern', tier: 0, season: 'ramadan', make(r) {
+      const glass = pick(r, ['R', 'B', 'G']);
+      return (u, v, x, y) => {
+        const au = Math.abs(u);
+        if (segd(u, v, 0, -0.95, 0, -0.78) < 0.05 || (circ(u, v, 0, -0.95, 0.09) && !circ(u, v, 0, -0.95, 0.04))) return 'Y';
+        if (poly(u, v, [[-0.12, -0.78], [0.12, -0.78], [0.36, -0.55], [-0.36, -0.55]])) return 'Y';
+        if (box(u, v, -0.36, -0.55, 0.36, 0.45)) {
+          if (au < 0.05 || au > 0.31 || Math.abs(v - (-0.05)) < 0.04) return 'Y';
+          return circ(au, v, 0.17, -0.25, 0.07) || circ(au, v, 0.17, 0.2, 0.07) ? 'W' : glass;
+        }
+        if (poly(u, v, [[-0.36, 0.45], [0.36, 0.45], [0.16, 0.66], [-0.16, 0.66]])) return 'Y';
+        if (box(u, v, -0.06, 0.66, 0.06, 0.8)) return 'Y';
+        return hs(x, y, 45) < 0.06 ? 'Y' : 'P';
+      };
+    } },
+    mosque: { name: 'Crescent Night', tier: 0, season: 'ramadan', make(r) {
+      return (u, v, x, y) => {
+        if (circ(u, v, 0.55, -0.6, 0.2) && !circ(u, v, 0.63, -0.66, 0.17)) return 'Y';
+        if (circ(u, v, -0.1, 0.12, 0.34) && v < 0.2) return 'W';
+        if (box(u, v, -0.44, 0.16, 0.24, 0.9)) return box(u, v, -0.18, 0.52, -0.02, 0.9) ? 'O' : 'W';
+        if (box(u, v, 0.42, -0.4, 0.56, 0.9) || poly(u, v, [[0.42, -0.4], [0.56, -0.4], [0.49, -0.6]])) return 'W';
+        if (box(u, v, -0.76, -0.2, -0.62, 0.9) || poly(u, v, [[-0.76, -0.2], [-0.62, -0.2], [-0.69, -0.4]])) return 'W';
+        if (segd(u, v, -0.1, -0.22, -0.1, -0.36) < 0.03) return 'Y';
+        if (v > 0.9) return 'N';
+        return hs(x, y, 46) < 0.05 ? 'Y' : 'B';
+      };
+    } },
+    kaak: { name: 'Eid Cookies', tier: 0, season: 'eid', make(r) {
+      const plate = pick(r, ['B', 'G', 'P']);
+      return (u, v, x, y) => {
+        const cs = [[-0.36, -0.2], [0.36, -0.2], [0, 0.28]];
+        for (const [cx, cy] of cs) { const d = Math.hypot(u - cx, v - cy); if (d < 0.3) { if (d < 0.08) return 'N'; return Math.abs(Math.sin(Math.atan2(v - cy, u - cx) * 4)) < 0.25 && d > 0.14 ? 'O' : 'Y'; } }
+        if (ell(u, v, 0, 0.2, 0.92, 0.72)) return ell(u, v, 0, 0.2, 0.8, 0.6) ? 'W' : plate;
+        return hs(x, y, 47) < 0.06 ? 'Y' : 'K';
+      };
+    } },
+    balloons: { name: 'Eid Balloons', tier: 0, season: 'eid', make(r) {
+      const bs = [[-0.42, -0.42, 'R'], [0.08, -0.6, 'Y'], [0.5, -0.32, 'G'], [-0.1, -0.12, 'P']];
+      return (u, v, x, y) => {
+        for (const [cx, cy, c] of bs) if (ell(u, v, cx, cy, 0.22, 0.27)) return ell(u, v, cx - 0.08, cy - 0.1, 0.05, 0.08) ? 'W' : c;
+        for (const [cx, cy] of bs) if (segd(u, v, cx, cy + 0.27, 0.02, 0.75) < 0.025) return 'D';
+        if (box(u, v, -0.12, 0.72, 0.16, 0.86)) return 'O';
+        return hs(x, y, 48) < 0.04 ? 'W' : 'B';
+      };
+    } },
     sunburst: { name: 'Sunburst', tier: 3, proc: true, make(r) {
       const pal = pick(r, [['Y', 'O', 'R', 'P'], ['B', 'W', 'Y', 'G'], ['K', 'W', 'P', 'Y']]), n = ri(r, 8, 16), cx = r() * 0.6 - 0.3, cy = r() * 0.6 - 0.3;
       return (u, v) => {
@@ -813,6 +896,22 @@
       const p = id.split('-'), week = p[1] + '-' + p[2], part = +p[3];
       return { id, kind: 'weekly', week, part, seed: hashStr('tint-week-' + week + '-' + part), N: 12, lanes: 4, mixChance: 0.45, minBoat: 3, maxBoat: 10, ice: 3, rocks: 1, crates: 2 };
     }
+    if (typeof id === 'string' && id[0] === 'E') { // E-<event>-<year>-<n>: seasonal event level
+      const p = id.split('-'), n = +p[3];
+      return { id, kind: 'event', event: p[1], n, seed: hashStr('tint-' + id), N: 10 + Math.min(6, n), lanes: n < 3 ? 3 : 4, mixChance: 0.4, minBoat: 3, maxBoat: 6 + n, ice: n >= 4 ? 3 : 0, rocks: n >= 6 ? 1 : 0, crates: n >= 7 ? 2 : 0 };
+    }
+    if (typeof id === 'string' && id[0] === 'C') { // C-<n>: calm level, harbor never fills
+      const n = +id.slice(2);
+      return { id, kind: 'calm', calm: true, n, seed: hashStr('tint-' + id), N: Math.min(18, 10 + Math.floor(n / 3)), lanes: 4, mixChance: 0.35, minBoat: 3, maxBoat: 9, ice: 0, rocks: 0, crates: 0 };
+    }
+    if (typeof id === 'string' && id[0] === 'R') { // R-<n>: rush level, finish before the clock runs out
+      const n = +id.slice(2), N = Math.min(12, 8 + Math.floor(n / 4));
+      return { id, kind: 'rush', n, seed: hashStr('tint-' + id), N, lanes: 3, mixChance: n < 4 ? 0 : 0.3, minBoat: 4, maxBoat: 9, ice: 0, rocks: 0, crates: 0, time: Math.round(40 + N * N * 0.32) };
+    }
+    if (typeof id === 'string' && id[0] === 'P') { // P-<hash>: a level made from the player's photo
+      const c = CUSTOM[id], N = c ? c.N : 12;
+      return { id, kind: 'photo', seed: hashStr('tint-' + id), N, lanes: 4, mixChance: 0.3, minBoat: 3, maxBoat: N, ice: 0, rocks: 0, crates: 0 };
+    }
     if (typeof id === 'string') {
       return { id, kind: 'daily', seed: hashStr('tint-daily-' + id), N: 14, lanes: 4, mixChance: 0.45, minBoat: 3, maxBoat: 11, ice: 3, rocks: 1, crates: 1 };
     }
@@ -840,7 +939,30 @@
     return (weekCache[week] = { key, name: PICS[key].name, grid, N: 24 });
   }
 
+  // photo levels: the grid comes from the player's own picture
+  const CUSTOM = {};
+  function registerCustom(id, grid, N, name) { CUSTOM[id] = { grid: grid.slice(), N, name: name || 'My Photo' }; }
+  // map any RGB to the nearest game colour
+  const PALETTE = ['R', 'Y', 'B', 'O', 'G', 'P', 'W', 'K', 'N', 'D'].map((k) => { const h = COLORS[k].hex; return [k, parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; });
+  function nearest(r, g, b) {
+    let best = 'W', bd = 1e9;
+    for (const [k, R, G, B] of PALETTE) { const d = 2 * (r - R) ** 2 + 4 * (g - G) ** 2 + 3 * (b - B) ** 2; if (d < bd) { bd = d; best = k; } }
+    return best;
+  }
+  function photoGrid(rgba, N) { // rgba: N*N*4 bytes, already scaled
+    const g = [];
+    for (let i = 0; i < N * N; i++) g.push(nearest(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]));
+    // make sure there are at least two colours
+    if (new Set(g).size < 2) g[0] = g[0] === 'W' ? 'B' : 'W';
+    return g;
+  }
+  const SEASON_PICS = (ev) => Object.keys(PICS).filter((k) => PICS[k].season === (ev === 'eid' ? 'eid' : ev));
   function picture(sp) {
+    if (sp.kind === 'photo') { const c = CUSTOM[sp.id]; return { key: 'photo', name: c ? c.name : 'My Photo', grid: c ? c.grid.slice() : new Array(sp.N * sp.N).fill('B') }; }
+    if (sp.kind === 'event') {
+      const ks = SEASON_PICS(sp.event), key = ks[(sp.n - 1) % ks.length], r = rng(sp.seed);
+      return { key, name: PICS[key].name, grid: rasterize(PICS[key].make(r, sp.N), sp.N) };
+    }
     if (sp.kind === 'weekly') {
       const big = weeklyPicture(sp.week), q = sp.part - 1, ox = (q % 2) * 12, oy = Math.floor(q / 2) * 12, g = [];
       for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) g.push(big.grid[(oy + y) * 24 + ox + x]);
@@ -850,7 +972,7 @@
     let key;
     if (sp.id === 1) key = 'heart'; else if (sp.id === 2) key = 'critter'; else if (sp.id === 3) key = 'fish';
     else if (typeof sp.id === 'number' && sp.id - 4 < ORDER.length) key = ORDER[sp.id - 4];
-    else key = pick(r, Object.keys(PICS));
+    else key = pick(r, Object.keys(PICS).filter((k) => PICS[k].tier > 0));
     const fn = PICS[key].make(r, sp.N);
     let g = rasterize(fn, sp.N);
     if (PICS[key].proc && r() < 0.5) {
@@ -1004,6 +1126,7 @@
     let cover = obstacles(sp), b = boats(sp, pic.grid, cover);
     if (!b) { cover = new Uint8Array(sp.N * sp.N); b = boats(sp, pic.grid, cover); }
     const cv = Array.from(cover);
+    if (sp.kind === 'rush') sp.time = Math.round(15 + b.solution * 1.5);
     return { spec: sp, name: pic.name, key: pic.key, grid: pic.grid, cover: cv, total: workLeft(sp.N, new Uint8Array(sp.N * sp.N), cv), lanes: b.lanes, boatCount: b.solution, order: b.order };
   }
 
@@ -1017,6 +1140,27 @@
   }
   const WEEK_OPENS = [0, 1, 3, 5]; // part 1 Monday, 2 Tuesday, 3 Thursday, 4 Saturday
 
-  const API = { COLORS, PRIMARY, RECIPE, PICS, ORDER, ICE, CRATE, ROCK, mixOf, rng, hashStr, spec, isBoss, picture, weeklyPicture, isoWeek, WEEK_OPENS, build, rasterize, perim, laneOf, firstUnpainted, need, shot, hit, lapSim, visibleColors, workLeft };
+  // seasonal events: [event, from, to] (dates are local, inclusive)
+  const EVENTS = [
+    ['winter', '2026-12-01', '2027-01-10'], ['ramadan', '2027-02-07', '2027-03-08'], ['eid', '2027-03-09', '2027-03-16'], ['eid', '2027-05-15', '2027-05-21'],
+    ['winter', '2027-12-01', '2028-01-10'], ['ramadan', '2028-01-27', '2028-02-25'], ['eid', '2028-02-26', '2028-03-03'], ['eid', '2028-05-04', '2028-05-10'],
+  ];
+  const EVENT_INFO = { winter: { name: 'Winter Festival', ar: 'مهرجان الشتاء', icon: '❄', levels: 8 }, ramadan: { name: 'Ramadan Nights', ar: 'ليالي رمضان', icon: '🌙', levels: 8 }, eid: { name: 'Eid Joy', ar: 'فرحة العيد', icon: '🎈', levels: 6 } };
+  function activeEvent(d) {
+    const t = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    for (const [ev, a, b] of EVENTS) if (t >= a && t <= b) return { event: ev, from: a, to: b, year: a.slice(0, 4), info: EVENT_INFO[ev] };
+    return null;
+  }
+  const ALBUMS = [
+    { k: 'animals', name: 'Animals', ar: 'حيوانات', icon: '🐾', pics: ['cat', 'owl', 'ladybug', 'bee', 'butterfly', 'frog', 'chick', 'penguin', 'bunny', 'bear', 'turtle', 'duck', 'fox', 'panda'] },
+    { k: 'sea', name: 'By the Sea', ar: 'البحر', icon: '🌊', pics: ['fish', 'whale', 'crab', 'octopus', 'jellyfish', 'island', 'lighthouse', 'castle', 'sailboat', 'beachball', 'sunset'] },
+    { k: 'food', name: 'Tasty Treats', ar: 'أكلات', icon: '🍩', pics: ['apple', 'cherry', 'icecream', 'watermelon', 'strawberry', 'cupcake', 'donut', 'mug', 'mushroom'] },
+    { k: 'nature', name: 'Nature', ar: 'طبيعة', icon: '🌿', pics: ['flower', 'tulip', 'sunflower', 'pine', 'cactus', 'appletree', 'lake', 'volcano', 'hills', 'rainbow', 'cloud', 'umbrella'] },
+    { k: 'sky', name: 'Sky and Space', ar: 'السماء والفضاء', icon: '🚀', pics: ['sun', 'moon', 'star', 'rocket', 'ufo', 'saturn', 'balloon', 'snowman'] },
+    { k: 'treasures', name: 'Treasures', ar: 'كنوز', icon: '💎', pics: ['gem', 'crown', 'heart', 'smile', 'house', 'windmill', 'mandala', 'quilt'] },
+  ];
+  const NAMES_AR = { heart: 'قلب كبير', balloon: 'رحلة بالسما', sunset: 'غروب البحر', pine: 'تلة الصنوبر', fish: 'سمكة صغيرة', flower: 'زهرة الربيع', mushroom: 'فطر أحمر', house: 'بيت مشمس', rocket: 'صاروخ القمر', mandala: 'ماندالا', critter: 'مخلوق بكسل', hills: 'الوادي الأخضر', sun: 'شمس فرحانة', star: 'نجمة الحظ', apple: 'تفاحة', moon: 'قمر الليل', cloud: 'مطر وشمس', gem: 'جوهرة', tulip: 'توليب أحمر', beachball: 'طابة البحر', cherry: 'كرز', smile: 'ابتسامة', icecream: 'بوظة', cat: 'قطة نعسانة', owl: 'بومة الليل', ladybug: 'دعسوقة', bee: 'نحلة', butterfly: 'فراشة', watermelon: 'شقفة بطيخ', strawberry: 'فراولة', cupcake: 'كب كيك', donut: 'دونات', sailboat: 'مركب شراعي', umbrella: 'يوم ماطر', rainbow: 'قوس قزح', cactus: 'صبّار', snowman: 'رجل الثلج', frog: 'ضفدع فرحان', chick: 'صوص', penguin: 'بطريق', bunny: 'أرنب', bear: 'دبدوب', turtle: 'سلحفاة بحر', duck: 'بطة', mug: 'كاسة دافية', saturn: 'كوكب بحلقة', crown: 'تاج', appletree: 'شجرة تفاح', quilt: 'باتشورك', waves: 'موج البحر', whale: 'حوت أزرق', crab: 'سلطعون', island: 'جزيرة نخيل', lake: 'بحيرة الجبل', ufo: 'زائر فضائي', lighthouse: 'منارة', castle: 'قلعة رمل', volcano: 'بركان', octopus: 'أخطبوط', jellyfish: 'قنديل بحر', fox: 'ثعلب ذكي', sunflower: 'دوار الشمس', windmill: 'طاحونة قديمة', panda: 'باندا', sunburst: 'أشعة الشمس', xmastree: 'شجرة العيد', gift: 'هدية', snowflake: 'ندفة ثلج', fireworks: 'ألعاب نارية', lantern: 'فانوس رمضان', mosque: 'ليلة الهلال', kaak: 'كعك العيد', balloons: 'بالونات العيد', photo: 'صورتي' };
+
+  const API = { EVENTS, EVENT_INFO, activeEvent, ALBUMS, NAMES_AR, registerCustom, photoGrid, CUSTOM, COLORS, PRIMARY, RECIPE, PICS, ORDER, ICE, CRATE, ROCK, mixOf, rng, hashStr, spec, isBoss, picture, weeklyPicture, isoWeek, WEEK_OPENS, build, rasterize, perim, laneOf, firstUnpainted, need, shot, hit, lapSim, visibleColors, workLeft };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.TH = API;
 })(typeof window !== 'undefined' ? window : globalThis);

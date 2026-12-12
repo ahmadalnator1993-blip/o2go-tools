@@ -16,15 +16,27 @@
   }
   function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
   const RAINBOW = ['#E8484A', '#F5862A', '#F5C02E', '#46B866', '#4A90E2', '#8E5BD6'];
+  const tr = (en) => (window.T ? window.T(en) : en);
+  // harbor themes for the journey chapters: water, rim and frame colors
+  const THEMES = {
+    sunny: { w1: '#62C1E4', w2: '#3FA4D2', rim: '#D9B27C', frame: '#C49A62', deck: '#B98450' },
+    winter: { w1: '#9ED8EE', w2: '#6BB3D6', rim: '#E6EEF5', frame: '#A9BCCB', deck: '#8FA3B5' },
+    desert: { w1: '#4FC9C0', w2: '#2EA39C', rim: '#E8C98A', frame: '#D1A65E', deck: '#C08A4A' },
+    night: { w1: '#3B5A9A', w2: '#25396B', rim: '#8E7CC3', frame: '#6E5AA8', deck: '#5A4A86' },
+    tropic: { w1: '#41D3C7', w2: '#1FA7B8', rim: '#F2D38A', frame: '#8FC45A', deck: '#B98450' },
+  };
+  // boat skins bought with coins: the hull shape and a sail pattern
+  const SKINS = ['classic', 'sail', 'tug', 'duck', 'gold'];
 
   function View(canvas, hooks) {
-    const ctx = canvas.getContext('2d');
+    let ctx = canvas.getContext('2d');
     let E = null, L = null, W = 0, H = 0, dpr = 1, time = 0;
     let shown = null, pop = null, shownCover = null;   // tile visuals lag the rules until the paint lands
     let cache = null, cctx = null, cacheDirty = true, rocksGone = false;
     const popping = new Set();
     const shots = [], parts = [], flyers = [], launches = {}, shakes = {}, floaters = [];
     let hl = null, drag = null, symbols = false, hits = [];
+    let aim = null, aimAt = -1, theme = THEMES.sunny, skin = 'classic', rings = [];
 
     function setEngine(e) {
       E = e; shown = Uint8Array.from(E.s.painted); shownCover = Uint8Array.from(E.s.cover); pop = new Float32Array(E.N * E.N); popping.clear(); rocksGone = E.s.status === 'won';
@@ -150,19 +162,33 @@
         ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, -13, 32, 23, 0, 0, TAU); ctx.fill();
         ctx.fillStyle = shade(col, 0.45); ctx.beginPath(); ctx.ellipse(-12, -24, 10, 5, -0.4, 0, TAU); ctx.fill();
         ctx.fillStyle = '#fff'; rr(ctx, -22, -46, 44, 14, 7); ctx.fill();
-        ctx.fillStyle = '#4D5670'; ctx.font = '900 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('MIX', 0, -38.5);
+        ctx.fillStyle = '#4D5670'; ctx.font = '900 11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tr('MIX'), 0, -38.5);
       } else {
         const hullTop = -4;
         if (b.c === '*') {
           const g = ctx.createLinearGradient(-56, 0, 56, 0); RAINBOW.forEach((c, i) => g.addColorStop(i / 5, c)); ctx.fillStyle = g;
         } else ctx.fillStyle = col;
-        ctx.beginPath(); ctx.moveTo(-56, hullTop); ctx.lineTo(56, hullTop); ctx.lineTo(40, 26); ctx.lineTo(-40, 26); ctx.closePath(); ctx.fill();
+        const sk = b.c === '*' ? 'classic' : skin;
+        ctx.beginPath();
+        if (sk === 'tug') { rr(ctx, -54, hullTop, 108, 30, 14); }
+        else if (sk === 'duck') { ctx.moveTo(-56, hullTop); ctx.quadraticCurveTo(0, hullTop + 8, 60, hullTop - 14); ctx.lineTo(42, 26); ctx.lineTo(-40, 26); ctx.quadraticCurveTo(-58, 14, -56, hullTop); }
+        else if (sk === 'sail') { ctx.moveTo(-60, hullTop - 6); ctx.lineTo(60, hullTop - 6); ctx.lineTo(30, 26); ctx.lineTo(-30, 26); }
+        else { ctx.moveTo(-56, hullTop); ctx.lineTo(56, hullTop); ctx.lineTo(40, 26); ctx.lineTo(-40, 26); }
+        ctx.closePath(); ctx.fill();
+        if (sk === 'gold') { ctx.strokeStyle = '#F5C02E'; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = '#F5C02E'; for (let q = -36; q <= 36; q += 18) { ctx.beginPath(); ctx.arc(q, 6, 3, 0, TAU); ctx.fill(); } }
+        if (sk === 'duck') { ctx.fillStyle = '#F5C02E'; ctx.beginPath(); ctx.moveTo(60, hullTop - 14); ctx.lineTo(72, hullTop - 10); ctx.lineTo(58, hullTop - 6); ctx.fill(); }
         ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.moveTo(-46, 13); ctx.lineTo(46, 13); ctx.lineTo(40, 26); ctx.lineTo(-40, 26); ctx.closePath(); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-56, hullTop - 1, 112, 4);
-        ctx.fillStyle = '#FAFAFC'; ctx.beginPath(); ctx.moveTo(-26, -50); ctx.lineTo(26, -50); ctx.lineTo(21, -4); ctx.lineTo(-21, -4); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = b.c === '*' ? '#F5C02E' : col; ctx.strokeStyle = '#FAFAFC'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.ellipse(0, -50, 26, 9, 0, 0, TAU); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = b.c === '*' ? '#8E5BD6' : col; rr(ctx, 6, -48, 7, 16, 3.5); ctx.fill();
+        if (sk === 'sail') { // a tall triangle sail
+          ctx.fillStyle = '#FAFAFC'; ctx.beginPath(); ctx.moveTo(-4, -78); ctx.lineTo(40, -8); ctx.lineTo(-4, -8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = shade(col, 0.35); ctx.beginPath(); ctx.moveTo(-8, -66); ctx.lineTo(-36, -8); ctx.lineTo(-8, -8); ctx.closePath(); ctx.fill();
+        } else if (sk === 'tug') { ctx.fillStyle = '#FAFAFC'; rr(ctx, -26, -40, 52, 36, 8); ctx.fill(); ctx.fillStyle = '#2C3145'; rr(ctx, 12, -62, 12, 24, 3); ctx.fill(); }
+        else { ctx.fillStyle = '#FAFAFC'; ctx.beginPath(); ctx.moveTo(-26, -50); ctx.lineTo(26, -50); ctx.lineTo(21, -4); ctx.lineTo(-21, -4); ctx.closePath(); ctx.fill(); }
+        if (sk === 'classic' || sk === 'gold' || sk === 'duck') {
+          ctx.fillStyle = b.c === '*' ? '#F5C02E' : col; ctx.strokeStyle = '#FAFAFC'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(0, -50, 26, 9, 0, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = b.c === '*' ? '#8E5BD6' : col; rr(ctx, 6, -48, 7, 16, 3.5); ctx.fill();
+        }
         if (b.c === 'X') { // key emblem on the hull
           ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-24, 10, 7, 0, TAU); ctx.moveTo(-17, 10); ctx.lineTo(22, 10); ctx.moveTo(14, 10); ctx.lineTo(14, 18); ctx.moveTo(22, 10); ctx.lineTo(22, 18); ctx.stroke();
         }
@@ -190,8 +216,8 @@
       const N = E.N, s = E.s;
       // rim + water
       ctx.save(); ctx.shadowColor = 'rgba(60,40,10,.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
-      ctx.fillStyle = '#D9B27C'; rr(ctx, L.ox - 6, L.oy - 2, L.S + 12, L.S + 12, 30); ctx.fill(); ctx.restore();
-      const wg = ctx.createLinearGradient(0, L.oy, 0, L.oy + L.S); wg.addColorStop(0, '#62C1E4'); wg.addColorStop(1, '#3FA4D2');
+      ctx.fillStyle = theme.rim; rr(ctx, L.ox - 6, L.oy - 2, L.S + 12, L.S + 12, 30); ctx.fill(); ctx.restore();
+      const wg = ctx.createLinearGradient(0, L.oy, 0, L.oy + L.S); wg.addColorStop(0, theme.w1); wg.addColorStop(1, theme.w2);
       ctx.fillStyle = wg; rr(ctx, L.ox, L.oy, L.S, L.S, 26); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2;
       const per = L.S * 4;
@@ -203,7 +229,7 @@
       }
       // frame
       const fx = L.ox + L.cw, fy = L.oy + L.cw, fsz = L.S - 2 * L.cw;
-      ctx.fillStyle = '#C49A62'; rr(ctx, fx - 3, fy - 3, fsz + 6, fsz + 6, 14); ctx.fill();
+      ctx.fillStyle = theme.frame; rr(ctx, fx - 3, fy - 3, fsz + 6, fsz + 6, 14); ctx.fill();
       ctx.fillStyle = '#6E5A4A'; rr(ctx, fx, fy, fsz, fsz, 12); ctx.fill();
       // tiles
       if (cacheDirty) rebuildCache();
@@ -216,7 +242,20 @@
         drawTile(ctx, i, L.tx + (i % N) * L.t, L.ty + Math.floor(i / N) * L.t, L.t, sc);
       }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      // hint ring for tiles is not needed; canal boats
+      if (aim) { // power targeting: show the tiles it would paint
+        const at = aimAt >= 0 ? aimAt : Math.floor(N / 2) * N + Math.floor(N / 2);
+        const tiles = E.powerTiles(aim, at), pulse = 0.55 + 0.25 * Math.sin(time * 8);
+        ctx.fillStyle = 'rgba(20,30,50,.28)'; ctx.fillRect(L.tx, L.ty, N * L.t, N * L.t);
+        ctx.strokeStyle = 'rgba(255,240,150,' + pulse + ')'; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(255,240,150,.35)';
+        for (const i of tiles) { rr(ctx, L.tx + (i % N) * L.t + 1, L.ty + Math.floor(i / N) * L.t + 1, L.t - 2, L.t - 2, 4); ctx.fill(); ctx.stroke(); }
+        ctx.fillStyle = '#2C3145'; rr(ctx, W / 2 - 110, L.oy + L.S - L.cw - 34, 220, 28, 14); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '800 13px system-ui'; ctx.fillText(tr('Tap the picture to aim'), W / 2, L.oy + L.S - L.cw - 20);
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i]; r.t += dt; if (r.t > 0.6) { rings.splice(i, 1); continue; }
+        ctx.strokeStyle = 'rgba(255,220,120,' + (1 - r.t / 0.6) + ')'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(r.x, r.y, 10 + r.t * r.r, 0, TAU); ctx.stroke();
+      }
+      // canal boats
       for (const b of s.canal) {
         let p = canalPos(Math.max(0, b.s));
         const lf = launches[b.id];
@@ -242,8 +281,13 @@
       const pr = E.progress();
       ctx.fillStyle = '#fff'; rr(ctx, 24, L.py, W - 48, 18, 9); ctx.fill();
       ctx.fillStyle = '#F5862A'; rr(ctx, 27, L.py + 3, Math.max(12, (W - 54) * pr), 12, 6); ctx.fill();
-      ctx.fillStyle = '#3A3F55'; ctx.font = '900 12px system-ui'; ctx.fillText(Math.round(pr * 100) + '% PAINTED', W / 2, L.py + 9.5);
-      if (E.s.combo >= 2) { ctx.fillStyle = '#E8484A'; rr(ctx, W - 92, L.py - 2, 68, 22, 11); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 12px system-ui'; ctx.fillText('COMBO ×' + E.s.combo, W - 58, L.py + 9.5); }
+      ctx.fillStyle = '#3A3F55'; ctx.font = '900 12px system-ui'; ctx.fillText(Math.round(pr * 100) + '% ' + tr('PAINTED'), W / 2, L.py + 9.5);
+      if (E.s.combo >= 2) { ctx.fillStyle = '#E8484A'; rr(ctx, W - 92, L.py - 2, 68, 22, 11); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 12px system-ui'; ctx.fillText(tr('COMBO') + ' ×' + E.s.combo, W - 58, L.py + 9.5); }
+      const tl = E.timeLeft();
+      if (tl != null) {
+        const low = tl < 10; ctx.fillStyle = low ? '#E8484A' : '#2C3145'; rr(ctx, 24, L.py - 2, 64, 22, 11); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '900 12px system-ui'; ctx.fillText('⏱ ' + Math.ceil(tl) + 's', 56, L.py + 9.5);
+      }
       // mix guide
       const gy = L.py + 30; let gx = W / 2 - 132;
       [['R', 'Y', 'O'], ['Y', 'B', 'G'], ['R', 'B', 'P']].forEach((m) => {
@@ -258,7 +302,7 @@
       // harbor
       const hx0 = 12, hw = W - 24;
       ctx.save(); ctx.shadowColor = 'rgba(60,40,10,.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
-      ctx.fillStyle = '#B98450'; rr(ctx, hx0, L.hy, hw, L.hh + 10, 18); ctx.fill(); ctx.restore();
+      ctx.fillStyle = theme.deck; rr(ctx, hx0, L.hy, hw, L.hh + 10, 18); ctx.fill(); ctx.restore();
       ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.lineWidth = 2; for (let y = L.hy + 12; y < L.hy + L.hh; y += 14) { ctx.beginPath(); ctx.moveTo(hx0 + 8, y); ctx.lineTo(hx0 + hw - 8, y); ctx.stroke(); }
       const nslots = L.slots;
       for (let i = 0; i < nslots; i++) {
@@ -267,7 +311,7 @@
           ctx.fillStyle = '#6B5B4E'; rr(ctx, cx - w / 2, cy - h / 2, w, h, 12); ctx.fill();
           ctx.fillStyle = '#fff'; ctx.font = '900 18px system-ui'; ctx.fillText('+1', cx, cy - 8);
           ctx.fillStyle = '#46B866'; rr(ctx, cx - w * 0.36, cy + 6, w * 0.72, 18, 9); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = '900 10px system-ui'; ctx.fillText('▶ AD', cx, cy + 15.5);
+          ctx.fillStyle = '#fff'; ctx.font = '900 10px system-ui'; ctx.fillText('▶ ' + tr('AD'), cx, cy + 15.5);
           hits.push({ kind: 'adddock', x: cx - w / 2, y: cy - h / 2, w, h });
           continue;
         }
@@ -282,7 +326,7 @@
         hits.push({ kind: 'src', src: { t: 'dock', i }, x: cx - w / 2, y: cy - h / 2, w, h });
       }
       ctx.fillStyle = '#8A5E36'; rr(ctx, W / 2 - 52, L.hy - 11, 104, 20, 10); ctx.fill();
-      ctx.fillStyle = '#FFE9C9'; ctx.font = '900 11px system-ui'; ctx.fillText('HARBOR  ' + s.harbor.filter(Boolean).length + '/' + s.harbor.length, W / 2, L.hy - 0.5);
+      ctx.fillStyle = '#FFE9C9'; ctx.font = '900 11px system-ui'; ctx.fillText(tr('HARBOR') + '  ' + s.harbor.filter(Boolean).length + '/' + s.harbor.length, W / 2, L.hy - 0.5);
       // lanes
       for (let i = 0; i < L.lanes; i++) {
         const x = laneX(i), lane = s.lanes[i];
@@ -295,7 +339,7 @@
           drawBoat(bx + sk, by, sc, b, { glow: isHl, alpha: k === 0 ? 1 : 0.85 });
         }
         if (lane.length > 2) { ctx.fillStyle = '#fff'; rr(ctx, x + L.lw / 2 - 30, L.ly + L.lh - 26, 26, 20, 10); ctx.fill(); ctx.fillStyle = '#7A8499'; ctx.font = '900 12px system-ui'; ctx.fillText('+' + (lane.length - 2), x + L.lw / 2 - 17, L.ly + L.lh - 15.5); }
-        if (!lane.length) { ctx.fillStyle = 'rgba(122,132,153,.6)'; ctx.font = '800 12px system-ui'; ctx.fillText('empty', x, L.ly + L.lh / 2); }
+        if (!lane.length) { ctx.fillStyle = 'rgba(122,132,153,.6)'; ctx.font = '800 12px system-ui'; ctx.fillText(tr('empty'), x, L.ly + L.lh / 2); }
         if (lane.length) hits.push({ kind: 'src', src: { t: 'lane', i }, x: x - L.lw / 2, y: L.ly, w: L.lw, h: L.lh * 0.62 });
       }
       for (const k in shakes) { shakes[k] -= dt * 3; if (shakes[k] <= 0) delete shakes[k]; }
@@ -362,10 +406,21 @@
 
     /* ---------------- input ---------------- */
     function hitAt(x, y) { for (let i = hits.length - 1; i >= 0; i--) { const h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return null; }
+    function tileAt(x, y) { if (!L) return -1; const N = E.N, cx = Math.floor((x - L.tx) / L.t), cy = Math.floor((y - L.ty) / L.t); return cx >= 0 && cy >= 0 && cx < N && cy < N ? cy * N + cx : -1; }
+    // a power boat lands: the tiles pop at once with sparks
+    function blast(tiles, kind) {
+      const N = E.N;
+      for (const i of tiles) { shown[i] = 1; shownCover[i] = 0; cacheTile(i); const [x, y] = tileCenter(i); startPop(i, Math.random() * 0.15); for (let k = 0; k < 4; k++) parts.push({ x, y, vx: (Math.random() - 0.5) * 240, vy: -Math.random() * 240, life: 0.6, hex: C[E.lv.grid[i]].hex, r: 2 + Math.random() * 3 }); }
+      const c = tiles.length ? tileCenter(tiles[Math.floor(tiles.length / 2)]) : [W / 2, L.oy + L.S / 2];
+      rings.push({ x: c[0], y: c[1], t: 0, r: kind === 'row' ? N * L.t : 4 * L.t });
+      if (E.s.status === 'won') celebrate();
+    }
     function pt(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
     canvas.addEventListener('pointerdown', (e) => {
-      if (!E) return; const [x, y] = pt(e); const h = hitAt(x, y);
+      if (!E) return; const [x, y] = pt(e);
       hooks.onAnyTouch && hooks.onAnyTouch();
+      if (aim) { const i = tileAt(x, y); if (i >= 0) { aimAt = i; hooks.onAim && hooks.onAim(aim, i); } else hooks.onAimCancel && hooks.onAimCancel(); return; }
+      const h = hitAt(x, y);
       if (!h) return;
       if (h.kind === 'adddock') { hooks.onAddDock && hooks.onAddDock(); return; }
       if (!E.boatAt(h.src)) return;
@@ -373,6 +428,7 @@
       try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
     });
     canvas.addEventListener('pointermove', (e) => {
+      if (aim) { const [x, y] = pt(e); const i = tileAt(x, y); if (i >= 0) aimAt = i; return; }
       if (!drag) return; const [x, y] = pt(e); drag.x = x; drag.y = y;
       if (!drag.moved && Math.hypot(x - drag.x0, y - drag.y0) > 14) drag.moved = true;
     });
@@ -386,7 +442,9 @@
     canvas.addEventListener('pointerup', (e) => up(e, false));
     canvas.addEventListener('pointercancel', (e) => up(e, true));
 
-    return { setEngine, syncTiles, resize, draw, onEvents, noteLaunch, shake, burst, highlight, setSymbols(v) { symbols = !!v; cacheDirty = true; }, float, celebrate, layoutInfo() { return L; }, srcPos, flyCount() { return shots.length + flyers.length; } };
+    return { setEngine, syncTiles, resize, draw, onEvents, noteLaunch, shake, burst, highlight, setSymbols(v) { symbols = !!v; cacheDirty = true; }, float, celebrate, layoutInfo() { return L; }, srcPos, flyCount() { return shots.length + flyers.length; },
+      setAim(k) { aim = k || null; aimAt = -1; }, aiming() { return aim; }, blast,
+      setTheme(k) { theme = THEMES[k] || THEMES.sunny; }, setSkin(k) { skin = SKINS.indexOf(k) >= 0 ? k : 'classic'; }, drawBoatAt(c2, x, y, sc, b, sk) { const o = ctx, os = skin; ctx = c2; skin = sk || skin; try { drawBoat(x, y, sc, b); } finally { ctx = o; skin = os; } } };
   }
 
   /* small picture renderer for the museum and the win card */

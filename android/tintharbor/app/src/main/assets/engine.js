@@ -18,8 +18,11 @@
     const s = ok ? saved : {
       id, ver: VER, painted: new Array(N * N).fill(0), cover: lv.cover.slice(), lanes: lv.lanes, harbor: new Array(DOCKS).fill(null),
       canal: [], status: 'play', undos: FREE_UNDOS, nextId: 1000, extraDock: false, snaps: [], moves: 0,
-      used: { undo: 0, rain: 0, dock: 0, hint: 0 }, perfect: 0, combo: 0, bestCombo: 0,
+      used: { undo: 0, rain: 0, dock: 0, hint: 0, power: 0 }, perfect: 0, combo: 0, bestCombo: 0,
+      powers: { bomb: 0, row: 0 }, calm: !!lv.spec.calm,
     };
+    if (!s.powers) s.powers = { bomb: 0, row: 0 };
+    if (!s.used.power) s.used.power = 0;
     const E = {
       lv, N, P: TH.perim(N), get s() { return s; }, s,
       speed() { return this.P / LAP_SECONDS; },
@@ -36,7 +39,7 @@
         if (s.canal.some((b) => b.s < 1.25)) return 'busy';
         return '';
       },
-      snap() { const c = clone({ painted: s.painted, cover: s.cover, combo: s.combo, lanes: s.lanes, harbor: s.harbor, canal: s.canal, nextId: s.nextId, moves: s.moves }); s.snaps.push(c); if (s.snaps.length > 30) s.snaps.shift(); },
+      snap() { const c = clone({ painted: s.painted, cover: s.cover, combo: s.combo, powers: s.powers, lanes: s.lanes, harbor: s.harbor, canal: s.canal, nextId: s.nextId, moves: s.moves }); s.snaps.push(c); if (s.snaps.length > 30) s.snaps.shift(); },
       take(src) {
         if (src.t === 'lane') return s.lanes[src.i].shift();
         const b = s.harbor[src.i]; s.harbor[src.i] = null; return b;
@@ -108,6 +111,10 @@
       step(dt) {
         const ev = [];
         if (s.status !== 'play') return ev;
+        if (lv.spec.time) {
+          s.clock = (s.clock || 0) + dt;
+          if (s.clock >= lv.spec.time) { s.status = 'lost'; s.lost = 'time'; ev.push({ t: 'lost', why: 'time' }); return ev; }
+        }
         const v = this.speed();
         const order = s.canal.slice().sort((a, b) => b.s - a.s);
         for (const b of order) {
@@ -124,9 +131,14 @@
           s.canal.splice(s.canal.indexOf(b), 1);
           if (b.p <= 0) {
             if (b.c !== '*') { s.perfect++; s.combo++; s.bestCombo = Math.max(s.bestCombo, s.combo); }
-            ev.push({ t: 'empty', boat: b.id, c: b.c, combo: s.combo }); continue;
+            ev.push({ t: 'empty', boat: b.id, c: b.c, combo: s.combo });
+            if (b.c !== '*' && (s.combo === 4 || s.combo === 8)) { this.grantPower('bomb'); ev.push({ t: 'power', kind: 'bomb' }); }
+            if (b.c !== '*' && s.combo === 6) { this.grantPower('row'); ev.push({ t: 'power', kind: 'row' }); }
+            continue;
           }
+          if (!this.wants(b.c)) { ev.push({ t: 'empty', boat: b.id, c: b.c, combo: s.combo, spare: true }); continue; }
           s.combo = 0;
+          if (s.calm && s.harbor.indexOf(null) < 0) s.harbor.push(null); // calm levels: the harbor never fills up
           const i = this.dock(b);
           if (i >= 0) ev.push({ t: 'dock', boat: b.id, slot: i, c: b.c });
           else { s.status = 'lost'; s.lost = 'harbor'; s.pendingDock = { id: b.id, c: b.c, p: b.p }; ev.push({ t: 'lost', why: 'harbor' }); return ev; }
@@ -141,9 +153,45 @@
         s.harbor.forEach((b, i) => { if (b) out.push({ t: 'dock', i }); });
         return out;
       },
+      // is any tile still waiting for this color? ('*' wants anything)
+      wants(c) {
+        for (let i = 0; i < N * N; i++) {
+          const cv = s.cover[i]; if (cv === TH.ROCK) continue;
+          if (s.painted[i] && cv !== TH.ICE && cv !== TH.CRATE) continue;
+          if (c === '*' || TH.need(lv.grid, s.cover, i) === c) return true;
+          if (cv === TH.CRATE && lv.grid[i] === c) return true; // still needed once the crate opens
+        }
+        return false;
+      },
+      // special boats: a bomb clears a 3x3 square, a row boat a whole row. Earned from perfect-boat combos.
+      powerTiles(kind, idx) {
+        const x0 = idx % N, y0 = Math.floor(idx / N), out = [];
+        if (kind === 'bomb') { for (let y = y0 - 1; y <= y0 + 1; y++) for (let x = x0 - 1; x <= x0 + 1; x++) if (x >= 0 && y >= 0 && x < N && y < N) out.push(y * N + x); }
+        else for (let x = 0; x < N; x++) out.push(y0 * N + x);
+        return out.filter((i) => s.cover[i] !== TH.ROCK && (!s.painted[i] || s.cover[i] === TH.ICE || s.cover[i] === TH.CRATE));
+      },
+      usePower(kind, idx) {
+        if (s.status !== 'play') return 'over';
+        if (!(s.powers[kind] > 0)) return 'none';
+        const tiles = this.powerTiles(kind, idx); if (!tiles.length) return 'empty';
+        this.snap(); s.powers[kind]--; s.used.power++;
+        for (const i of tiles) { s.cover[i] = 0; s.painted[i] = 1; }
+        // boats whose color is no longer needed leave quietly
+        this.tidy();
+        if (this.work() === 0) s.status = 'won';
+        return tiles;
+      },
+      useful(b) { return b.pot ? ['R', 'Y', 'B'].some((o) => { const m = TH.mixOf(b.c, o); return m && this.wants(m); }) : this.wants(b.c); },
+      tidy() {
+        s.lanes.forEach((l) => { for (let j = l.length - 1; j >= 0; j--) if (!this.useful(l[j])) l.splice(j, 1); });
+        s.harbor.forEach((b, i) => { if (b && !this.useful(b)) s.harbor[i] = null; });
+      },
+      grantPower(kind) { s.powers[kind] = (s.powers[kind] || 0) + 1; },
+      addTime(sec) { if (!lv.spec.time) return false; s.clock = Math.max(0, (s.clock || 0) - sec); if (s.status === 'lost' && s.lost === 'time') { s.status = 'play'; s.lost = null; } return true; },
       // how many tiles a boat would paint if sent alone now
       tryLap(b) { if (b.pot) return 0; return TH.lapSim(N, lv.grid, s.painted.slice(), b.c, b.p, s.cover.slice()); },
       stars() { return Math.max(1, 3 - (s.used.undo > 0 ? 1 : 0) - (s.used.rain + s.used.dock > 0 ? 1 : 0)); },
+      timeLeft() { return lv.spec.time ? Math.max(0, lv.spec.time - (s.clock || 0)) : null; },
       stuck() {
         const src = this.sources();
         const launchable = src.filter((x) => !this.boatAt(x).pot || (x.t === 'lane' && s.harbor.indexOf(null) >= 0));

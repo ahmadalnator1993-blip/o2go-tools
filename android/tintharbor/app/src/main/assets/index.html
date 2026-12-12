@@ -15,24 +15,33 @@
   <header class="bar">
     <div class="coins"><i class="coin"></i><b>0</b></div>
     <div class="grow"></div>
+    <button id="bWheel" class="round" aria-label="Lucky wheel">🎡<span id="wheelDot" class="dot hide"></span></button>
     <button id="bGift" class="round" aria-label="Daily gift">🎁<span id="giftDot" class="dot"></span></button>
     <button id="bSet" class="round" aria-label="Settings">⚙</button>
   </header>
   <div class="grow"></div>
-  <div class="logo"><svg class="boat" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="74" rx="46" ry="5" fill="rgba(0,40,70,.15)"/><path d="M8 40h104l-16 30H24z" fill="#F5862A"/><path d="M14 56h92l-10 14H24z" fill="#C96314"/><rect x="8" y="38" width="104" height="4" fill="#fff" opacity=".8"/><path d="M38 8h44l-5 32H43z" fill="#FAFAFC"/><ellipse cx="60" cy="8" rx="22" ry="7" fill="#F5862A" stroke="#FAFAFC" stroke-width="3"/><circle cx="60" cy="24" r="10" fill="#2C3145"/><text x="60" y="28.5" font-size="13" font-weight="900" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">5</text></svg><h1>Tint<br>Harbor</h1><p>Sail the boats. Paint the picture.</p></div>
-  <button id="bPlay" class="btn big green"><span id="playN">Level 1</span><small id="resume" class="hide">continue where you stopped</small></button>
+  <div class="logo"><svg class="boat" viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="74" rx="46" ry="5" fill="rgba(0,40,70,.15)"/><path d="M8 40h104l-16 30H24z" fill="#F5862A"/><path d="M14 56h92l-10 14H24z" fill="#C96314"/><rect x="8" y="38" width="104" height="4" fill="#fff" opacity=".8"/><path d="M38 8h44l-5 32H43z" fill="#FAFAFC"/><ellipse cx="60" cy="8" rx="22" ry="7" fill="#F5862A" stroke="#FAFAFC" stroke-width="3"/><circle cx="60" cy="24" r="10" fill="#2C3145"/><text x="60" y="28.5" font-size="13" font-weight="900" fill="#fff" text-anchor="middle" font-family="system-ui,sans-serif">5</text></svg><h1>Tint<br>Harbor</h1><p data-t="Sail the boats. Paint the picture.">Sail the boats. Paint the picture.</p></div>
+  <button id="bPlay" class="btn big green"><span id="playN">Level 1</span><small id="chapterN" data-t="Sunny Bay">Sunny Bay</small><small id="resume" class="hide" data-t="continue where you stopped">continue where you stopped</small></button>
+  <div class="chips">
+    <button id="bMap" class="chip">🗺 <span data-t="Journey">Journey</span></button>
+    <button id="bMis" class="chip rel">🎯 <span data-t="Missions">Missions</span> <b id="misN">0/3</b><span id="misDot" class="dot hide"></span></button>
+    <button id="bRec" class="chip">🏅 <span data-t="Records">Records</span></button>
+  </div>
+  <div id="eventCard" class="event card hide"><span class="evic" id="evIc">❄</span><div class="grow"><b id="evName">Winter Festival</b><small id="evInfo"></small></div><button id="bEvent" class="btn green small" data-t="Open">Open</button></div>
   <div class="daily card">
     <canvas id="dailyPic" width="120" height="120"></canvas>
-    <div class="grow"><b>Today’s picture</b><small id="dailyDate"></small><small>+100 coins</small></div>
+    <div class="grow"><b data-t="Today’s picture">Today’s picture</b><small id="dailyDate"></small><small data-t="+100 coins">+100 coins</small></div>
     <button id="bDaily" class="btn">Play</button>
   </div>
-  <div class="row two">
-    <button id="bMuseum" class="btn tile">🖼<span>Museum</span><small><b id="museumN">0</b> pictures</small></button>
-    <button id="bShop" class="btn tile">🛍<span>Shop</span><small>No forced ads</small></button>
+  <div class="row three">
+    <button id="bMuseum" class="btn tile">🖼<span data-t="Museum">Museum</span><small><b id="museumN">0</b> <span data-t="pictures">pictures</span></small></button>
+    <button id="bTown" class="btn tile rel">🏘<span data-t="Town">Town</span><small>★ <b id="starN">0</b></small><span id="townDot" class="dot hide"></span></button>
+    <button id="bWeek" class="btn tile rel">🗓<span data-t="Weekly">Weekly</span><small id="weekN">0/4 parts</small><span id="weekDot" class="dot hide"></span></button>
   </div>
-  <div class="row two">
-    <button id="bTown" class="btn tile rel">🏘<span>Town</span><small>★ <b id="starN">0</b> to spend</small><span id="townDot" class="dot hide"></span></button>
-    <button id="bWeek" class="btn tile rel">🗓<span>Weekly</span><small id="weekN">0/4 parts</small><span id="weekDot" class="dot hide"></span></button>
+  <div class="row three">
+    <button id="bModes" class="btn tile">⏱<span data-t="Modes">Modes</span><small data-t="Calm · Rush · Photo">Calm · Rush · Photo</small></button>
+    <button id="bShop" class="btn tile">🛍<span data-t="Shop">Shop</span><small data-t="Boats & coins">Boats &amp; coins</small></button>
+    <button id="bAlb" class="btn tile rel">📚<span data-t="Albums">Albums</span><small id="albN">0/6</small><span id="albDot" class="dot hide"></span></button>
   </div>
   <div class="grow"></div>
 </section>
@@ -47,20 +56,24 @@
   <canvas id="board"></canvas>
   <div id="tip" class="tip hide"></div>
   <footer class="tools">
-    <button id="bUndo" class="tool"><span class="ic">↶</span><span>Undo</span><em id="undoN">3</em></button>
-    <button id="bHint" class="tool"><span class="ic">💡</span><span>Hint</span></button>
-    <button id="bRain" class="tool rainbowt"><span class="ic">✦</span><span>Rainbow</span></button>
+    <button id="bUndo" class="tool"><span class="ic">↶</span><span data-t="Undo">Undo</span><em id="undoN">3</em></button>
+    <button id="bHint" class="tool"><span class="ic">💡</span><span data-t="Hint">Hint</span></button>
+    <button id="bPow" class="tool"><span class="ic">💣</span><span data-t="Power">Power</span><em id="powN">0</em></button>
+    <button id="bRain" class="tool rainbowt"><span class="ic">✦</span><span data-t="Rainbow">Rainbow</span></button>
   </footer>
 </section>
 
 <div id="modal" class="hide"></div>
 <div id="toast"></div>
-<div id="adwait" class="cover hide"><div class="card"><p>Loading video…</p></div></div>
-<div id="fakead" class="cover hide"><div class="card"><h2>Test video</h2><p>In the real app a short video plays here.</p><p class="prize"><b>3</b></p></div></div>
+<div id="adwait" class="cover hide"><div class="card"><p data-t="Loading video…">Loading video…</p></div></div>
+<div id="fakead" class="cover hide"><div class="card"><h2 data-t="Test video">Test video</h2><p data-t="In the real app a short video plays here.">In the real app a short video plays here.</p><p class="prize"><b>3</b></p></div></div>
+<input id="photoIn" type="file" accept="image/*" class="hide">
 
+<script src="i18n.js"></script>
 <script src="levels.js"></script>
 <script src="engine.js"></script>
 <script src="game.js"></script>
 <script src="ui.js"></script>
+<script src="extra.js"></script>
 </body>
 </html>
