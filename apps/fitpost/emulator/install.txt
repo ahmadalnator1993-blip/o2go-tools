@@ -4,7 +4,9 @@ Starting: Intent { cmp=com.ahmad.fitpost/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.ahmad.fitpost/.MainActivity
-TotalTime: 2310
-WaitTime: 2312
+TotalTime: 2666
+WaitTime: 2687
 Complete
-pid after back: 6710
+    topResumedActivity=ActivityRecord{d23f6cf u0 com.ahmad.fitpost/.MainActivity t9}
+    topResumedActivity=ActivityRecord{d23f6cf u0 com.ahmad.fitpost/.MainActivity t9}
+pid after back: 5355

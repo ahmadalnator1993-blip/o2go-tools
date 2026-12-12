@@ -1,40 +1,40 @@
-12-12 11:04:00.799  2984  2984 W BillingClient: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-12-12 11:04:03.011  5884  6064 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
-12-12 11:04:03.079  5884  6064 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
-12-12 11:04:11.432  5884  6199 I Ads     : Parental control value is stale. Refreshing.
-12-12 11:04:11.432  5884  6199 W Ads     : Play store is not installed or the service for parental controls is not available.
-12-12 11:04:11.432  5884  6199 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
-12-12 11:04:16.526  1048  1069 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.datausage.BillingCyclePreferenceController
-12-12 11:04:16.824  1048  4412 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.datausage.BillingCyclePreferenceController
-12-12 11:04:18.535  5884  6203 I AdservicesStatusTask: scheduling task by handle intent
-12-12 11:04:19.644  5884  6000 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
-12-12 11:04:19.689  5884  6000 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
-12-12 11:04:24.812  2984  2984 W Ads     : Unable to append parameter to URL: https://www.googleadservices.com/pagead/aclk?fbs_aeid=1507522527142686720&sa=L&ai=CJ8tHDyoda92YDKjP7rcPm_ug-AUA64TIkYEJwI23ARABIMLs3CBguwaIAQGgAfvU0tcDqQL9OaVwWeOlPqgDAaoErwJP0BCRJRaX0hccrhoKON9JIJTyECFInbMlD_d6nCfBzO2zldb_UUHTFcxGanppiHiQtiUdGTcSVoAiT6UUezBpXh1e1tg1YZqJuqsIxVUq_GBluhFBf8qlWMGTPbVNFWaWe_xhtA8tbI6KtnLzLb6tqQ4IiFAcU1MfBDkF_nHexMKZPxM6qN7ZBaL1x-DkjzRSNt6EHVJNhPlqDTWhRqe8XJlh4lzovbFIQ2tEvie81vlWGghOzIxIU97vMC7xN8BCTjers1ZBhoW6JGuI_ZbsIPVhdKPhPR0_bXgf_xOrnElN53SNlOp9DyszdPogMyBrKKW-aw0LYVxiWF7W9DaYMvfYM2xleVMY1liZK5vCvrwZouPV03PQX4QkGAYFgaXIRRjdc10sA8Avwjxit_nABIGApJqGAogF3eGguQaQBgHABguAB-2qrSiYBwGoB6jrsQKoB_-esQKoB6a-G6gH1ckbqAe2rbECqAehqrECqAeZtbECqAfz0RuoB5bYG6gHqO2xAqgHqpuxAqgH35-xAqgHjtwbqAf2uLECqAfm1LECqAeD27ECqAem67ECqAfn17EC2AcBoAiKFrAIAtIIMwiAYRABGN8DMgiKgoCAgICACDoPgECAwICAgICogAKog5AYSL39wTpY-q2ZmNzNmANgAYAKAsgLAaIMFpoBE3Nka19ncGhvbmU2NF94ODZfNjTaDB8KChCwrI2Lv_bHpjkSAQUyAwoBN0ABUgM9Pj9aAggMqg0CR0LqDRMItN-ZmNzNmAMVqKf7AB2bPQhf8A0BghQhGh9tb2JpbGVhcHA6OjItY29tLmFobWFkLm1hd2FxZWV0sBUB0BUBmBYB-BYBgBcBshcEGAFQBKoYFwkAAABAReJoQRIKOTIxNDU4OTc0MRgBshgDIgEA&ae=1&ase=3&num=1&cid=CAQS0gIAogo4dTVXqQNLr3cF039ThxQ02jG7gP3wys02mq4gCCtQqSSvorPWUlzHpdgFFY7V6jajjlYxzwkbv2u_jVvJO8v4o1MLZPOGhnlx2B_g7XrFQqkFB0ixpuy1HQQ9jhx9y7zWMq6pVHUue20J6zuF7zmY6YFfYpMNZXst7a3jyEtwWSPuEkRJr1-7N9p9T3d435JRwnpZNiviRSamIuXSBKP1zThgUJhVdQK23Lt8fM9F7KIFroQUXUe7oir0UKZ0P3kIsFhPYW8hecyFyiVg979dokuu2ozgjF8pJLERCNNrFOoOAfDdNNhCAKXPlcNLjrCJOWxap8A6EzwDP5QYEHqBVgf5HEWXesP9ihdVXloMnxib0sSDb1Ixsde_meIpJLCd3rHPGN3_-fIgph80qVwaHzq7MbGCQlCDdFgUQXeiwvJJE_jOplGp9k1M-aQWqBgB&sig=AOD64_3lh1ytHJFTX3f4OcaiPGEgs_0oKQ&rf=1&nb=8&nx=308&ny=18&mb=1&nb=8&ms=CoACACD7_nU8XgPhZGc-r2q0zy7Y3DcqiqsjISDylzM29BFuiktQPccCUJpznaxtAs2mz6zNhFdjHIhHswCLISqJG1UsIFC9xWiOESoWgwPSOQeEa4Q8-LP5b-qFmSYxqET16WVKBAYIZtwNuDF_eeWG9UenJ0_TeXeMAfrOyh53SGiK2GPirfrb4frdPdRp1yMDbe74E5A6I0Pq1_NV8qOGm-xMPUL40qRBXm7bQc8cdvcOuhmPKRoQ2kWAxmNvm0JsKQx4xaMoQopZa7McW56u7-xTCsn0DfxEyHTzIcd_3OcHbQZTpvknKXMsNLTlcLUpNzPjXa80ytoQAx4-V9sTZQqAArVwmm_2PPy7Ruc8nusVCG_TJe1pY6x3i6YcSTxOM2M66gksKTtIG50hQhvWze3CgQqANieMyovsdr82JPNmx4GEBvOfCCIMrrfN7g9O0kPcW8kBRLSKSi0w-KyAEFetMVJF0WtYljqIcgNnVMth3XvU8hvTNVb0oGcym5-mgFTZwOF3NDfMc6Q88b0qnJt5n9IxVUaoZ68zmyplOynnRVDi6jg3N0WXLOAjqiq7HcB8RteZAc-xZgB_V-pBvl6I5mg4USoOHlZEy6YBtr0In0qLp-a_GreRavLo_Gq68CnyqBdwM4Sf4NDLXV0Me_ThDd6pmkuTi8PjtO2AdTTXW9kSEL8z3wlB2XqLtl3FEOF9AqU&act=1&ri=1&adurl=https://developers.google.com/admob%3Fgclid%3DEAIaIQobChMIndyZmNzNmAMVqKf7AB2bPQhfEAEYASAAEgLak_D_BwE
-12-12 11:04:27.150  2984  5494 I FA-Ads  : Application backgrounded at: timestamp_millis: 1797073465129
-12-12 11:04:29.925  2984  2984 W BillingClient: There was an exception while unbinding service!
-12-12 11:04:29.925  2984  2984 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbf@3a39f23
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:2001)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2168)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:923)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzaV(com.android.billingclient:billing@@8.0.0:1)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzaU(com.android.billingclient:billing@@8.0.0:10)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.0.0:2)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at com.ahmad.mawaqeet.Billing.connect(Billing.java:54)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at com.ahmad.mawaqeet.Billing.refresh(Billing.java:63)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at com.ahmad.mawaqeet.MainActivity.onResume(MainActivity.java:115)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1603)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.Activity.performResume(Activity.java:8743)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.ActivityThread.performResumeActivity(ActivityThread.java:4952)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.ActivityThread.handleResumeActivity(ActivityThread.java:4995)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.servertransaction.ResumeActivityItem.execute(ResumeActivityItem.java:57)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.servertransaction.ActivityTransactionItem.execute(ActivityTransactionItem.java:45)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.servertransaction.TransactionExecutor.executeLifecycleState(TransactionExecutor.java:180)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:98)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.os.Handler.dispatchMessage(Handler.java:106)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.os.Looper.loop(Looper.java:294)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at java.lang.reflect.Method.invoke(Native Method)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-12-12 11:04:29.925  2984  2984 W BillingClient: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: IDFA_freqCapNumViews
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdStoragePurposeConsentStatus
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAnalyticsStoragePurposeConsentStatus
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: UMP_aaos
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: IABTCF_idfaFlowControl
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdPersonalizationPurposeConsentStatus
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdUserDataPurposeConsentStatus
+12-12 11:14:22.761  5355  5472 D UserMessagingPlatform: Stored info not exists: IABTCF_AddtlConsent
+12-12 11:14:22.766  5355  5355 D UserMessagingPlatform: Wall html loaded.
+12-12 11:14:22.774  5355  5355 D UserMessagingPlatform: Receive consent action: consent://consent/?action=load_complete&args=%7B%22status%22%3A%22ok%22%7D
+12-12 11:14:22.805  5355  5355 D UserMessagingPlatform: Wall html loaded.
+12-12 11:14:22.811  5355  5355 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.html?q=canary-production:1118)
+12-12 11:14:22.836  5355  5472 D UserMessagingPlatform: Action[load_complete]: {"status":"ok"}
+12-12 11:14:22.849  5355  5355 D UserMessagingPlatform: Receive consent action: consent://consent/?action=load_complete&args=%7B%22status%22%3A%22ok%22%7D
+12-12 11:14:22.850  5355  5472 D UserMessagingPlatform: Action[load_complete]: {"status":"ok"}
+12-12 11:14:22.924  5355  5355 I Ads     : This request is sent from a test device.
+12-12 11:14:23.281  5355  5515 W Ads     : Invoke Firebase method getInstance error.
+12-12 11:14:23.281  5355  5515 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-12 11:14:23.317  5355  5355 I Ads     : This request is sent from a test device.
+12-12 11:14:23.608  5355  5516 W Ads     : Not retrying to fetch app settings
+12-12 11:14:23.739  5355  5542 W Ads     : Not retrying to fetch app settings
+12-12 11:14:24.002  1487  5620 I Ads     : SDK version: afma-sdk-a-v244410000.244410000.0
+12-12 11:14:24.006  1487  1487 I Ads     : Received log message: <Google:HTML> You are currently using version 244410000.244410000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 11:14:24.006  1487  5620 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:14:24.040  1487  5625 I Ads     : SDK version: afma-sdk-a-v244410000.244410000.0
+12-12 11:14:24.043  1487  5625 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:14:25.263  5355  5355 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.html?q=canary-production:1118)
+12-12 11:14:36.449  1487  5791 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-12 11:14:36.475  1487  5791 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-12 11:14:38.046  5949  6011 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-12 11:14:38.078  5949  6011 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-12 11:14:41.946  5949  6034 I Ads     : Parental control value is stale. Refreshing.
+12-12 11:14:41.948  5949  6034 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-12 11:14:41.948  5949  6034 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 11:14:45.821  5355  5355 I Ads     : This request is sent from a test device.
+12-12 11:14:47.460  5949  5949 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1114)
+12-12 11:14:47.472  5949  5949 I Ads     : Received log message: <Google:HTML> You are currently using version 244410000.244410000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 11:14:47.515  5949  6367 I Ads     : SDK version: afma-sdk-a-v244410000.244410000.0
+12-12 11:14:47.516  5949  6367 I Ads     : HTTP timeout: 60000 milliseconds.

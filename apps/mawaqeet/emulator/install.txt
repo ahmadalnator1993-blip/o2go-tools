@@ -4,7 +4,9 @@ Starting: Intent { cmp=com.ahmad.mawaqeet/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.ahmad.mawaqeet/.MainActivity
-TotalTime: 5553
-WaitTime: 5873
+TotalTime: 6237
+WaitTime: 6590
 Complete
-pid after back: 2984
+    topResumedActivity=ActivityRecord{804efbd u0 com.ahmad.mawaqeet/.MainActivity t8}
+    topResumedActivity=ActivityRecord{804efbd u0 com.ahmad.mawaqeet/.MainActivity t8}
+pid after back: 2774
