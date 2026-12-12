@@ -1,19 +1,277 @@
 {
-  "timezone": "Asia/Amman",
-  "seed": {"ak_cfg": {"currency": "JOD"}, "ak_items": [{"name": "رز 1 كيلو", "price": "1.35", "packs": "1", "size": "1", "unit": "kg"}, {"name": "رز 5 كيلو", "price": "5.25", "packs": "1", "size": "5", "unit": "kg"}, {"name": "عرض 2×2 كيلو", "price": "4.40", "packs": "2", "size": "2", "unit": "kg"}],
-           "ak_hist": [{"at": 1797040000000, "currency": "JOD", "items": [{"name": "حليب 1 لتر", "price": "0.95", "packs": "1", "size": "1", "unit": "l"}, {"name": "حليب 6×200 مل", "price": "1.20", "packs": "6", "size": "200", "unit": "ml"}]}, {"at": 1796900000000, "currency": "JOD", "items": [{"name": "مناديل 10 بكيت", "price": "3.50", "packs": "10", "size": "1", "unit": "pc"}, {"name": "مناديل 24 بكيت", "price": "7.99", "packs": "24", "size": "1", "unit": "pc"}]}]},
-  "shots": [
-    {"name": "1-compare-ar", "lang": "ar"},
-    {"name": "2-discount-ar", "lang": "ar", "tab": "discount", "actions": ["for (const [id,v] of [['dPrice','45'],['dPct','30'],['dExtra','10']]) { const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input')); }"]},
-    {"name": "3-bogo-ar", "lang": "ar", "tab": "discount", "actions": ["document.querySelector('[data-m=bogo]').click()", "for (const [id,v] of [['bPrice','2.5'],['bBuy','2'],['bGet','1']]) { const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input')); }"]},
-    {"name": "4-history-ar", "lang": "ar", "tab": "history"},
-    {"name": "5-settings-ar", "lang": "ar", "tab": "settings"},
-    {"name": "6-compare-en", "lang": "en", "seed": {"ak_cfg": {"currency": "USD"}, "ak_items": [{"name": "Olive oil 500 ml", "price": "6.49", "packs": "1", "size": "500", "unit": "ml"}, {"name": "Olive oil 1 L", "price": "11.99", "packs": "1", "size": "1", "unit": "l"}, {"name": "Olive oil 3 L tin", "price": "32.50", "packs": "1", "size": "3", "unit": "l"}]}},
-    {"name": "7-discount-en", "lang": "en", "tab": "discount", "seed": {"ak_cfg": {"currency": "USD"}}, "actions": ["for (const [id,v] of [['dPrice','80'],['dPct','25'],['dExtra','10']]) { const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input')); }"]},
-    {"name": "8-mixed-en", "lang": "en", "seed": {"ak_items": [{"name": "", "price": "2", "packs": "1", "size": "1", "unit": "kg"}, {"name": "", "price": "2", "packs": "1", "size": "1", "unit": "l"}]}},
-    {"name": "9-empty-en", "lang": "en", "seed": {}},
-    {"name": "10-arabic-digits", "lang": "ar", "seed": {"ak_items": [{"name": "", "price": "١٫٥", "packs": "١", "size": "٥٠٠", "unit": "g"}, {"name": "", "price": "2.5", "packs": "1", "size": "1", "unit": "kg"}]}},
-    {"name": "11-dark-ar", "lang": "ar", "dark": true},
-    {"name": "12-history-en", "lang": "en", "tab": "history", "seed": {}}
+ "timezone": "Asia/Amman",
+ "seed": {
+  "ak_cfg": {
+   "currency": "JOD"
+  },
+  "ak_items": [
+   {
+    "name": "رز 1 كيلو",
+    "price": "1.35",
+    "packs": "1",
+    "size": "1",
+    "unit": "kg"
+   },
+   {
+    "name": "رز 5 كيلو",
+    "price": "5.25",
+    "packs": "1",
+    "size": "5",
+    "unit": "kg"
+   },
+   {
+    "name": "عرض 2×2 كيلو",
+    "price": "4.40",
+    "packs": "2",
+    "size": "2",
+    "unit": "kg"
+   }
+  ],
+  "ak_hist": [
+   {
+    "at": 1797040000000,
+    "currency": "JOD",
+    "items": [
+     {
+      "name": "حليب 1 لتر",
+      "price": "0.95",
+      "packs": "1",
+      "size": "1",
+      "unit": "l"
+     },
+     {
+      "name": "حليب 6×200 مل",
+      "price": "1.20",
+      "packs": "6",
+      "size": "200",
+      "unit": "ml"
+     }
+    ]
+   },
+   {
+    "at": 1796900000000,
+    "currency": "JOD",
+    "items": [
+     {
+      "name": "مناديل 10 بكيت",
+      "price": "3.50",
+      "packs": "10",
+      "size": "1",
+      "unit": "pc"
+     },
+     {
+      "name": "مناديل 24 بكيت",
+      "price": "7.99",
+      "packs": "24",
+      "size": "1",
+      "unit": "pc"
+     }
+    ]
+   }
   ]
+ },
+ "shots": [
+  {
+   "name": "1-compare-ar",
+   "lang": "ar"
+  },
+  {
+   "name": "2-discount-ar",
+   "lang": "ar",
+   "tab": "discount",
+   "actions": [
+    "for (const [id,v] of [['dPrice','45'],['dPct','30'],['dExtra','10']]) { const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input')); }"
+   ]
+  },
+  {
+   "name": "3-bogo-ar",
+   "lang": "ar",
+   "tab": "discount",
+   "actions": [
+    "document.querySelector('[data-m=bogo]').click()",
+    "for (const [id,v] of [['bPrice','2.5'],['bBuy','2'],['bGet','1']]) { const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input')); }"
+   ]
+  },
+  {
+   "name": "4-history-ar",
+   "lang": "ar",
+   "tab": "history"
+  },
+  {
+   "name": "5-settings-ar",
+   "lang": "ar",
+   "tab": "settings"
+  },
+  {
+   "name": "6-compare-en",
+   "lang": "en",
+   "seed": {
+    "ak_cfg": {
+     "currency": "USD"
+    },
+    "ak_items": [
+     {
+      "name": "Olive oil 500 ml",
+      "price": "6.49",
+      "packs": "1",
+      "size": "500",
+      "unit": "ml"
+     },
+     {
+      "name": "Olive oil 1 L",
+      "price": "11.99",
+      "packs": "1",
+      "size": "1",
+      "unit": "l"
+     },
+     {
+      "name": "Olive oil 3 L tin",
+      "price": "32.50",
+      "packs": "1",
+      "size": "3",
+      "unit": "l"
+     }
+    ]
+   }
+  },
+  {
+   "name": "7-discount-en",
+   "lang": "en",
+   "tab": "discount",
+   "seed": {
+    "ak_cfg": {
+     "currency": "USD"
+    }
+   },
+   "actions": [
+    "for (const [id,v] of [['dPrice','80'],['dPct','25'],['dExtra','10']]) { const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input')); }"
+   ]
+  },
+  {
+   "name": "8-mixed-en",
+   "lang": "en",
+   "seed": {
+    "ak_items": [
+     {
+      "name": "",
+      "price": "2",
+      "packs": "1",
+      "size": "1",
+      "unit": "kg"
+     },
+     {
+      "name": "",
+      "price": "2",
+      "packs": "1",
+      "size": "1",
+      "unit": "l"
+     }
+    ]
+   }
+  },
+  {
+   "name": "9-empty-en",
+   "lang": "en",
+   "seed": {}
+  },
+  {
+   "name": "10-arabic-digits",
+   "lang": "ar",
+   "seed": {
+    "ak_items": [
+     {
+      "name": "",
+      "price": "١٫٥",
+      "packs": "١",
+      "size": "٥٠٠",
+      "unit": "g"
+     },
+     {
+      "name": "",
+      "price": "2.5",
+      "packs": "1",
+      "size": "1",
+      "unit": "kg"
+     }
+    ]
+   }
+  },
+  {
+   "name": "11-dark-ar",
+   "lang": "ar",
+   "dark": true
+  },
+  {
+   "name": "12-history-en",
+   "lang": "en",
+   "tab": "history",
+   "seed": {}
+  },
+  {
+   "name": "13-history-en",
+   "lang": "en",
+   "tab": "history",
+   "seed": {
+    "ak_cfg": {
+     "currency": "USD"
+    },
+    "ak_hist": [
+     {
+      "at": 1797040000000,
+      "currency": "USD",
+      "items": [
+       {
+        "name": "Milk 1 L",
+        "price": "1.49",
+        "packs": "1",
+        "size": "1",
+        "unit": "l"
+       },
+       {
+        "name": "Milk 6×200 ml",
+        "price": "2.10",
+        "packs": "6",
+        "size": "200",
+        "unit": "ml"
+       }
+      ]
+     },
+     {
+      "at": 1796900000000,
+      "currency": "USD",
+      "items": [
+       {
+        "name": "Tissues 10-pack",
+        "price": "4.50",
+        "packs": "10",
+        "size": "1",
+        "unit": "pc"
+       },
+       {
+        "name": "Tissues 24-pack",
+        "price": "9.99",
+        "packs": "24",
+        "size": "1",
+        "unit": "pc"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "14-bogo-en",
+   "lang": "en",
+   "tab": "discount",
+   "seed": {
+    "ak_cfg": {
+     "currency": "USD"
+    }
+   },
+   "actions": [
+    "document.querySelector('[data-m=bogo]').click()",
+    "for (const [id,v] of [['bPrice','3.99'],['bBuy','3'],['bGet','1']]) { const e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event('input')); }"
+   ]
+  }
+ ]
 }

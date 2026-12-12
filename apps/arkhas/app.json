@@ -8,7 +8,16 @@
   "permissions": [],
   "admob": null,
   "strings": {
-    "en": {"app_name": "Arkhas", "buy_failed": "Purchase failed, please try again", "store_not_ready": "Store not ready yet, try again shortly"},
-    "ar": {"app_name": "أرخص", "buy_failed": "ما زبط الشراء، جرّب كمان مرة", "store_not_ready": "المتجر مش جاهز، جرّب بعد شوي"}
-  }
+    "en": {
+      "app_name": "Arkhas",
+      "buy_failed": "Purchase failed, please try again",
+      "store_not_ready": "Store not ready yet, try again shortly"
+    },
+    "ar": {
+      "app_name": "أرخص",
+      "buy_failed": "ما زبط الشراء، جرّب كمان مرة",
+      "store_not_ready": "المتجر مش جاهز، جرّب بعد شوي"
+    }
+  },
+  "accent": "#0E9F6E"
 }

@@ -1,0 +1,53 @@
+{
+ "colors": [
+  "#0F5C4D",
+  "#062F28"
+ ],
+ "accent": "#F6D78B",
+ "name": {
+  "en": "Mawaqeet: Prayer Times & Qibla",
+  "ar": "مواقيت: أوقات الصلاة والقبلة"
+ },
+ "tagline": {
+  "en": "Prayer times, Qibla & Hijri date — offline",
+  "ar": "أوقات الصلاة والقبلة والتاريخ الهجري — بدون إنترنت"
+ },
+ "short": {
+  "en": "Prayer times, Qibla direction & Hijri date — works offline, no sign-up.",
+  "ar": "أوقات الصلاة واتجاه القبلة والتاريخ الهجري — بيشتغل بدون إنترنت وبدون تسجيل."
+ },
+ "full": {
+  "en": "Mawaqeet shows today's prayer times for where you are, with a live countdown to the next prayer — calculated on your phone, so it works fully offline.\n\n• Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha for your location\n• Live countdown to the next prayer\n• Choose your calculation method: Umm al-Qura (Makkah), Muslim World League, Egyptian Authority, Karachi, ISNA, Kuwait or Qatar\n• Standard or Hanafi Asr\n• Fine-tune each time by a few minutes to match your local mosque\n• Monthly timetable with Hijri dates\n• Hijri date (Umm al-Qura calendar) with ±day adjustment\n• Qibla compass with the exact bearing from North\n• Optional notification at each prayer time\n• Use your approximate location or pick your city from the list — no location needed\n• Arabic and English, light and dark mode\n\nPrivacy first: your location and settings stay on your phone. No account, no servers.\nThe free version shows ads; you can remove them with a one-time purchase.",
+  "ar": "مواقيت بيعرضلك أوقات الصلاة لمكانك مع عدّاد تنازلي للصلاة الجاية — والحساب كله بيصير على تلفونك، فبيشتغل بدون إنترنت.\n\n• الفجر، الشروق، الظهر، العصر، المغرب والعشاء حسب موقعك\n• عدّاد تنازلي مباشر للصلاة الجاية\n• اختار طريقة الحساب: أم القرى (مكة المكرمة)، رابطة العالم الإسلامي، الهيئة المصرية، كراتشي، أمريكا الشمالية، الكويت أو قطر\n• العصر على مذهب الجمهور أو الحنفي\n• عدّل كل وقت بكم دقيقة عشان يطابق مسجدك\n• جدول شهري مع التاريخ الهجري\n• التاريخ الهجري (تقويم أم القرى) مع إمكانية تعديله يوم أو يومين\n• بوصلة القبلة مع الزاوية من الشمال\n• تنبيه اختياري عند كل صلاة\n• استخدم موقعك التقريبي أو اختار مدينتك من القائمة — مش لازم تعطي إذن الموقع\n• عربي وإنجليزي، وضع فاتح وغامق\n\nخصوصيتك أولاً: موقعك وإعداداتك بيضلّوا على تلفونك. بدون حساب وبدون سيرفرات.\nالنسخة المجانية فيها إعلانات، وبتقدر تشيلها بشراء لمرة وحدة."
+ },
+ "shots": {
+  "ar": [
+   "1-today-ar",
+   "2-month-ar",
+   "3-qibla-ar",
+   "4-settings-ar"
+  ],
+  "en": [
+   "5-today-en",
+   "6-month-en",
+   "7-qibla-en",
+   "8-settings-en"
+  ]
+ },
+ "heads": {
+  "ar": [
+   "الصلاة الجاية بلمحة",
+   "جدول الشهر كامل",
+   "اتجاه القبلة",
+   "على كيفك: الطريقة والتنبيهات"
+  ],
+  "en": [
+   "Next prayer at a glance",
+   "Full monthly timetable",
+   "Find the Qibla",
+   "Your method, your alerts"
+  ]
+ },
+ "category": "Lifestyle (or Books & Reference)",
+ "location": true
+}

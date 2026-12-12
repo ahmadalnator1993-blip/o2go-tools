@@ -1,0 +1,26 @@
+App name (24/30):
+FitPost: Caption Counter
+
+Short description (77/80):
+Count characters & hashtags and check your caption fits each social platform.
+
+Full description (1033/4000):
+FitPost tells you instantly whether your caption fits before you post.
+
+Paste or write your caption and see, for each platform, how many characters you have left and where it gets cut off:
+• Instagram (2,200 characters, max 5 hashtags, ~125 characters before "more")
+• TikTok, X (Twitter, with weighted counting for emoji and links), Threads, Bluesky
+• YouTube title and description, Facebook, LinkedIn
+
+Handy tools:
+• Live counts: characters, words, lines, hashtags, mentions and emoji
+• Preview of what shows before "… more"
+• Move all hashtags to the end, remove duplicate hashtags, clean extra spaces
+• Save hashtag sets and insert them in one tap
+• Save drafts and come back to them later
+• Copy or share in one tap
+• Works offline, Arabic and English, light and dark mode
+
+Your text never leaves your phone — no account, no sign-in, no connection to your social accounts.
+FitPost is an independent tool and is not affiliated with any of the platforms mentioned.
+The free version shows ads; remove them with a one-time purchase.

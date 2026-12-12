@@ -101,12 +101,12 @@ dependencies {{
 {perm_xml}
 {cfg.get('manifest_extra_top', '')}
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
-        android:theme="@android:style/Theme.DeviceDefault.DayNight" android:supportsRtl="true" android:allowBackup="true">
+        android:theme="@style/AppTheme" android:supportsRtl="true" android:allowBackup="true">
         <!-- AdMob App ID: test ID in debug, release ID in release (see build.gradle) -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${{admobAppId}}"/>
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode" android:windowSoftInputMode="adjustResize"
-            android:theme="@android:style/Theme.DeviceDefault.DayNight.NoActionBar">
+            android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -122,6 +122,21 @@ dependencies {{
         body = '\n'.join(f'    <string name="{k}">{xml_esc(v)}</string>' for k, v in s.items())
         w(os.path.join(app, f'src/main/res/{folder}/strings.xml'),
           f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n{body}\n</resources>\n')
+
+    for folder, parent, bg, light in (('values', 'Theme.Material.Light.NoActionBar', cfg['bg_light'], 'true'),
+                                      ('values-night', 'Theme.Material.NoActionBar', cfg['bg_dark'], 'false')):
+        w(os.path.join(app, f'src/main/res/{folder}/themes.xml'), f"""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:{parent}">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:windowLightStatusBar">{light}</item>
+        <item name="android:colorAccent">@color/app_accent</item>
+    </style>
+    <color name="app_bg">{bg}</color>
+    <color name="app_accent">{cfg.get('accent', '#0E9F6E')}</color>
+</resources>
+""")
 
     jdir = os.path.join(app, 'src/main/java', *pkg.split('.'))
     os.makedirs(jdir, exist_ok=True)

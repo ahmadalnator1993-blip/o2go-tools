@@ -1,19 +1,106 @@
 {
-  "timezone": "Asia/Amman",
-  "seed": {"fp_current": "✨ 3 أماكن لازم تزورها بالأردن هالشتوية 🇯🇴\n\n1️⃣ وادي رم — نجوم ما بتنتسى\n2️⃣ البترا بالليل 🕯️\n3️⃣ البحر الميت وقت الغروب\n\nمين جاي معي؟ 👇\n\n#الأردن #سفر #البترا #وادي_رم #رحلات #jordan",
-           "fp_drafts": [{"text": "وصفة المنسف بطريقة سهلة 🍚 احفظها لبعدين!\n#منسف #أكل_أردني", "at": 1797040000000}, {"text": "Behind the scenes of today's shoot 🎬 what should I film next?", "at": 1796950000000}]},
-  "shots": [
-    {"name": "1-write-ar", "lang": "ar"},
-    {"name": "2-fits-ar", "lang": "ar", "actions": ["window.scrollTo(0, 420)"]},
-    {"name": "3-preview-ar", "lang": "ar", "actions": ["document.querySelector('[data-p=instagram]').click()"]},
-    {"name": "4-sets-ar", "lang": "ar", "tab": "sets"},
-    {"name": "5-drafts-ar", "lang": "ar", "tab": "drafts"},
-    {"name": "6-settings-ar", "lang": "ar", "tab": "settings"},
-    {"name": "7-write-en", "lang": "en", "seed": {"fp_current": "POV: you finally found the perfect caption length 😅\n\nSave this for your next post ✨ and tell me which platform you post on most 👇\n\n#contentcreator #instagramtips #reels #socialmedia #creatorlife #captions"}},
-    {"name": "8-fits-en", "lang": "en", "seed": {"fp_current": "POV: you finally found the perfect caption length 😅\n\nSave this for your next post ✨ and tell me which platform you post on most 👇\n\n#contentcreator #instagramtips #reels #socialmedia #creatorlife #captions"}, "actions": ["window.scrollTo(0, 420)"]},
-    {"name": "9-sets-en", "lang": "en", "tab": "sets", "seed": {}},
-    {"name": "10-tagsend-en", "lang": "en", "seed": {"fp_current": "#tbt to Petra #travel trip, best #travel ever #jordan"}, "actions": ["document.getElementById('dedupe').click()", "document.getElementById('tagsEnd').click()"]},
-    {"name": "11-dark-ar", "lang": "ar", "dark": true},
-    {"name": "12-empty-drafts-en", "lang": "en", "tab": "drafts", "seed": {}}
+ "timezone": "Asia/Amman",
+ "seed": {
+  "fp_current": "✨ 3 أماكن لازم تزورها بالأردن هالشتوية 🇯🇴\n\n1️⃣ وادي رم — نجوم ما بتنتسى\n2️⃣ البترا بالليل 🕯️\n3️⃣ البحر الميت وقت الغروب\n\nمين جاي معي؟ 👇\n\n#الأردن #سفر #البترا #وادي_رم #رحلات #jordan",
+  "fp_drafts": [
+   {
+    "text": "وصفة المنسف بطريقة سهلة 🍚 احفظها لبعدين!\n#منسف #أكل_أردني",
+    "at": 1797040000000
+   },
+   {
+    "text": "Behind the scenes of today's shoot 🎬 what should I film next?",
+    "at": 1796950000000
+   }
   ]
+ },
+ "shots": [
+  {
+   "name": "1-write-ar",
+   "lang": "ar"
+  },
+  {
+   "name": "2-fits-ar",
+   "lang": "ar",
+   "actions": [
+    "window.scrollTo(0, 420)"
+   ]
+  },
+  {
+   "name": "3-preview-ar",
+   "lang": "ar",
+   "actions": [
+    "document.querySelector('[data-p=instagram]').click()"
+   ]
+  },
+  {
+   "name": "4-sets-ar",
+   "lang": "ar",
+   "tab": "sets"
+  },
+  {
+   "name": "5-drafts-ar",
+   "lang": "ar",
+   "tab": "drafts"
+  },
+  {
+   "name": "6-settings-ar",
+   "lang": "ar",
+   "tab": "settings"
+  },
+  {
+   "name": "7-write-en",
+   "lang": "en",
+   "seed": {
+    "fp_current": "POV: you finally found the perfect caption length 😅\n\nSave this for your next post ✨ and tell me which platform you post on most 👇\n\n#contentcreator #instagramtips #reels #socialmedia #creatorlife #captions"
+   }
+  },
+  {
+   "name": "8-fits-en",
+   "lang": "en",
+   "seed": {
+    "fp_current": "POV: you finally found the perfect caption length 😅\n\nSave this for your next post ✨ and tell me which platform you post on most 👇\n\n#contentcreator #instagramtips #reels #socialmedia #creatorlife #captions"
+   },
+   "actions": [
+    "window.scrollTo(0, 420)"
+   ]
+  },
+  {
+   "name": "9-sets-en",
+   "lang": "en",
+   "tab": "sets",
+   "seed": {}
+  },
+  {
+   "name": "10-tagsend-en",
+   "lang": "en",
+   "seed": {
+    "fp_current": "#tbt to Petra #travel trip, best #travel ever #jordan"
+   },
+   "actions": [
+    "document.getElementById('dedupe').click()",
+    "document.getElementById('tagsEnd').click()"
+   ]
+  },
+  {
+   "name": "11-dark-ar",
+   "lang": "ar",
+   "dark": true
+  },
+  {
+   "name": "12-empty-drafts-en",
+   "lang": "en",
+   "tab": "drafts",
+   "seed": {}
+  },
+  {
+   "name": "13-preview-en",
+   "lang": "en",
+   "seed": {
+    "fp_current": "POV: you finally found the perfect caption length 😅\n\nSave this for your next post ✨ and tell me which platform you post on most 👇\n\n#contentcreator #instagramtips #reels #socialmedia #creatorlife #captions"
+   },
+   "actions": [
+    "document.querySelector('[data-p=instagram]').click()"
+   ]
+  }
+ ]
 }

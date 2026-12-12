@@ -1,0 +1,53 @@
+{
+ "colors": [
+  "#6A4BFF",
+  "#FF4F8B"
+ ],
+ "accent": "#FFFFFF",
+ "name": {
+  "en": "FitPost: Caption Counter",
+  "ar": "فِت بوست: عدّاد الكابشن"
+ },
+ "tagline": {
+  "en": "Will your caption fit? Check every platform",
+  "ar": "الكابشن تبعك بيزبط؟ افحصه على كل المنصات"
+ },
+ "short": {
+  "en": "Count characters & hashtags and check your caption fits each social platform.",
+  "ar": "عدّ الحروف والهاشتاغات وتأكد إن الكابشن بيزبط على كل منصة قبل ما تنشر."
+ },
+ "full": {
+  "en": "FitPost tells you instantly whether your caption fits before you post.\n\nPaste or write your caption and see, for each platform, how many characters you have left and where it gets cut off:\n• Instagram (2,200 characters, max 5 hashtags, ~125 characters before \"more\")\n• TikTok, X (Twitter, with weighted counting for emoji and links), Threads, Bluesky\n• YouTube title and description, Facebook, LinkedIn\n\nHandy tools:\n• Live counts: characters, words, lines, hashtags, mentions and emoji\n• Preview of what shows before \"… more\"\n• Move all hashtags to the end, remove duplicate hashtags, clean extra spaces\n• Save hashtag sets and insert them in one tap\n• Save drafts and come back to them later\n• Copy or share in one tap\n• Works offline, Arabic and English, light and dark mode\n\nYour text never leaves your phone — no account, no sign-in, no connection to your social accounts.\nFitPost is an independent tool and is not affiliated with any of the platforms mentioned.\nThe free version shows ads; remove them with a one-time purchase.",
+  "ar": "فِت بوست بيقلّك فوراً إذا الكابشن تبعك بيزبط قبل ما تنشره.\n\nالصق أو اكتب الكابشن وشوف لكل منصة قديش ضايلك حروف ووين بينقص النص:\n• إنستغرام (2,200 حرف، أقصى إشي 5 هاشتاغات، وحوالي 125 حرف قبل «المزيد»)\n• تيك توك، X (تويتر، مع العدّ الخاص بالإيموجي والروابط)، ثريدز، بلوسكاي\n• عنوان ووصف يوتيوب، فيسبوك، لينكدإن\n\nأدوات بتسهّل شغلك:\n• عدّ مباشر للحروف والكلمات والأسطر والهاشتاغات والمنشن والإيموجي\n• معاينة للجزء اللي بيبيّن قبل «… المزيد»\n• انقل كل الهاشتاغات للآخر، شيل المكرر، ورتّب الفراغات\n• احفظ مجموعات هاشتاغ وضيفها بكبسة\n• احفظ مسودات وارجعلها بعدين\n• انسخ أو شارك بكبسة\n• بيشتغل بدون إنترنت، عربي وإنجليزي، فاتح وغامق\n\nالنص تبعك ما بيطلع من تلفونك — بدون حساب وبدون ربط بحساباتك.\nفِت بوست أداة مستقلة ومش تابعة لأي من المنصات المذكورة.\nالنسخة المجانية فيها إعلانات، وبتقدر تشيلها بشراء لمرة وحدة."
+ },
+ "shots": {
+  "ar": [
+   "1-write-ar",
+   "2-fits-ar",
+   "3-preview-ar",
+   "4-sets-ar"
+  ],
+  "en": [
+   "7-write-en",
+   "8-fits-en",
+   "13-preview-en",
+   "9-sets-en"
+  ]
+ },
+ "heads": {
+  "ar": [
+   "اكتب الكابشن وشوف الأرقام",
+   "بيزبط على أي منصة؟",
+   "شوف شو بيبيّن قبل «المزيد»",
+   "مجموعات هاشتاغ جاهزة"
+  ],
+  "en": [
+   "Write it, see the numbers",
+   "Does it fit every platform?",
+   "Preview before “more”",
+   "Hashtag sets, one tap"
+  ]
+ },
+ "category": "Tools (or Social)",
+ "location": false
+}

@@ -1,0 +1,53 @@
+{
+ "colors": [
+  "#12B886",
+  "#087A55"
+ ],
+ "accent": "#FBBF24",
+ "name": {
+  "en": "Arkhas: Which Is Cheaper?",
+  "ar": "أرخص: قارن الأسعار بالوحدة"
+ },
+ "tagline": {
+  "en": "Price per kg, litre or piece — in seconds",
+  "ar": "سعر الكيلو واللتر والحبة — بثواني"
+ },
+ "short": {
+  "en": "Compare price per kg, litre or piece and find the better deal in seconds.",
+  "ar": "قارن السعر لكل كيلو أو لتر أو حبة واعرف أي عرض أرخص بثواني."
+ },
+ "full": {
+  "en": "Big pack or small pack? 6 × 200 ml or 1 litre? Arkhas works out the real price per unit so you always pick the better deal.\n\n• Compare up to 6 options side by side\n• Mix units freely: g, kg, oz, lb, ml, L, fl oz, gallon, pieces, metres\n• Multi-packs supported (e.g. 6 × 330 ml)\n• The cheapest option is highlighted, with how much more the others cost\n• Price per kg and per 100 g, per litre or per piece\n• Discount calculator: percent off plus an extra discount\n• Buy X get Y free: see the real price per item\n• Save comparisons for your next shopping trip\n• 14 currencies including JOD, SAR, AED, KWD, EGP, USD and EUR\n• Works offline, Arabic and English (Arabic digits accepted), light and dark mode\n\nEverything stays on your phone — no account, no permissions.\nThe free version shows ads; remove them with a one-time purchase.",
+  "ar": "الكرتونة الكبيرة ولا الصغيرة؟ 6 × 200 مل ولا لتر؟ «أرخص» بيحسبلك السعر الحقيقي لكل وحدة عشان دايماً تختار العرض الأوفر.\n\n• قارن لحد 6 خيارات مع بعض\n• استخدم أي وحدة: غم، كغ، أونصة، باوند، مل، لتر، غالون، حبة، متر\n• بيدعم العبوات المتعددة (مثلاً 6 × 330 مل)\n• الخيار الأرخص بيتلوّن، وبيقلك قديش الباقي أغلى\n• السعر لكل كيلو ولكل 100 غم، لكل لتر أو لكل حبة\n• حاسبة الخصم: نسبة خصم مع خصم إضافي\n• اشترِ واحصل ببلاش: اعرف السعر الحقيقي للقطعة\n• احفظ المقارنات لمشوار التسوق الجاي\n• 14 عملة منها الدينار الأردني والريال السعودي والدرهم والدينار الكويتي والجنيه المصري والدولار واليورو\n• بيشتغل بدون إنترنت، عربي وإنجليزي (وبيقبل الأرقام العربية)، فاتح وغامق\n\nكل إشي بيضل على تلفونك — بدون حساب وبدون أذونات.\nالنسخة المجانية فيها إعلانات، وبتقدر تشيلها بشراء لمرة وحدة."
+ },
+ "shots": {
+  "ar": [
+   "1-compare-ar",
+   "2-discount-ar",
+   "3-bogo-ar",
+   "4-history-ar"
+  ],
+  "en": [
+   "6-compare-en",
+   "7-discount-en",
+   "14-bogo-en",
+   "13-history-en"
+  ]
+ },
+ "heads": {
+  "ar": [
+   "اعرف مين أرخص بالكيلو",
+   "احسب الخصم صح",
+   "اشترِ 2 وخذ 1 — قديش فعلياً؟",
+   "احفظ مقارناتك"
+  ],
+  "en": [
+   "See which is cheaper per kg",
+   "Get discounts right",
+   "Buy 2 get 1 — real price?",
+   "Save your comparisons"
+  ]
+ },
+ "category": "Shopping (or Tools)",
+ "location": false
+}

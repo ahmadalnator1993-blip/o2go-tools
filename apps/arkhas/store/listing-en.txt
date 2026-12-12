@@ -1,0 +1,22 @@
+App name (25/30):
+Arkhas: Which Is Cheaper?
+
+Short description (73/80):
+Compare price per kg, litre or piece and find the better deal in seconds.
+
+Full description (829/4000):
+Big pack or small pack? 6 × 200 ml or 1 litre? Arkhas works out the real price per unit so you always pick the better deal.
+
+• Compare up to 6 options side by side
+• Mix units freely: g, kg, oz, lb, ml, L, fl oz, gallon, pieces, metres
+• Multi-packs supported (e.g. 6 × 330 ml)
+• The cheapest option is highlighted, with how much more the others cost
+• Price per kg and per 100 g, per litre or per piece
+• Discount calculator: percent off plus an extra discount
+• Buy X get Y free: see the real price per item
+• Save comparisons for your next shopping trip
+• 14 currencies including JOD, SAR, AED, KWD, EGP, USD and EUR
+• Works offline, Arabic and English (Arabic digits accepted), light and dark mode
+
+Everything stays on your phone — no account, no permissions.
+The free version shows ads; remove them with a one-time purchase.
