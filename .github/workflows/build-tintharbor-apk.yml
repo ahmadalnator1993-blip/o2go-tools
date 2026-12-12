@@ -24,7 +24,7 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
       - name: Store screenshots (headless Chrome)
         run: |
-          sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq fonts-noto-color-emoji ffmpeg >/dev/null
           mkdir -p /tmp/shot && cd /tmp/shot && npm init -y >/dev/null && npm i puppeteer-core@23 >/dev/null
           cp $GITHUB_WORKSPACE/android/tintharbor/tools/screens.mjs /tmp/shot/
           node /tmp/shot/screens.mjs $GITHUB_WORKSPACE/android/tintharbor $GITHUB_WORKSPACE/android/tintharbor/store/screenshots
@@ -36,7 +36,7 @@ jobs:
           cp android/tintharbor/app/build/outputs/apk/debug/app-debug.apk apk/TintHarbor-test.apk
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add apk/TintHarbor-test.apk android/tintharbor/store/screenshots
+          git add apk/TintHarbor-test.apk android/tintharbor/store/screenshots android/tintharbor/store/captioned android/tintharbor/store/video
           git commit -m "Build Tint Harbor test APK [skip ci]" || echo "no change"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
 

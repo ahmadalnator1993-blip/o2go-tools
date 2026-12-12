@@ -15,7 +15,6 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.graphics.Insets;
@@ -40,7 +39,7 @@ import org.json.JSONObject;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Thin Android shell: the game is assets/index.html; this class adds AdMob rewarded videos (only when the player asks) and haptics. */
+/** Thin Android shell: the game is assets/index.html; this class adds AdMob rewarded videos (only when the player asks), Play Billing and haptics. */
 public class MainActivity extends Activity {
     private WebView web;
     private RewardedAd rewarded;
@@ -48,6 +47,7 @@ public class MainActivity extends Activity {
     private boolean loadingRewarded = false;
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
     private ConsentInformation consent;
+    private Billing billing;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
         setupConsentThenAds();
+        billing = new Billing(this, this::js);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
     }
 
@@ -95,7 +96,8 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() { handleBack(); }
 
     @Override protected void onPause() { js("window.onAppPause && onAppPause()"); if (web != null) web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); js("window.onAppResume && onAppResume()"); } }
+    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); js("window.onAppResume && onAppResume()"); } if (billing != null) billing.onResume(); }
+    @Override protected void onDestroy() { if (billing != null) billing.end(); super.onDestroy(); }
 
     /* ---------------- ads (AdMob + Google consent form) ---------------- */
     private void setupConsentThenAds() {
@@ -158,9 +160,8 @@ public class MainActivity extends Activity {
     class Bridge {
         @JavascriptInterface public void showRewarded(String tag) { runOnUiThread(() -> MainActivity.this.showRewarded(tag)); }
         @JavascriptInterface public void showInterstitial() { runOnUiThread(MainActivity.this::showInterstitial); }
-        @JavascriptInterface public void buy(String sku) {
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "The No-Ads Pass opens with the Google Play release.", Toast.LENGTH_SHORT).show());
-        }
+        @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> billing.buy(sku)); }
+        @JavascriptInterface public void restore() { runOnUiThread(() -> billing.restore(true)); }
         @JavascriptInterface public void privacyOptions() {
             runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, e -> { }));
         }

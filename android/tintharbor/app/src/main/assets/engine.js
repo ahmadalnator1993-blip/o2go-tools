@@ -7,21 +7,24 @@
   const LAP_SECONDS = 3.6;  // one trip around, whatever the board size
   const DOCKS = 5;
   const FREE_UNDOS = 3;
+  const VER = 2;           // saved games from older versions start fresh
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   function create(id, saved) {
     const lv = TH.build(id);
     const N = lv.spec.N;
-    const s = saved && saved.id === id ? saved : {
-      id, painted: new Array(N * N).fill(0), lanes: lv.lanes, harbor: new Array(DOCKS).fill(null),
+    const ok = saved && saved.id === id && saved.ver === VER && saved.painted && saved.painted.length === N * N;
+    const s = ok ? saved : {
+      id, ver: VER, painted: new Array(N * N).fill(0), cover: lv.cover.slice(), lanes: lv.lanes, harbor: new Array(DOCKS).fill(null),
       canal: [], status: 'play', undos: FREE_UNDOS, nextId: 1000, extraDock: false, snaps: [], moves: 0,
+      used: { undo: 0, rain: 0, dock: 0, hint: 0 }, perfect: 0, combo: 0, bestCombo: 0,
     };
     const E = {
       lv, N, P: TH.perim(N), get s() { return s; }, s,
       speed() { return this.P / LAP_SECONDS; },
-      paintedCount() { let n = 0; for (const v of s.painted) n += v; return n; },
-      progress() { return this.paintedCount() / (N * N); },
+      work() { return TH.workLeft(N, s.painted, s.cover); },
+      progress() { return 1 - this.work() / lv.total; },
       boatAt(src) {
         if (!src) return null;
         if (src.t === 'lane') return s.lanes[src.i] && s.lanes[src.i][0] || null;
@@ -33,7 +36,7 @@
         if (s.canal.some((b) => b.s < 1.25)) return 'busy';
         return '';
       },
-      snap() { const c = clone({ painted: s.painted, lanes: s.lanes, harbor: s.harbor, canal: s.canal, nextId: s.nextId, moves: s.moves }); s.snaps.push(c); if (s.snaps.length > 30) s.snaps.shift(); },
+      snap() { const c = clone({ painted: s.painted, cover: s.cover, combo: s.combo, lanes: s.lanes, harbor: s.harbor, canal: s.canal, nextId: s.nextId, moves: s.moves }); s.snaps.push(c); if (s.snaps.length > 30) s.snaps.shift(); },
       take(src) {
         if (src.t === 'lane') return s.lanes[src.i].shift();
         const b = s.harbor[src.i]; s.harbor[src.i] = null; return b;
@@ -57,8 +60,8 @@
       // booster: a rainbow boat paints any colour it can see
       rainbow() {
         if (s.status === 'won') return 'over';
-        const left = N * N - this.paintedCount();
-        const b = { id: s.nextId++, c: '*', p: Math.min(10, left) };
+        const b = { id: s.nextId++, c: '*', p: Math.min(10, this.work()) };
+        s.used.rain++;
         if (s.status === 'lost') { s.status = 'play'; if (s.pendingDock) { const pd = s.pendingDock; s.pendingDock = null; if (this.dock(pd) < 0) { s.status = 'lost'; return 'harborfull'; } } }
         const why = this.canStart(); if (why === 'full') return why;
         this.snap();
@@ -86,12 +89,12 @@
         if (s.undos <= 0) return 'noundo';
         const c = s.snaps.pop();
         Object.assign(s, clone(c));
-        s.status = 'play'; s.pendingDock = null; s.undos--;
+        s.status = 'play'; s.pendingDock = null; s.undos--; s.used.undo++;
         return '';
       },
       addDock() {
         if (s.extraDock) return false;
-        s.extraDock = true; s.harbor.push(null);
+        s.extraDock = true; s.harbor.push(null); s.used.dock++;
         if (s.status === 'lost' && s.pendingDock) { this.dock(s.pendingDock); s.pendingDock = null; s.status = 'play'; }
         return true;
       },
@@ -111,20 +114,24 @@
           const s0 = b.s, s1 = s0 + v * dt;
           for (let k = Math.ceil(s0 - 0.5); k + 0.5 <= s1 && k < this.P; k++) {
             if (k + 0.5 <= s0 || b.p <= 0) continue;
-            const idx = TH.shot(N, lv.grid, s.painted, k, b.c);
-            if (idx >= 0) { s.painted[idx] = 1; b.p--; ev.push({ t: 'shot', boat: b.id, c: b.c, k, idx }); }
+            const idx = TH.shot(N, lv.grid, s.painted, k, b.c, s.cover);
+            if (idx >= 0) { const kind = TH.hit(s.painted, s.cover, idx); b.p--; ev.push({ t: 'shot', boat: b.id, c: b.c, k, idx, kind }); }
           }
           b.s = s1;
         }
         for (const b of order) {
           if (b.s < this.P) continue;
           s.canal.splice(s.canal.indexOf(b), 1);
-          if (b.p <= 0) { ev.push({ t: 'empty', boat: b.id, c: b.c }); continue; }
+          if (b.p <= 0) {
+            if (b.c !== '*') { s.perfect++; s.combo++; s.bestCombo = Math.max(s.bestCombo, s.combo); }
+            ev.push({ t: 'empty', boat: b.id, c: b.c, combo: s.combo }); continue;
+          }
+          s.combo = 0;
           const i = this.dock(b);
           if (i >= 0) ev.push({ t: 'dock', boat: b.id, slot: i, c: b.c });
           else { s.status = 'lost'; s.lost = 'harbor'; s.pendingDock = { id: b.id, c: b.c, p: b.p }; ev.push({ t: 'lost', why: 'harbor' }); return ev; }
         }
-        if (this.paintedCount() === N * N) { s.status = 'won'; ev.push({ t: 'won' }); return ev; }
+        if (this.work() === 0) { s.status = 'won'; ev.push({ t: 'won' }); return ev; }
         if (!s.canal.length && this.stuck()) { s.status = 'lost'; s.lost = 'stuck'; ev.push({ t: 'lost', why: 'stuck' }); }
         return ev;
       },
@@ -135,14 +142,15 @@
         return out;
       },
       // how many tiles a boat would paint if sent alone now
-      tryLap(b) { if (b.pot) return 0; const p = s.painted.slice(); return TH.lapSim(N, lv.grid, p, b.c, b.p); },
+      tryLap(b) { if (b.pot) return 0; return TH.lapSim(N, lv.grid, s.painted.slice(), b.c, b.p, s.cover.slice()); },
+      stars() { return Math.max(1, 3 - (s.used.undo > 0 ? 1 : 0) - (s.used.rain + s.used.dock > 0 ? 1 : 0)); },
       stuck() {
         const src = this.sources();
         const launchable = src.filter((x) => !this.boatAt(x).pot || (x.t === 'lane' && s.harbor.indexOf(null) >= 0));
         let anyMix = false;
         for (const a of src) for (const b of src) if (this.canMix(this.boatAt(a), this.boatAt(b))) anyMix = true;
         if (anyMix) return false;
-        if (!launchable.length) return this.paintedCount() < N * N;
+        if (!launchable.length) return this.work() > 0;
         if (s.lanes.some((l) => l.length)) return false;
         for (const x of launchable) if (this.tryLap(this.boatAt(x)) > 0) return false;
         return true;

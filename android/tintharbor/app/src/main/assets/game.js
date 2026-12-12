@@ -20,17 +20,19 @@
   function View(canvas, hooks) {
     const ctx = canvas.getContext('2d');
     let E = null, L = null, W = 0, H = 0, dpr = 1, time = 0;
-    let shown = null, pop = null;            // tile visuals lag the rules until the paint lands
+    let shown = null, pop = null, shownCover = null;   // tile visuals lag the rules until the paint lands
+    let cache = null, cctx = null, cacheDirty = true, rocksGone = false;
+    const popping = new Set();
     const shots = [], parts = [], flyers = [], launches = {}, shakes = {}, floaters = [];
     let hl = null, drag = null, symbols = false, hits = [];
 
     function setEngine(e) {
-      E = e; shown = Uint8Array.from(E.s.painted); pop = new Float32Array(E.N * E.N);
+      E = e; shown = Uint8Array.from(E.s.painted); shownCover = Uint8Array.from(E.s.cover); pop = new Float32Array(E.N * E.N); popping.clear(); rocksGone = E.s.status === 'won';
       shots.length = parts.length = flyers.length = floaters.length = 0; hl = null; drag = null;
       for (const k in launches) delete launches[k];
       resize();
     }
-    function syncTiles() { shown = Uint8Array.from(E.s.painted); shots.length = 0; flyers.length = 0; for (const k in launches) delete launches[k]; }
+    function syncTiles() { shown = Uint8Array.from(E.s.painted); shownCover = Uint8Array.from(E.s.cover); cacheDirty = true; shots.length = 0; flyers.length = 0; for (const k in launches) delete launches[k]; }
 
     function resize() {
       const r = canvas.getBoundingClientRect(); dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -49,6 +51,7 @@
       const ly = hy + hh + 22, lh = H - ly - 4;
       const lw = Math.min(118, (W - 20) / lanes - 8);
       L = { N, S, cw, ox, oy, t, tx, ty, py, hy, hh, sw, ly, lh, lw, slots, lanes };
+      cacheDirty = true;
       L.pts = [];
       const a = cw / 2, P = E.P;
       for (let k = 0; k < P; k++) {
@@ -78,6 +81,57 @@
     function laneScale(k) { return Math.min(L.lw / 122, (L.lh * 0.5) / 84) * (k ? 0.62 : 1); }
     function laneBoatPos(i, k) { return [laneX(i), L.ly + (k ? L.lh * 0.8 : L.lh * 0.42)]; }
     function srcPos(src) { return src.t === 'lane' ? laneBoatPos(src.i, 0) : slotCenter(src.i); }
+
+    /* ---------------- tiles (kept in an offscreen picture, redrawn only when one changes) ---------------- */
+    function drawTile(c, i, x, y, t, sc) {
+      const g = E.lv.grid, hex = C[g[i]].hex, rad = Math.max(2, t * 0.18), cov = shownCover[i];
+      const w = (t - 2) * sc, o = (t - w) / 2;
+      if (E.lv.cover[i] === TH.ROCK && !rocksGone) {
+        c.fillStyle = '#7F8391'; c.beginPath(); c.ellipse(x + t / 2, y + t * 0.56, t * 0.46, t * 0.4, 0, 0, TAU); c.fill();
+        c.fillStyle = '#A9ADB8'; c.beginPath(); c.ellipse(x + t * 0.45, y + t * 0.46, t * 0.34, t * 0.28, -0.3, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x + t * 0.36, y + t * 0.36, t * 0.1, t * 0.06, -0.5, 0, TAU); c.fill();
+        return;
+      }
+      if (shown[i] || (E.lv.cover[i] === TH.ROCK && rocksGone)) {
+        c.fillStyle = hex; rr(c, x + o, y + o, w, w, rad); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.28)'; rr(c, x + o + t * 0.14, y + o + t * 0.1, w - t * 0.3, t * 0.13, 2); c.fill();
+        c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(x + o + 2, y + o + w - t * 0.1, w - 4, t * 0.08);
+        return;
+      }
+      if (cov === TH.CRATE) {
+        c.fillStyle = '#B07A45'; rr(c, x + o, y + o, w, w, rad * 0.6); c.fill();
+        c.strokeStyle = '#7E5228'; c.lineWidth = Math.max(1, t * 0.09);
+        c.beginPath(); c.moveTo(x + o + w * 0.18, y + o + w * 0.18); c.lineTo(x + o + w * 0.82, y + o + w * 0.82); c.moveTo(x + o + w * 0.82, y + o + w * 0.18); c.lineTo(x + o + w * 0.18, y + o + w * 0.82); c.stroke();
+        c.strokeRect(x + o + 1, y + o + 1, w - 2, w - 2);
+        c.fillStyle = C.X.hex; c.beginPath(); c.arc(x + t / 2, y + t / 2, t * 0.16, 0, TAU); c.fill();
+        return;
+      }
+      c.fillStyle = mixHex('#BFC5D0', hex, 0.5); rr(c, x + 1, y + 1, t - 2, t - 2, rad); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.18)'; rr(c, x + 2, y + 2, t - 4, (t - 4) * 0.45, rad); c.fill();
+      if (cov === TH.ICE) {
+        c.fillStyle = 'rgba(232,248,255,.78)'; rr(c, x + 1, y + 1, t - 2, t - 2, rad); c.fill();
+        c.strokeStyle = '#9FD6F2'; c.lineWidth = Math.max(1, t * 0.07); rr(c, x + 1.5, y + 1.5, t - 3, t - 3, rad); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.moveTo(x + t * 0.25, y + t * 0.62); c.lineTo(x + t * 0.55, y + t * 0.28); c.moveTo(x + t * 0.45, y + t * 0.76); c.lineTo(x + t * 0.72, y + t * 0.46); c.stroke();
+      }
+      if (symbols && cov !== TH.CRATE) { c.fillStyle = shade(hex, -0.3); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 ' + Math.floor(t * 0.5) + 'px system-ui'; c.fillText(C[g[i]].sym, x + t / 2, y + t / 2 + 1); }
+    }
+    function cacheTile(i) {
+      const N = E.N, t = L.t, x = (i % N) * t, y = Math.floor(i / N) * t;
+      cctx.clearRect(x - 0.5, y - 0.5, t + 1, t + 1); drawTile(cctx, i, x, y, t, 1);
+    }
+    function rebuildCache() {
+      const N = E.N, sz = N * L.t;
+      if (!cache) { cache = document.createElement('canvas'); cctx = cache.getContext('2d'); }
+      cache.width = Math.max(1, Math.ceil(sz * dpr)); cache.height = cache.width;
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0); cctx.clearRect(0, 0, sz, sz);
+      for (let i = 0; i < N * N; i++) drawTile(cctx, i, (i % N) * L.t, Math.floor(i / N) * L.t, L.t, 1);
+      cacheDirty = false;
+    }
+    function startPop(i, delay) { pop[i] = 1 + (delay || 0) * 4; popping.add(i); }
+    function celebrate() {
+      const N = E.N; rocksGone = true; cacheDirty = true;
+      for (let i = 0; i < N * N; i++) startPop(i, ((i % N) + Math.floor(i / N)) / (2 * N) * 0.9);
+    }
 
     /* ---------------- boats ---------------- */
     function drawBoat(x, y, sc, b, o) {
@@ -109,6 +163,9 @@
         ctx.fillStyle = b.c === '*' ? '#F5C02E' : col; ctx.strokeStyle = '#FAFAFC'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(0, -50, 26, 9, 0, 0, TAU); ctx.fill(); ctx.stroke();
         ctx.fillStyle = b.c === '*' ? '#8E5BD6' : col; rr(ctx, 6, -48, 7, 16, 3.5); ctx.fill();
+        if (b.c === 'X') { // key emblem on the hull
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-24, 10, 7, 0, TAU); ctx.moveTo(-17, 10); ctx.lineTo(22, 10); ctx.moveTo(14, 10); ctx.lineTo(14, 18); ctx.moveTo(22, 10); ctx.lineTo(22, 18); ctx.stroke();
+        }
       }
       // number
       const ny = b.pot ? -8 : -29;
@@ -149,22 +206,16 @@
       ctx.fillStyle = '#C49A62'; rr(ctx, fx - 3, fy - 3, fsz + 6, fsz + 6, 14); ctx.fill();
       ctx.fillStyle = '#6E5A4A'; rr(ctx, fx, fy, fsz, fsz, 12); ctx.fill();
       // tiles
-      const t = L.t, g = E.lv.grid, rad = Math.max(2, t * 0.18);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (let i = 0; i < N * N; i++) {
-        const x = L.tx + (i % N) * t, y = L.ty + Math.floor(i / N) * t, hex = C[g[i]].hex;
-        if (shown[i]) {
-          let sc = 1; if (pop[i] > 0) { sc = 1 + 0.16 * Math.sin(Math.min(1, pop[i]) * Math.PI); pop[i] -= dt * 4; }
-          const w = (t - 2) * sc, o = (t - w) / 2;
-          ctx.fillStyle = hex; rr(ctx, x + o, y + o, w, w, rad); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.28)'; rr(ctx, x + o + t * 0.14, y + o + t * 0.1, w - t * 0.3, t * 0.13, 2); ctx.fill();
-          ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(x + o + 2, y + o + w - t * 0.1, w - 4, t * 0.08);
-        } else {
-          ctx.fillStyle = mixHex('#BFC5D0', hex, 0.5); rr(ctx, x + 1, y + 1, t - 2, t - 2, rad); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(ctx, x + 2, y + 2, t - 4, (t - 4) * 0.45, rad); ctx.fill();
-          if (symbols) { ctx.fillStyle = shade(hex, -0.3); ctx.font = '700 ' + Math.floor(t * 0.5) + 'px system-ui'; ctx.fillText(C[g[i]].sym, x + t / 2, y + t / 2 + 1); }
-        }
+      if (cacheDirty) rebuildCache();
+      ctx.drawImage(cache, L.tx, L.ty, N * L.t, N * L.t);
+      for (const i of popping) {
+        pop[i] -= dt * 4;
+        if (pop[i] <= 0) { popping.delete(i); pop[i] = 0; continue; }
+        if (pop[i] > 1) continue;
+        const sc = 1 + 0.16 * Math.sin(pop[i] * Math.PI);
+        drawTile(ctx, i, L.tx + (i % N) * L.t, L.ty + Math.floor(i / N) * L.t, L.t, sc);
       }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       // hint ring for tiles is not needed; canal boats
       for (const b of s.canal) {
         let p = canalPos(Math.max(0, b.s));
@@ -179,9 +230,12 @@
         const x = sh.x0 + (sh.x1 - sh.x0) * f, y = sh.y0 + (sh.y1 - sh.y0) * f - Math.sin(f * Math.PI) * 18;
         ctx.fillStyle = sh.hex; ctx.beginPath(); ctx.arc(x, y, Math.max(3, L.t * 0.22), 0, TAU); ctx.fill();
         if (f >= 1) {
-          shown[sh.idx] = 1; pop[sh.idx] = 1; shots.splice(i, 1);
-          for (let k = 0; k < 6; k++) parts.push({ x: sh.x1, y: sh.y1, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.8) * 160, life: 0.45, hex: sh.hex, r: 2 + Math.random() * 3 });
-          hooks.onLand && hooks.onLand();
+          shots.splice(i, 1);
+          if (sh.kind === 'ice' || sh.kind === 'crate') shownCover[sh.idx] = 0; else shown[sh.idx] = 1;
+          cacheTile(sh.idx); startPop(sh.idx);
+          const bits = sh.kind === 'ice' ? '#E8F8FF' : sh.kind === 'crate' ? '#B07A45' : sh.hex;
+          for (let k = 0; k < (sh.kind && sh.kind !== 'paint' ? 10 : 6); k++) parts.push({ x: sh.x1, y: sh.y1, vx: (Math.random() - 0.5) * 160, vy: (Math.random() - 0.8) * 160, life: 0.45, hex: bits, r: 2 + Math.random() * 3 });
+          hooks.onLand && hooks.onLand(sh.kind);
         }
       }
       // progress
@@ -189,6 +243,7 @@
       ctx.fillStyle = '#fff'; rr(ctx, 24, L.py, W - 48, 18, 9); ctx.fill();
       ctx.fillStyle = '#F5862A'; rr(ctx, 27, L.py + 3, Math.max(12, (W - 54) * pr), 12, 6); ctx.fill();
       ctx.fillStyle = '#3A3F55'; ctx.font = '900 12px system-ui'; ctx.fillText(Math.round(pr * 100) + '% PAINTED', W / 2, L.py + 9.5);
+      if (E.s.combo >= 2) { ctx.fillStyle = '#E8484A'; rr(ctx, W - 92, L.py - 2, 68, 22, 11); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '900 12px system-ui'; ctx.fillText('COMBO ×' + E.s.combo, W - 58, L.py + 9.5); }
       // mix guide
       const gy = L.py + 30; let gx = W / 2 - 132;
       [['R', 'Y', 'O'], ['Y', 'B', 'G'], ['R', 'B', 'P']].forEach((m) => {
@@ -284,7 +339,7 @@
         if (e.t === 'shot') {
           const b = E.s.canal.find((x) => x.id === e.boat);
           const p = b ? canalPos(b.s) : L.pts[e.k], [x1, y1] = tileCenter(e.idx);
-          shots.push({ x0: p[0], y0: p[1] - 8, x1, y1, t: 0, idx: e.idx, hex: C[E.lv.grid[e.idx]].hex });
+          shots.push({ x0: p[0], y0: p[1] - 8, x1, y1, t: 0, idx: e.idx, kind: e.kind, hex: e.kind === 'crate' ? C.X.hex : C[E.lv.grid[e.idx]].hex });
         } else if (e.t === 'dock') {
           const b = E.s.harbor[e.slot];
           flyers.push({ id: b.id, b: Object.assign({}, b), x: L.pts[0][0], y: L.pts[0][1], to: slotCenter(e.slot), t: 0 });
@@ -302,6 +357,7 @@
       for (let k = 0; k < 16; k++) parts.push({ x, y, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 260, life: 0.7, hex: k % 3 ? hex : '#fff', r: 2 + Math.random() * 4 });
       if (text) floaters.push({ x, y: y - 40, text, hex, size: 22, t: 0 });
     }
+    function float(text, hex, size) { floaters.push({ x: W / 2, y: L.oy + L.S * 0.42, text, hex: hex || '#F5862A', size: size || 30, t: 0 }); }
     function highlight(srcs, sec) { hl = { srcs, until: time + (sec || 3) }; }
 
     /* ---------------- input ---------------- */
@@ -330,7 +386,7 @@
     canvas.addEventListener('pointerup', (e) => up(e, false));
     canvas.addEventListener('pointercancel', (e) => up(e, true));
 
-    return { setEngine, syncTiles, resize, draw, onEvents, noteLaunch, shake, burst, highlight, setSymbols(v) { symbols = !!v; }, layoutInfo() { return L; }, srcPos, flyCount() { return shots.length + flyers.length; } };
+    return { setEngine, syncTiles, resize, draw, onEvents, noteLaunch, shake, burst, highlight, setSymbols(v) { symbols = !!v; cacheDirty = true; }, float, celebrate, layoutInfo() { return L; }, srcPos, flyCount() { return shots.length + flyers.length; } };
   }
 
   /* small picture renderer for the museum and the win card */
