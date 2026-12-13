@@ -255,7 +255,7 @@ const LANG_NAMES = [["ar", "العربية"], ["en", "English"], ["es", "Españo
 const LANG = (() => { try{ const v = localStorage.getItem('tt_lang'); if (v) return JSON.parse(v); }catch(e){}
   let c = (navigator.language || 'en').toLowerCase().split(/[-_]/)[0]; if (c === 'in') c = 'id';
   return c === 'ar' ? 'ar' : (L10N[c] ? c : 'en'); })();
-const EN = {"الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.": "Paste your script, pick your settings, and film a 9:16 reel while you read.", "اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله.": "Type or paste your script here… each line scrolls on its own.", "حجم الخط": "Text size", "سرعة التمرير": "Scroll speed", "طول منطقة الكلام": "Text area height", "العدّاد قبل التسجيل": "Countdown", "الجودة (دايماً 9:16 للريلز)": "Quality (always 9:16 for Reels)", "السلاسة": "Smoothness", "افتح الكاميرا": "Open camera", "مراية": "Mirror", "شبكة": "Grid", "تجميل": "Beauty", "صوت": "Voice", "مؤثرات": "SFX", "تدوير": "Rotate", "إخفاء الكلام": "Hide text", "إظهار الكلام": "Show text", "موقّف – اكبس عالكلام": "Paused – tap the text", "رجوع": "Back", "تسجيل": "Record", "الكلام من الأول": "Restart text", "رجّع": "Reset", "تم": "Done", "الصوت": "Audio", "تأثير الصوت": "Voice effect", "قوة التأثير": "Effect strength", "علو المايك": "Mic level", "المؤشر جنب الزر: أخضر وأصفر تمام، أحمر يعني عالي كثير، نزّل علو المايك.": "Meter next to the button: green/yellow is fine, red means too loud — lower the mic level.", "كل الفلاتر الاحترافية": "All pro filters", "تجميل كامل: فك، عيون، أسنان": "Full beauty: jaw, eyes, teeth", "تصوير 60 فريم": "60 fps recording", "كل تأثيرات الصوت (مسرح، صدى، راديو)": "All voice effects (stage, echo, radio)", "فيديو بدون علامة TrustTalk": "No TrustTalk watermark", "بدون إعلانات": "No ads", "سنوي": "Yearly", "شهري": "Monthly", "الأوفر": "Best value", "الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت.": "Subscription renews automatically. Cancel anytime.", "استرجاع الاشتراك": "Restore subscription", "إدارة الاشتراك": "Manage subscription", "باقيلك فيديوهين Pro ببلاش": "2 free Pro videos left", "باقيلك فيديو Pro واحد ببلاش": "1 free Pro video left", "خلّصت فيديوهاتك المجانية — كمّل بكل المزايا مع Pro": "Your free Pro videos are used up — keep everything with Pro", "لاحقاً": "Later", "مشاركة / حفظ": "Share / Save", "حفظ بالمعرض": "Save to gallery", "صوّر مرة ثانية": "Record again", "عدّل الكلام": "Edit script", "طبيعي": "Natural", "دافي كلاسيك": "Warm Classic", "سينمائي": "Cinematic", "ساعة ذهبية": "Golden Hour", "ستوديو": "Studio", "فيلم أخضر": "Green Film", "فيلم باهت": "Faded Film", "غامق": "Moody", "أبيض وأسود": "Black & White", "حيوي": "Vivid", "افتح كل مزايا TrustTalk": "Unlock everything in TrustTalk", "3 ثواني": "3 sec", "5 ثواني": "5 sec", "10 ثواني": "10 sec", "30 فريم": "30 fps", "60 فريم (أنعم) Pro": "60 fps (smoother) Pro", "تصوير 60 فريم من مزايا Pro": "60 fps recording is a Pro feature", "720×1280 أخف": "720×1280 lighter", "1080×1920 أوضح": "1080×1920 sharper", "تنقية الضجة: شغّالة": "Noise reduction: on", "تنقية الضجة: طافية": "Noise reduction: off", "مراية: شغّالة": "Mirror: on", "مراية: طافية": "Mirror: off", "علامة TrustTalk على الفيديو: شغّالة": "TrustTalk watermark: on", "علامة TrustTalk على الفيديو: طافية": "TrustTalk watermark: off", "شيل علامة TrustTalk عن الفيديو مع Pro": "Remove the TrustTalk watermark with Pro", "عم بجهّز التجميل…": "Preparing beauty…", "لقط الوجه ما اشتغل (الفاونديشن شغّال)": "Face tracking unavailable (foundation still works)", "الوجه ملقوط ✓": "Face detected ✓", "عم بدوّر على الوجه…": "Looking for your face…", "كاميرا": "camera", "تصفيق 👏": "Applause 👏", "با دُم تسّ 🥁": "Ba dum tss 🥁", "دينغ 🔔": "Ding 🔔", "ووش 💨": "Whoosh 💨", "بوق 📯": "Horn 📯", "دراما 🎭": "Drama 🎭", "بوم 💥": "Boom 💥", "اكتب الكلام أول.": "Write your script first.", "ما في وصول للكاميرا هون.": "No camera access here.", "ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.": "Couldn't open the camera or mic. Allow them in Settings and try again.", "الجهاز ما بيدعم المعالجة السريعة للفيديو.": "This device doesn't support fast video processing.", "فلتر «": "The “", "» من مزايا Pro": "” filter is a Pro feature", "فاونديشن": "Foundation", "فك أعرض": "Wider jaw", "عيون أوسع": "Bigger eyes", "تبييض الأسنان": "Teeth whitening", "القوة": "Strength", "التباين": "Contrast", "الألوان": "Color", "الدفا": "Warmth", "تظليل": "Vignette", "حبيبات": "Grain", "الإضاءة": "Brightness", "زوم": "Zoom", "التجميل الكامل (فك، عيون، أسنان) من مزايا Pro": "Full beauty (jaw, eyes, teeth) is a Pro feature", "استوديو": "Studio", "مسرح": "Stage", "صدى": "Echo", "راديو": "Radio", "تأثيرات المسرح والصدى والراديو من مزايا Pro": "Stage, echo and radio effects are Pro features", "جاهز للريلز": "ready for Reels", "عم بحفظ الفيديو…": "Saving video…", "انحفظ بالمعرض: Movies/TrustTalk": "Saved to gallery: Movies/TrustTalk", "صار خطأ بالحفظ:": "Save error:", "صار خطأ بالحفظ.": "Save error.", "بدون": "None", "عدّل تأثير الصوت على نفس الفيديو": "Change the voice effect on this video", "طبّق على الفيديو": "Apply to video", "عم بطبّق التأثير…": "Applying effect…", "تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة": "Voice updated ✓ — save or share the new version", "ما زبط التعديل، جرّب مرة ثانية.": "Couldn't apply it, try again.", "ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.": "Can't edit this video's voice, please record it again.", "اسمح للكاميرا والمايك وجرّب ثاني.": "Allow camera and mic, then try again.", "انقطع التسجيل لأنك طلعت من التطبيق.": "Recording stopped because you left the app.", "صار خطأ بالتسجيل. جرّب ثاني.": "Recording failed. Try again.", "إيقاف مؤقت": "Pause", "كمّل": "Resume"};
+const EN = {"الصق الكلام، اختار الإعدادات، وصوّر ريل 9:16 وإنت بتقرأ.": "Paste your script, pick your settings, and film a 9:16 reel while you read.", "اكتب أو الصق الكلام هون… كل سطر بيطلع لحاله.": "Type or paste your script here… each line scrolls on its own.", "حجم الخط": "Text size", "سرعة التمرير": "Scroll speed", "طول منطقة الكلام": "Text area height", "العدّاد قبل التسجيل": "Countdown", "الجودة (دايماً 9:16 للريلز)": "Quality (always 9:16 for Reels)", "السلاسة": "Smoothness", "افتح الكاميرا": "Open camera", "مراية": "Mirror", "شبكة": "Grid", "تجميل": "Beauty", "صوت": "Voice", "مؤثرات": "SFX", "تدوير": "Rotate", "إخفاء الكلام": "Hide text", "إظهار الكلام": "Show text", "موقّف – اكبس عالكلام": "Paused – tap the text", "رجوع": "Back", "تسجيل": "Record", "الكلام من الأول": "Restart text", "رجّع": "Reset", "تم": "Done", "الصوت": "Audio", "تأثير الصوت": "Voice effect", "قوة التأثير": "Effect strength", "علو المايك": "Mic level", "المؤشر جنب الزر: أخضر وأصفر تمام، أحمر يعني عالي كثير، نزّل علو المايك.": "Meter next to the button: green/yellow is fine, red means too loud — lower the mic level.", "كل الفلاتر الاحترافية": "All pro filters", "تجميل كامل: فك، عيون، أسنان": "Full beauty: jaw, eyes, teeth", "تصوير 60 فريم": "60 fps recording", "كل تأثيرات الصوت (مسرح، صدى، راديو)": "All voice effects (stage, echo, radio)", "فيديو بدون علامة TrustTalk": "No TrustTalk watermark", "بدون إعلانات": "No ads", "سنوي": "Yearly", "شهري": "Monthly", "الأوفر": "Best value", "الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت.": "Subscription renews automatically. Cancel anytime.", "استرجاع الاشتراك": "Restore subscription", "إدارة الاشتراك": "Manage subscription", "باقيلك فيديوهين Pro ببلاش": "2 free Pro videos left", "باقيلك فيديو Pro واحد ببلاش": "1 free Pro video left", "خلّصت فيديوهاتك المجانية — كمّل بكل المزايا مع Pro": "Your free Pro videos are used up — keep everything with Pro", "لاحقاً": "Later", "مشاركة / حفظ": "Share / Save", "حفظ بالمعرض": "Save to gallery", "صوّر مرة ثانية": "Record again", "عدّل الكلام": "Edit script", "طبيعي": "Natural", "دافي كلاسيك": "Warm Classic", "سينمائي": "Cinematic", "ساعة ذهبية": "Golden Hour", "ستوديو": "Studio", "فيلم أخضر": "Green Film", "فيلم باهت": "Faded Film", "غامق": "Moody", "أبيض وأسود": "Black & White", "حيوي": "Vivid", "افتح كل مزايا TrustTalk": "Unlock everything in TrustTalk", "3 ثواني": "3 sec", "5 ثواني": "5 sec", "10 ثواني": "10 sec", "30 فريم": "30 fps", "60 فريم (أنعم) Pro": "60 fps (smoother) Pro", "تصوير 60 فريم من مزايا Pro": "60 fps recording is a Pro feature", "720×1280 أخف": "720×1280 lighter", "1080×1920 أوضح": "1080×1920 sharper", "تنقية الضجة: شغّالة": "Noise reduction: on", "تنقية الضجة: طافية": "Noise reduction: off", "مراية: شغّالة": "Mirror: on", "مراية: طافية": "Mirror: off", "علامة TrustTalk على الفيديو: شغّالة": "TrustTalk watermark: on", "علامة TrustTalk على الفيديو: طافية": "TrustTalk watermark: off", "شيل علامة TrustTalk عن الفيديو مع Pro": "Remove the TrustTalk watermark with Pro", "عم بجهّز التجميل…": "Preparing beauty…", "لقط الوجه ما اشتغل (الفاونديشن شغّال)": "Face tracking unavailable (foundation still works)", "الوجه ملقوط ✓": "Face detected ✓", "عم بدوّر على الوجه…": "Looking for your face…", "كاميرا": "camera", "تصفيق 👏": "Applause 👏", "با دُم تسّ 🥁": "Ba dum tss 🥁", "دينغ 🔔": "Ding 🔔", "ووش 💨": "Whoosh 💨", "بوق 📯": "Horn 📯", "دراما 🎭": "Drama 🎭", "بوم 💥": "Boom 💥", "اكتب الكلام أول.": "Write your script first.", "ما في وصول للكاميرا هون.": "No camera access here.", "ما قدرت أفتح الكاميرا أو المايك. اسمح فيهم من الإعدادات وجرّب ثاني.": "Couldn't open the camera or mic. Allow them in Settings and try again.", "الجهاز ما بيدعم المعالجة السريعة للفيديو.": "This device doesn't support fast video processing.", "فلتر «": "The “", "» من مزايا Pro": "” filter is a Pro feature", "فاونديشن": "Foundation", "فك أعرض": "Wider jaw", "عيون أوسع": "Bigger eyes", "تبييض الأسنان": "Teeth whitening", "إخفاء الهالات": "Dark circles", "التجميل الكامل (فك، عيون، أسنان، هالات) من مزايا Pro": "Full beauty (jaw, eyes, teeth, dark circles) is a Pro feature", "القوة": "Strength", "التباين": "Contrast", "الألوان": "Color", "الدفا": "Warmth", "تظليل": "Vignette", "حبيبات": "Grain", "الإضاءة": "Brightness", "زوم": "Zoom", "التجميل الكامل (فك، عيون، أسنان) من مزايا Pro": "Full beauty (jaw, eyes, teeth) is a Pro feature", "استوديو": "Studio", "مسرح": "Stage", "صدى": "Echo", "راديو": "Radio", "تأثيرات المسرح والصدى والراديو من مزايا Pro": "Stage, echo and radio effects are Pro features", "جاهز للريلز": "ready for Reels", "عم بحفظ الفيديو…": "Saving video…", "انحفظ بالمعرض: Movies/TrustTalk": "Saved to gallery: Movies/TrustTalk", "صار خطأ بالحفظ:": "Save error:", "صار خطأ بالحفظ.": "Save error.", "بدون": "None", "عدّل تأثير الصوت على نفس الفيديو": "Change the voice effect on this video", "طبّق على الفيديو": "Apply to video", "عم بطبّق التأثير…": "Applying effect…", "تم تعديل الصوت ✓ — احفظ أو شارك النسخة الجديدة": "Voice updated ✓ — save or share the new version", "ما زبط التعديل، جرّب مرة ثانية.": "Couldn't apply it, try again.", "ما بقدر أعدّل صوت هاد الفيديو، صوّره من جديد.": "Can't edit this video's voice, please record it again.", "اسمح للكاميرا والمايك وجرّب ثاني.": "Allow camera and mic, then try again.", "انقطع التسجيل لأنك طلعت من التطبيق.": "Recording stopped because you left the app.", "صار خطأ بالتسجيل. جرّب ثاني.": "Recording failed. Try again.", "إيقاف مؤقت": "Pause", "كمّل": "Resume"};
 const DICT = (() => { if (LANG === 'en' || !L10N[LANG]) return EN; const idx = {}; L10N_KEYS.forEach((e, i) => idx[e] = i);
   const d = {}; for (const a in EN) d[a] = L10N[LANG][idx[EN[a]]] ?? EN[a]; return d; })();
 const EN_KEYS = Object.keys(EN).sort((a, b) => b.length - a.length);
@@ -286,7 +286,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem('tt_'+k, JSON.stringify(v)); }catch(e){} }
 };
 const DEF = { script: SAMPLE[LANG] ? SAMPLE[LANG] : 'صباح الخير يا جماعة\nاليوم جايبلكم أغنية بحبها كثير\nاسمعوها للآخر\nوقولولي رأيكم بالكومنتات',
-  fs:38, sp:4, ph:36, cd:3, q:1080, noise:false, mirror:true, grid:false, look:'natural', sm:20, br:0, wm:0, zm:100, adj:{}, found:20, jaw:0, eyes:0, teeth:0,
+  fs:38, sp:4, ph:36, cd:3, q:1080, noise:false, mirror:true, grid:false, look:'natural', sm:20, br:0, wm:0, zm:100, adj:{}, found:20, jaw:0, eyes:0, teeth:0, under:0,
   fx:'studio', wet:30, gn:100, sfx:false, hideText:false, rot:0, fps:30, mark:true, engine:'native' };
 const S = {}; for (const k in DEF) S[k] = store.get(k, DEF[k]);
 const save = k => store.set(k, S[k]);
@@ -320,7 +320,7 @@ function sanitizeFree(){
   let ch = false;
   if (lookLocked(S.look)){ S.look = 'natural'; save('look'); ch = true; }
   if (S.fps === 60){ S.fps = 30; save('fps'); ch = true; }
-  for (const k of ['jaw','eyes','teeth']) if (S[k] > 0){ S[k] = 0; save(k); ch = true; }
+  for (const k of ['jaw','eyes','teeth','under']) if (S[k] > 0){ S[k] = 0; save(k); ch = true; }
   if (!FREE_FX.includes(S.fx)){ S.fx = 'studio'; save('fx'); ch = true; }
   if (!S.mark){ S.mark = true; save('mark'); ch = true; }
   return ch;
@@ -453,7 +453,7 @@ const VS = `attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.
 const FS = `precision highp float;varying vec2 uv;uniform sampler2D T;
 uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uSep,uWarm,uVig,uGrain,uTime,uSm,uGlow,uTeal,uLift,uInt;uniform vec4 uTint;
 uniform sampler2D uLut,uMark;uniform float uLutOn,uSharp,uMarkOn;uniform vec4 uMarkR;
-uniform float uFace,uJawK,uTeeth,uFound;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;
+uniform float uFace,uJawK,uTeeth,uFound,uUnder;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 sl(vec3 a,vec3 b){return mix(2.*a*b+a*a*(1.-2.*b),2.*a*(1.-b)+sqrt(a)*(2.*b-1.),step(.5,b));}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -483,6 +483,8 @@ void main(){
   float Y=L(c),cr=(c.r-Y)*.713;float skin=smoothstep(.015,.05,cr)*(1.-smoothstep(.17,.24,cr));
   float m=clamp(uSm*(.35+.65*skin)+uFound*fm*uFace*(.5+.5*skin),0.,.9);
   c=mix(c,bl,m); c=mix(c,c*1.03+.01,uFound*fm*uFace*.6); c=mix(c,max(c,bl*1.06),uGlow*.25);}
+ if(uUnder>0.&&uFace>0.){float ue=max(ell(P,uEyeL.xy+uDown*uEyeL.z*.55,vec2(uEyeL.z*.62,uEyeL.z*.3),uDown),ell(P,uEyeR.xy+uDown*uEyeR.z*.55,vec2(uEyeR.z*.62,uEyeR.z*.3),uDown));
+  float Y=L(c);c=mix(c,c+vec3(.11,.09,.07)*(1.-smoothstep(.3,.75,Y)),ue*uUnder*uFace);}
  if(uTeeth>0.&&uFace>0.){float mm=ell(P,uMouth.xy,uMouth.zw,uDown);float Y=L(c);float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
   float tm=mm*smoothstep(.28,.5,Y)*(1.-smoothstep(.16,.36,sat));c=mix(c,vec3(Y)*1.12+vec3(.02,.03,.05),uTeeth*tm*uFace);}
  vec3 c0=clamp(c,0.,1.);
@@ -509,7 +511,7 @@ function initGL(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     for (const n of ['T','uOut','uVid','uTx','uScale','uRot','uMir','uBri','uCon','uSat','uSep','uWarm','uVig','uGrain','uTime','uSm','uGlow','uTeal','uLift','uTint','uInt',
-                     'uFace','uJawK','uTeeth','uFound','uLut','uLutOn','uSharp','uMark','uMarkOn','uMarkR','uFC','uDown','uJaw','uEyeL','uEyeR','uMouth','uFaceE']) U[n] = gl.getUniformLocation(prog, n);
+                     'uFace','uJawK','uTeeth','uFound','uUnder','uLut','uLutOn','uSharp','uMark','uMarkOn','uMarkR','uFC','uDown','uJaw','uEyeL','uEyeR','uMouth','uFaceE']) U[n] = gl.getUniformLocation(prog, n);
     return true;
   }catch(e){ console.warn('webgl off', e); gl = null; return false; }
 }
@@ -527,10 +529,13 @@ const MP_BASE = IN_APP ? new URL('mp/', location.href).href : 'https://cdn.jsdel
 const MP_MODEL = IN_APP ? new URL('mp/face_landmarker.task', location.href).href
   : 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 let fl = null, flState = 'off', faceP = null, faceSeen = 0, faceAmt = 0, frameNo = 0;
-const beautyOn = () => S.jaw > 0 || S.eyes > 0 || S.teeth > 0 || S.found > 0;
-const needFace = () => S.jaw > 0 || S.eyes > 0 || S.teeth > 0;
+const beautyOn = () => S.jaw > 0 || S.eyes > 0 || S.teeth > 0 || S.under > 0 || S.found > 0;
+const needFace = () => S.jaw > 0 || S.eyes > 0 || S.teeth > 0 || S.under > 0;
+let natFace = 0;
+window.onFace = v => { natFace = v; paintBeautyStatSoon(); };
 let detBusy = false, lastDet = 0;
 async function loadFace(){
+  if (natOn) return;
   if (fl || flState === 'loading') return; flState = 'loading'; paintBeautyStat();
   try{
     const mod = await import(MP_BASE + (IN_APP ? 'vision_bundle.js' : 'vision_bundle.mjs'));
@@ -570,6 +575,7 @@ let statT = 0; const paintBeautyStatSoon = () => { if (!statT) statT = setTimeou
 function paintBeautyStat(){
   const el = $('tStat'); if (!el) return; if (tuneMode !== 'beauty'){ el.textContent = ''; return; }
   el.textContent = !needFace() ? ''
+    : natOn ? (natFace < 0 ? 'لقط الوجه ما اشتغل (الفاونديشن شغّال)' : natFace > 0 ? 'الوجه ملقوط ✓' : 'عم بدوّر على الوجه…')
     : flState === 'loading' ? 'عم بجهّز التجميل…' : flState === 'fail' ? 'لقط الوجه ما اشتغل (الفاونديشن شغّال)'
     : faceSeen > 0 ? 'الوجه ملقوط ✓' : 'عم بدوّر على الوجه…';
 }
@@ -624,7 +630,7 @@ function render(){
   gl.uniform1f(U.uInt, a.int / 100);
   const F = faceP && faceAmt > 0 ? faceP : null;
   gl.uniform1f(U.uFace, F ? faceAmt : 0);
-  gl.uniform1f(U.uFound, S.found / 100 * .85);
+  gl.uniform1f(U.uFound, S.found / 100 * .85); gl.uniform1f(U.uUnder, F ? S.under / 100 * .9 : 0);
   if (F){
     gl.uniform2f(U.uFC, F.fc[0], F.fc[1]); gl.uniform2f(U.uDown, F.dn[0], F.dn[1]);
     gl.uniform3f(U.uJaw, F.jaw[0], F.jaw[1], F.jaw[2]); gl.uniform1f(U.uJawK, S.jaw / 100 * .14);
@@ -737,7 +743,7 @@ async function keepAwake(){ try{ if ('wakeLock' in navigator) wake = await navig
 let natOn = false, natT = 0, natLast = '', natRec = null, natIdx = 0, webOnce = false;
 function natParams(){ const g = lookOf(S.look).g, a = adjOf(S.look);
   return { lut:g.lut || '', sharp:g.sharp || 0, glow:g.glow || 0, bri:1 + S.br / 100, con:a.con / 100, sat:a.sat / 100,
-    warm:(S.wm + a.warm) / 100, vig:a.vig / 100, grain:a.grain / 100, int:a.int / 100, sm:S.found / 100 * .45,
+    warm:(S.wm + a.warm) / 100, vig:a.vig / 100, grain:a.grain / 100, int:a.int / 100, sm:S.found / 100 * .45, face:needFace(), found:S.found / 100 * .85, jaw:S.jaw / 100 * .14, eyes:S.eyes / 100 * .28, teeth:S.teeth / 100 * .9, under:S.under / 100 * .9,
     zoom:S.zm / 100, rot:S.rot % 360, mirror:!!S.mirror, mark:!!S.mark, fx:S.fx, wet:S.wet, gn:S.gn }; }
 function natSend(){ const P = natParams(), j = JSON.stringify(P); if (j === natLast) return; natLast = j;
   try{ Android.camParams(j); Android.camAudio(P.fx, P.wet, P.gn); }catch(e){} }
@@ -894,7 +900,7 @@ function thumbsFrom(c, x){
 }
 // swipe left/right on the picture (outside the script) to change filter
 let swX = null, swY = null;
-$('cam').addEventListener('touchstart', e => { if (e.target.closest('#prompt,#rail,#bar,#fstrip,.sheet,#sfxrow,#speedpill')) { swX = null; return; }
+$('cam').addEventListener('touchstart', e => { if ($('cam').classList.contains('tuning') || e.target.closest('#tune,#prompt,#rail,#bar,#fstrip,.sheet,#sfxrow,#speedpill,input')) { swX = null; return; }
   swX = e.touches[0].clientX; swY = e.touches[0].clientY; }, { passive:true });
 $('cam').addEventListener('touchend', e => { if (swX === null) return; const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY; swX = null;
   if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
@@ -909,7 +915,8 @@ function tabsFor(mode){
     { n:'فاونديشن', min:0, max:100, step:5, get:() => S.found, set:v => { S.found = v; save('found'); }, f:pct },
     { n:'فك أعرض', min:0, max:100, step:5, get:() => S.jaw, set:v => { S.jaw = v; save('jaw'); }, f:pct },
     { n:'عيون أوسع', min:0, max:100, step:5, get:() => S.eyes, set:v => { S.eyes = v; save('eyes'); }, f:pct },
-    { n:'تبييض الأسنان', min:0, max:100, step:5, get:() => S.teeth, set:v => { S.teeth = v; save('teeth'); }, f:pct } ];
+    { n:'تبييض الأسنان', min:0, max:100, step:5, get:() => S.teeth, set:v => { S.teeth = v; save('teeth'); }, f:pct },
+    { n:'إخفاء الهالات', min:0, max:100, step:5, get:() => S.under, set:v => { S.under = v; save('under'); }, f:pct } ];
   const id = adjId, A2 = k => ({ get:() => adjOf(id)[k], set:v => setAdj(id, k, v) });
   return [
     { n:'القوة', min:0, max:100, step:5, ...A2('int'), f:pct },
@@ -939,7 +946,7 @@ function paintTune(){
   paintBeautyStat();
 }
 $('tTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
-  if (tuneMode === 'beauty' && +b.dataset.i > 0 && !isPro()){ upsell('التجميل الكامل (فك، عيون، أسنان) من مزايا Pro'); return; }
+  if (tuneMode === 'beauty' && +b.dataset.i > 0 && !isPro()){ upsell('التجميل الكامل (فك، عيون، أسنان، هالات) من مزايا Pro'); return; }
   tuneTab = +b.dataset.i; paintTune(); };
 $('tSl').oninput = e => { const t = tabsFor(tuneMode)[tuneTab], v = +e.target.value; t.set(v); $('tVal').textContent = t.f(v);
   if (tuneMode === 'beauty'){ if (needFace()) loadFace(); paintBeautyStat();
@@ -947,7 +954,7 @@ $('tSl').oninput = e => { const t = tabsFor(tuneMode)[tuneTab], v = +e.target.va
       if (on && !dot) b.insertAdjacentHTML('afterbegin', '<i></i>'); if (!on && dot) dot.remove(); }); } };
 $('tOk').onclick = closeTune;
 $('tReset').onclick = () => {
-  if (tuneMode === 'beauty'){ for (const k of ['found','jaw','eyes','teeth']){ S[k] = 0; save(k); } }
+  if (tuneMode === 'beauty'){ for (const k of ['found','jaw','eyes','teeth','under']){ S[k] = 0; save(k); } }
   else { if (S.adj) delete S.adj[adjId]; save('adj'); }
   paintTune(); };
 

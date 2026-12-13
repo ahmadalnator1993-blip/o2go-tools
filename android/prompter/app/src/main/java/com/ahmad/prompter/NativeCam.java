@@ -46,6 +46,14 @@ import android.view.SurfaceView;
 
 import org.json.JSONObject;
 
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.common.PointF;
+import com.google.mlkit.vision.face.Face;
+import com.google.mlkit.vision.face.FaceContour;
+import com.google.mlkit.vision.face.FaceDetection;
+import com.google.mlkit.vision.face.FaceDetector;
+import com.google.mlkit.vision.face.FaceDetectorOptions;
+
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -271,6 +279,9 @@ final class NativeCam {
         + "precision highp float;varying vec2 uv;uniform samplerExternalOES T;uniform mat4 uST;\n"
         + "uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uWarm,uVig,uGrain,uTime,uSm,uGlow,uInt;\n"
         + "uniform sampler2D uLut,uMark;uniform float uLutOn,uSharp,uMarkOn;uniform vec4 uMarkR;\n"
+        + "uniform float uFace,uJawK,uTeeth,uFound,uUnder;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;\n"
+        + "vec2 eye(vec2 P,vec4 e){vec2 d=P-e.xy;float r=length(d);if(r<e.z){float f=1.-r/e.z;P=e.xy+d*(1.-e.w*f*f*(3.-2.*f));}return P;}\n"
+        + "float ell(vec2 P,vec2 c,vec2 rr,vec2 dn){vec2 d=P-c;vec2 rt=vec2(-dn.y,dn.x);vec2 q=vec2(dot(d,rt)/rr.x,dot(d,dn)/rr.y);return 1.-smoothstep(.75,1.,length(q));}\n"
         + "float L(vec3 c){return dot(c,vec3(.299,.587,.114));}\n"
         + "vec3 S(vec2 t){return texture2D(T,(uST*vec4(t.x,1.-t.y,0.,1.)).xy).rgb;}\n"
         + "vec3 sl(vec3 a,vec3 b){return mix(2.*a*b+a*a*(1.-2.*b),2.*a*(1.-b)+sqrt(a)*(2.*b-1.),step(.5,b));}\n"
@@ -279,14 +290,23 @@ final class NativeCam {
         + " vec2 t0=vec2(mod(b0,8.),floor(b0/8.))*.125,t1=vec2(mod(b1,8.),floor(b1/8.))*.125;\n"
         + " return mix(texture2D(uLut,t0+rg).rgb,texture2D(uLut,t1+rg).rgb,b-b0);}\n"
         + "void main(){\n"
-        + " vec2 q=(uv-.5)*uOut/uScale; q.x*=uMir; float cs=cos(-uRot),sn=sin(-uRot); q=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y);\n"
+        + " vec2 O=uv*uOut;\n"
+        + " if(uFace>0.){vec2 rt=vec2(-uDown.y,uDown.x);vec2 d=O-uFC;float vd=dot(d,uDown),vr=dot(d,rt);\n"
+        + "  float wy=exp(-pow(vd-uJaw.x,2.)/(2.*uJaw.z*uJaw.z));float wx=1.-smoothstep(uJaw.y*.85,uJaw.y*1.7,abs(vr));\n"
+        + "  vr=vr/(1.+uJawK*wy*wx*uFace);O=uFC+rt*vr+uDown*vd;O=eye(O,vec4(uEyeL.xyz,uEyeL.w*uFace));O=eye(O,vec4(uEyeR.xyz,uEyeR.w*uFace));}\n"
+        + " vec2 q=(O/uOut-.5)*uOut/uScale; q.x*=uMir; float cs=cos(-uRot),sn=sin(-uRot); q=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y);\n"
         + " vec2 P=q+uVid*.5; vec2 t=P/uVid; if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){gl_FragColor=vec4(0,0,0,1);return;}\n"
         + " vec3 c=S(t);\n"
         + " if(uSharp>0.){vec3 nb=S(t+vec2(uTx.x,0.))+S(t-vec2(uTx.x,0.))+S(t+vec2(0.,uTx.y))+S(t-vec2(0.,uTx.y));c=clamp(c+(c-nb*.25)*uSharp*1.6,0.,1.);}\n"
-        + " if(uSm>0.||uGlow>0.){vec3 s=vec3(0.);float w=0.;\n"
+        + " float fm=uFace>0.?ell(O,uFaceE.xy,uFaceE.zw,uDown):0.;\n"
+        + " if(uSm>0.||uGlow>0.||uFound*fm*uFace>0.){vec3 s=vec3(0.);float w=0.;\n"
         + "  for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a),sin(a))*uTx*5.;vec3 k=S(t+o);float ww=exp(-dot(k-c,k-c)*36.);s+=k*ww;w+=ww;}\n"
         + "  vec3 bl=(s+c)/(w+1.);float Y=L(c),cr=(c.r-Y)*.713;float skin=smoothstep(.015,.05,cr)*(1.-smoothstep(.17,.24,cr));\n"
-        + "  float m=clamp(uSm*(.35+.65*skin),0.,.9);c=mix(c,bl,m);c=mix(c,max(c,bl*1.06),uGlow*.25);}\n"
+        + "  float m=clamp(uSm*(.35+.65*skin)+uFound*fm*uFace*(.5+.5*skin),0.,.9);c=mix(c,bl,m);c=mix(c,c*1.03+.01,uFound*fm*uFace*.6);c=mix(c,max(c,bl*1.06),uGlow*.25);}\n"
+        + " if(uUnder>0.&&uFace>0.){float ue=max(ell(O,uEyeL.xy+uDown*uEyeL.z*.55,vec2(uEyeL.z*.62,uEyeL.z*.3),uDown),ell(O,uEyeR.xy+uDown*uEyeR.z*.55,vec2(uEyeR.z*.62,uEyeR.z*.3),uDown));\n"
+        + "  float Y=L(c);c=mix(c,c+vec3(.11,.09,.07)*(1.-smoothstep(.3,.75,Y)),ue*uUnder*uFace);}\n"
+        + " if(uTeeth>0.&&uFace>0.){float mm=ell(O,uMouth.xy,uMouth.zw,uDown);float Y=L(c);float st=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));\n"
+        + "  float tm=mm*smoothstep(.28,.5,Y)*(1.-smoothstep(.16,.36,st));c=mix(c,vec3(Y)*1.12+vec3(.02,.03,.05),uTeeth*tm*uFace);}\n"
         + " vec3 c0=clamp(c,0.,1.); c*=uBri; if(uLutOn>0.) c=lut(c);\n"
         + " c=(c-.5)*uCon+.5; c=mix(vec3(L(c)),c,uSat); c=clamp(c,0.,1.);\n"
         + " if(uWarm!=0.) c=mix(c,sl(c,uWarm>0.?vec3(1.,.59,.2):vec3(.16,.47,1.)),abs(uWarm)*1.8);\n"
@@ -404,6 +424,21 @@ final class NativeCam {
         GLES20.glUniform1f(u("uVig"), (float) p.optDouble("vig", 0)); GLES20.glUniform1f(u("uGrain"), (float) p.optDouble("grain", 0));
         GLES20.glUniform1f(u("uTime"), (System.nanoTime() / 1_000_000) % 1000);
         GLES20.glUniform1f(u("uSm"), (float) p.optDouble("sm", 0)); GLES20.glUniform1f(u("uGlow"), (float) p.optDouble("glow", 0));
+        float[] F = faceF; float fa = neutral ? 0 : faceAmt;
+        if (F != null && fa > 0 && p.optBoolean("face", false)) {
+            float k = (float) W / FW;
+            GLES20.glUniform1f(u("uFace"), fa); GLES20.glUniform1f(u("uSm"), 0);
+            GLES20.glUniform2f(u("uFC"), F[0] * k, F[1] * k); GLES20.glUniform2f(u("uDown"), F[2], F[3]);
+            GLES20.glUniform3f(u("uJaw"), F[4] * k, F[5] * k, F[6] * k); GLES20.glUniform1f(u("uJawK"), (float) p.optDouble("jaw", 0));
+            float ey = (float) p.optDouble("eyes", 0);
+            GLES20.glUniform4f(u("uEyeL"), F[7] * k, F[8] * k, F[9] * k, ey); GLES20.glUniform4f(u("uEyeR"), F[10] * k, F[11] * k, F[12] * k, ey);
+            GLES20.glUniform4f(u("uMouth"), F[13] * k, F[14] * k, F[15] * k, F[16] * k); GLES20.glUniform1f(u("uTeeth"), (float) p.optDouble("teeth", 0));
+            GLES20.glUniform4f(u("uFaceE"), F[17] * k, F[18] * k, F[19] * k, F[20] * k);
+            GLES20.glUniform1f(u("uFound"), (float) p.optDouble("found", 0)); GLES20.glUniform1f(u("uUnder"), (float) p.optDouble("under", 0));
+        } else {
+            GLES20.glUniform1f(u("uFace"), 0); GLES20.glUniform1f(u("uTeeth"), 0); GLES20.glUniform1f(u("uJawK"), 0);
+            GLES20.glUniform1f(u("uFound"), 0); GLES20.glUniform1f(u("uUnder"), 0);
+        }
         GLES20.glUniform1f(u("uInt"), (float) p.optDouble("int", 1));
         GLES20.glUniform1f(u("uLutOn"), lutOk && !neutral ? 1 : 0); GLES20.glUniform1f(u("uSharp"), (float) p.optDouble("sharp", 0));
         boolean mark = !neutral && p.optBoolean("mark", true);
@@ -431,6 +466,7 @@ final class NativeCam {
             }
             EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
             if (snapReq) doSnap();
+            faceTick();
             frames++;
             long now = System.nanoTime();
             if (fpsT0 == 0) fpsT0 = now;
@@ -439,6 +475,87 @@ final class NativeCam {
                 host.js("window.onCamStats && onCamStats({fps:" + f + ",camFps:" + camFps + ",w:" + outW + ",h:" + outH + "})");
             }
         } catch (Exception ignored) { }
+    }
+
+    /* ------------------------------------------------------------ face tracking (ML Kit contours on a small neutral render) */
+    private static final int FW = 270, FH = 480;
+    private FaceDetector faceDet; private boolean faceFailed = false;
+    private volatile boolean faceBusy = false; private long lastFace = 0; private int faceState = 0;
+    private volatile float[] faceF = null; private volatile float faceAmt = 0;
+    private EGLSurface facePb = EGL14.EGL_NO_SURFACE; private ByteBuffer facePx;
+
+    private void faceState(int st) { if (st != faceState) { faceState = st; host.js("window.onFace && onFace(" + st + ")"); } }
+
+    private void faceTick() {
+        if (!P.optBoolean("face", false)) { if (faceAmt > 0) faceAmt = Math.max(0, faceAmt - .1f); return; }
+        long now = System.nanoTime() / 1_000_000;
+        if (faceBusy || faceFailed || now - lastFace < 90) return;
+        lastFace = now;
+        try {
+            if (faceDet == null) faceDet = FaceDetection.getClient(new FaceDetectorOptions.Builder()
+                .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                .setContourMode(FaceDetectorOptions.CONTOUR_MODE_ALL).setMinFaceSize(.15f).build());
+            if (facePb == EGL14.EGL_NO_SURFACE)
+                facePb = EGL14.eglCreatePbufferSurface(dpy, eglCfg, new int[]{EGL14.EGL_WIDTH, FW, EGL14.EGL_HEIGHT, FH, EGL14.EGL_NONE}, 0);
+            EGL14.eglMakeCurrent(dpy, facePb, facePb, eglCtx);
+            JSONObject n = new JSONObject();
+            n.put("zoom", P.optDouble("zoom", 1)); n.put("rot", P.optInt("rot", 0)); n.put("mirror", P.optBoolean("mirror", true));
+            draw(FW, FH, n, true);
+            if (facePx == null) facePx = ByteBuffer.allocateDirect(FW * FH * 4).order(ByteOrder.nativeOrder());
+            facePx.rewind();
+            GLES20.glReadPixels(0, 0, FW, FH, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, facePx);
+            EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
+            Bitmap b = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888); facePx.rewind(); b.copyPixelsFromBuffer(facePx);
+            android.graphics.Matrix m = new android.graphics.Matrix(); m.preScale(1, -1);
+            Bitmap up = Bitmap.createBitmap(b, 0, 0, FW, FH, m, false); b.recycle();
+            faceBusy = true;
+            faceDet.process(InputImage.fromBitmap(up, 0))
+                .addOnSuccessListener(fs -> onFaces(fs))
+                .addOnFailureListener(e -> { faceMiss(); })
+                .addOnCompleteListener(t -> { faceBusy = false; up.recycle(); });
+        } catch (Throwable e) {
+            faceBusy = false; faceFailed = true; faceState(-1);
+            try { EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx); } catch (Throwable ignored) { }
+        }
+    }
+
+    private void faceMiss() { faceAmt = Math.max(0, faceAmt - .08f); if (faceAmt == 0) faceState(0); }
+
+    private static float[] mean(List<PointF> ps) { float x = 0, y = 0; for (PointF p : ps) { x += p.x; y += p.y; } return new float[]{x / ps.size(), y / ps.size()}; }
+    private static float dist(PointF a, PointF b) { return (float) Math.hypot(a.x - b.x, a.y - b.y); }
+
+    private void onFaces(List<Face> fs) {
+        Face f = null; float best = 0;
+        for (Face x : fs) { float a = x.getBoundingBox().width() * x.getBoundingBox().height(); if (a > best) { best = a; f = x; } }
+        if (f == null) { faceMiss(); return; }
+        FaceContour oval = f.getContour(FaceContour.FACE), le = f.getContour(FaceContour.LEFT_EYE), re = f.getContour(FaceContour.RIGHT_EYE),
+            ub = f.getContour(FaceContour.UPPER_LIP_BOTTOM), lt = f.getContour(FaceContour.LOWER_LIP_TOP);
+        if (oval == null || le == null || re == null || ub == null || lt == null) { faceMiss(); return; }
+        List<PointF> o = oval.getPoints(), lp = le.getPoints(), rp = re.getPoints(), up = ub.getPoints(), lo = lt.getPoints();
+        if (o.size() < 36 || lp.size() < 9 || rp.size() < 9 || up.size() < 2 || lo.size() < 2) { faceMiss(); return; }
+        PointF top = o.get(0), chin = o.get(18), rc = o.get(9), lc = o.get(27), jR = o.get(13), jL = o.get(23);
+        float dx = chin.x - top.x, dy = chin.y - top.y, fh = (float) Math.hypot(dx, dy); if (fh < 10) { faceMiss(); return; }
+        float dnx = dx / fh, dny = dy / fh, rtx = -dny, rty = dnx;
+        float fcx = (lc.x + rc.x) / 2, fcy = (lc.y + rc.y) / 2;
+        float jaw0 = (((jL.x - fcx) * dnx + (jL.y - fcy) * dny) + ((jR.x - fcx) * dnx + (jR.y - fcy) * dny)) / 2;
+        float jaw1 = Math.abs((jR.x - jL.x) * rtx + (jR.y - jL.y) * rty) / 2;
+        float[] el = mean(lp), er = mean(rp);
+        float elr = dist(lp.get(0), lp.get(8)) * 1.05f, err = dist(rp.get(0), rp.get(8)) * 1.05f;
+        float[] mu = mean(up), ml = mean(lo);
+        float mx = (mu[0] + ml[0]) / 2, my = (mu[1] + ml[1]) / 2;
+        float mrx = dist(up.get(0), up.get(up.size() - 1)) / 2 * 1.05f;
+        float mry = Math.max((float) Math.hypot(ml[0] - mu[0], ml[1] - mu[1]) / 2 * 1.2f, mrx * .18f);
+        float[] nf = { fcx, fcy, dnx, dny, jaw0, jaw1, fh * .11f, el[0], el[1], elr, er[0], er[1], err, mx, my, mrx, mry,
+            (top.x + chin.x) / 2, (top.y + chin.y) / 2, dist(lc, rc) / 2 * .98f, fh / 2 * 1.02f };
+        float[] cur = faceF;
+        if (cur == null) faceF = nf;
+        else {
+            float k = .6f; float[] mix = new float[nf.length];
+            for (int i = 0; i < nf.length; i++) mix[i] = cur[i] + (nf[i] - cur[i]) * k;
+            float l = (float) Math.hypot(mix[2], mix[3]); if (l > 0) { mix[2] /= l; mix[3] /= l; }
+            faceF = mix;
+        }
+        faceAmt = Math.min(1, faceAmt + .25f); faceState(1);
     }
 
     private volatile boolean snapReq = false;
@@ -465,6 +582,10 @@ final class NativeCam {
     }
 
     private void releaseEgl() {
+        try { if (facePb != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(dpy, facePb); } catch (Throwable ignored) { }
+        facePb = EGL14.EGL_NO_SURFACE;
+        try { if (faceDet != null) faceDet.close(); } catch (Throwable ignored) { }
+        faceDet = null; faceF = null; faceAmt = 0; faceState = 0; faceFailed = false;
         try { if (surfTex != null) surfTex.release(); } catch (Exception ignored) { }
         try { if (camSurface != null) camSurface.release(); } catch (Exception ignored) { }
         surfTex = null;
