@@ -47,7 +47,7 @@ import android.view.SurfaceView;
 import org.json.JSONObject;
 
 import com.google.mlkit.vision.common.InputImage;
-import com.google.mlkit.vision.common.PointF;
+import android.graphics.PointF;
 import com.google.mlkit.vision.face.Face;
 import com.google.mlkit.vision.face.FaceContour;
 import com.google.mlkit.vision.face.FaceDetection;
