@@ -3,28 +3,15 @@ ASC_ISSUER_ID set (36 chars)
 ASC_KEY_P8 set (257 chars)
 APPLE_TEAM_ID set (10 chars)
 GET /v1/apps 200
+  app: 6847106273 com.ahmad.ttcaptions | TrustTalk Captions | ttcaptions-ios | en-US
+  app: 6847106117 com.ahmad.trusttalk | TrustTalk Teleprompter | trusttalk-ios | en-US
 GET /v1/bundleIds 200
   bundle: 7T5S8898WT com.ahmad.ttcaptions UNIVERSAL R87ATR5377
+  bundle: B3XW3Z3W39 com.techevo.tintharbor UNIVERSAL R87ATR5377
   bundle: MZC6397TU3 com.ahmad.trusttalk UNIVERSAL R87ATR5377
   bundle: ZP3N45A829 * UNIVERSAL R87ATR5377
 GET /v1/certificates 200
   cert: DEVELOPMENT Created via API 2027-12-14T08:22:23.000+00:00
 GET /v1/users 200
   user roles: ['ACCOUNT_HOLDER', 'ADMIN']
-register com.techevo.tintharbor 201 {
-  "data" : {
-    "type" : "bundleIds",
-    "id" : "B3XW3Z3W39",
-    "attributes" : {
-      "name" : "Tint Harbor",
-      "identifier" : "com.techevo.tintharbor",
-      "platform" : "UNIVERSAL",
-      "seedId" : "R87ATR5377"
-    },
-    "relationships" : {
-      "bundleIdCapabilities" : {
-        "meta" : {
-          "paging" : {
-            "total" : 0,
-            "limit" : 2147483647
-          
+bundle exists com.techevo.tintharbor
