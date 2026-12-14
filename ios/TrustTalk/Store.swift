@@ -99,7 +99,7 @@ final class Store {
 
     func stateJSON() -> String {
         let o: [String: Any] = ["app": true, "adFree": adFree, "pro": pro, "priceMonthly": price("monthly"), "priceYearly": price("yearly"),
-                                "noAds": true, "priceNoAds": price("noads"),
+                                "noAds": true, "priceNoAds": price("noads"), "reward": !pro,
                                 "freeLeft": pro ? 0 : freeLeft]
         guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return "{}" }
         return s

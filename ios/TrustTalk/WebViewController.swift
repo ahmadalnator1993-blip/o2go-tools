@@ -60,7 +60,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         super.viewDidAppear(animated)
         // start ads a little later so the SDK start-up never competes with the first taps
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-            guard let s = self, !(s.store.adFree || s.store.pro) else { return }
+            guard let s = self, !s.store.pro else { return }   // No Ads users still get the rewarded unlocks
             s.ads.start()
         }
     }
@@ -117,6 +117,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
             manageSubs: () => post('manageSubs'),
             banner: on => post('banner', [!!on]),
             openCaptions: n => post('openCaptions', [n || '']),
+            reward: k => post('reward', [k || '']),
             begin: (mime, name) => { post('begin', [mime, name]); return 'ok'; },
             chunk: b64 => post('chunk', [b64]),
             finish: share => { post('finish', [!!share]); return 'ok'; }
@@ -163,6 +164,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         case "restore": Task { @MainActor in await self.store.restore(); self.pushState() }
         case "manageSubs": Task { @MainActor in await self.store.manage(); await self.store.refresh() }
         case "banner": ads.show((a.first as? Bool) ?? false)
+        case "reward":
+            let k = (a.first as? String ?? "").replacingOccurrences(of: "'", with: "")
+            ads.showRewarded { [weak self] ok in
+                self?.web?.evaluateJavaScript("window.onReward&&window.onReward('\(k)',\(ok))", completionHandler: nil)
+            }
         case "openCaptions":
             // keep the take in Photos first so it is there to pick inside TrustTalk Captions
             if let n = a.first as? String, !n.isEmpty { _ = cam.save(name: n, share: false, from: self) }

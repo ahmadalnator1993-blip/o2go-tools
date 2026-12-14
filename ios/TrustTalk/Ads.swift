@@ -5,9 +5,13 @@ import UserMessagingPlatform
 
 /// AdMob banner at the bottom of the setup screen (hidden for ad-free / Pro), with UMP consent + ATT first.
 @MainActor
-final class Ads: NSObject, GADBannerViewDelegate {
+final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
     // TODO: replace with the real iOS AdMob ids once the iOS app is added in AdMob (these are Google's test ids)
     static let bannerUnit = "ca-app-pub-4647899953334911/5561669936"
+    static let rewardedUnit = "ca-app-pub-4647899953334911/7582464083"
+    private var rewarded: GADRewardedAd?
+    private var ready = false, earned = false
+    private var rewardDone: ((Bool) -> Void)?
     private weak var host: UIViewController?
     private var banner: GADBannerView?
     private var started = false
@@ -28,7 +32,9 @@ final class Ads: NSObject, GADBannerViewDelegate {
                     DispatchQueue.main.async {
                         guard UMPConsentInformation.sharedInstance.canRequestAds else { return }
                         GADMobileAds.sharedInstance().start(completionHandler: nil)
+                        self?.ready = true
                         self?.makeBanner()
+                        self?.loadRewarded(nil)
                     }
                 }
             }
@@ -52,6 +58,31 @@ final class Ads: NSObject, GADBannerViewDelegate {
         banner = b
         b.load(GADRequest())
         apply()
+    }
+
+    private func loadRewarded(_ then: ((Bool) -> Void)?) {
+        guard ready else { then?(false); return }
+        if rewarded != nil { then?(true); return }
+        GADRewardedAd.load(withAdUnitID: Self.rewardedUnit, request: GADRequest()) { [weak self] ad, _ in
+            DispatchQueue.main.async { self?.rewarded = ad; ad?.fullScreenContentDelegate = self; then?(ad != nil) }
+        }
+    }
+
+    /// rewarded ad that opens one Pro feature for the current video; done(true) only when the reward was earned
+    func showRewarded(_ done: @escaping (Bool) -> Void) {
+        if !started { start() }
+        loadRewarded { [weak self] ok in
+            guard let s = self, ok, let ad = s.rewarded, let vc = s.host, vc.presentedViewController == nil else { done(false); return }
+            s.rewarded = nil; s.earned = false; s.rewardDone = done
+            ad.present(fromRootViewController: vc) { s.earned = true }
+        }
+    }
+
+    nonisolated func adDidDismissFullScreenContent(_ ad: GADFullScreenPresentingAd) {
+        Task { @MainActor in let d = self.rewardDone; self.rewardDone = nil; d?(self.earned); self.loadRewarded(nil) }
+    }
+    nonisolated func ad(_ ad: GADFullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
+        Task { @MainActor in let d = self.rewardDone; self.rewardDone = nil; d?(false); self.loadRewarded(nil) }
     }
 
     func show(_ on: Bool) { wantShow = on; apply() }
