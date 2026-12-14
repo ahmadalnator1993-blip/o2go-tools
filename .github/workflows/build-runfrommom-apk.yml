@@ -1,0 +1,97 @@
+name: Build Run from your mom APK
+on:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['android/runfrommom/**', '.github/workflows/build-runfrommom-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: runfrommom, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Android SDK 36
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: Build APK and AAB
+        working-directory: android/runfrommom
+        run: gradle assembleDebug bundleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle.log
+      - name: Save build log on failure
+        if: failure()
+        run: |
+          mkdir -p android/runfrommom/ci && tail -150 /tmp/gradle.log > android/runfrommom/ci/build-result.txt || true
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add android/runfrommom/ci && git commit -m "Run from your mom build failed log [skip ci]" || true
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+      - name: Store screenshots (headless Chrome)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq fonts-noto-color-emoji fonts-noto-core >/dev/null
+          mkdir -p /tmp/shot && cd /tmp/shot && npm init -y >/dev/null && npm i puppeteer-core@23 >/dev/null
+          cp $GITHUB_WORKSPACE/android/runfrommom/tools/screens.mjs /tmp/shot/
+          timeout 600 node /tmp/shot/screens.mjs $GITHUB_WORKSPACE/android/runfrommom $GITHUB_WORKSPACE/android/runfrommom/store/screenshots
+      - uses: actions/upload-artifact@v4
+        with: { name: runfrommom-apk, path: android/runfrommom/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Commit APK, AAB and screenshots
+        run: |
+          mkdir -p apk android/runfrommom/ci
+          cp android/runfrommom/app/build/outputs/apk/debug/app-debug.apk apk/RunFromYourMom-test.apk
+          cp android/runfrommom/app/build/outputs/bundle/release/app-release.aab apk/RunFromYourMom-release-unsigned.aab
+          { echo "BUILD OK $(date -u)"; ls -l apk/RunFromYourMom-*; } > android/runfrommom/ci/build-result.txt
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add apk/RunFromYourMom-test.apk apk/RunFromYourMom-release-unsigned.aab android/runfrommom/ci android/runfrommom/store/screenshots || true
+          git commit -m "Build Run from your mom test APK [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+  phone-check:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: runfrommom-apk, path: /tmp/apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            mkdir -p /tmp/emu
+            adb install -r /tmp/apk/app-debug.apk
+            adb shell am start -n com.techevo.runfromyourmom/.MainActivity
+            sleep 2
+            adb shell screencap -p /sdcard/s0.png && adb pull /sdcard/s0.png /tmp/emu/0-splash.png || true
+            sleep 28
+            adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png /tmp/emu/1-menu.png || true
+            adb shell input tap 540 1350 || true
+            sleep 6
+            adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png /tmp/emu/2-after-tap.png || true
+            adb shell input keyevent KEYCODE_BACK || true
+            sleep 2
+            adb shell screencap -p /sdcard/s3.png && adb pull /sdcard/s3.png /tmp/emu/3-back.png || true
+            adb logcat -d -t 600 > /tmp/emu/logcat-full.txt || true
+      - name: Commit phone screenshots
+        run: |
+          mkdir -p android/runfrommom/store/emulator && cp /tmp/emu/*.png android/runfrommom/store/emulator/ || true
+          grep -iE 'chromium|AndroidRuntime|runfromyourmom|Ads|console' /tmp/emu/logcat-full.txt | tail -100 > android/runfrommom/store/emulator/logcat.txt || true
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add android/runfrommom/store/emulator
+          git commit -m "Run from your mom emulator check [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
