@@ -116,6 +116,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
             restore: () => post('restore'),
             manageSubs: () => post('manageSubs'),
             banner: on => post('banner', [!!on]),
+            openCaptions: n => post('openCaptions', [n || '']),
             begin: (mime, name) => { post('begin', [mime, name]); return 'ok'; },
             chunk: b64 => post('chunk', [b64]),
             finish: share => { post('finish', [!!share]); return 'ok'; }
@@ -162,6 +163,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         case "restore": Task { @MainActor in await self.store.restore(); self.pushState() }
         case "manageSubs": Task { @MainActor in await self.store.manage(); await self.store.refresh() }
         case "banner": ads.show((a.first as? Bool) ?? false)
+        case "openCaptions":
+            // keep the take in Photos first so it is there to pick inside TrustTalk Captions
+            if let n = a.first as? String, !n.isEmpty { _ = cam.save(name: n, share: false, from: self) }
+            let store = URL(string: "https://apps.apple.com/app/id6847106273")!
+            if let app = URL(string: "ttcaptions://open") {
+                UIApplication.shared.open(app, options: [:]) { ok in if !ok { UIApplication.shared.open(store) } }
+            } else { UIApplication.shared.open(store) }
         default: break
         }
     }

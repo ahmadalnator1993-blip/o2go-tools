@@ -356,6 +356,43 @@ def cmd_th2():
                 requests.request(op["method"], op["url"], headers=h, data=data[op["offset"]:op["offset"] + op["length"]])
             r = call("PATCH", f"/v1/appScreenshots/{sh['id']}", {"data": {"type": "appScreenshots", "id": sh["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
             print(loc["attributes"]["locale"], "ipad", i, bool(r))
+NOADS = {"tt": ("com.ahmad.trusttalk.noads", "TrustTalk No Ads"), "cap": ("com.ahmad.ttcaptions.noads", "Captions No Ads")}
+def cmd_noads():
+    only = sys.argv[2] if len(sys.argv) > 2 else None
+    for k, a in APPS.items():
+        if only and k != only: continue
+        pid, name = NOADS[k]
+        app, info, ver = app_ids(a)
+        grp = next(x for x in get(f"/v1/apps/{app['id']}/subscriptionGroups")["data"] if x["attributes"]["referenceName"] == a["group"])
+        have = {x["attributes"]["productId"]: x for x in get(f"/v1/subscriptionGroups/{grp['id']}/subscriptions")["data"]}
+        s = have.get(pid)
+        if s: print(k, pid, "already exists", s["attributes"]["state"]); continue
+        s = call("POST", "/v1/subscriptions", {"data": {"type": "subscriptions", "attributes": {"name": name, "productId": pid, "subscriptionPeriod": "ONE_MONTH", "familySharable": False, "groupLevel": 2, "reviewNote": "Lower tier than Pro: only removes the banner ads, no Pro features. It is the small button under the Pro plans on the paywall (tap the Pro button on the main screen)."}, "relationships": {"group": {"data": {"type": "subscriptionGroups", "id": grp["id"]}}}}})
+        if not s: continue
+        sid = s["data"]["id"]
+        for loc, nm, ds in (("en-US", "No Ads", "Removes the ads. No Pro features."), ("ar-SA", "بدون إعلانات", "بيشيل الإعلانات بس")):
+            call("POST", "/v1/subscriptionLocalizations", {"data": {"type": "subscriptionLocalizations", "attributes": {"name": nm, "description": ds, "locale": loc}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}}}}})
+        terr = [t["id"] for t in get("/v1/territories", limit=200)["data"]]
+        call("POST", "/v1/subscriptionAvailabilities", {"data": {"type": "subscriptionAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}}, "availableTerritories": {"data": [{"type": "territories", "id": t} for t in terr]}}}}, quiet=False)
+        pp = None; url = f"/v1/subscriptions/{sid}/pricePoints"; params = {"filter[territory]": "USA", "limit": 200}
+        while url and not pp:
+            d = call("GET", url, params=params); params = None
+            if not d: break
+            pp = next((x for x in d["data"] if x["attributes"]["customerPrice"] == "0.99"), None)
+            url = d.get("links", {}).get("next")
+        if not pp: print(k, pid, "price point not found"); continue
+        pts = [(pp["id"], "USA")]
+        url = f"/v1/subscriptionPricePoints/{pp['id']}/equalizations"; params = {"limit": 200, "include": "territory"}
+        while url:
+            d = call("GET", url, params=params); params = None
+            if not d: break
+            pts += [(x["id"], x["relationships"]["territory"]["data"]["id"]) for x in d["data"]]
+            url = d.get("links", {}).get("next")
+        okc = 0
+        for ppid, t in pts:
+            r = call("POST", "/v1/subscriptionPrices", {"data": {"type": "subscriptionPrices", "attributes": {"preserveCurrentPrice": False}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}}, "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": ppid}}, "territory": {"data": {"type": "territories", "id": t}}}}}, quiet=okc > 3)
+            okc += bool(r)
+        print(k, pid, "created; prices set in", okc, "of", len(pts), "territories")
 def cmd_setbuild():
     k, want = sys.argv[2].split(":"); a = APPS[k]
     app, info, ver = app_ids(a)

@@ -7,15 +7,19 @@ import UIKit
 @MainActor
 final class Store {
     static let ids: [String: String] = ["monthly": "com.ahmad.trusttalk.monthly", "yearly": "com.ahmad.trusttalk.yearly"]
+    /// cheaper tier in the same group: removes the ads only, no Pro features
+    static let noAdsId = "com.ahmad.trusttalk.noads"
     static let freeProVideos = 2
     private(set) var products: [String: Product] = [:]
     private(set) var pro = false
-    var adFree: Bool { pro }
+    private(set) var noAds = false
+    var adFree: Bool { pro || noAds }
     var onChange: (() -> Void)?
     private var updates: Task<Void, Never>?
 
     init() {
         pro = UserDefaults.standard.bool(forKey: "tt_pro")
+        noAds = UserDefaults.standard.bool(forKey: "tt_noads")
         updates = Task { [weak self] in
             for await r in Transaction.updates {
                 if case .verified(let t) = r { await t.finish() }
@@ -43,28 +47,32 @@ final class Store {
 
     func load() async {
         do {
-            for p in try await Product.products(for: Array(Self.ids.values)) {
-                if let plan = Self.ids.first(where: { $0.value == p.id })?.key { products[plan] = p }
+            for p in try await Product.products(for: Array(Self.ids.values) + [Self.noAdsId]) {
+                if p.id == Self.noAdsId { products["noads"] = p }
+                else if let plan = Self.ids.first(where: { $0.value == p.id })?.key { products[plan] = p }
             }
             onChange?()
         } catch { }
     }
 
     func refresh() async {
-        var p = false
+        var p = false, na = false
         for await r in Transaction.currentEntitlements {
             guard case .verified(let t) = r, t.revocationDate == nil else { continue }
             if Self.ids.values.contains(t.productID) { p = true }
+            if t.productID == Self.noAdsId { na = true }
         }
         pro = p
         UserDefaults.standard.set(p, forKey: "tt_pro")
+        noAds = na
+        UserDefaults.standard.set(na, forKey: "tt_noads")
         onChange?()
     }
 
     func price(_ plan: String) -> String { products[plan]?.displayPrice ?? "" }
 
     func buy(_ sku: String) async -> String {
-        let plan = sku.contains("year") ? "yearly" : "monthly"
+        let plan = sku == "noads" ? "noads" : sku.contains("year") ? "yearly" : "monthly"
         if products[plan] == nil { await load() }
         guard let p = products[plan] else { return "unavailable" }
         do {
@@ -90,7 +98,8 @@ final class Store {
     }
 
     func stateJSON() -> String {
-        let o: [String: Any] = ["app": true, "adFree": pro, "pro": pro, "priceMonthly": price("monthly"), "priceYearly": price("yearly"),
+        let o: [String: Any] = ["app": true, "adFree": adFree, "pro": pro, "priceMonthly": price("monthly"), "priceYearly": price("yearly"),
+                                "noAds": true, "priceNoAds": price("noads"),
                                 "freeLeft": pro ? 0 : freeLeft]
         guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return "{}" }
         return s
