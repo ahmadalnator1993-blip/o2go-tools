@@ -293,4 +293,14 @@ def cmd_subsubmit():
                 s2 = get(f"/v1/subscriptions/{s['id']}")["data"]["attributes"]["state"]
                 print(k, s["attributes"]["productId"], "submitted", bool(r), "state", s2)
 
+def cmd_undraft():
+    for k, a in APPS.items():
+        app, info, ver = app_ids(a)
+        rs = get("/v1/reviewSubmissions", **{"filter[app]": app["id"]})["data"]
+        for r in rs:
+            print(k, "submission", r["id"][:8], r["attributes"]["state"])
+            if r["attributes"]["state"] != "READY_FOR_REVIEW": continue
+            for it in get(f"/v1/reviewSubmissions/{r['id']}/items")["data"]:
+                print("  remove item", call("DELETE", f"/v1/reviewSubmissionItems/{it['id']}") is not None)
+
 globals()["cmd_" + sys.argv[1]]()
