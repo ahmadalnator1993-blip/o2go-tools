@@ -82,12 +82,17 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         (function(){
           const post = (m, a) => { try{ webkit.messageHandlers.tt.postMessage({ m:m, a:a || [] }); }catch(e){} };
           window.TT_IOS = true;
+          // instant taps (no double-tap-zoom wait) everywhere
+          document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}'; document.head.appendChild(st); });
+          // coalesce camera param updates to one per animation frame (slider drags fire many events)
+          let __pj = null, __pq = false;
+          const __flushParams = () => { __pq = false; if (__pj !== null) { post('camParams', [__pj]); __pj = null; } };
           window.Android = {
             camAvailable: () => true,
             camCaps: () => '\(caps)',
             camOpen: j => post('camOpen', [j]),
             camClose: () => post('camClose'),
-            camParams: j => post('camParams', [j]),
+            camParams: j => { __pj = j; if (!__pq) { __pq = true; requestAnimationFrame(__flushParams); } },
             camAudio: (fx, wet, gn) => post('camAudio', [fx, wet, gn]),
             camRecord: on => post('camRecord', [!!on]),
             camPause: on => post('camPause', [!!on]),

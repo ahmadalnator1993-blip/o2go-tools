@@ -18,6 +18,8 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     private let session = AVCaptureSession()
     private let videoQ = DispatchQueue(label: "tt.video")
     private let audioQ = DispatchQueue(label: "tt.audio")
+    private let previewQ = DispatchQueue(label: "tt.preview", qos: .userInteractive)
+    private var previewBusy = false
     private var camDevice: AVCaptureDevice?
     private(set) var camFps = 30
     private var outW = 1080, outH = 1920
@@ -61,6 +63,9 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         preview.delegate = self
         preview.backgroundColor = .black
         preview.isHidden = true
+        preview.autoResizeDrawable = true
+        preview.contentScaleFactor = min(UIScreen.main.scale, 2)
+        (preview.layer as? CAMetalLayer)?.maximumDrawableCount = 2
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             guard let s = self, s.session.isRunning else { return }
             s.close(); s.js("window.onCamLost && onCamLost()")
@@ -173,7 +178,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .videoRecording, options: [.defaultToSpeaker, .allowBluetooth])
         try? AVAudioSession.sharedInstance().setActive(true)
 
-        preview.isHidden = false; preview.isPaused = false
+        preview.isHidden = false; preview.isPaused = true
         DispatchQueue.global(qos: .userInitiated).async {
             self.session.startRunning()
             self.js("window.onCam && onCam({ok:true,camFps:\(self.camFps),w:\(self.outW),h:\(self.outH)})")
@@ -191,7 +196,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         guard let d = json.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return }
         lock.lock(); P = o; lock.unlock()
         let ln = o["lut"] as? String ?? ""
-        if ln != lutName { lutName = ln; lutFilter = Self.loadLut(ln) }
+        if ln != lutName { lutName = ln; let f = Self.loadLut(ln); lock.lock(); lutFilter = f; lock.unlock() }
         if let f = o["fx"] as? String { fx = f }
         if let w = o["wet"] as? Int { wet = w }
     }
@@ -230,14 +235,13 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         return CIImage(image: im) ?? CIImage.empty()
     }
 
-    private func num(_ k: String, _ d: Double) -> Double { (P[k] as? NSNumber)?.doubleValue ?? d }
+    private func num(_ k: String, _ d: Double) -> Double { lock.lock(); defer { lock.unlock() }; return (P[k] as? NSNumber)?.doubleValue ?? d }
 
     /// camera frame -> filtered image filling W x H (cover), optional watermark
     private func render(_ src: CIImage, W: CGFloat, H: CGFloat, neutral: Bool = false) -> CIImage {
         lock.lock(); let p = P; lock.unlock()
-        _ = p
         var img = src
-        let mirror = (P["mirror"] as? Bool) ?? true
+        let mirror = (p["mirror"] as? Bool) ?? true
         let rot = Int(num("rot", 0)) % 360
         if rot != 0 { img = img.transformed(by: CGAffineTransform(rotationAngle: -CGFloat(rot) * .pi / 180)) }
         if mirror { img = img.transformed(by: CGAffineTransform(scaleX: -1, y: 1)) }
@@ -252,11 +256,15 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         let base = img
         let sm = num("sm", 0)
         if sm > 0.01 {
-            let blur = img.clampedToExtent().applyingGaussianBlur(sigma: Double(W) / 360 * 2.2).cropped(to: img.extent)
+            let q: CGFloat = 0.25
+            let small = img.transformed(by: CGAffineTransform(scaleX: q, y: q))
+            let blur = small.clampedToExtent().applyingGaussianBlur(sigma: Double(W * q) / 360 * 2.2)
+                .transformed(by: CGAffineTransform(scaleX: 1 / q, y: 1 / q)).cropped(to: img.extent)
             let d = CIFilter.dissolveTransition(); d.inputImage = img; d.targetImage = blur; d.time = Float(min(0.85, sm * 1.3))
             img = d.outputImage ?? img
         }
-        if let lf = lutFilter { lf.setValue(img, forKey: kCIInputImageKey); img = lf.outputImage ?? img }
+        lock.lock(); let lutProto = lutFilter; lock.unlock()
+        if let lf = lutProto?.copy() as? CIFilter { lf.setValue(img, forKey: kCIInputImageKey); img = lf.outputImage ?? img }
         let cc = CIFilter.colorControls(); cc.inputImage = img
         cc.brightness = Float(num("bri", 1) - 1) * 0.5; cc.contrast = Float(num("con", 1)); cc.saturation = Float(num("sat", 1))
         img = cc.outputImage ?? img
@@ -273,7 +281,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         let inten = num("int", 1)
         if inten < 0.99 { let d = CIFilter.dissolveTransition(); d.inputImage = base; d.targetImage = img; d.time = Float(inten); img = d.outputImage ?? img }
         img = img.cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
-        if (P["mark"] as? Bool) ?? true {
+        if (p["mark"] as? Bool) ?? true {
             let mw = W * 0.30, sc = mw / mark.extent.width
             let m = mark.transformed(by: CGAffineTransform(scaleX: sc, y: sc)).transformed(by: CGAffineTransform(translationX: W * 0.04, y: H * 0.045))
             img = m.composited(over: img)
@@ -312,7 +320,8 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
             js("window.onCamStats && onCamStats({fps:\(f),camFps:\(camFps),w:\(outW),h:\(outH)})")
         }
         if snapReq { snapReq = false; doSnap(src) }
-        DispatchQueue.main.async { self.preview.draw() }
+        lock.lock(); let busy = previewBusy; if !busy { previewBusy = true }; lock.unlock()
+        if !busy { previewQ.async { self.drawPreview(src) } }
     }
 
     private func audioFrame(_ sb: CMSampleBuffer) {
@@ -340,10 +349,15 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
 
     /* ---------------------------------------------------------------- preview */
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { }
-    func draw(in view: MTKView) {
-        lock.lock(); let src = latest; lock.unlock()
-        guard let s = src, let dr = view.currentDrawable, let cb = queue.makeCommandBuffer() else { return }
-        let W = view.drawableSize.width, H = view.drawableSize.height
+    func draw(in view: MTKView) { }
+
+    /// Renders the preview on its own queue (never on the main thread, so the UI stays responsive).
+    private func drawPreview(_ s: CIImage) {
+        defer { lock.lock(); previewBusy = false; lock.unlock() }
+        guard let layer = preview.layer as? CAMetalLayer else { return }
+        let sz = layer.drawableSize
+        guard sz.width > 0, sz.height > 0, let dr = layer.nextDrawable(), let cb = queue.makeCommandBuffer() else { return }
+        let W = sz.width, H = sz.height
         let img = render(s, W: W, H: H)
         ci.render(img, to: dr.texture, commandBuffer: cb, bounds: CGRect(x: 0, y: 0, width: W, height: H), colorSpace: CGColorSpaceCreateDeviceRGB())
         cb.present(dr); cb.commit()
