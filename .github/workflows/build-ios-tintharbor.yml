@@ -1,0 +1,88 @@
+name: Build iOS Tint Harbor
+on:
+  push:
+    branches: [tint-harbor-ios]
+    paths: ['ios-tintharbor/**', '!ios-tintharbor/ci/*.txt', '!ios-tintharbor/store/**', 'android/tintharbor/app/src/main/assets/**', 'scripts/ios-testflight.sh', '.github/workflows/build-ios-tintharbor.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ios-tintharbor, cancel-in-progress: false }
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+          python3 -m venv /tmp/py && /tmp/py/bin/pip install -q pyjwt cryptography requests
+      - name: Game page + project
+        working-directory: ios-tintharbor
+        run: |
+          bash prepare-web.sh
+          xcodegen generate
+      - name: Build for simulator (no signing)
+        working-directory: ios-tintharbor
+        run: |
+          xcodebuild -project TintHarbor.xcodeproj -scheme TintHarbor -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || { grep -nE "error:|warning: .*deprecated" sim.log | head -60; tail -30 sim.log; exit 1; }
+          tail -3 sim.log
+      - name: App record check
+        id: app
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          ID=$(/tmp/py/bin/python ios-tintharbor/ci/asc.py app-id com.techevo.tintharbor || true)
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "App Store Connect app id: ${ID:-none yet}"
+      - name: Archive and upload to App Store Connect
+        id: up
+        if: steps.app.outputs.id != ''
+        working-directory: ios-tintharbor
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: ../scripts/ios-testflight.sh -project TintHarbor.xcodeproj TintHarbor $((100 + ${{ github.run_number }}))
+      - name: Write result
+        if: always()
+        run: |
+          {
+            echo "run ${{ github.run_number }} at $(date -u +%FT%TZ) commit ${GITHUB_SHA::7}"
+            echo "simulator build: ${{ job.status }}"
+            echo "app record: ${{ steps.app.outputs.id || 'none yet' }}"
+            echo "upload: ${{ steps.up.outcome || 'skipped' }} (build $((100 + ${{ github.run_number }})))"
+            for f in ios-tintharbor/sim.log ios-tintharbor/archive.log ios-tintharbor/export.log; do
+              [ -f "$f" ] && { echo "--- $f (errors)"; grep -nE "error|Error|ERROR" "$f" | grep -v "^.*errors.swift" | head -40; echo "--- $f (end)"; tail -8 "$f"; }
+            done
+          } > /tmp/result.txt 2>&1 || true
+          git fetch -q origin "$GITHUB_REF_NAME" && git checkout -q "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+          cp /tmp/result.txt ios-tintharbor/ci/build-result.txt
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add ios-tintharbor/ci/build-result.txt
+          git commit -qm "iOS Tint Harbor build result [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: iPhone store screenshots (headless Chrome)
+        run: |
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null
+          bash ios-tintharbor/prepare-web.sh
+          mkdir -p /tmp/shot && cd /tmp/shot && npm init -y >/dev/null && npm i puppeteer-core@23 >/dev/null
+          cp $GITHUB_WORKSPACE/ios-tintharbor/tools/screens-iphone.mjs /tmp/shot/
+          node /tmp/shot/screens-iphone.mjs $GITHUB_WORKSPACE/ios-tintharbor/Web $GITHUB_WORKSPACE/ios-tintharbor/store/raw
+      - name: Commit screenshots
+        run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add ios-tintharbor/store
+          git commit -qm "iPhone store screenshots [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
