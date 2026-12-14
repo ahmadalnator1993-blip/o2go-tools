@@ -8,16 +8,35 @@ import Photos
 /// Native camera engine for iOS: AVCaptureSession (front camera, up to 60 fps / 4K) -> Core Image filters
 /// -> Metal preview behind the transparent WKWebView + AVAssetWriter recording. Voice effects and sound effects
 /// are applied after recording (offline AVAudioEngine render) and muxed back without re-encoding the video.
-final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate, MTKViewDelegate {
+/// Plain Metal-backed view we fully control (MTKView kept its own drawable and blocked ours).
+final class PreviewView: UIView {
+    override class var layerClass: AnyClass { CAMetalLayer.self }
+    var metal: CAMetalLayer { layer as! CAMetalLayer }
+    private let sizeLock = NSLock()
+    private var _size = CGSize.zero
+    var drawableSize: CGSize { sizeLock.lock(); defer { sizeLock.unlock() }; return _size }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let sc = min(UIScreen.main.scale, 2)
+        contentScaleFactor = sc
+        let sz = CGSize(width: (bounds.width * sc).rounded(), height: (bounds.height * sc).rounded())
+        if sz.width > 0, sz.height > 0 { metal.drawableSize = sz; sizeLock.lock(); _size = sz; sizeLock.unlock() }
+    }
+}
+
+final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     typealias JS = (String) -> Void
     private let js: JS
-    let preview: MTKView
+    let preview: PreviewView
+    private var metalLayer: CAMetalLayer!
+    private var previewFails = 0
     private let device = MTLCreateSystemDefaultDevice()!
     private lazy var queue = device.makeCommandQueue()!
     private lazy var ci = CIContext(mtlDevice: device, options: [.cacheIntermediates: false])
     private let session = AVCaptureSession()
     private let videoQ = DispatchQueue(label: "tt.video")
     private let audioQ = DispatchQueue(label: "tt.audio")
+    private let setupQ = DispatchQueue(label: "tt.setup", qos: .userInitiated)
     private let previewQ = DispatchQueue(label: "tt.preview", qos: .userInteractive)
     private var previewBusy = false
     private var camDevice: AVCaptureDevice?
@@ -55,17 +74,15 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
 
     init(js: @escaping JS) {
         self.js = js
-        preview = MTKView(frame: .zero, device: MTLCreateSystemDefaultDevice())
+        preview = PreviewView(frame: .zero)
         super.init()
-        preview.framebufferOnly = false
-        preview.isPaused = true
-        preview.enableSetNeedsDisplay = false
-        preview.delegate = self
+        metalLayer = preview.metal
+        metalLayer.device = device
+        metalLayer.pixelFormat = .bgra8Unorm
+        metalLayer.framebufferOnly = false
+        metalLayer.isOpaque = true
         preview.backgroundColor = .black
         preview.isHidden = true
-        preview.autoResizeDrawable = true
-        preview.contentScaleFactor = min(UIScreen.main.scale, 2)
-        (preview.layer as? CAMetalLayer)?.maximumDrawableCount = 2
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             guard let s = self, s.session.isRunning else { return }
             s.close(); s.js("window.onCamLost && onCamLost()")
@@ -109,7 +126,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
                     guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized, aOk else {
                         self.js("window.onCam && onCam({ok:false,err:'perm'})"); return
                     }
-                    self.configure(wantFps: wantFps)
+                    self.setupQ.async { self.configure(wantFps: wantFps) }   // heavy: keep off the main thread
                 }
             }
         }
@@ -178,7 +195,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .videoRecording, options: [.defaultToSpeaker, .allowBluetooth])
         try? AVAudioSession.sharedInstance().setActive(true)
 
-        preview.isHidden = false; preview.isPaused = true
+        DispatchQueue.main.async { self.preview.isHidden = false; self.preview.setNeedsLayout() }
         DispatchQueue.global(qos: .userInitiated).async {
             self.session.startRunning()
             self.js("window.onCam && onCam({ok:true,camFps:\(self.camFps),w:\(self.outW),h:\(self.outH)})")
@@ -188,7 +205,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     func close() {
         if recording { stop(report: false) }
         DispatchQueue.global().async { if self.session.isRunning { self.session.stopRunning() } }
-        DispatchQueue.main.async { self.preview.isPaused = true; self.preview.isHidden = true }
+        DispatchQueue.main.async { self.preview.isHidden = true }
         lock.lock(); latest = nil; lock.unlock()
     }
 
@@ -348,16 +365,19 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     }
 
     /* ---------------------------------------------------------------- preview */
-    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { }
-    func draw(in view: MTKView) { }
 
     /// Renders the preview on its own queue (never on the main thread, so the UI stays responsive).
     private func drawPreview(_ s: CIImage) {
         defer { lock.lock(); previewBusy = false; lock.unlock() }
-        guard let layer = preview.layer as? CAMetalLayer else { return }
-        let sz = layer.drawableSize
-        guard sz.width > 0, sz.height > 0, let dr = layer.nextDrawable(), let cb = queue.makeCommandBuffer() else { return }
-        let W = sz.width, H = sz.height
+        let sz = preview.drawableSize
+        guard sz.width > 0, sz.height > 0 else { return }
+        guard let dr = metalLayer.nextDrawable(), let cb = queue.makeCommandBuffer() else {
+            previewFails += 1
+            if previewFails == 30 { js("console.log('preview: no drawable')") }
+            return
+        }
+        previewFails = 0
+        let W = CGFloat(dr.texture.width), H = CGFloat(dr.texture.height)
         let img = render(s, W: W, H: H)
         ci.render(img, to: dr.texture, commandBuffer: cb, bounds: CGRect(x: 0, y: 0, width: W, height: H), colorSpace: CGColorSpaceCreateDeviceRGB())
         cb.present(dr); cb.commit()
