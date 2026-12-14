@@ -7,7 +7,7 @@ import UserMessagingPlatform
 @MainActor
 final class Ads: NSObject, GADBannerViewDelegate {
     // TODO: replace with the real iOS AdMob ids once the iOS app is added in AdMob (these are Google's test ids)
-    static let bannerUnit = "ca-app-pub-3940256099942544/2934735716"
+    static let bannerUnit = "ca-app-pub-4647899953334911/5561669936"
     private weak var host: UIViewController?
     private var banner: GADBannerView?
     private var started = false
