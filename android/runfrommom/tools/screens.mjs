@@ -33,13 +33,13 @@ async function shot(name, lang, act, ms) {
 }
 const god = `setInterval(() => { try { const S = __ihrab.S; if (S && S.gap < 70) S.gap = 70; } catch (e) {} }, 100);`;
 await shot('01-menu-ar', 'ar', '0', 800);
-await shot('02-run-ar', 'ar', god + '__ihrab.start()', 5000);
-await shot('03-jump-ar', 'ar', god + '__ihrab.start(); setTimeout(() => { __ihrab.spawnBarrier("jump", true); }, 3000); setTimeout(() => __ihrab.jump(), 4300)', 4550);
-await shot('04-wedding-ar', 'ar', god + '__ihrab.start(); setTimeout(() => __ihrab.startEvent("wedding"), 2500)', 6000);
-await shot('05-scooter-ar', 'ar', god + '__ihrab.start(); setTimeout(() => __ihrab.startRide("scooter"), 2500)', 4500);
+await shot('02-run-ar', 'ar', god + '__ihrab.start()', 9000);
+await shot('03-jump-ar', 'ar', god + '__ihrab.start(); setTimeout(() => { __ihrab.spawnBarrier("jump", true); }, 8000); setTimeout(() => __ihrab.jump(), 9300)', 9550);
+await shot('04-wedding-ar', 'ar', god + '__ihrab.start(); setTimeout(() => __ihrab.startEvent("wedding"), 7500)', 11000);
+await shot('05-scooter-ar', 'ar', god + '__ihrab.start(); setTimeout(() => __ihrab.startRide("scooter"), 7500)', 9500);
 await shot('06-menu-en', 'en', '0', 800);
-await shot('07-run-en', 'en', god + '__ihrab.start()', 6000);
-await shot('08-slide-en', 'en', god + '__ihrab.start(); setTimeout(() => { __ihrab.spawnBarrier("slide", true); }, 3000); setTimeout(() => __ihrab.slide(), 4200)', 4500);
+await shot('07-run-en', 'en', god + '__ihrab.start(); setTimeout(() => __ihrab.startEvent("teta"), 7000)', 10000);
+await shot('08-slide-en', 'en', god + '__ihrab.start(); setTimeout(() => { __ihrab.spawnBarrier("slide", true); }, 8000); setTimeout(() => __ihrab.slide(), 9200)', 9500);
 await browser.close();
 writeFileSync(`${out}/result.txt`, 'shots: ' + done.join(', ') + '\nerrors:\n' + (errors.join('\n') || 'none') + '\n');
 console.log(done, errors);
