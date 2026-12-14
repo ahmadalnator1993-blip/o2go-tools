@@ -1,0 +1,212 @@
+"""App Store Connect helper (runs in CI with the API key secrets). Usage: asc.py <info|meta|shots|subs|price> """
+import base64, hashlib, json, os, re, sys, textwrap, time
+import jwt, requests
+body = re.sub(r'-----[A-Z ]*-----|\s', '', os.environ['ASC_KEY_P8'])
+pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
+def tok():
+    now = int(time.time())
+    return jwt.encode({"iss": os.environ['ASC_ISSUER_ID'], "iat": now, "exp": now + 1100, "aud": "appstoreconnect-v1"},
+                      pem, algorithm="ES256", headers={"kid": os.environ['ASC_KEY_ID'], "typ": "JWT"})
+API = "https://api.appstoreconnect.apple.com"
+def call(method, path, payload=None, params=None, quiet=False):
+    url = path if path.startswith("http") else API + path
+    r = requests.request(method, url, headers={"Authorization": "Bearer " + tok(), "Content-Type": "application/json"},
+                         json=payload, params=params)
+    if r.status_code >= 300:
+        if not quiet: print("!!", method, path, r.status_code, r.text[:700])
+        return None
+    return r.json() if r.text else {}
+def get(path, **p): return call("GET", path, params=p or None)
+PRIV = "https://ahmadalnator1993-blip.github.io/o2go-tools/%s/privacy.html"
+APPS = {
+ "tt": dict(bundle="com.ahmad.trusttalk", dir="tt", privacy=PRIV % "trusttalk",
+   en=dict(name="TrustTalk: Teleprompter Camera", subtitle="Read your script while filming",
+     keywords="teleprompter,script,selfie,video,reels,autocue,prompter,camera,filters,beauty,vlog,creator,record",
+     promo="Read your script right next to the lens and film confident 9:16 videos in one take.",
+     desc="""TrustTalk is a teleprompter camera for creators. Paste your script, hit record, and read it right next to the lens while you film a vertical 9:16 video - so you look at the camera, not at your notes.
+
+WHAT YOU GET
+- Scrolling script beside the lens, with adjustable text size, speed and height
+- Countdown, pause and resume while recording
+- Live looks: cinematic, warm, golden hour, studio, film, black and white and more
+- Beauty tools with face tracking: foundation, eyes, jaw, teeth and under-eye
+- Studio voice effects and one-tap sound effects
+- Mirror, grid, zoom and brightness controls
+- Up to 4K recording, saved straight to your Photos
+
+TRUSTTALK PRO
+Pro unlocks every look, the full beauty tools, all voice effects, and removes ads and the watermark. Your first two Pro videos are free.
+
+Pro is an auto-renewing subscription (monthly or yearly). Payment is charged to your Apple Account at confirmation of purchase. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel any time in your Apple Account settings.
+
+Privacy Policy: https://ahmadalnator1993-blip.github.io/o2go-tools/trusttalk/privacy.html
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"""),
+   ar=dict(name="TrustTalk: برومبتر وكاميرا", subtitle="اقرأ كلامك وإنت بتصوّر",
+     keywords="برومبتر,تلقين,سكربت,سيلفي,فيديو,ريلز,كاميرا,فلاتر,تجميل,تصوير,صانع محتوى,تسجيل",
+     promo="اقرأ كلامك جنب العدسة وصوّر فيديو 9:16 بثقة من أول مرة.",
+     desc="""TrustTalk كاميرا مع برومبتر لصنّاع المحتوى. الصق كلامك، اكبس تسجيل، واقرأه جنب العدسة وإنت بتصوّر فيديو طولي 9:16 - فبتضل عينك على الكاميرا مش على الورقة.
+
+شو فيه
+- كلام بيتحرك جنب العدسة، مع تحكم بحجم الخط والسرعة والارتفاع
+- عدّ تنازلي وإيقاف مؤقت وتكملة أثناء التسجيل
+- فلاتر مباشرة: سينمائي، دافي، ساعة ذهبية، ستوديو، فيلم، أبيض وأسود وغيرها
+- أدوات تجميل مع لقط الوجه: فاونديشن، عيون، فك، أسنان وإخفاء الهالات
+- مؤثرات صوت ستوديو ومؤثرات صوتية بكبسة
+- مراية، شبكة، زوم وإضاءة
+- تسجيل لحد 4K وحفظ مباشر على الصور
+
+TrustTalk Pro
+Pro بيفتح كل الفلاتر وأدوات التجميل الكاملة وكل مؤثرات الصوت، وبيشيل الإعلانات والعلامة المائية. أول فيديوهين Pro مجاناً.
+
+Pro اشتراك بيتجدد تلقائياً (شهري أو سنوي). الدفع من حساب Apple عند تأكيد الشراء، والاشتراك بيتجدد تلقائياً إلا إذا انلغى قبل 24 ساعة على الأقل من نهاية الفترة. بتقدر تدير أو تلغي الاشتراك بأي وقت من إعدادات حساب Apple.
+
+سياسة الخصوصية: https://ahmadalnator1993-blip.github.io/o2go-tools/trusttalk/privacy.html
+شروط الاستخدام: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"""),
+   group="TrustTalk Pro", subs=[("com.ahmad.trusttalk.monthly", "TrustTalk Pro Monthly", "ONE_MONTH", "6.99", "Pro شهري"), ("com.ahmad.trusttalk.yearly", "TrustTalk Pro Yearly", "ONE_YEAR", "39.99", "Pro سنوي")],
+   subdesc="All looks, beauty tools, no ads", subdesc_ar="كل الفلاتر والتجميل وبدون إعلانات"),
+ "cap": dict(bundle="com.ahmad.ttcaptions", dir="cap", privacy=PRIV % "captions",
+   en=dict(name="TrustTalk Captions", subtitle="Auto captions for your videos",
+     keywords="captions,subtitles,auto,translate,video,reels,speech,text,transcribe,karaoke,creator,arabic",
+     promo="Turn your speech into animated captions, in any language, right on your phone.",
+     desc="""TrustTalk Captions writes your words on your videos automatically. Record or pick a video, tap once, and your speech becomes animated word-by-word captions - then translate them into another language if you want.
+
+WHAT YOU GET
+- Automatic speech-to-text that runs on your phone - your video never leaves your device
+- Word-by-word animated captions you can edit
+- Translate captions into 30+ languages (Arabic, English, Hindi, French, Spanish and more)
+- Modern fonts, colors, positions and caption styles
+- Export in high quality, ready for Reels, TikTok and Shorts
+
+TRUSTTALK CAPTIONS PRO
+Pro unlocks all caption styles and fonts, longer videos, and removes the watermark.
+
+Pro is an auto-renewing subscription (monthly or yearly). Payment is charged to your Apple Account at confirmation of purchase. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel any time in your Apple Account settings.
+
+Privacy Policy: https://ahmadalnator1993-blip.github.io/o2go-tools/captions/privacy.html
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"""),
+   ar=dict(name="TrustTalk Captions", subtitle="كابشن تلقائي لفيديوهاتك",
+     keywords="كابشن,ترجمة,تلقائي,فيديو,ريلز,كلام,نص,تفريغ,صانع محتوى,عربي,تيك توك",
+     promo="حوّل كلامك لكابشن متحرك، بأي لغة، على تلفونك مباشرة.",
+     desc="""TrustTalk Captions بيكتب كلامك على فيديوهاتك تلقائياً. صوّر أو اختار فيديو، اكبس مرة وحدة، وكلامك بيصير كابشن متحرك كلمة كلمة - وبعدها ترجمه للغة ثانية إذا بدك.
+
+شو فيه
+- تحويل الكلام لكتابة تلقائياً على تلفونك - الفيديو ما بيطلع من جهازك
+- كابشن متحرك كلمة كلمة وبتقدر تعدّله
+- ترجمة الكابشن لأكثر من 30 لغة (عربي، إنجليزي، هندي، فرنسي، إسباني وغيرها)
+- خطوط عصرية وألوان ومواقع وستايلات للكابشن
+- تصدير بجودة عالية جاهز للريلز وتيك توك وشورتس
+
+TrustTalk Captions Pro
+Pro بيفتح كل ستايلات وخطوط الكابشن وفيديوهات أطول، وبيشيل العلامة المائية.
+
+Pro اشتراك بيتجدد تلقائياً (شهري أو سنوي). الدفع من حساب Apple عند تأكيد الشراء، والاشتراك بيتجدد تلقائياً إلا إذا انلغى قبل 24 ساعة على الأقل من نهاية الفترة. بتقدر تدير أو تلغي الاشتراك بأي وقت من إعدادات حساب Apple.
+
+سياسة الخصوصية: https://ahmadalnator1993-blip.github.io/o2go-tools/captions/privacy.html
+شروط الاستخدام: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"""),
+   group="Captions Pro", subs=[("com.ahmad.ttcaptions.monthly", "Captions Pro Monthly", "ONE_MONTH", "9.99", "Pro شهري"), ("com.ahmad.ttcaptions.yearly", "Captions Pro Yearly", "ONE_YEAR", "59.99", "Pro سنوي")],
+   subdesc="All caption styles, no watermark", subdesc_ar="كل ستايلات الكابشن وبدون علامة"),
+}
+def app_ids(a):
+    app = get("/v1/apps", **{"filter[bundleId]": a["bundle"]})["data"][0]
+    info = get(f"/v1/apps/{app['id']}/appInfos")["data"][0]
+    ver = get(f"/v1/apps/{app['id']}/appStoreVersions")["data"][0]
+    return app, info, ver
+def cmd_info():
+    for k, a in APPS.items():
+        app, info, ver = app_ids(a)
+        print(k, app["id"], "info", info["attributes"].get("state") or info["attributes"].get("appStoreState"), "ver", ver["attributes"]["versionString"], ver["attributes"].get("appStoreState"))
+        il = get(f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]
+        print("  infoLoc", [(x["attributes"]["locale"], x["attributes"]["name"], x["attributes"].get("subtitle")) for x in il])
+        vl = get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
+        print("  verLoc", [(x["attributes"]["locale"], len(x["attributes"].get("description") or "")) for x in vl])
+        g = get(f"/v1/apps/{app['id']}/subscriptionGroups", include="subscriptions")
+        print("  groups", [(x["attributes"]["referenceName"]) for x in g["data"]], [(x["attributes"]["productId"], x["attributes"]["state"]) for x in g.get("included", [])])
+        b = get(f"/v1/builds", **{"filter[app]": app["id"], "limit": 3, "sort": "-uploadedDate"})
+        print("  builds", [(x["attributes"]["version"], x["attributes"]["processingState"]) for x in b["data"]])
+        ar = call("GET", f"/v1/appInfos/{info['id']}/ageRatingDeclaration")
+        if ar: print("  age keys", sorted(ar["data"]["attributes"].keys()))
+def cmd_meta():
+    for k, a in APPS.items():
+        app, info, ver = app_ids(a)
+        call("PATCH", f"/v1/apps/{app['id']}", {"data": {"type": "apps", "id": app["id"], "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}})
+        call("PATCH", f"/v1/appInfos/{info['id']}", {"data": {"type": "appInfos", "id": info["id"], "relationships": {"primaryCategory": {"data": {"type": "appCategories", "id": "PHOTO_AND_VIDEO"}}, "secondaryCategory": {"data": {"type": "appCategories", "id": "PRODUCTIVITY"}}}}})
+        il = {x["attributes"]["locale"]: x for x in get(f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]}
+        vl = {x["attributes"]["locale"]: x for x in get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]}
+        for loc, t in (("en-US", a["en"]), ("ar-SA", a["ar"])):
+            ia = {"name": t["name"], "subtitle": t["subtitle"], "privacyPolicyUrl": a["privacy"]}
+            if loc in il: r = call("PATCH", f"/v1/appInfoLocalizations/{il[loc]['id']}", {"data": {"type": "appInfoLocalizations", "id": il[loc]["id"], "attributes": ia}})
+            else: r = call("POST", "/v1/appInfoLocalizations", {"data": {"type": "appInfoLocalizations", "attributes": dict(ia, locale=loc), "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info["id"]}}}}})
+            va = {"description": t["desc"], "keywords": t["keywords"], "supportUrl": a["privacy"], "promotionalText": t["promo"]}
+            if loc in vl: r2 = call("PATCH", f"/v1/appStoreVersionLocalizations/{vl[loc]['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": vl[loc]["id"], "attributes": va}})
+            else: r2 = call("POST", "/v1/appStoreVersionLocalizations", {"data": {"type": "appStoreVersionLocalizations", "attributes": dict(va, locale=loc), "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}})
+            print(k, loc, "info", bool(r), "version", bool(r2))
+        r = call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"], "attributes": {"copyright": "2026 Rahaf Daqqah", "releaseType": "AFTER_APPROVAL"}}})
+        print(k, "version attrs", bool(r))
+def cmd_shots():
+    for k, a in APPS.items():
+        app, info, ver = app_ids(a)
+        vl = {x["attributes"]["locale"]: x for x in get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]}
+        for loc, pre in (("en-US", "en"), ("ar-SA", "ar")):
+            if loc not in vl: print("no loc", loc); continue
+            sets = get(f"/v1/appStoreVersionLocalizations/{vl[loc]['id']}/appScreenshotSets")["data"]
+            s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_65"), None)
+            if s:
+                for old in get(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"]: call("DELETE", f"/v1/appScreenshots/{old['id']}")
+            else:
+                s = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_65"}, "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": vl[loc]["id"]}}}}})["data"]
+            for i in range(1, 5):
+                fn = f"ios-store/{a['dir']}/{pre}-{i}.jpg"; data = open(fn, "rb").read()
+                sh = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": f"{pre}-{i}.jpg", "fileSize": len(data)}, "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})
+                if not sh: continue
+                sh = sh["data"]
+                for op in sh["attributes"]["uploadOperations"]:
+                    h = {x["name"]: x["value"] for x in op["requestHeaders"]}
+                    rr = requests.request(op["method"], op["url"], headers=h, data=data[op["offset"]:op["offset"] + op["length"]])
+                    if rr.status_code >= 300: print("upload fail", rr.status_code)
+                r = call("PATCH", f"/v1/appScreenshots/{sh['id']}", {"data": {"type": "appScreenshots", "id": sh["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+                print(k, loc, i, bool(r))
+def cmd_subs():
+    for k, a in APPS.items():
+        app, info, ver = app_ids(a)
+        g = get(f"/v1/apps/{app['id']}/subscriptionGroups")["data"]
+        grp = next((x for x in g if x["attributes"]["referenceName"] == a["group"]), None)
+        if not grp:
+            grp = call("POST", "/v1/subscriptionGroups", {"data": {"type": "subscriptionGroups", "attributes": {"referenceName": a["group"]}, "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})
+            if not grp: continue
+            grp = grp["data"]
+            for loc, nm in (("en-US", a["group"]), ("ar-SA", a["group"])):
+                call("POST", "/v1/subscriptionGroupLocalizations", {"data": {"type": "subscriptionGroupLocalizations", "attributes": {"name": nm, "locale": loc}, "relationships": {"subscriptionGroup": {"data": {"type": "subscriptionGroups", "id": grp["id"]}}}}})
+        have = {x["attributes"]["productId"]: x for x in get(f"/v1/subscriptionGroups/{grp['id']}/subscriptions")["data"]}
+        for lvl, (pid, name, period, price, ar_name) in enumerate(a["subs"], 1):
+            s = have.get(pid)
+            if not s:
+                s = call("POST", "/v1/subscriptions", {"data": {"type": "subscriptions", "attributes": {"name": name, "productId": pid, "subscriptionPeriod": period, "familySharable": False, "groupLevel": 1, "reviewNote": "Unlocks all Pro features. Tap any locked look or the Pro button on the main screen to see the paywall."}, "relationships": {"group": {"data": {"type": "subscriptionGroups", "id": grp["id"]}}}}})
+                if not s: continue
+                s = s["data"]
+                for loc, nm, ds in (("en-US", name, a["subdesc"]), ("ar-SA", ar_name, a["subdesc_ar"])):
+                    call("POST", "/v1/subscriptionLocalizations", {"data": {"type": "subscriptionLocalizations", "attributes": {"name": nm, "description": ds, "locale": loc}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": s["id"]}}}}})
+            sid = s["id"]
+            # availability: everywhere
+            terr = [t["id"] for t in get("/v1/territories", limit=200)["data"]]
+            call("POST", "/v1/subscriptionAvailabilities", {"data": {"type": "subscriptionAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}}, "availableTerritories": {"data": [{"type": "territories", "id": t} for t in terr]}}}}, quiet=False)
+            # price: USA base + Apple's equalized price in every other territory
+            pp = None; url = f"/v1/subscriptions/{sid}/pricePoints"; params = {"filter[territory]": "USA", "limit": 200}
+            while url and not pp:
+                d = call("GET", url, params=params); params = None
+                if not d: break
+                pp = next((x for x in d["data"] if x["attributes"]["customerPrice"] == price), None)
+                url = d.get("links", {}).get("next")
+            if not pp: print(k, pid, "price point not found"); continue
+            pts = [(pp["id"], "USA")]
+            url = f"/v1/subscriptionPricePoints/{pp['id']}/equalizations"; params = {"limit": 200, "include": "territory"}
+            while url:
+                d = call("GET", url, params=params); params = None
+                if not d: break
+                pts += [(x["id"], x["relationships"]["territory"]["data"]["id"]) for x in d["data"]]
+                url = d.get("links", {}).get("next")
+            okc = 0
+            for ppid, t in pts:
+                r = call("POST", "/v1/subscriptionPrices", {"data": {"type": "subscriptionPrices", "attributes": {"preserveCurrentPrice": False}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}}, "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": ppid}}, "territory": {"data": {"type": "territories", "id": t}}}}}, quiet=okc > 3)
+                okc += bool(r)
+            print(k, pid, "created; prices set in", okc, "of", len(pts), "territories")
+globals()["cmd_" + sys.argv[1]]()
