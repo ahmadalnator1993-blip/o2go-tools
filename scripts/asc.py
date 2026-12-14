@@ -303,6 +303,33 @@ def cmd_undraft():
             for it in get(f"/v1/reviewSubmissions/{r['id']}/items")["data"]:
                 print("  remove item", call("DELETE", f"/v1/reviewSubmissionItems/{it['id']}") is not None)
 
+def cmd_th():
+    a = {"bundle": "com.techevo.tintharbor"}
+    app, info, ver = app_ids(a)
+    ar = get(f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]; attrs = {}
+    for key, val in ar["attributes"].items():
+        if key in ("ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "kidsAgeBand", "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"): continue
+        if key in ("gambling", "lootBox", "unrestrictedWebAccess", "advertising", "healthOrWellnessTopics", "messagingAndChat", "parentalControls", "ageAssurance", "userGeneratedContent", "socialMedia", "sharedLocation", "datingAndRelationships", "socialMediaAgeRestricted"):
+            attrs[key] = (key == "advertising")
+        else: attrs[key] = "NONE"
+    print("age rating", bool(call("PATCH", f"/v1/ageRatingDeclarations/{ar['id']}", {"data": {"type": "ageRatingDeclarations", "id": ar["id"], "attributes": attrs}})))
+    n = 0; url = f"/v2/appAvailabilities/{app['id']}/territoryAvailabilities"; params = {"limit": 200, "include": "territory"}
+    while url:
+        d = call("GET", url, params=params); params = None
+        if not d: break
+        for ta in d["data"]:
+            t = ta["relationships"]["territory"]["data"]["id"]; want = t not in EU
+            if ta["attributes"].get("available") != want:
+                n += bool(call("PATCH", f"/v1/territoryAvailabilities/{ta['id']}", {"data": {"type": "territoryAvailabilities", "id": ta["id"], "attributes": {"available": want}}}))
+        url = d.get("links", {}).get("next")
+    print("availability updated", n)
+    print("copyright", bool(call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"], "attributes": {"copyright": "2026 Rahaf Daqqah", "releaseType": "AFTER_APPROVAL"}}})))
+    attrs = {"contactFirstName": "Rahaf", "contactLastName": "Daqqa", "demoAccountRequired": False,
+             "notes": "No account or login is needed. Tint Harbor is an offline color-sorting puzzle game. The in-app purchases are in the Shop (the cart button on the home screen): a one-time No Ads pass and two coin packs. Ads are shown through Google AdMob."}
+    rd = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail", quiet=True)
+    if rd and rd.get("data"): r = call("PATCH", f"/v1/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["data"]["id"], "attributes": attrs}})
+    else: r = call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}})
+    print("review detail", bool(r))
 def cmd_setbuild():
     k, want = sys.argv[2].split(":"); a = APPS[k]
     app, info, ver = app_ids(a)
