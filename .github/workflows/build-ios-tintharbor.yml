@@ -40,6 +40,15 @@ jobs:
           ID=$(/tmp/py/bin/python ios-tintharbor/ci/asc.py app-id com.techevo.tintharbor || true)
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           echo "App Store Connect app id: ${ID:-none yet}"
+      - name: App Store listing (text, screenshots, price, in-app items)
+        id: listing
+        if: steps.app.outputs.id != ''
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: /tmp/py/bin/python ios-tintharbor/ci/asc.py setup com.techevo.tintharbor ios-tintharbor/store/listing.json ios-tintharbor/store/captioned ios-tintharbor/store/iap-review-shop.png 2>&1 | tee /tmp/listing.txt
       - name: Archive and upload to App Store Connect
         id: up
         if: steps.app.outputs.id != ''
@@ -58,6 +67,7 @@ jobs:
             echo "simulator build: ${{ job.status }}"
             echo "app record: ${{ steps.app.outputs.id || 'none yet' }}"
             echo "upload: ${{ steps.up.outcome || 'skipped' }} (build $((100 + ${{ github.run_number }})))"
+            [ -f /tmp/listing.txt ] && { echo "--- listing"; cat /tmp/listing.txt; }
             for f in ios-tintharbor/sim.log ios-tintharbor/archive.log ios-tintharbor/export.log; do
               [ -f "$f" ] && { echo "--- $f (errors)"; grep -nE "error|Error|ERROR" "$f" | grep -v "^.*errors.swift" | head -40; echo "--- $f (end)"; tail -8 "$f"; }
             done
