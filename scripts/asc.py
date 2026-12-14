@@ -20,7 +20,7 @@ def get(path, **p): return call("GET", path, params=p or None)
 PRIV = "https://ahmadalnator1993-blip.github.io/o2go-tools/%s/privacy.html"
 APPS = {
  "tt": dict(bundle="com.ahmad.trusttalk", dir="tt", privacy=PRIV % "trusttalk",
-   en=dict(name="TrustTalk: Teleprompter Camera", subtitle="Read your script while filming",
+   en=dict(name="TrustTalk Teleprompter", subtitle="Read your script while filming",
      keywords="teleprompter,script,selfie,video,reels,autocue,prompter,camera,filters,beauty,vlog,creator,record",
      promo="Read your script right next to the lens and film confident 9:16 videos in one take.",
      desc="""TrustTalk is a teleprompter camera for creators. Paste your script, hit record, and read it right next to the lens while you film a vertical 9:16 video - so you look at the camera, not at your notes.
@@ -41,7 +41,7 @@ Pro is an auto-renewing subscription (monthly or yearly). Payment is charged to 
 
 Privacy Policy: https://ahmadalnator1993-blip.github.io/o2go-tools/trusttalk/privacy.html
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"""),
-   ar=dict(name="TrustTalk: برومبتر وكاميرا", subtitle="اقرأ كلامك وإنت بتصوّر",
+   ar=dict(name="TrustTalk Teleprompter", subtitle="اقرأ كلامك وإنت بتصوّر",
      keywords="برومبتر,تلقين,سكربت,سيلفي,فيديو,ريلز,كاميرا,فلاتر,تجميل,تصوير,صانع محتوى,تسجيل",
      promo="اقرأ كلامك جنب العدسة وصوّر فيديو 9:16 بثقة من أول مرة.",
      desc="""TrustTalk كاميرا مع برومبتر لصنّاع المحتوى. الصق كلامك، اكبس تسجيل، واقرأه جنب العدسة وإنت بتصوّر فيديو طولي 9:16 - فبتضل عينك على الكاميرا مش على الورقة.
