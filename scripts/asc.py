@@ -142,6 +142,8 @@ def cmd_meta():
             print(k, loc, "info", bool(r), "version", bool(r2))
         r = call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"], "attributes": {"copyright": "2026 Rahaf Daqqah", "releaseType": "AFTER_APPROVAL"}}})
         print(k, "version attrs", bool(r))
+def cmd_ipadshots():
+    sys.argv.append("ipad"); cmd_shots()
 def cmd_shots():
     for k, a in APPS.items():
         app, info, ver = app_ids(a)
@@ -149,13 +151,14 @@ def cmd_shots():
         for loc, pre in (("en-US", "en"), ("ar-SA", "ar")):
             if loc not in vl: print("no loc", loc); continue
             sets = get(f"/v1/appStoreVersionLocalizations/{vl[loc]['id']}/appScreenshotSets")["data"]
-            s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_65"), None)
+            dtype, fpre = ("APP_IPAD_PRO_3GEN_129", "ipad-") if len(sys.argv) > 2 and sys.argv[2] == "ipad" else ("APP_IPHONE_65", "")
+            s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == dtype), None)
             if s:
                 for old in get(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"]: call("DELETE", f"/v1/appScreenshots/{old['id']}")
             else:
-                s = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_65"}, "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": vl[loc]["id"]}}}}})["data"]
+                s = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": dtype}, "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": vl[loc]["id"]}}}}})["data"]
             for i in range(1, 5):
-                fn = f"ios-store/{a['dir']}/{pre}-{i}.jpg"; data = open(fn, "rb").read()
+                fn = f"ios-store/{a['dir']}/{fpre}{pre}-{i}.jpg"; data = open(fn, "rb").read()
                 sh = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": f"{pre}-{i}.jpg", "fileSize": len(data)}, "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})
                 if not sh: continue
                 sh = sh["data"]
@@ -210,7 +213,7 @@ def cmd_subs():
                 okc += bool(r)
             print(k, pid, "created; prices set in", okc, "of", len(pts), "territories")
 
-EU = "AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE".split()
+EU = "CHN AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE".split()
 def cmd_ready():
     for k, a in APPS.items():
         app, info, ver = app_ids(a)
