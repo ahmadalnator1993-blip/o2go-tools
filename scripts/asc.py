@@ -209,4 +209,48 @@ def cmd_subs():
                 r = call("POST", "/v1/subscriptionPrices", {"data": {"type": "subscriptionPrices", "attributes": {"preserveCurrentPrice": False}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}}, "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": ppid}}, "territory": {"data": {"type": "territories", "id": t}}}}}, quiet=okc > 3)
                 okc += bool(r)
             print(k, pid, "created; prices set in", okc, "of", len(pts), "territories")
+
+EU = "AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE".split()
+def cmd_ready():
+    for k, a in APPS.items():
+        app, info, ver = app_ids(a)
+        # age rating
+        ar = get(f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]
+        attrs = {}
+        for key, val in ar["attributes"].items():
+            if key in ("ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "kidsAgeBand", "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"): continue
+            if key in ("gambling", "lootBox", "unrestrictedWebAccess", "advertising", "healthOrWellnessTopics", "messagingAndChat", "parentalControls", "ageAssurance", "userGeneratedContent", "socialMedia", "sharedLocation", "datingAndRelationships", "socialMediaAgeRestricted"):
+                attrs[key] = (key == "advertising" and k == "tt")
+            else: attrs[key] = "NONE"
+        r = call("PATCH", f"/v1/ageRatingDeclarations/{ar['id']}", {"data": {"type": "ageRatingDeclarations", "id": ar["id"], "attributes": attrs}})
+        print(k, "age rating", bool(r))
+        # free price
+        pp = get(f"/v1/apps/{app['id']}/appPricePoints", **{"filter[territory]": "USA", "limit": 200})["data"]
+        free = next((x for x in pp if float(x["attributes"]["customerPrice"]) == 0), None)
+        if free:
+            r = call("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules", "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}, "baseTerritory": {"data": {"type": "territories", "id": "USA"}}, "manualPrices": {"data": [{"type": "appPrices", "id": "${p}"}]}}},
+                 "included": [{"type": "appPrices", "id": "${p}", "attributes": {"startDate": None}, "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]})
+            print(k, "price free", bool(r))
+        # availability: everywhere except the EU
+        terr = [t["id"] for t in get("/v1/territories", limit=200)["data"]]
+        r = call("POST", "/v2/appAvailabilities", {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}, "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${%s}" % t} for t in terr]}}},
+             "included": [{"type": "territoryAvailabilities", "id": "${%s}" % t, "attributes": {"available": t not in EU}, "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in terr]})
+        if r: print(k, "availability created (no EU)")
+        else:
+            n = 0; url = f"/v2/appAvailabilities/{app['id']}/territoryAvailabilities"; params = {"limit": 200, "include": "territory"}
+            while url:
+                d = call("GET", url, params=params); params = None
+                if not d: break
+                for ta in d["data"]:
+                    t = ta["relationships"]["territory"]["data"]["id"]; want = t not in EU
+                    if ta["attributes"].get("available") != want:
+                        n += bool(call("PATCH", f"/v1/territoryAvailabilities/{ta['id']}", {"data": {"type": "territoryAvailabilities", "id": ta["id"], "attributes": {"available": want}}}))
+                url = d.get("links", {}).get("next")
+            print(k, "availability updated", n)
+        # newest valid build -> version
+        b = get("/v1/builds", **{"filter[app]": app["id"], "limit": 5, "sort": "-uploadedDate", "filter[processingState]": "VALID"})["data"]
+        if b:
+            r = call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b[0]["id"]}})
+            print(k, "build", b[0]["attributes"]["version"], "attached", r is not None)
+
 globals()["cmd_" + sys.argv[1]]()
