@@ -10,7 +10,7 @@ for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
 done
 
 KEY="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
-# Archive unsigned (no test devices needed); exportArchive signs it for App Store with Apple Distribution.
+# Archive ad-hoc signed incl. embedded frameworks (no test devices needed); exportArchive signs it for App Store with Apple Distribution.
 # Accept the key with or without the BEGIN/END lines, any spacing
 BODY=$(printf '%s' "$ASC_KEY_P8" | sed -e 's/-----[A-Z ]*-----//g' | tr -d ' \r\n\t')
 { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$BODY" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$KEY"
@@ -19,8 +19,8 @@ ARCHIVE="$RUNNER_TEMP/$SCHEME.xcarchive"
 
 xcodebuild "$KIND" "$CONTAINER" -scheme "$SCHEME" -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" \
-  DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+  DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD" \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER="" \
   archive > archive.log 2>&1 || { grep -nE "error:|warning: .*provision" archive.log | head -60; tail -30 archive.log; exit 1; }
 tail -3 archive.log
 
