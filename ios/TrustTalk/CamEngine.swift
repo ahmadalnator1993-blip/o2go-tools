@@ -4,10 +4,26 @@ import CoreImage
 import CoreImage.CIFilterBuiltins
 import MetalKit
 import Photos
+import Vision
 
 /// Native camera engine for iOS: AVCaptureSession (front camera, up to 60 fps / 4K) -> Core Image filters
 /// -> Metal preview behind the transparent WKWebView + AVAssetWriter recording. Voice effects and sound effects
 /// are applied after recording (offline AVAudioEngine render) and muxed back without re-encoding the video.
+/// Face geometry in camera-buffer pixel coordinates (origin bottom-left, like CIImage).
+struct FaceGeo {
+    var eyeL = CGPoint.zero, eyeR = CGPoint.zero, mouth = CGPoint.zero, center = CGPoint.zero, jawL = CGPoint.zero, jawR = CGPoint.zero
+    var eyeW: CGFloat = 0, mouthW: CGFloat = 0, mouthH: CGFloat = 0, faceW: CGFloat = 0, faceH: CGFloat = 0
+    func mixed(_ o: FaceGeo, _ k: CGFloat) -> FaceGeo {
+        func m(_ a: CGPoint, _ b: CGPoint) -> CGPoint { CGPoint(x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k) }
+        func f(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * k }
+        var r = FaceGeo()
+        r.eyeL = m(eyeL, o.eyeL); r.eyeR = m(eyeR, o.eyeR); r.mouth = m(mouth, o.mouth); r.center = m(center, o.center)
+        r.jawL = m(jawL, o.jawL); r.jawR = m(jawR, o.jawR)
+        r.eyeW = f(eyeW, o.eyeW); r.mouthW = f(mouthW, o.mouthW); r.mouthH = f(mouthH, o.mouthH); r.faceW = f(faceW, o.faceW); r.faceH = f(faceH, o.faceH)
+        return r
+    }
+}
+
 /// Plain Metal-backed view we fully control (MTKView kept its own drawable and blocked ours).
 final class PreviewView: UIView {
     override class var layerClass: AnyClass { CAMetalLayer.self }
@@ -39,6 +55,11 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     private let setupQ = DispatchQueue(label: "tt.setup", qos: .userInitiated)
     private let previewQ = DispatchQueue(label: "tt.preview", qos: .userInteractive)
     private var previewBusy = false
+    // face tracking (Vision), ~10 times a second on its own queue
+    private let faceQ = DispatchQueue(label: "tt.face", qos: .userInitiated)
+    private var faceBusy = false, faceT = 0.0, faceSeenT = 0.0, faceMiss = 0, faceState = 0
+    private var face: FaceGeo?
+    private var wantFace = false
     private var camDevice: AVCaptureDevice?
     private(set) var camFps = 30
     private var outW = 1080, outH = 1920
@@ -211,7 +232,8 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
 
     func params(_ json: String) {
         guard let d = json.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return }
-        lock.lock(); P = o; lock.unlock()
+        let wf = ((o["face"] as? Bool) ?? false) || ((o["sm"] as? NSNumber)?.doubleValue ?? 0) > 0.01
+        lock.lock(); P = o; wantFace = wf; lock.unlock()
         let ln = o["lut"] as? String ?? ""
         if ln != lutName { lutName = ln; let f = Self.loadLut(ln); lock.lock(); lutFilter = f; lock.unlock() }
         if let f = o["fx"] as? String { fx = f }
@@ -260,25 +282,92 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         var img = src
         let mirror = (p["mirror"] as? Bool) ?? true
         let rot = Int(num("rot", 0)) % 360
-        if rot != 0 { img = img.transformed(by: CGAffineTransform(rotationAngle: -CGFloat(rot) * .pi / 180)) }
-        if mirror { img = img.transformed(by: CGAffineTransform(scaleX: -1, y: 1)) }
-        img = img.transformed(by: CGAffineTransform(translationX: -img.extent.minX, y: -img.extent.minY))
+        var T = CGAffineTransform.identity
+        func tf(_ t: CGAffineTransform) { img = img.transformed(by: t); T = T.concatenating(t) }
+        if rot != 0 { tf(CGAffineTransform(rotationAngle: -CGFloat(rot) * .pi / 180)) }
+        if mirror { tf(CGAffineTransform(scaleX: -1, y: 1)) }
+        tf(CGAffineTransform(translationX: -img.extent.minX, y: -img.extent.minY))
         let zoom = neutral ? 1.7 : CGFloat(num("zoom", 1))
         let s = max(W / img.extent.width, H / img.extent.height) * zoom
-        img = img.transformed(by: CGAffineTransform(scaleX: s, y: s))
+        tf(CGAffineTransform(scaleX: s, y: s))
         let ox = (img.extent.width - W) / 2, oy = (img.extent.height - H) / 2
-        img = img.transformed(by: CGAffineTransform(translationX: -ox, y: -oy)).cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
+        tf(CGAffineTransform(translationX: -ox, y: -oy))
+        let full = CGRect(x: 0, y: 0, width: W, height: H)
+        img = img.cropped(to: full)
         if neutral { return img }
+
+        // ---- face geometry in output space
+        lock.lock(); let fgRaw = (CACurrentMediaTime() - faceSeenT < 0.7) ? face : nil; let fState = faceState; lock.unlock()
+        var fg: FaceGeo?
+        if let f = fgRaw {
+            var g = FaceGeo()
+            g.eyeL = f.eyeL.applying(T); g.eyeR = f.eyeR.applying(T); g.mouth = f.mouth.applying(T); g.center = f.center.applying(T)
+            g.jawL = f.jawL.applying(T); g.jawR = f.jawR.applying(T)
+            g.eyeW = f.eyeW * s; g.mouthW = f.mouthW * s; g.mouthH = f.mouthH * s; g.faceW = f.faceW * s; g.faceH = f.faceH * s
+            fg = g
+        }
+        let faceOn = (p["face"] as? Bool) ?? false
+        var ang: CGFloat = 0, down = CGPoint(x: 0, y: -1)
+        if let g = fg {
+            ang = atan2(g.eyeR.y - g.eyeL.y, g.eyeR.x - g.eyeL.x)
+            let mid = CGPoint(x: (g.eyeL.x + g.eyeR.x) / 2, y: (g.eyeL.y + g.eyeR.y) / 2)
+            let dx = g.mouth.x - mid.x, dy = g.mouth.y - mid.y, dl = max(1, hypot(dx, dy))
+            down = CGPoint(x: dx / dl, y: dy / dl)
+        }
+        func ellipse(_ c: CGPoint, _ rx: CGFloat, _ ry: CGFloat, _ v: CGFloat) -> CIImage {
+            let g = CIFilter.radialGradient(); g.center = .zero; g.radius0 = 0.62; g.radius1 = 1
+            g.color0 = CIColor(red: v, green: v, blue: v); g.color1 = CIColor(red: 0, green: 0, blue: 0)
+            let t = CGAffineTransform(scaleX: max(1, rx), y: max(1, ry)).concatenating(CGAffineTransform(rotationAngle: ang)).concatenating(CGAffineTransform(translationX: c.x, y: c.y))
+            return (g.outputImage ?? CIImage.empty()).transformed(by: t).cropped(to: full)
+        }
+        func masked(_ fgImg: CIImage, over bg: CIImage, _ mask: CIImage) -> CIImage {
+            let b = CIFilter.blendWithMask(); b.inputImage = fgImg; b.backgroundImage = bg; b.maskImage = mask
+            return (b.outputImage ?? bg).cropped(to: full)
+        }
+        func bump(_ c: CGPoint, _ r: CGFloat, _ k: CGFloat) {
+            let b = CIFilter.bumpDistortion(); b.inputImage = img.clampedToExtent(); b.center = c; b.radius = Float(r); b.scale = Float(k)
+            img = (b.outputImage ?? img).cropped(to: full)
+        }
+        // ---- reshape: bigger eyes, wider jaw
+        if faceOn, let g = fg {
+            let ey = CGFloat(num("eyes", 0)), jw = CGFloat(num("jaw", 0))
+            if ey > 0.005 { bump(g.eyeL, g.eyeW * 1.35, ey * 1.25); bump(g.eyeR, g.eyeW * 1.35, ey * 1.25) }
+            if jw > 0.003 { bump(g.jawL, g.faceW * 0.34, jw * 2.2); bump(g.jawR, g.faceW * 0.34, jw * 2.2) }
+        }
 
         let base = img
         let sm = num("sm", 0)
-        if sm > 0.01 {
+        if sm > 0.01, let g = fg {
+            // foundation only on the face
+            let q: CGFloat = 0.25
+            let small = img.transformed(by: CGAffineTransform(scaleX: q, y: q))
+            let blur = small.clampedToExtent().applyingGaussianBlur(sigma: Double(max(60, g.faceW) * q) / 55)
+                .transformed(by: CGAffineTransform(scaleX: 1 / q, y: 1 / q)).cropped(to: full)
+            let lift = CIFilter.colorControls(); lift.inputImage = blur; lift.brightness = 0.012; lift.contrast = 1; lift.saturation = 1
+            let c = CGPoint(x: g.center.x - down.x * g.faceH * 0.10, y: g.center.y - down.y * g.faceH * 0.10)
+            img = masked(lift.outputImage ?? blur, over: img, ellipse(c, g.faceW * 0.66, g.faceH * 0.80, CGFloat(min(0.9, sm * 1.9))))
+        } else if sm > 0.01, fState < 0 {
             let q: CGFloat = 0.25
             let small = img.transformed(by: CGAffineTransform(scaleX: q, y: q))
             let blur = small.clampedToExtent().applyingGaussianBlur(sigma: Double(W * q) / 360 * 2.2)
                 .transformed(by: CGAffineTransform(scaleX: 1 / q, y: 1 / q)).cropped(to: img.extent)
             let d = CIFilter.dissolveTransition(); d.inputImage = img; d.targetImage = blur; d.time = Float(min(0.85, sm * 1.3))
             img = d.outputImage ?? img
+        }
+        if faceOn, let g = fg {
+            let un = CGFloat(num("under", 0)), te = CGFloat(num("teeth", 0))
+            if un > 0.01 {
+                let off = g.eyeW * 0.62
+                let cl = CGPoint(x: g.eyeL.x + down.x * off, y: g.eyeL.y + down.y * off), cr = CGPoint(x: g.eyeR.x + down.x * off, y: g.eyeR.y + down.y * off)
+                let mx = CIFilter.maximumCompositing(); mx.inputImage = ellipse(cl, g.eyeW * 0.72, g.eyeW * 0.36, min(0.95, un)); mx.backgroundImage = ellipse(cr, g.eyeW * 0.72, g.eyeW * 0.36, min(0.95, un))
+                let br = CIFilter.colorMatrix(); br.inputImage = img.clampedToExtent().applyingGaussianBlur(sigma: Double(max(2, g.eyeW * 0.05))).cropped(to: full)
+                br.biasVector = CIVector(x: 0.085, y: 0.07, z: 0.055, w: 0)
+                img = masked(br.outputImage ?? img, over: img, mx.outputImage ?? CIImage.empty())
+            }
+            if te > 0.01, g.mouthH > g.mouthW * 0.07 {
+                let wh = CIFilter.colorControls(); wh.inputImage = img; wh.saturation = 0.3; wh.brightness = 0.045; wh.contrast = 1.03
+                img = masked(wh.outputImage ?? img, over: img, ellipse(g.mouth, g.mouthW * 0.56, max(g.mouthH * 0.62, 2), min(0.9, te)))
+            }
         }
         lock.lock(); let lutProto = lutFilter; lock.unlock()
         if let lf = lutProto?.copy() as? CIFilter { lf.setValue(img, forKey: kCIInputImageKey); img = lf.outputImage ?? img }
@@ -314,7 +403,12 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     private func videoFrame(_ sb: CMSampleBuffer) {
         guard let pb = CMSampleBufferGetImageBuffer(sb) else { return }
         let src = CIImage(cvPixelBuffer: pb)
-        lock.lock(); latest = src; lock.unlock()
+        let tNow = CACurrentMediaTime()
+        lock.lock(); latest = src
+        let runFace = wantFace && !faceBusy && tNow - faceT > 0.09
+        if runFace { faceBusy = true; faceT = tNow }
+        lock.unlock()
+        if runFace { faceQ.async { self.detectFace(pb) } }
         let pts = CMSampleBufferGetPresentationTimeStamp(sb)
         if recording, !paused, let w = writer, let vi = vIn, let ad = adaptor {
             if !started { w.startSession(atSourceTime: pts); recStartPts = pts; started = true }
@@ -362,6 +456,55 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         var out: CMSampleBuffer?
         CMSampleBufferCreateCopyWithNewTiming(allocator: nil, sampleBuffer: sb, sampleTimingEntryCount: count, sampleTimingArray: &timing, sampleBufferOut: &out)
         if let o = out { ai.append(o) }
+    }
+
+    /* ---------------------------------------------------------------- face tracking */
+    private func setFaceState(_ v: Int) {
+        lock.lock(); let ch = faceState != v; faceState = v; lock.unlock()
+        if ch { js("window.onFace && onFace(\(v))") }
+    }
+    private func detectFace(_ pb: CVPixelBuffer) {
+        defer { lock.lock(); faceBusy = false; lock.unlock() }
+        let req = VNDetectFaceLandmarksRequest()
+        do { try VNImageRequestHandler(cvPixelBuffer: pb, orientation: .up, options: [:]).perform([req]) }
+        catch { setFaceState(-1); return }
+        let W = CGFloat(CVPixelBufferGetWidth(pb)), H = CGFloat(CVPixelBufferGetHeight(pb))
+        let best = (req.results ?? []).max { $0.boundingBox.width * $0.boundingBox.height < $1.boundingBox.width * $1.boundingBox.height }
+        guard let f = best, let lm = f.landmarks else {
+            lock.lock(); faceMiss += 1; let m = faceMiss; lock.unlock()
+            if m >= 6 { setFaceState(0) }
+            return
+        }
+        let size = CGSize(width: W, height: H)
+        func pts(_ r: VNFaceLandmarkRegion2D?) -> [CGPoint] { r?.pointsInImage(imageSize: size) ?? [] }
+        func box(_ a: [CGPoint]) -> CGRect {
+            guard let p0 = a.first else { return .zero }
+            var x0 = p0.x, x1 = p0.x, y0 = p0.y, y1 = p0.y
+            for q in a { x0 = min(x0, q.x); x1 = max(x1, q.x); y0 = min(y0, q.y); y1 = max(y1, q.y) }
+            return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+        }
+        let le = box(pts(lm.leftEye)), re = box(pts(lm.rightEye))
+        guard le.width > 1, re.width > 1 else { return }
+        let bb = CGRect(x: f.boundingBox.minX * W, y: f.boundingBox.minY * H, width: f.boundingBox.width * W, height: f.boundingBox.height * H)
+        var g = FaceGeo()
+        g.eyeL = CGPoint(x: le.midX, y: le.midY); g.eyeR = CGPoint(x: re.midX, y: re.midY)
+        g.eyeW = max(max(le.width, le.height), max(re.width, re.height))
+        let inner = pts(lm.innerLips), outer = pts(lm.outerLips)
+        let ib = box(inner.isEmpty ? outer : inner), ob = box(outer.isEmpty ? inner : outer)
+        g.mouth = ob.width > 0 ? CGPoint(x: ob.midX, y: ob.midY) : CGPoint(x: bb.midX, y: bb.minY + bb.height * 0.25)
+        g.mouthW = max(ib.width, ib.height); g.mouthH = min(ib.width, ib.height)
+        g.center = CGPoint(x: bb.midX, y: bb.midY); g.faceW = bb.width; g.faceH = bb.height
+        let contour = pts(lm.faceContour)
+        if contour.count >= 6 {
+            g.jawL = contour[Int(Double(contour.count - 1) * 0.22)]; g.jawR = contour[Int(Double(contour.count - 1) * 0.78)]
+        } else {
+            g.jawL = CGPoint(x: bb.minX + bb.width * 0.12, y: bb.minY + bb.height * 0.22); g.jawR = CGPoint(x: bb.maxX - bb.width * 0.12, y: bb.minY + bb.height * 0.22)
+        }
+        lock.lock()
+        face = face.map { $0.mixed(g, 0.6) } ?? g
+        faceSeenT = CACurrentMediaTime(); faceMiss = 0
+        lock.unlock()
+        setFaceState(1)
     }
 
     /* ---------------------------------------------------------------- preview */
