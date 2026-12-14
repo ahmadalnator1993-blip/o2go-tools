@@ -30,8 +30,13 @@ if [ -d "$APP/Frameworks" ]; then
   BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
   W="$RUNNER_TEMP/sign"; mkdir -p "$W"; cd "$W"
   openssl req -new -newkey rsa:2048 -nodes -keyout dist.key -out dist.csr -subj "/CN=CI Distribution/C=JO" 2>/dev/null
-  pip3 install -q pyjwt cryptography requests 2>/dev/null || pip3 install -q --break-system-packages pyjwt cryptography requests
-  KEYFILE="$KEY" BUNDLE_ID="$BUNDLE_ID" python3 "$GITHUB_WORKSPACE/scripts/asc_sign.py" create
+  PY=/tmp/py/bin/python
+  if ! [ -x "$PY" ] || ! "$PY" -c "import jwt, cryptography, requests" 2>/dev/null; then
+    echo "setting up python tools"; python3 -m venv /tmp/py
+    /tmp/py/bin/pip install -q --only-binary=:all: --timeout 30 --retries 3 pyjwt cryptography requests
+  fi
+  echo "requesting distribution certificate + profile"
+  KEYFILE="$KEY" BUNDLE_ID="$BUNDLE_ID" "$PY" "$GITHUB_WORKSPACE/scripts/asc_sign.py" create
   openssl x509 -inform DER -in dist.cer -out dist.pem
   P12PW=ci$RANDOM$RANDOM
   openssl pkcs12 -export -legacy -inkey dist.key -in dist.pem -out dist.p12 -passout pass:$P12PW 2>/dev/null || openssl pkcs12 -export -inkey dist.key -in dist.pem -out dist.p12 -passout pass:$P12PW
@@ -50,8 +55,9 @@ if [ -d "$APP/Frameworks" ]; then
   codesign -v --deep --strict "$APP"
   rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/ && /usr/bin/zip -qry app.ipa Payload
   mkdir -p ~/.appstoreconnect/private_keys && cp "$KEY" ~/.appstoreconnect/private_keys/
+  echo "uploading"
   RC=0; xcrun altool --upload-app -f app.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" || RC=$?
-  KEYFILE="$KEY" python3 "$GITHUB_WORKSPACE/scripts/asc_sign.py" cleanup || true
+  KEYFILE="$KEY" "$PY" "$GITHUB_WORKSPACE/scripts/asc_sign.py" cleanup || true
   security delete-keychain "$KC" || true
   [ $RC -eq 0 ] || exit $RC
   echo "Uploaded $SCHEME build $BUILD to App Store Connect (TestFlight)."
