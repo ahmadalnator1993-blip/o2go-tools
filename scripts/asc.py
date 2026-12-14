@@ -280,4 +280,17 @@ def cmd_review():
                 r = call("PATCH", f"/v1/subscriptionAppStoreReviewScreenshots/{sh['id']}", {"data": {"type": "subscriptionAppStoreReviewScreenshots", "id": sh["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
                 print(k, s["attributes"]["productId"], "review screenshot", bool(r), "state", s["attributes"]["state"])
 
+def cmd_subsubmit():
+    only = sys.argv[2] if len(sys.argv) > 2 else None
+    for k, a in APPS.items():
+        if only and k != only: continue
+        app, info, ver = app_ids(a)
+        for grp in get(f"/v1/apps/{app['id']}/subscriptionGroups")["data"]:
+            gs = call("POST", "/v1/subscriptionGroupSubmissions", {"data": {"type": "subscriptionGroupSubmissions", "relationships": {"subscriptionGroup": {"data": {"type": "subscriptionGroups", "id": grp["id"]}}}}})
+            print(k, "group submission", bool(gs))
+            for s in get(f"/v1/subscriptionGroups/{grp['id']}/subscriptions")["data"]:
+                r = call("POST", "/v1/subscriptionSubmissions", {"data": {"type": "subscriptionSubmissions", "relationships": {"subscription": {"data": {"type": "subscriptions", "id": s["id"]}}}}})
+                s2 = get(f"/v1/subscriptions/{s['id']}")["data"]["attributes"]["state"]
+                print(k, s["attributes"]["productId"], "submitted", bool(r), "state", s2)
+
 globals()["cmd_" + sys.argv[1]]()

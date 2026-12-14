@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       cmd: { description: 'task', required: true, default: info }
+      arg: { description: 'arg', required: false, default: '' }
       phone: { description: 'review phone', required: false, default: '' }
       email: { description: 'review email', required: false, default: '' }
 jobs:
@@ -17,4 +18,4 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           REVIEW_PHONE: ${{ inputs.phone }}
           REVIEW_EMAIL: ${{ inputs.email }}
-        run: python scripts/asc.py ${{ inputs.cmd }}
+        run: python scripts/asc.py ${{ inputs.cmd }} ${{ inputs.arg }}
