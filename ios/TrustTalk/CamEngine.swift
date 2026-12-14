@@ -297,7 +297,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         if neutral { return img }
 
         // ---- face geometry in output space
-        lock.lock(); let fgRaw = (CACurrentMediaTime() - faceSeenT < 0.7) ? face : nil; let fState = faceState; lock.unlock()
+        lock.lock(); let fgRaw = (CACurrentMediaTime() - faceSeenT < 1.5) ? face : nil; let fState = faceState; lock.unlock()
         var fg: FaceGeo?
         if let f = fgRaw {
             var g = FaceGeo()
@@ -313,10 +313,24 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
             let mid = CGPoint(x: (g.eyeL.x + g.eyeR.x) / 2, y: (g.eyeL.y + g.eyeR.y) / 2)
             let dx = g.mouth.x - mid.x, dy = g.mouth.y - mid.y, dl = max(1, hypot(dx, dy))
             down = CGPoint(x: dx / dl, y: dy / dl)
+            // stable geometry derived from the eyes + mouth only (bounding box / contour points jitter)
+            let d = max(8, hypot(g.eyeR.x - g.eyeL.x, g.eyeR.y - g.eyeL.y))
+            var rt = CGPoint(x: (g.eyeR.x - g.eyeL.x) / d, y: (g.eyeR.y - g.eyeL.y) / d)
+            if rt.x < 0 { rt = CGPoint(x: -rt.x, y: -rt.y) }
+            // 'down' = perpendicular to the eye line (does not move when the mouth moves while talking)
+            var pd = CGPoint(x: -rt.y, y: rt.x); if pd.x * dx + pd.y * dy < 0 { pd = CGPoint(x: -pd.x, y: -pd.y) }
+            down = pd
+            var gg = g
+            gg.center = CGPoint(x: mid.x + down.x * d * 0.55, y: mid.y + down.y * d * 0.55)
+            gg.faceW = d * 2.5; gg.faceH = d * 3.4
+            gg.jawL = CGPoint(x: mid.x + down.x * d * 1.25 - rt.x * d * 0.95, y: mid.y + down.y * d * 1.25 - rt.y * d * 0.95)
+            gg.jawR = CGPoint(x: mid.x + down.x * d * 1.25 + rt.x * d * 0.95, y: mid.y + down.y * d * 1.25 + rt.y * d * 0.95)
+            fg = gg
         }
-        func ellipse(_ c: CGPoint, _ rx: CGFloat, _ ry: CGFloat, _ v: CGFloat) -> CIImage {
+        func ellipse(_ c: CGPoint, _ rx: CGFloat, _ ry: CGFloat, _ v: CGFloat, hole: Bool = false) -> CIImage {
             let g = CIFilter.radialGradient(); g.center = .zero; g.radius0 = 0.62; g.radius1 = 1
-            g.color0 = CIColor(red: v, green: v, blue: v); g.color1 = CIColor(red: 0, green: 0, blue: 0)
+            let w: CGFloat = hole ? 1 : 0
+            g.color0 = CIColor(red: v, green: v, blue: v); g.color1 = CIColor(red: w, green: w, blue: w)
             let t = CGAffineTransform(scaleX: max(1, rx), y: max(1, ry)).concatenating(CGAffineTransform(rotationAngle: ang)).concatenating(CGAffineTransform(translationX: c.x, y: c.y))
             return (g.outputImage ?? CIImage.empty()).transformed(by: t).cropped(to: full)
         }
@@ -332,7 +346,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         if faceOn, let g = fg {
             let ey = CGFloat(num("eyes", 0)), jw = CGFloat(num("jaw", 0))
             if ey > 0.005 { bump(g.eyeL, g.eyeW * 1.35, ey * 1.25); bump(g.eyeR, g.eyeW * 1.35, ey * 1.25) }
-            if jw > 0.003 { bump(g.jawL, g.faceW * 0.34, jw * 2.2); bump(g.jawR, g.faceW * 0.34, jw * 2.2) }
+            if jw > 0.003 { bump(g.jawL, g.faceW * 0.32, jw * 2.2); bump(g.jawR, g.faceW * 0.32, jw * 2.2) }
         }
 
         let base = img
@@ -344,8 +358,17 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
             let blur = small.clampedToExtent().applyingGaussianBlur(sigma: Double(max(60, g.faceW) * q) / 55)
                 .transformed(by: CGAffineTransform(scaleX: 1 / q, y: 1 / q)).cropped(to: full)
             let lift = CIFilter.colorControls(); lift.inputImage = blur; lift.brightness = 0.012; lift.contrast = 1; lift.saturation = 1
-            let c = CGPoint(x: g.center.x - down.x * g.faceH * 0.10, y: g.center.y - down.y * g.faceH * 0.10)
-            img = masked(lift.outputImage ?? blur, over: img, ellipse(c, g.faceW * 0.66, g.faceH * 0.80, CGFloat(min(0.9, sm * 1.9))))
+            var mask = ellipse(g.center, g.faceW * 0.5, g.faceH * 0.5, CGFloat(min(0.72, sm * 1.55)))
+            // keep eyes, brows and lips sharp
+            func cut(_ c: CGPoint, _ rx: CGFloat, _ ry: CGFloat) {
+                let m = CIFilter.multiplyCompositing(); m.inputImage = ellipse(c, rx, ry, 0, hole: true); m.backgroundImage = mask
+                mask = (m.outputImage ?? mask).cropped(to: full)
+            }
+            let up = g.eyeW * 0.28
+            cut(CGPoint(x: g.eyeL.x - down.x * up, y: g.eyeL.y - down.y * up), g.eyeW * 1.15, g.eyeW * 0.95)
+            cut(CGPoint(x: g.eyeR.x - down.x * up, y: g.eyeR.y - down.y * up), g.eyeW * 1.15, g.eyeW * 0.95)
+            cut(g.mouth, g.faceW * 0.22, g.faceW * 0.12)
+            img = masked(lift.outputImage ?? blur, over: img, mask)
         } else if sm > 0.01, fState < 0 {
             let q: CGFloat = 0.25
             let small = img.transformed(by: CGAffineTransform(scaleX: q, y: q))
@@ -501,7 +524,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
             g.jawL = CGPoint(x: bb.minX + bb.width * 0.12, y: bb.minY + bb.height * 0.22); g.jawR = CGPoint(x: bb.maxX - bb.width * 0.12, y: bb.minY + bb.height * 0.22)
         }
         lock.lock()
-        face = face.map { $0.mixed(g, 0.6) } ?? g
+        face = face.map { $0.mixed(g, 0.4) } ?? g
         faceSeenT = CACurrentMediaTime(); faceMiss = 0
         lock.unlock()
         setFaceState(1)
