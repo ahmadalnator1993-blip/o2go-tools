@@ -24,11 +24,11 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
     func start() {
         guard !started, !disabled, let vc = host else { return }
         started = true
-        UMPConsentInformation.sharedInstance.requestConsentInfoUpdate(with: UMPRequestParameters()) { [weak self] _ in
-            UMPConsentForm.loadAndPresentIfRequired(from: vc) { _ in
+        ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { [weak self] _ in
+            ConsentForm.loadAndPresentIfRequired(from: vc) { _ in
                 ATTrackingManager.requestTrackingAuthorization { _ in
                     DispatchQueue.main.async {
-                        guard let s = self, UMPConsentInformation.sharedInstance.canRequestAds else { return }
+                        guard let s = self, ConsentInformation.shared.canRequestAds else { return }
                         GADMobileAds.sharedInstance().start(completionHandler: nil)
                         s.ready = true
                         s.makeBanner()
