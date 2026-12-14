@@ -22,5 +22,15 @@
   <key>NSPhotoLibraryAddUsageDescription</key><string>TT Captions saves your captioned videos to your Photos.</string>
   <key>NSPhotoLibraryUsageDescription</key><string>TT Captions saves your captioned videos into a TrustTalk album in your Photos.</string>
   <key>ITSAppUsesNonExemptEncryption</key><false/>
+  <key>NSUserTrackingUsageDescription</key><string>This lets us show you more relevant ads and keep TrustTalk Captions free.</string>
+  <key>GADApplicationIdentifier</key><string>ca-app-pub-4647899953334911~3443074375</string>
+  <key>SKAdNetworkItems</key>
+  <array>
+    <dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>
+  </array>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict><key>CFBundleURLName</key><string>com.ahmad.ttcaptions</string><key>CFBundleURLSchemes</key><array><string>ttcaptions</string></array></dict>
+  </array>
 </dict>
 </plist>

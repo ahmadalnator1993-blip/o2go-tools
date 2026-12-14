@@ -11,6 +11,8 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
                                 PHPickerViewControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
     private var web: WKWebView!
     private var store: Store!
+    private var ads: Ads!
+    private var webBottom: NSLayoutConstraint!
     private let schemes = SchemeHandler()
     private var input: URL?
     private var exporting = false
@@ -26,6 +28,13 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         SchemeHandler.ensureMediaDir()
         store = Store()
         store.onChange = makeStoreCallback()
+        ads = Ads(host: self)
+        ads.disabled = store.adFree
+        ads.onHeight = { [weak self] h in
+            guard let s = self, let c = s.webBottom, c.constant != -h else { return }
+            c.constant = -h
+            UIView.animate(withDuration: 0.2) { s.view.layoutIfNeeded() }
+        }
         web = WKWebView(frame: .zero, configuration: makeConfig())
         layoutWeb()
         loadPage()
@@ -61,8 +70,18 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             web.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             web.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             web.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            web.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
         ])
+        webBottom = web.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
+        webBottom.isActive = true
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // a little later, so the SDK start-up never competes with the first taps
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let s = self, !s.store.adFree else { return }
+            s.ads.start()
+        }
     }
 
     private func loadPage() {
@@ -163,6 +182,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
 
     /* ------------------------------------------------------------------ store */
     private func pushStore() {
+        ads?.disabled = store.adFree
         let j = store.stateJSON()
         js("window.__ttPro=\(store.pro ? "true" : "false");window.onStore&&onStore(\(j))")
     }
@@ -367,7 +387,13 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             finishExport("window.onExport && onExport({ok:false,err:\(Self.q(e?.localizedDescription ?? "save failed"))})"); return
         }
         finishExport("window.onExport && onExport({ok:true});(typeof toast==='function')&&toast((typeof tr==='function')?tr('انحفظ ✔'):'Saved ✔')")
-        guard share else { return }
+        guard share else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                guard let s = self, !s.store.adFree else { return }
+                s.ads.showInterstitial()
+            }
+            return
+        }
         DispatchQueue.main.async {
             let vc = UIActivityViewController(activityItems: [file], applicationActivities: nil)
             vc.popoverPresentationController?.sourceView = self.view

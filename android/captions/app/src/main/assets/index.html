@@ -167,6 +167,7 @@ input[type=range]{flex:1}
     <p class="small" data-t>كل الستايلات والخطوط المميزة، وبدون علامة مائية.</p>
     <button class="plan main" onclick="Android.buy('captions_yearly')"><b><span data-t>سنوي</span> <span id="pYear">$59.99</span></b><br><span id="tYear" data-t>جرّب 3 أيام مجاناً</span></button>
     <button class="plan" onclick="Android.buy('captions_monthly')"><b><span data-t>شهري</span> <span id="pMonth">$9.99</span></b><br><span id="tMonth" data-t>جرّب 3 أيام مجاناً</span></button>
+    <button class="plan" id="noAdsBtn" style="display:none" onclick="Android.buy('captions_noads')"><b><span data-t>بس بدون إعلانات</span> <span id="pNoAds">$0.99</span></b><br><span data-t>بالشهر، وبتلغيه بأي وقت</span></button>
     <button class="plan" onclick="closePay()" data-t>مش هلأ</button>
     <p class="small" style="text-align:center;margin:6px 0 0">
       <a href="#" style="color:var(--mut)" onclick="try{Android.restore()}catch(e){};return false" data-t>استرجاع الاشتراك</a> ·
@@ -191,7 +192,7 @@ const EN={
  "لون التمييز":"Highlight","الحجم":"Size","المكان":"Position","أحرف كبيرة":"Uppercase","اكتب النص يدوي":"Type text manually",
  "عدّل أي سطر، والتوقيت بيضل زي ما هو.":"Edit any line; timing is kept.","احفظ الفيديو":"Save video","احفظ وشارك":"Save & share",
  "كل الستايلات والخطوط المميزة، الترجمة لأي لغة، وبدون علامة مائية.":"All premium styles and fonts, captions in any language, no watermark.",
- "سنوي":"Yearly","شهري":"Monthly","استرجاع الاشتراك":"Restore","عندك كود؟":"Have a code?","تفعيل":"Activate","تم تفعيل Pro ✅":"Pro activated ✅","الكود غلط":"Invalid code","إدارة الاشتراك":"Manage subscription",
+ "سنوي":"Yearly","بس بدون إعلانات":"Remove ads only","بالشهر، وبتلغيه بأي وقت":"per month, cancel anytime","تم — بدون إعلانات ✓":"Done — ads removed ✓","شهري":"Monthly","استرجاع الاشتراك":"Restore","عندك كود؟":"Have a code?","تفعيل":"Activate","تم تفعيل Pro ✅":"Pro activated ✅","الكود غلط":"Invalid code","إدارة الاشتراك":"Manage subscription",
  "الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من Google Play.":"Renews automatically. Cancel anytime in Google Play.",
  "كل الستايلات والخطوط المميزة، وبدون علامة مائية.":"All premium styles and fonts, and no watermark.",
  "الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.":"That style or font is Pro — subscribe or pick a free one.","أنت مشترك Pro ✓":"You're Pro ✓","جرّب 3 أيام مجاناً":"3-day free trial","مش هلأ":"Not now",
@@ -228,6 +229,10 @@ window.onStore=st=>{
   if(st.priceMonthly)document.getElementById('pMonth').textContent=st.priceMonthly;
   if(st.priceYearly&&!st.trialYearly)document.getElementById('tYear').style.display='none';
   if(st.priceMonthly&&!st.trialMonthly)document.getElementById('tMonth').style.display='none';
+  try{const nb=document.getElementById('noAdsBtn');if(st.priceNoAds)document.getElementById('pNoAds').textContent=st.priceNoAds;
+    nb.style.display=(st.noAds&&!st.adFree&&!st.pro)?'':'none';
+    if(st.adFree&&!st.pro&&window.__hadAds&&document.getElementById('pay').classList.contains('on')){closePay();toast(tr('تم — بدون إعلانات ✓'))}
+    window.__hadAds=!!st.noAds&&!st.adFree}catch(e){}
   if(st.pro&&document.getElementById('pay').classList.contains('on')){closePay();toast(tr('أنت مشترك Pro ✓'))}
   try{buildStyles();buildFonts();draw()}catch(e){}
 };

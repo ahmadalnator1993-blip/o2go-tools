@@ -12,6 +12,10 @@ final class Store {
         "monthly": "com.ahmad.ttcaptions.monthly",
         "yearly": "com.ahmad.ttcaptions.yearly",
     ]
+    /// cheaper tier in the same group: removes the ads only, no Pro features
+    static let noAdsId = "com.ahmad.ttcaptions.noads"
+    private(set) var noAds = UserDefaults.standard.bool(forKey: "tt_noads")
+    var adFree: Bool { pro || noAds }
     private(set) var products: [String: Product] = [:]
     private(set) var trial: [String: Bool] = [:]
     private(set) var pro = UserDefaults.standard.bool(forKey: "tt_pro") || UserDefaults.standard.bool(forKey: "tt_rc")
@@ -30,12 +34,13 @@ final class Store {
 
     deinit { updates?.cancel() }
 
-    static func plan(for sku: String) -> String { sku.hasSuffix("yearly") ? "yearly" : "monthly" }
+    static func plan(for sku: String) -> String { sku.hasSuffix("noads") ? "noads" : sku.hasSuffix("yearly") ? "yearly" : "monthly" }
 
     func load() async {
         do {
-            let list = try await Product.products(for: Array(Self.ids.values))
+            let list = try await Product.products(for: Array(Self.ids.values) + [Self.noAdsId])
             for p in list {
+                if p.id == Self.noAdsId { products["noads"] = p; continue }
                 guard let key = Self.ids.first(where: { $0.value == p.id })?.key else { continue }
                 products[key] = p
                 var t = false
@@ -47,9 +52,13 @@ final class Store {
     }
 
     func refresh() async {
-        var p = false
+        var p = false, na = false
         for await r in Transaction.currentEntitlements {
             guard case .verified(let t) = r, t.revocationDate == nil else { continue }
+            if t.productID == Self.noAdsId {
+                if let exp = t.expirationDate, exp < Date() { continue }
+                na = true
+            }
             if Self.ids.values.contains(t.productID) {
                 if let exp = t.expirationDate, exp < Date() { continue }
                 p = true
@@ -57,6 +66,8 @@ final class Store {
         }
         pro = p || UserDefaults.standard.bool(forKey: "tt_rc")
         UserDefaults.standard.set(p, forKey: "tt_pro")
+        noAds = na
+        UserDefaults.standard.set(na, forKey: "tt_noads")
         onChange?()
     }
 
@@ -99,6 +110,7 @@ final class Store {
     func stateJSON() -> String {
         let o: [String: Any] = [
             "pro": pro,
+            "adFree": adFree, "noAds": true, "priceNoAds": products["noads"]?.displayPrice ?? "",
             "priceMonthly": products["monthly"]?.displayPrice ?? "",
             "priceYearly": products["yearly"]?.displayPrice ?? "",
             "trialMonthly": trial["monthly"] ?? false,
