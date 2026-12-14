@@ -79,7 +79,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         super.viewDidAppear(animated)
         // a little later, so the SDK start-up never competes with the first taps
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
-            guard let s = self, !s.store.adFree else { return }
+            guard let s = self, !s.store.pro else { return }
             s.ads.start()
         }
     }
@@ -143,6 +143,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
             buy: sku => post('buy', [sku]),
             restore: () => post('restore'),
             manage: () => post('manage'),
+            reward: k => post('reward', [k || '']),
             redeem: c => new Promise(res => { window.__ttRedeemCb = res; post('redeem', [c || '']); }),
             _post: post
           };
@@ -166,6 +167,9 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         case "buy": buy(a.first as? String ?? "captions_monthly")
         case "restore": restore()
         case "manage": manage()
+        case "reward":
+            let k = (a.first as? String ?? "").replacingOccurrences(of: "'", with: "")
+            ads.showRewarded { [weak self] ok in self?.js("window.onReward&&onReward('\(k)',\(ok))") }
         case "redeem": redeem(a.first as? String ?? "")
         default: break
         }

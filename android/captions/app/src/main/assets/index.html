@@ -133,7 +133,7 @@ input[type=range]{flex:1}
     <button data-p="pLook" data-t>الألوان والمكان</button>
     <button data-p="pText" data-t>النص</button>
   </div>
-  <div class="pane on" id="pStyle"><div class="grid" id="styles"></div></div>
+  <div class="pane on" id="pStyle"><p class="small" style="margin:2px 0 6px" data-t>قوالب جاهزة بكبسة</p><div class="grid" id="tpls"></div><p class="small" style="margin:10px 0 6px" data-t>أو اختار الستايل لحالك</p><div class="grid" id="styles"></div></div>
   <div class="pane" id="pFont"><div class="grid fonts" id="fonts"></div></div>
   <div class="pane" id="pLook">
     <div class="row"><label data-t>لون النص</label><div id="cols" class="row" style="margin:0"></div></div>
@@ -167,6 +167,7 @@ input[type=range]{flex:1}
     <p class="small" data-t>كل الستايلات والخطوط المميزة، وبدون علامة مائية.</p>
     <button class="plan main" onclick="Android.buy('captions_yearly')"><b><span data-t>سنوي</span> <span id="pYear">$59.99</span></b><br><span id="tYear" data-t>جرّب 3 أيام مجاناً</span></button>
     <button class="plan" onclick="Android.buy('captions_monthly')"><b><span data-t>شهري</span> <span id="pMonth">$9.99</span></b><br><span id="tMonth" data-t>جرّب 3 أيام مجاناً</span></button>
+    <button class="plan" id="rwBtn" style="display:none;border-color:#3ddc97;color:#3ddc97" onclick="try{Android.reward('look')}catch(e){}" data-t>▶ شاهد إعلان وصدّر هالفيديو بهالشكل ببلاش</button>
     <button class="plan" id="noAdsBtn" style="display:none" onclick="Android.buy('captions_noads')"><b><span data-t>بس بدون إعلانات</span> <span id="pNoAds">$0.99</span></b><br><span data-t>بالشهر، وبتلغيه بأي وقت</span></button>
     <button class="plan" onclick="closePay()" data-t>مش هلأ</button>
     <p class="small" style="text-align:center;margin:6px 0 0">
@@ -192,7 +193,7 @@ const EN={
  "لون التمييز":"Highlight","الحجم":"Size","المكان":"Position","أحرف كبيرة":"Uppercase","اكتب النص يدوي":"Type text manually",
  "عدّل أي سطر، والتوقيت بيضل زي ما هو.":"Edit any line; timing is kept.","احفظ الفيديو":"Save video","احفظ وشارك":"Save & share",
  "كل الستايلات والخطوط المميزة، الترجمة لأي لغة، وبدون علامة مائية.":"All premium styles and fonts, captions in any language, no watermark.",
- "سنوي":"Yearly","بس بدون إعلانات":"Remove ads only","بالشهر، وبتلغيه بأي وقت":"per month, cancel anytime","تم — بدون إعلانات ✓":"Done — ads removed ✓","شهري":"Monthly","استرجاع الاشتراك":"Restore","عندك كود؟":"Have a code?","تفعيل":"Activate","تم تفعيل Pro ✅":"Pro activated ✅","الكود غلط":"Invalid code","إدارة الاشتراك":"Manage subscription",
+ "سنوي":"Yearly","قوالب جاهزة بكبسة":"Ready-made looks, one tap","أو اختار الستايل لحالك":"Or pick the style yourself","ريلز أصفر":"Yellow Reels","بودكاست هادي":"Calm podcast","حدود قوية":"Bold outline","صندوق أخبار":"News box","كاريوكي أخضر":"Green karaoke","نيون ليلي":"Night neon","آلة كاتبة":"Typewriter","عربي فخم":"Bold Arabic","كوفي مودرن":"Modern Kufi","▶ شاهد إعلان وصدّر هالفيديو بهالشكل ببلاش":"▶ Watch an ad and export this video with this look for free","انفتح لهالفيديو ✓ صدّره هلا":"Unlocked for this video ✓ export it now","ما في إعلان جاهز هلا، جرّب بعد شوي":"No ad ready right now, try again shortly","الفيديو المجاني لحد 60 ثانية — الفيديوهات الأطول مع Pro.":"Free videos are up to 60 seconds — longer videos need Pro.","بس بدون إعلانات":"Remove ads only","بالشهر، وبتلغيه بأي وقت":"per month, cancel anytime","تم — بدون إعلانات ✓":"Done — ads removed ✓","شهري":"Monthly","استرجاع الاشتراك":"Restore","عندك كود؟":"Have a code?","تفعيل":"Activate","تم تفعيل Pro ✅":"Pro activated ✅","الكود غلط":"Invalid code","إدارة الاشتراك":"Manage subscription",
  "الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من Google Play.":"Renews automatically. Cancel anytime in Google Play.",
  "كل الستايلات والخطوط المميزة، وبدون علامة مائية.":"All premium styles and fonts, and no watermark.",
  "الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.":"That style or font is Pro — subscribe or pick a free one.","أنت مشترك Pro ✓":"You're Pro ✓","جرّب 3 أيام مجاناً":"3-day free trial","مش هلأ":"Not now",
@@ -224,7 +225,7 @@ function toggleUi(){UI=UI==='ar'?'en':'ar';try{localStorage.setItem('ui',UI)}cat
 
 /* ---------- state ---------- */
 const PRO=()=>!!(window.Android&&Android.isPro());
-window.onStore=st=>{
+window.onStore=st=>{window.__st=st;
   if(st.priceYearly)document.getElementById('pYear').textContent=st.priceYearly;
   if(st.priceMonthly)document.getElementById('pMonth').textContent=st.priceMonthly;
   if(st.priceYearly&&!st.trialYearly)document.getElementById('tYear').style.display='none';
@@ -253,7 +254,27 @@ function fillLangs(){
   b.innerHTML='<option value="same">'+tr('نفس لغة الكلام')+'</option>'+LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('');
   a.value=sa;b.value=sb;
 }
-function buildStyles(){
+/* ready-made looks: one tap sets style + font + colours + position. Pro when the style or the font inside is Pro. */
+const TPLS=[
+ ['ريلز أصفر',{style:'pop',font:'montserrat',color:'#ffffff',accent:'#ffd84d',posY:.72,upper:true,size:.08}],
+ ['بودكاست هادي',{style:'minimal',font:'cairo',color:'#ffffff',accent:'#4dd2ff',posY:.82,upper:false,size:.06}],
+ ['حدود قوية',{style:'outline',font:'montserrat',color:'#ffffff',accent:'#ff4d6d',posY:.5,upper:true,size:.085}],
+ ['صندوق أخبار',{style:'box',font:'archivo',color:'#111111',accent:'#ffd84d',posY:.8,upper:true,size:.07}],
+ ['كاريوكي أخضر',{style:'karaoke',font:'anton',color:'#ffffff',accent:'#7dff6a',posY:.7,upper:true,size:.085}],
+ ['نيون ليلي',{style:'neon',font:'bebas',color:'#ffffff',accent:'#b78cff',posY:.68,upper:true,size:.085}],
+ ['آلة كاتبة',{style:'type',font:'oswald',color:'#ffffff',accent:'#ff8a00',posY:.75,upper:false,size:.065}],
+ ['عربي فخم',{style:'pop',font:'lalezar',color:'#ffffff',accent:'#ffd84d',posY:.72,upper:false,size:.085}],
+ ['كوفي مودرن',{style:'box',font:'reemkufi',color:'#ffffff',accent:'#ff4d6d',posY:.78,upper:false,size:.07}]];
+const tplPro=t=>{const st=STYLES.find(x=>x[0]===t.style);const f=fonts.find(x=>x.id===t.font);return !!((st&&st[2])||(f&&f.pro))};
+const tplOn=t=>S.style===t.style&&S.font===t.font&&S.color===t.color&&S.accent===t.accent;
+function buildTpls(){const el=document.getElementById('tpls');if(!el)return;
+  el.innerHTML=TPLS.filter(x=>!fonts.length||fonts.find(f=>f.id===x[1].font)).map(x=>{const i=TPLS.indexOf(x),t=x[1];return `<div class="chip${tplOn(t)?' on':''}" onclick="pickTpl(${i})">${tr(x[0])}${tplPro(t)?'<span class="pro">PRO</span>':''}</div>`}).join('')}
+function pickTpl(i){const t=TPLS[i][1];const f=fonts.find(x=>x.id===t.font);
+  Object.assign(S,{style:t.style,color:t.color,accent:t.accent,posY:t.posY,upper:t.upper,size:t.size});
+  if(f){S.font=f.id;S.weight=f.weight||700;S.variable=!!f.variable}
+  try{document.getElementById('pos').value=Math.round(S.posY*100);document.getElementById('size').value=S.size*100;document.getElementById('upper').checked=S.upper;swatches('cols',COLS,'color');swatches('accs',ACCS,'accent')}catch(e){}
+  buildStyles();buildFonts();draw();if(tplPro(t)&&!PRO())openPay()}
+function buildStyles(){buildTpls();
   document.getElementById('styles').innerHTML=STYLES.map(s=>`<div class="chip${S.style===s[0]?' on':''}" onclick="pickStyle('${s[0]}',${s[2]})">${tr(s[1])}${s[2]?'<span class="pro">PRO</span>':''}</div>`).join('');
 }
 function pickStyle(id,pro){if(pro&&!PRO()){openPay()}S.style=id;buildStyles();draw()}
@@ -313,7 +334,8 @@ function busy(on,txt,p){const b=document.getElementById('busy');b.classList.togg
 window.onBusy=on=>busy(on,'');
 async function redeemCode(){const v=(document.getElementById('rcIn').value||'').trim();let ok=false;try{ok=Android.redeem(v);if(ok&&ok.then)ok=await ok}catch(e){}
   if(ok){alert(tr('تم تفعيل Pro ✅'));closePay();try{buildStyles();buildFonts();draw()}catch(e){}}else alert(tr('الكود غلط'))}
-function openPay(){document.getElementById('pay').classList.add('on')}
+function openPay(){try{document.getElementById('rwBtn').style.display=(window.__st&&__st.reward&&!PRO()&&usesPremium()&&!window.__rw)?'':'none'}catch(e){}document.getElementById('pay').classList.add('on')}
+window.onReward=(k,ok)=>{if(!ok){toast(tr('ما في إعلان جاهز هلا، جرّب بعد شوي'));return}window.__rw=true;closePay();toast(tr('انفتح لهالفيديو ✓ صدّره هلا'))};
 function closePay(){document.getElementById('pay').classList.remove('on')}
 function err(e){busy(false);alert(tr('صار خطأ: ')+e)}
 
@@ -321,7 +343,7 @@ function err(e){busy(false);alert(tr('صار خطأ: ')+e)}
 const V=document.getElementById('vid'),C=document.getElementById('ov'),X=C.getContext('2d');
 window.onVideo=r=>{
   busy(false);if(!r.ok){if(r.err!=='cancel')err(r.err);return}
-  video=r;srcWords=[];segs=[];renderSegs();
+  video=r;srcWords=[];segs=[];window.__rw=false;renderSegs();
   V.src=r.url;V.load();show('sEdit');layout();
 };
 function layout(){
@@ -474,14 +496,15 @@ function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.
 /* ---------- export ---------- */
 function doExport(share){
   if(!segs.length){alert(tr('ما في ترجمة بعد. استخرج الكلام أو اكتبه.'));return}
-  if(!PRO()&&usesPremium()){alert(tr('الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.'));openPay();return}
+  if(!PRO()&&(video&&video.dur||V.duration||0)>61){alert(tr('الفيديو المجاني لحد 60 ثانية — الفيديوهات الأطول مع Pro.'));openPay();return}
+  if(!PRO()&&usesPremium()&&!window.__rw){if(!(window.__st&&__st.reward))alert(tr('الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.'));openPay();return}
   V.pause();busy(true,tr('عم نجهّز الفيديو…'),0);
   const spec={...S,mark:!PRO(),segs:segs.map(s=>({start:s.start,end:s.end,words:s.words}))};
   Android.exportVideo(JSON.stringify(spec),share);
 }
 window.onExport=r=>{
   if(r.progress!=null){busy(true,tr('عم نجهّز الفيديو…')+' '+r.progress+'%',r.progress);return}
-  busy(false);if(!r.ok)err(r.err);
+  busy(false);if(!r.ok)err(r.err);else window.__rw=false;
 };
 window.onBack=()=>{if(document.getElementById('pay').classList.contains('on')){closePay();return true}if(document.getElementById('sEdit').classList.contains('on')){V.pause();show('sStart');return true}return false};
 

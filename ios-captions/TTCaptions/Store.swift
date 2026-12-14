@@ -110,7 +110,7 @@ final class Store {
     func stateJSON() -> String {
         let o: [String: Any] = [
             "pro": pro,
-            "adFree": adFree, "noAds": true, "priceNoAds": products["noads"]?.displayPrice ?? "",
+            "adFree": adFree, "noAds": true, "reward": !pro, "priceNoAds": products["noads"]?.displayPrice ?? "",
             "priceMonthly": products["monthly"]?.displayPrice ?? "",
             "priceYearly": products["yearly"]?.displayPrice ?? "",
             "trialMonthly": trial["monthly"] ?? false,
