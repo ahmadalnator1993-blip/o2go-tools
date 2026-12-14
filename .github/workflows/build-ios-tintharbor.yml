@@ -10,7 +10,7 @@ concurrency: { group: ios-tintharbor, cancel-in-progress: false }
 jobs:
   ios:
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: Tools
@@ -27,13 +27,6 @@ jobs:
         run: |
           bash prepare-web.sh
           xcodegen generate
-      - name: Build for simulator (no signing)
-        working-directory: ios-tintharbor
-        run: |
-          xcodebuild -project TintHarbor.xcodeproj -scheme TintHarbor -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || { grep -nE "error:|warning: .*deprecated" sim.log | head -60; tail -30 sim.log; exit 1; }
-          tail -3 sim.log
       - name: App record check
         id: app
         env:
@@ -44,6 +37,14 @@ jobs:
           ID=$(/tmp/py/bin/python ios-tintharbor/ci/asc.py app-id com.techevo.tintharbor || true)
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           echo "App Store Connect app id: ${ID:-none yet}"
+      - name: Build for simulator (no signing)
+        if: steps.app.outputs.id == ''
+        working-directory: ios-tintharbor
+        run: |
+          xcodebuild -project TintHarbor.xcodeproj -scheme TintHarbor -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || { grep -nE "error:|warning: .*deprecated" sim.log | head -60; tail -30 sim.log; exit 1; }
+          tail -3 sim.log
       - name: App Store listing (text, screenshots, price, in-app items)
         id: listing
         if: steps.app.outputs.id != ''
@@ -63,16 +64,25 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: ../scripts/ios-testflight.sh -project TintHarbor.xcodeproj TintHarbor $((100 + ${{ github.run_number }}))
+      - name: Wait for Apple to process the build, then put it on the version
+        if: steps.up.outcome == 'success'
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: /tmp/py/bin/python ios-tintharbor/ci/asc.py attach com.techevo.tintharbor $((100 + ${{ github.run_number }})) 2>&1 | tee /tmp/attach.txt
       - name: Write result
         if: always()
         run: |
           {
             echo "run ${{ github.run_number }} at $(date -u +%FT%TZ) commit ${GITHUB_SHA::7}"
             echo "xcode: $XCODE"
-            echo "simulator build: ${{ job.status }}"
+            echo "job: ${{ job.status }}"
             echo "app record: ${{ steps.app.outputs.id || 'none yet' }}"
             echo "upload: ${{ steps.up.outcome || 'skipped' }} (build $((100 + ${{ github.run_number }})))"
             [ -f /tmp/listing.txt ] && { echo "--- listing"; cat /tmp/listing.txt; }
+            [ -f /tmp/attach.txt ] && { echo "--- attach"; tail -5 /tmp/attach.txt; }
             for f in ios-tintharbor/sim.log ios-tintharbor/archive.log ios-tintharbor/export.log; do
               [ -f "$f" ] && { echo "--- $f (errors)"; grep -nE " error: |error: |\*\* .* FAILED" "$f" | cut -c1-300 | head -40; echo "--- $f (end)"; tail -8 "$f"; }
             done

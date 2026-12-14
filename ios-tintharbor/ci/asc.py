@@ -56,6 +56,9 @@ if sys.argv[1] == "setup":
     if not ver:
         ver = ok(req("POST", "/v1/appStoreVersions", json={"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": "1.0.0"},
             "relationships": {"app": {"data": {"type": "apps", "id": app}}}}}), "create version 1.0.0").get("data")
+    if ver and ver["attributes"]["versionString"] != "1.0.0" and ver["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION":
+        ok(req("PATCH", f"/v1/appStoreVersions/{ver['id']}", json={"data": {"type": "appStoreVersions", "id": ver["id"],
+            "attributes": {"versionString": "1.0.0"}}}), "version number 1.0.0 (same as the build)")
     if ver:
         print("version", ver["attributes"]["versionString"], ver["attributes"]["appStoreState"])
         locs = req("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations").json().get("data", [])
@@ -152,3 +155,24 @@ if sys.argv[1] == "setup":
     # builds that reached App Store Connect
     for b in req("GET", "/v1/builds", params={"filter[app]": app, "sort": "-uploadedDate", "limit": 5}).json().get("data", []):
         a = b["attributes"]; print("build", a.get("version"), a.get("processingState"), a.get("uploadedDate"))
+
+# ---------------------------------------------------------------------------------------------
+# asc.py attach <bundle id> <build number>: wait until that build is processed, then put it on the 1.0.0 version.
+if sys.argv[1] == "attach":
+    bundle, num = sys.argv[2], sys.argv[3]
+    app = req("GET", "/v1/apps", params={"filter[bundleId]": bundle}).json()["data"][0]["id"]
+    b = None
+    for i in range(60):
+        H["Authorization"] = "Bearer " + token()
+        bs = req("GET", "/v1/builds", params={"filter[app]": app, "filter[version]": num, "limit": 5}).json().get("data", [])
+        st = bs[0]["attributes"]["processingState"] if bs else "not there yet"
+        print(time.strftime("%H:%M:%S"), "build", num, st, flush=True)
+        if st == "VALID": b = bs[0]; break
+        if st in ("FAILED", "INVALID"): sys.exit(1)
+        time.sleep(30)
+    if not b: print("build not processed yet; attach it on the next run"); sys.exit(0)
+    vers = req("GET", f"/v1/apps/{app}/appStoreVersions", params={"filter[platform]": "IOS"}).json().get("data", [])
+    ver = next((v for v in vers if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")), None)
+    if ver:
+        ok(req("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", json={"data": {"type": "builds", "id": b["id"]}}),
+           f"build {num} put on version {ver['attributes']['versionString']}")
