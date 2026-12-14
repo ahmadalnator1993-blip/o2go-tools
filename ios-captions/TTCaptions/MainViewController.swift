@@ -102,6 +102,14 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         (function(){
           const post = (m, a) => window.webkit.messageHandlers.tt.postMessage({ m: m, a: a || [] });
           window.__ttPro = \(pro); window.__ttModel = \(ready);
+          document.addEventListener('DOMContentLoaded', () => { try {
+            const pay = document.getElementById('pay'); if (!pay) return;
+            pay.querySelectorAll('a').forEach(x => { if ((x.getAttribute('onclick') || '').indexOf('rcBox') >= 0) { const pv = x.previousSibling; if (pv && pv.nodeType === 3) pv.textContent = pv.textContent.replace('·', ''); x.remove(); } });
+            const rb = document.getElementById('rcBox'); if (rb) rb.remove();
+            const ar=(navigator.language||'en').indexOf('ar')===0;const mk=(t,u)=>{const a=document.createElement('a');a.textContent=t;a.href='#';a.style.cssText='color:inherit;text-decoration:underline;margin:0 6px';a.onclick=e=>{e.preventDefault();post('openUrl',[u]);};return a;};const row=document.createElement('p');row.style.cssText='text-align:center;font-size:11px;opacity:.8;margin:6px 0';row.appendChild(mk(ar?'سياسة الخصوصية':'Privacy Policy','https://ahmadalnator1993-blip.github.io/o2go-tools/captions/privacy.html'));row.appendChild(mk(ar?'شروط الاستخدام':'Terms of Use (EULA)','https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'));
+            const ps = pay.querySelectorAll('p.small'), last = ps[ps.length - 1];
+            if (last) { last.removeAttribute('data-t'); last.textContent = ar ? 'الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من إعدادات حساب Apple.' : 'Subscription renews automatically. Cancel anytime in your Apple Account settings.'; last.parentNode.appendChild(row); }
+          } catch (e) {} });
           window.Android = {
             ios: true,
             lang: () => '\(lang)',
@@ -128,6 +136,7 @@ final class MainViewController: UIViewController, WKScriptMessageHandler, WKNavi
         let a = body["a"] as? [Any] ?? []
         switch m {
         case "pickVideo": pickVideo()
+        case "openUrl": if let u = URL(string: a.first as? String ?? "") { UIApplication.shared.open(u) }
         case "recordVideo": recordVideo()
         case "transcribe": transcribe(a.first as? String ?? "")
         case "translate": translate(a.first as? String ?? "{}")

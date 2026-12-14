@@ -2,7 +2,9 @@ name: App Store Connect task
 on:
   workflow_dispatch:
     inputs:
-      cmd: { description: 'info | meta | shots | subs', required: true, default: info }
+      cmd: { description: 'task', required: true, default: info }
+      phone: { description: 'review phone', required: false, default: '' }
+      email: { description: 'review email', required: false, default: '' }
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -13,4 +15,6 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          REVIEW_PHONE: ${{ inputs.phone }}
+          REVIEW_EMAIL: ${{ inputs.email }}
         run: python scripts/asc.py ${{ inputs.cmd }}

@@ -92,6 +92,12 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
           // coalesce camera param updates to one per animation frame (slider drags fire many events)
           let __pj = null, __pq = false;
           const __flushParams = () => { __pq = false; if (__pj !== null) { post('camParams', [__pj]); __pj = null; } };
+          document.addEventListener('DOMContentLoaded', () => { try {
+            const by = document.getElementById('buyMonth'); if (!by) return;
+            const ar=(navigator.language||'en').indexOf('ar')===0;const mk=(t,u)=>{const a=document.createElement('a');a.textContent=t;a.href='#';a.style.cssText='color:inherit;text-decoration:underline;margin:0 6px';a.onclick=e=>{e.preventDefault();post('openUrl',[u]);};return a;};const row=document.createElement('p');row.style.cssText='text-align:center;font-size:11px;opacity:.8;margin:6px 0';row.appendChild(mk(ar?'سياسة الخصوصية':'Privacy Policy','https://ahmadalnator1993-blip.github.io/o2go-tools/trusttalk/privacy.html'));row.appendChild(mk(ar?'شروط الاستخدام':'Terms of Use (EULA)','https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'));
+            const rn = by.parentNode.querySelector('.renew'); (rn || by).insertAdjacentElement('afterend', row);
+            const rv = document.getElementById('rvRow'); if (rv) rv.remove();
+          } catch (e) {} });
           window.Android = {
             camAvailable: () => true,
             camCaps: () => '\(caps)',
@@ -127,6 +133,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
                 web.isOpaque = false; web.backgroundColor = .clear; web.scrollView.backgroundColor = .clear
                 cam.open(o)
             }
+        case "openUrl": if let u = URL(string: a.first as? String ?? "") { UIApplication.shared.open(u) }
         case "camClose": cam.close(); web.isOpaque = true; web.backgroundColor = .black
         case "camParams": if let j = a.first as? String { cam.params(j) }
         case "camAudio": if a.count >= 2 { cam.fx = a[0] as? String ?? "studio"; cam.wet = (a[1] as? NSNumber)?.intValue ?? 30 }

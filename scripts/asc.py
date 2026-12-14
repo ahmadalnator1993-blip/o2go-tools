@@ -253,4 +253,28 @@ def cmd_ready():
             r = call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b[0]["id"]}})
             print(k, "build", b[0]["attributes"]["version"], "attached", r is not None)
 
+def cmd_review():
+    for k, a in APPS.items():
+        app, info, ver = app_ids(a)
+        attrs = {"contactFirstName": "Rahaf", "contactLastName": "Daqqa", "contactPhone": os.environ.get("REVIEW_PHONE", ""), "contactEmail": os.environ.get("REVIEW_EMAIL", ""), "demoAccountRequired": False,
+                 "notes": "No account or login is needed. The app works fully offline on device. Pro features are unlocked with the auto-renewable subscriptions in this submission (monthly and yearly); the paywall opens when tapping a locked Pro look/style or the Pro button. Camera and microphone are used only to record the user's own video."}
+        rd = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail", quiet=True)
+        if rd and rd.get("data"): r = call("PATCH", f"/v1/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["data"]["id"], "attributes": attrs}})
+        else: r = call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}})
+        print(k, "review detail", bool(r))
+        data = open(f"ios-store/{a['dir']}/paywall.jpg", "rb").read()
+        g = get(f"/v1/apps/{app['id']}/subscriptionGroups")["data"]
+        for grp in g:
+            for s in get(f"/v1/subscriptionGroups/{grp['id']}/subscriptions")["data"]:
+                old = call("GET", f"/v1/subscriptions/{s['id']}/appStoreReviewScreenshot", quiet=True)
+                if old and old.get("data"): call("DELETE", f"/v1/subscriptionAppStoreReviewScreenshots/{old['data']['id']}")
+                sh = call("POST", "/v1/subscriptionAppStoreReviewScreenshots", {"data": {"type": "subscriptionAppStoreReviewScreenshots", "attributes": {"fileName": "paywall.jpg", "fileSize": len(data)}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": s["id"]}}}}})
+                if not sh: continue
+                sh = sh["data"]
+                for op in sh["attributes"]["uploadOperations"]:
+                    h = {x["name"]: x["value"] for x in op["requestHeaders"]}
+                    requests.request(op["method"], op["url"], headers=h, data=data[op["offset"]:op["offset"] + op["length"]])
+                r = call("PATCH", f"/v1/subscriptionAppStoreReviewScreenshots/{sh['id']}", {"data": {"type": "subscriptionAppStoreReviewScreenshots", "id": sh["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+                print(k, s["attributes"]["productId"], "review screenshot", bool(r), "state", s["attributes"]["state"])
+
 globals()["cmd_" + sys.argv[1]]()
