@@ -1,8 +1,8 @@
-run 10 at 2026-12-14T19:01:05Z commit 10bb300
+run 11 at 2026-12-14T20:20:29Z commit 31eda24
 xcode: Xcode 26.3 / Xcode_16.0.0.app Xcode_16.0.app Xcode_16.1.0.app Xcode_16.1.app Xcode_16.2.0.app Xcode_16.2.app Xcode_16.3.0.app Xcode_16.3.app Xcode_16.4.0.app Xcode_16.4.app Xcode_16.app Xcode_26.0.1.app Xcode_26.0.app Xcode_26.1.1.app Xcode_26.1.app Xcode_26.2.0.app Xcode_26.2.app Xcode_26.3.0.app Xcode_26.3.app Xcode.app 
 job: success
 app record: 6847232885
-upload: success (build 110)
+upload: success (build 111)
 --- listing
 app 6847232885
 OK  category Games > Puzzle, Casual 200 
@@ -18,12 +18,13 @@ IAP exists com.techevo.tintharbor.coins_small
   state com.techevo.tintharbor.coins_small READY_TO_SUBMIT
 IAP exists com.techevo.tintharbor.coins_big
   state com.techevo.tintharbor.coins_big READY_TO_SUBMIT
+build 110 VALID 2026-12-14T10:54:47-08:00
 --- attach
-18:59:29 build 110 not there yet
-18:59:59 build 110 not there yet
-19:00:30 build 110 not there yet
-19:01:01 build 110 VALID
-OK  build 110 put on version 1.0.0 204 
+20:18:55 build 111 not there yet
+20:19:25 build 111 not there yet
+20:19:56 build 111 not there yet
+20:20:26 build 111 VALID
+OK  build 111 put on version 1.0.0 204 
 --- ios-tintharbor/archive.log (errors)
 --- ios-tintharbor/archive.log (end)
     builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/TintHarbor-fpgkhgtejfjpaqeqhijchgvfdeiw/Build/Intermediates.noindex/ArchiveIntermediates/TintHarbor/InstallationBuildProductsLocation/Applications/Tint\ Harbor.app -shallow-bundle -infoplist-subpath Info.plist
