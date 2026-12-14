@@ -2,7 +2,18 @@
 create: reads dist.csr, writes dist.cer and profile.mobileprovision, remembers ids in ids.txt
 cleanup: deletes the profile and revokes the certificate listed in ids.txt"""
 import base64, os, re, sys, textwrap, time
-import jwt, requests
+import jwt, requests as _rq
+class requests:  # every call: 60s timeout, 4 tries (a silent network stall once hung the CI job)
+    @staticmethod
+    def _do(m, *a, **k):
+        k.setdefault("timeout", 60); err = None
+        for i in range(4):
+            try: return getattr(_rq, m)(*a, **k)
+            except _rq.RequestException as e: err = e; print("retry", m, type(e).__name__, flush=True); time.sleep(5)
+        raise err
+    get = staticmethod(lambda *a, **k: requests._do("get", *a, **k))
+    post = staticmethod(lambda *a, **k: requests._do("post", *a, **k))
+    delete = staticmethod(lambda *a, **k: requests._do("delete", *a, **k))
 body = re.sub(r'-----[A-Z ]*-----|\s', '', open(os.environ['KEYFILE']).read())
 pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
 now = int(time.time())
