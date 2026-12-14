@@ -6,7 +6,7 @@ OUT = 'app/src/main/assets/fonts'
 # id, google/fonts dir, label, scripts, pro, preferred weight (for variable fonts)
 FONTS = [
     ('montserrat', 'ofl/montserrat', 'Montserrat', 'latin', False, 800),
-    ('poppins', 'ofl/poppins', 'Poppins', 'latin', False, 800),
+    ('poppins', 'ofl/poppins', 'Poppins', 'latin', True, 800),
     ('cairo', 'ofl/cairo', 'Cairo', 'arabic latin', False, 800),
     ('notodeva', 'ofl/notosansdevanagari', 'Noto Devanagari', 'devanagari', False, 700),
     ('anton', 'ofl/anton', 'Anton', 'latin', True, 400),
