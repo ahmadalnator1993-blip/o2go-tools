@@ -1,0 +1,3 @@
+shots: 01-menu-ar, 02-run-ar, 03-jump-ar, 04-wedding-ar, 05-scooter-ar, 06-menu-en, 07-run-en, 08-slide-en
+errors:
+none
