@@ -330,6 +330,32 @@ def cmd_th():
     if rd and rd.get("data"): r = call("PATCH", f"/v1/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["data"]["id"], "attributes": attrs}})
     else: r = call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}})
     print("review detail", bool(r))
+def cmd_th2():
+    a = {"bundle": "com.techevo.tintharbor"}
+    app, info, ver = app_ids(a)
+    pp = get(f"/v1/apps/{app['id']}/appPricePoints", **{"filter[territory]": "USA", "limit": 200})["data"]
+    free = next((x for x in pp if float(x["attributes"]["customerPrice"]) == 0), None)
+    r = call("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules", "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}, "baseTerritory": {"data": {"type": "territories", "id": "USA"}}, "manualPrices": {"data": [{"type": "appPrices", "id": "${p}"}]}}},
+         "included": [{"type": "appPrices", "id": "${p}", "attributes": {"startDate": None}, "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]})
+    print("price free", bool(r))
+    print("content rights", bool(call("PATCH", f"/v1/apps/{app['id']}", {"data": {"type": "apps", "id": app["id"], "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}})))
+    for loc in get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]:
+        sets = get(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]
+        s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPAD_PRO_3GEN_129"), None)
+        if s:
+            for old in get(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"]: call("DELETE", f"/v1/appScreenshots/{old['id']}")
+        else:
+            s = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPAD_PRO_3GEN_129"}, "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]
+        for i in range(1, 6):
+            data = open(f"ios-store/th/ipad-{i}.jpg", "rb").read()
+            sh = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": f"ipad-{i}.jpg", "fileSize": len(data)}, "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})
+            if not sh: continue
+            sh = sh["data"]
+            for op in sh["attributes"]["uploadOperations"]:
+                h = {x["name"]: x["value"] for x in op["requestHeaders"]}
+                requests.request(op["method"], op["url"], headers=h, data=data[op["offset"]:op["offset"] + op["length"]])
+            r = call("PATCH", f"/v1/appScreenshots/{sh['id']}", {"data": {"type": "appScreenshots", "id": sh["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+            print(loc["attributes"]["locale"], "ipad", i, bool(r))
 def cmd_setbuild():
     k, want = sys.argv[2].split(":"); a = APPS[k]
     app, info, ver = app_ids(a)
