@@ -379,13 +379,18 @@ function segment(el, items, key, after){
   paint();
 }
 segment($('cdSeg'), [[0,'بدون'],[3,'3 ثواني'],[5,'5 ثواني'],[10,'10 ثواني']], 'cd');
-segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']], 'fps', () => { if (S.fps === 60 && !isPro()){ S.fps = 30; save('fps'); segment($('fpsSeg'), [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']], 'fps'); upsell('تصوير 60 فريم من مزايا Pro'); } });
+const fpsItems = () => S.q === 2160 ? [[30,'30 فريم']] : [[30,'30 فريم'],[60,'60 فريم (أنعم) Pro']];
+// 4K records at 30 only, so the 60 choice is not offered there
+function drawFps(){ if (S.q === 2160 && S.fps !== 30){ S.fps = 30; save('fps'); }
+  segment($('fpsSeg'), fpsItems(), 'fps', () => { if (S.fps === 60 && !isPro()){ S.fps = 30; save('fps'); drawFps(); upsell('تصوير 60 فريم من مزايا Pro'); } }); }
+drawFps();
 const NAT = (() => { try{ return !!(window.Android && Android.camAvailable && Android.camAvailable()); }catch(e){ return false; } })();
 const CAPS = (() => { try{ return NAT ? JSON.parse(Android.camCaps()) : {}; }catch(e){ return {}; } })();
 const QOPTS = [[720,'SD'],[1080,'HD']].concat(CAPS.uhd ? [[2160,'4K']] : []);
 const qName = h => h >= 3000 ? '4K' : h >= 1800 ? 'HD' : 'SD';
 if (!QOPTS.some(o => o[0] === S.q)){ S.q = 1080; save('q'); }
-segment($('qSeg'), QOPTS, 'q');
+segment($('qSeg'), QOPTS, 'q', drawFps);
+drawFps();
 const CAN60 = (CAPS.fps1080 || 0) >= 60;
 if (!CAN60){ if (S.fps !== 30){ S.fps = 30; save('fps'); } const r60 = $('fpsSeg').closest('.row'); if (r60) r60.classList.add('hide'); const u60 = $('up60'); if (u60) u60.remove(); }
 
