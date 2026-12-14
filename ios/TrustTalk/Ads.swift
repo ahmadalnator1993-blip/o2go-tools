@@ -12,6 +12,8 @@ final class Ads: NSObject, GADBannerViewDelegate {
     private var banner: GADBannerView?
     private var started = false
     private var wantShow = false
+    private var loaded = false          // an ad has actually arrived; an empty banner must never cover the page
+    var onVisible: ((Bool) -> Void)?
     var disabled = false { didSet { apply() } }
 
     init(host: UIViewController) { self.host = host }
@@ -54,7 +56,17 @@ final class Ads: NSObject, GADBannerViewDelegate {
 
     func show(_ on: Bool) { wantShow = on; apply() }
 
-    private func apply() { banner?.isHidden = disabled || !wantShow }
+    private func apply() {
+        let vis = !disabled && wantShow && loaded
+        banner?.isHidden = !vis
+        banner?.isUserInteractionEnabled = vis
+        onVisible?(vis)
+    }
 
-    nonisolated func bannerViewDidReceiveAd(_ bannerView: GADBannerView) { }
+    nonisolated func bannerViewDidReceiveAd(_ bannerView: GADBannerView) {
+        Task { @MainActor in self.loaded = true; self.apply() }
+    }
+    nonisolated func bannerView(_ bannerView: GADBannerView, didFailToReceiveAdWithError error: Error) {
+        Task { @MainActor in self.loaded = false; self.apply() }
+    }
 }

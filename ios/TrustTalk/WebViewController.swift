@@ -20,6 +20,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         cam = CamEngine(js: makeJS())
         store = Store()
         ads = Ads(host: self)
+        ads.onVisible = { [weak self] v in self?.web?.evaluateJavaScript("window.onBanner&&window.onBanner(\(v))", completionHandler: nil) }
         store.onChange = { [weak self] in self?.pushState() }
         cam.preview.frame = view.bounds
         cam.preview.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -57,7 +58,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        if !(store.adFree || store.pro) { ads.start() }
+        // start ads a little later so the SDK start-up never competes with the first taps
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let s = self, !(s.store.adFree || s.store.pro) else { return }
+            s.ads.start()
+        }
     }
 
     static func installWeb(to dst: URL) {
