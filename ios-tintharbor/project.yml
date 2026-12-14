@@ -9,9 +9,9 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1"
-    # AdMob ids for iOS. Google's test ids until the iOS app is added in AdMob.
-    TH_ADMOB_APP_ID: "ca-app-pub-3940256099942544~1458002511"
-    TH_REWARDED_UNIT: "ca-app-pub-3940256099942544/1712485313"
+    # AdMob ids for iOS. Real ids of the "Tint Harbor iOS" app in AdMob.
+    TH_ADMOB_APP_ID: "ca-app-pub-4647899953334911~7984954614"
+    TH_REWARDED_UNIT: "ca-app-pub-4647899953334911/1008482724"
 packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
