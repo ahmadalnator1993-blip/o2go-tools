@@ -1,5 +1,36 @@
-run 9 at 2026-12-14T18:31:01Z commit 2a1f727
+run 10 at 2026-12-14T19:01:05Z commit 10bb300
 xcode: Xcode 26.3 / Xcode_16.0.0.app Xcode_16.0.app Xcode_16.1.0.app Xcode_16.1.app Xcode_16.2.0.app Xcode_16.2.app Xcode_16.3.0.app Xcode_16.3.app Xcode_16.4.0.app Xcode_16.4.app Xcode_16.app Xcode_26.0.1.app Xcode_26.0.app Xcode_26.1.1.app Xcode_26.1.app Xcode_26.2.0.app Xcode_26.2.app Xcode_26.3.0.app Xcode_26.3.app Xcode.app 
-job: cancelled
-app record: none yet
-upload: skipped (build 109)
+job: success
+app record: 6847232885
+upload: success (build 110)
+--- listing
+app 6847232885
+OK  category Games > Puzzle, Casual 200 
+OK  subtitle + privacy URL en-US 200 
+version 1.0.0 PREPARE_FOR_SUBMISSION
+OK  description, keywords, support URL en-US 200 
+screenshots already there: 7
+price already set
+availability already set
+IAP exists com.techevo.tintharbor.no_ads_pass
+  state com.techevo.tintharbor.no_ads_pass READY_TO_SUBMIT
+IAP exists com.techevo.tintharbor.coins_small
+  state com.techevo.tintharbor.coins_small READY_TO_SUBMIT
+IAP exists com.techevo.tintharbor.coins_big
+  state com.techevo.tintharbor.coins_big READY_TO_SUBMIT
+--- attach
+18:59:29 build 110 not there yet
+18:59:59 build 110 not there yet
+19:00:30 build 110 not there yet
+19:01:01 build 110 VALID
+OK  build 110 put on version 1.0.0 204 
+--- ios-tintharbor/archive.log (errors)
+--- ios-tintharbor/archive.log (end)
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/TintHarbor-fpgkhgtejfjpaqeqhijchgvfdeiw/Build/Intermediates.noindex/ArchiveIntermediates/TintHarbor/InstallationBuildProductsLocation/Applications/Tint\ Harbor.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/TintHarbor-fpgkhgtejfjpaqeqhijchgvfdeiw/Build/Intermediates.noindex/ArchiveIntermediates/TintHarbor/InstallationBuildProductsLocation/Applications/Tint\ Harbor.app (in target 'TintHarbor' from project 'TintHarbor')
+    cd /Users/runner/work/o2go-tools/o2go-tools/ios-tintharbor
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/TintHarbor-fpgkhgtejfjpaqeqhijchgvfdeiw/Build/Intermediates.noindex/ArchiveIntermediates/TintHarbor/InstallationBuildProductsLocation/Applications/Tint\ Harbor.app
+
+** ARCHIVE SUCCEEDED **
+
