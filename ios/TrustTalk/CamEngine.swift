@@ -48,7 +48,8 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     private var previewFails = 0
     private let device = MTLCreateSystemDefaultDevice()!
     private lazy var queue = device.makeCommandQueue()!
-    private lazy var ci = CIContext(mtlDevice: device, options: [.cacheIntermediates: false])
+    private lazy var ci = CIContext(mtlDevice: device, options: [.cacheIntermediates: false, .workingFormat: CIFormat.RGBA8, .highQualityDownsample: false])
+    private var recTick = 0
     private let session = AVCaptureSession()
     private let videoQ = DispatchQueue(label: "tt.video")
     private let audioQ = DispatchQueue(label: "tt.audio")
@@ -183,7 +184,8 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
             let dims = { (f: AVCaptureDevice.Format) -> Int32 in let x = CMVideoFormatDescriptionGetDimensions(f.formatDescription); return max(x.width, x.height) }
             return ok.filter { dims($0) >= longSide }.min { dims($0) < dims($1) } ?? ok.max { dims($0) < dims($1) }
         }
-        var fps = Double(wantFps >= 60 ? 60 : 30)
+        // 60 fps only up to 1080p: filtering + encoding 4K at 60 fps in real time is too heavy and makes recording stutter
+        var fps = Double(wantFps >= 60 && longSide <= 1920 ? 60 : 30)
         var fmt = pick(fps)
         if fmt == nil { fps = 30; fmt = pick(30) }
         if let f = fmt {
@@ -426,6 +428,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     private func videoFrame(_ sb: CMSampleBuffer) {
         guard let pb = CMSampleBufferGetImageBuffer(sb) else { return }
         let src = CIImage(cvPixelBuffer: pb)
+        var recorded: CVPixelBuffer?
         let tNow = CACurrentMediaTime()
         lock.lock(); latest = src
         let runFace = wantFace && !faceBusy && tNow - faceT > 0.09
@@ -442,6 +445,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
                 if let o = out {
                     ci.render(render(src, W: CGFloat(outW), H: CGFloat(outH)), to: o, bounds: CGRect(x: 0, y: 0, width: outW, height: outH), colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
                     ad.append(o, withPresentationTime: t); lastPts = t
+                    recorded = o        // the preview shows this finished frame instead of filtering the camera frame a second time
                 }
             }
         }
@@ -455,7 +459,12 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         }
         if snapReq { snapReq = false; doSnap(src) }
         lock.lock(); let busy = previewBusy; if !busy { previewBusy = true }; lock.unlock()
-        if !busy { previewQ.async { self.drawPreview(src) } }
+        if !busy {
+            recTick += 1
+            // while recording at 60 fps the screen preview only needs every second frame
+            if recording, camFps >= 60, recTick % 2 == 1 { lock.lock(); previewBusy = false; lock.unlock() }
+            else { let rec = recorded; previewQ.async { self.drawPreview(src, done: rec) } }
+        }
     }
 
     private func audioFrame(_ sb: CMSampleBuffer) {
@@ -533,7 +542,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     /* ---------------------------------------------------------------- preview */
 
     /// Renders the preview on its own queue (never on the main thread, so the UI stays responsive).
-    private func drawPreview(_ s: CIImage) {
+    private func drawPreview(_ s: CIImage, done: CVPixelBuffer? = nil) {
         defer { lock.lock(); previewBusy = false; lock.unlock() }
         let sz = preview.drawableSize
         guard sz.width > 0, sz.height > 0 else { return }
@@ -544,7 +553,13 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         }
         previewFails = 0
         let W = CGFloat(dr.texture.width), H = CGFloat(dr.texture.height)
-        let img = render(s, W: W, H: H)
+        let img: CIImage
+        if let d = done {
+            let f = CIImage(cvPixelBuffer: d)
+            let k = max(W / f.extent.width, H / f.extent.height)
+            let sc = f.transformed(by: CGAffineTransform(scaleX: k, y: k))
+            img = sc.transformed(by: CGAffineTransform(translationX: -(sc.extent.width - W) / 2, y: -(sc.extent.height - H) / 2)).cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
+        } else { img = render(s, W: W, H: H) }
         ci.render(img, to: dr.texture, commandBuffer: cb, bounds: CGRect(x: 0, y: 0, width: W, height: H), colorSpace: CGColorSpaceCreateDeviceRGB())
         cb.present(dr); cb.commit()
     }
