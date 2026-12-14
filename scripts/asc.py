@@ -303,4 +303,11 @@ def cmd_undraft():
             for it in get(f"/v1/reviewSubmissions/{r['id']}/items")["data"]:
                 print("  remove item", call("DELETE", f"/v1/reviewSubmissionItems/{it['id']}") is not None)
 
+def cmd_setbuild():
+    k, want = sys.argv[2].split(":"); a = APPS[k]
+    app, info, ver = app_ids(a)
+    b = get("/v1/builds", **{"filter[app]": app["id"], "limit": 10, "sort": "-uploadedDate"})["data"]
+    b = [x for x in b if x["attributes"]["version"] == want][0]
+    r = call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+    print(k, "build", want, b["attributes"]["processingState"], "attached", r is not None, ver["attributes"].get("appStoreState"))
 globals()["cmd_" + sys.argv[1]]()
