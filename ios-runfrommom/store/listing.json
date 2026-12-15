@@ -1,0 +1,58 @@
+{
+ "prefix": "com.techevo.runfromyourmom.",
+ "subcats": [
+  "GAMES_ACTION",
+  "GAMES_CASUAL"
+ ],
+ "subtitle": "Dodge the flying slipper!",
+ "privacyUrl": "https://raw.githack.com/ahmadalnator1993-blip/o2go-tools/run-from-your-mom/runfrommom/privacy.html",
+ "supportUrl": "https://raw.githack.com/ahmadalnator1993-blip/o2go-tools/run-from-your-mom/runfrommom/privacy.html",
+ "keywords": "runner,run,mom,slipper,chancla,funny,endless,dash,arcade,jump,escape,family,offline,kids,casual",
+ "promotionalText": "Mom's slipper is flying! Dodge, jump, slide and run through 17 stages, then laugh at 10 funny endings.",
+ "description": "You broke the vase. Mom saw it. Mom has a slipper. RUN!\n\nDODGE THE FLYING SLIPPER\nSwipe across three lanes while Mom throws her slipper. A near miss earns bonus points and a slow-motion replay.\n\nJUMP, SLIDE AND DROP\nHop over barriers, slide under hanging rugs and laundry lines, and swipe down in mid-air to drop fast. The street gets faster as you go.\n\nSKATEBOARDS, SCOOTERS AND BALLOONS\nGrab a skateboard or a scooter and zoom away, or float over the street on a bunch of balloons.\n\nA WHOLE NEIGHBORHOOD\nGrandma on the balcony, a sister who tells on you, a wedding party, a football game, a chatty neighbor who stops Mom, and a street cat that trips her up.\n\n17 STAGES TO UNLOCK\nFrom the neighborhood to the beach, ancient ruins, the mall, a desert camp, a snow day, the airport and the city by night. A new city of the week brings extra coins.\n\n10 FUNNY ENDINGS\nWhen Mom finally catches you, watch one of ten cinematic endings, then share the slipper-cam clip with your friends.\n\nMYSTERY BOXES, MISSIONS AND GIFTS\nPick up mystery boxes on the track, finish three new missions every day, spin the lucky wheel and collect a daily gift that grows all week.\n\nPICK YOUR RUNNER\nPlay as the boy or the girl, unlock heroes with their own powers, and dress up in pajamas, a football kit, holiday clothes, a superhero cape and more.\n\nSEASON PASS\nEvery season brings free rewards for everyone, and an optional premium track.\n\nArabic and English. Works offline. Ads only when you choose to watch one for a reward.",
+ "iapNote": "Open the Shop from the bottom bar on the home screen. The season pass is in the Events menu (More button).",
+ "ar-SA": {
+  "name": "اهرب من أمك: الشبشب الطائر",
+  "subtitle": "تجنّب الشبشب واهرب!",
+  "keywords": "اهرب,أمك,شبشب,ركض,جري,مضحكة,لعبة,عربية,اطفال,عائلة,هروب,قفز,بدون نت,حارة",
+  "promotionalText": "الشبشب طائر! اقفز وانزلق واهرب عبر 17 مرحلة، واضحك على 10 نهايات مختلفة.",
+  "description": "كسرت المزهرية… ورأتك أمك… وفي يدها الشبشب. اهرب!\n\nتجنّب الشبشب الطائر\nاسحب يميناً ويساراً بين ثلاثة مسارات وأمك ترمي الشبشب. إذا نجوت منه بأعجوبة تحصل على نقاط إضافية ولقطة بطيئة.\n\nاقفز وانزلق وانزل بسرعة\nاقفز فوق الحواجز، وانزلق تحت السجاد المعلّق وحبال الغسيل، واسحب للأسفل وأنت في الهواء لتنزل فوراً. الشارع يصبح أسرع كلما تقدّمت.\n\nسكيت بورد وسكوتر وبالونات\nاركب سكيت بورد أو سكوتر وابتعد عن أمك، أو طِر فوق الشارع مع حزمة بالونات.\n\nالحارة كلها معك أو ضدك\nالجدة على الشرفة، والأخت التي تشي بك، وحفلة عرس، ومباراة كرة قدم، وجارة توقف أمك للحديث، وقطة الشارع التي تعرقلها.\n\n17 مرحلة تفتحها\nمن الحارة إلى الشاطئ والمدينة الأثرية والمول ومخيّم الصحراء ويوم الثلج والمطار والمدينة ليلاً. ومدينة الأسبوع تمنحك كوينز إضافية.\n\n10 نهايات مضحكة\nعندما تمسك بك أمك أخيراً، شاهد واحدة من عشر نهايات سينمائية، وشارك لقطة الشبشب مع أصدقائك.\n\nصناديق مفاجآت ومهمات وهدايا\nاجمع صناديق المفاجآت من الطريق، وأنهِ ثلاث مهمات جديدة كل يوم، ولفّ عجلة الحظ، وخذ هدية يومية تكبر طوال الأسبوع.\n\nاختر شخصيتك\nالعب بالولد أو البنت، وافتح أبطالاً بقدرات خاصة، والبس البيجاما وطقم الكرة وملابس العيد ورداء البطل الخارق وأكثر.\n\nباس الموسم\nكل موسم فيه جوائز مجانية للجميع، ومسار مميز اختياري.\n\nعربي وإنجليزي. تعمل بدون إنترنت. الإعلانات فقط عندما تختار مشاهدة إعلان مقابل مكافأة."
+ },
+ "iaps": [
+  {
+   "sku": "season_pass",
+   "type": "CONSUMABLE",
+   "name": "Season Pass",
+   "desc": "Unlock the premium rewards of this season.",
+   "price": "4.99"
+  },
+  {
+   "sku": "no_ads",
+   "type": "NON_CONSUMABLE",
+   "name": "No Ads",
+   "desc": "Every video reward becomes instant.",
+   "price": null
+  },
+  {
+   "sku": "coins_1000",
+   "type": "CONSUMABLE",
+   "name": "1,000 coins",
+   "desc": "A bag of 1,000 coins.",
+   "price": null
+  },
+  {
+   "sku": "coins_3000",
+   "type": "CONSUMABLE",
+   "name": "3,000 coins",
+   "desc": "A pile of 3,000 coins.",
+   "price": null
+  },
+  {
+   "sku": "coins_8000",
+   "type": "CONSUMABLE",
+   "name": "8,000 coins",
+   "desc": "A chest of 8,000 coins.",
+   "price": null
+  }
+ ]
+}

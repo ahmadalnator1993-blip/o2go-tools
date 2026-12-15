@@ -1,0 +1,117 @@
+name: Build iOS Run from Mom
+on:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['ios-runfrommom/**', '!ios-runfrommom/ci/*.txt', '!ios-runfrommom/store/**', 'android/runfrommom/app/src/main/assets/**', 'scripts/ios-testflight.sh', '.github/workflows/build-ios-runfrommom.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ios-runfrommom, cancel-in-progress: false }
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
+          xcodebuild -version
+          echo "XCODE=$(xcodebuild -version | head -1)" >> $GITHUB_ENV
+          brew install xcodegen
+          python3 -m venv /tmp/py && /tmp/py/bin/pip install -q pyjwt cryptography requests
+      - name: Game page + project
+        working-directory: ios-runfrommom
+        run: |
+          bash prepare-web.sh
+          xcodegen generate
+      - name: Bundle id + app record check
+        id: app
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          /tmp/py/bin/python ios-runfrommom/ci/asc.py ensure-bundle com.techevo.runfromyourmom "Run from Mom" 2>&1 | tee /tmp/bundle.txt || true
+          ID=$(/tmp/py/bin/python ios-runfrommom/ci/asc.py app-id com.techevo.runfromyourmom || true)
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "ads=$(bash ios-runfrommom/ci/check-ids.sh)" >> "$GITHUB_OUTPUT"
+          echo "App Store Connect app id: ${ID:-none yet}"
+      - name: Build for simulator (no signing)
+        if: steps.app.outputs.id == '' || steps.app.outputs.ads != 'real'
+        working-directory: ios-runfrommom
+        run: |
+          xcodebuild -project RunFromMom.xcodeproj -scheme RunFromMom -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build > sim.log 2>&1 || { grep -nE "error:" sim.log | head -60; tail -30 sim.log; exit 1; }
+          tail -3 sim.log
+      - name: App Store listing (text, screenshots, price, in-app items)
+        id: listing
+        if: steps.app.outputs.id != ''
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: /tmp/py/bin/python ios-runfrommom/ci/asc.py setup com.techevo.runfromyourmom ios-runfrommom/store/listing.json ios-runfrommom/store/captioned ios-runfrommom/store/iap-review-shop.png 2>&1 | tee /tmp/listing.txt
+      - name: Archive and upload to App Store Connect
+        id: up
+        if: steps.app.outputs.id != '' && steps.app.outputs.ads == 'real'
+        working-directory: ios-runfrommom
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: ../scripts/ios-testflight.sh -project RunFromMom.xcodeproj RunFromMom $((100 + ${{ github.run_number }}))
+      - name: Wait for Apple to process the build, then put it on the version
+        if: steps.up.outcome == 'success'
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: /tmp/py/bin/python ios-runfrommom/ci/asc.py attach com.techevo.runfromyourmom $((100 + ${{ github.run_number }})) 2>&1 | tee /tmp/attach.txt
+      - name: Write result
+        if: always()
+        run: |
+          {
+            echo "run ${{ github.run_number }} at $(date -u +%FT%TZ) commit ${GITHUB_SHA::7}"
+            echo "xcode: $XCODE"
+            echo "job: ${{ job.status }}"
+            echo "app record: ${{ steps.app.outputs.id || 'none yet' }}"
+            echo "ad ids: ${{ steps.app.outputs.ads }}"
+            echo "upload: ${{ steps.up.outcome || 'skipped' }} (build $((100 + ${{ github.run_number }})))"
+            [ -f /tmp/bundle.txt ] && { echo "--- bundle"; cat /tmp/bundle.txt; }
+            [ -f /tmp/listing.txt ] && { echo "--- listing"; cat /tmp/listing.txt; }
+            [ -f /tmp/attach.txt ] && { echo "--- attach"; tail -5 /tmp/attach.txt; }
+            for f in ios-runfrommom/sim.log ios-runfrommom/archive.log ios-runfrommom/export.log; do
+              [ -f "$f" ] && { echo "--- $f (errors)"; grep -nE " error: |error: |\*\* .* FAILED" "$f" | cut -c1-300 | head -40; echo "--- $f (end)"; tail -8 "$f"; }
+            done
+          } > /tmp/result.txt 2>&1 || true
+          git fetch -q origin "$GITHUB_REF_NAME" && git checkout -q "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+          mkdir -p ios-runfrommom/ci && cp /tmp/result.txt ios-runfrommom/ci/build-result.txt
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add ios-runfrommom/ci/build-result.txt
+          git commit -qm "iOS Run from Mom build result [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: iPhone store screenshots (headless Chrome)
+        run: |
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null
+          bash ios-runfrommom/prepare-web.sh
+          mkdir -p /tmp/shot && cd /tmp/shot && npm init -y >/dev/null && npm i puppeteer-core@23 >/dev/null
+          cp $GITHUB_WORKSPACE/ios-runfrommom/tools/screens-iphone.mjs /tmp/shot/
+          node /tmp/shot/screens-iphone.mjs $GITHUB_WORKSPACE/ios-runfrommom/Web $GITHUB_WORKSPACE/ios-runfrommom/store
+      - name: Commit screenshots
+        if: always()
+        run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add ios-runfrommom/store
+          git commit -qm "iPhone store screenshots Run from Mom [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

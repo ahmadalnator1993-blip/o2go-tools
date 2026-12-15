@@ -1,0 +1,38 @@
+name: RunFromMom
+options:
+  bundleIdPrefix: com.techevo
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    # AdMob ids for iOS. These are Google's public TEST ids until the "Run from Mom iOS" app exists in AdMob.
+    # ci/check-ids.sh stops an App Store upload while test ids are here.
+    RFM_ADMOB_APP_ID: "ca-app-pub-3940256099942544~1458002511"
+    RFM_REWARDED_UNIT: "ca-app-pub-3940256099942544/1712485313"
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
+    exactVersion: 11.13.0
+targets:
+  RunFromMom:
+    type: application
+    platform: iOS
+    sources:
+      - path: RunFromMom
+      - path: Web
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: GoogleMobileAds
+    settings:
+      base:
+        PRODUCT_NAME: "Run from Mom"
+        PRODUCT_MODULE_NAME: RunFromMom
+        PRODUCT_BUNDLE_IDENTIFIER: com.techevo.runfromyourmom
+        INFOPLIST_FILE: RunFromMom/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

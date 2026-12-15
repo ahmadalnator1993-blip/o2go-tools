@@ -2411,6 +2411,7 @@ const UPC = [['shoes', [60, 150, 300, 500, 800, 1300, 2000, 3200]], ['ride', [90
 function adsLeft() { const a = store.get('ihrab_adc', {}) || {}; return a.day === dayKey() ? Math.max(0, 3 - (+a.n || 0)) : 3; }
 $('shopL').addEventListener('click', e => {
   if (shopClick(e) || gemClick(e)) return;
+  if (e.target.closest('[data-restore]')) { if (AND('restore')) try { Android.restore(); } catch (er) {} return; }
   const b = e.target.closest('[data-buy],[data-k]'); if (!b || b.classList.contains('no') && !b.dataset.buy) return;
   if (b.dataset.buy) { if (!(b.dataset.buy === 'no_ads' && noAds)) buy(b.dataset.buy); return; }
   const k = b.dataset.k;
@@ -2867,6 +2868,7 @@ function renderShop() {
   h += `<div class="sec">${L.secCoins}</div><div class="packs">` + SKU.slice(1).map(([k, c], i) => `<div class="pk${i === 1 ? ' best' : ''}">${i === 1 ? `<span class="ribbon">${L.popular}</span>` : ''}${svgI('pile', 'pile p' + i)}<div class="amt">${c.toLocaleString('en')}</div><div class="bt g cl" data-buy="${k}">${pr(k)}</div></div>`).join('') + '</div>';
   h += `<div class="sec">${L.secFree}</div><div class="free"><div class="ic">${svgI('video')}</div><div style="flex:1"><div class="ft1">${L.freeT}</div><div class="ft2">${n ? L.freeLeft(n) : L.freeNone}</div></div><div class="bt g cl${n ? '' : ' no'}" data-k="ad">${L.take}</div></div>`;
   h += shopMore();
+  if (window.RFM_IOS) h += `<div class="bt b cl" data-restore="1" style="margin:10px auto 0">${L.restore}</div>`;
   h += `<div class="lbl">${L.priceNote}</div>`;
   $('shopL').innerHTML = h;
   if (mode === 'over' && S) $('overC').textContent = S.coins;
@@ -3802,6 +3804,9 @@ function openBox(paid) {
 // ---- mystery boxes picked up on the street, opened after the run ----
 Object.assign(TX.ar, { mbGot: n => '🎁 صندوق مفاجآت! (' + n + ')', mbB: n => '🎁 افتح صناديقك (' + n + ')', mbH: '🎁 صندوق مفاجآت', mbNext: n => 'الصندوق التالي (' + n + ')', mbGems: n => n + ' جواهر 💎' });
 Object.assign(TX.en, { mbGot: n => '🎁 Mystery box! (' + n + ')', mbB: n => '🎁 Open your boxes (' + n + ')', mbH: '🎁 Mystery box', mbNext: n => 'Next box (' + n + ')', mbGems: n => n + ' gems 💎' });
+Object.assign(TX.ar, { restore: '↺ استعادة المشتريات', restOk: 'تمت استعادة مشترياتك ✓', restNone: 'لا توجد مشتريات لاستعادتها' });
+Object.assign(TX.en, { restore: '↺ Restore purchases', restOk: 'Your purchases are back ✓', restNone: 'No purchases to restore' });
+window.onRestore = n => toast(+n > 0 ? L.restOk : L.restNone, '#fff');
 function mbRoll() {
   const r = Math.random();
   if (r < .18) { const n = pick([1, 1, 2, 2, 3]); addGems(n); return ['💎', L.mbGems(n)]; }
