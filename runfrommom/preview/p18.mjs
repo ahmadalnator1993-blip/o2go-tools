@@ -30,10 +30,13 @@ for (const lang of ['ar', 'en']) {
   await p.screenshot({ path: `${out}/${lang}-2-settings.png` });
   await p.click('#setX'); await wait(200);
   if (lang === 'ar') {
-    await p.evaluate(() => __ihrab.start()); await wait(3500);
+    await p.evaluate(() => __ihrab.start());
+    for (let i = 0; i < 60 && await p.evaluate(() => __ihrab.mode) !== 'play'; i++) await wait(500);
+    await wait(1500); res.mode = await p.evaluate(() => __ihrab.mode);
     res.afterStart = await p.evaluate(() => window.__audio());
     // fire the gameplay sounds through the real code path
     res.sounds = await p.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); __ihrab.jump(); await w(300); __ihrab.slide(); await w(300); return window.__audio(); });
+    res.pausedMusic = await p.evaluate(async () => { document.dispatchEvent(new Event('visibilitychange')); return window.__audio().playing; });
     await p.evaluate(() => { __ihrab.S && (__ihrab.paused || 0); }); await wait(200);
     await p.screenshot({ path: `${out}/${lang}-3-run.png` });
   }
