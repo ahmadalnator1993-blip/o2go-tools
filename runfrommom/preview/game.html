@@ -461,6 +461,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
         <div><b id="ovN"></b><span id="ovNl"></span></div>
       </div>
       <div id="overP"><div class="h"><span id="ovPn"></span><span id="ovPs"></span></div><div class="bar"><i id="ovPb"></i></div><div id="overU"></div></div>
+      <div class="bt y cl" id="mbB" style="display:none"></div>
       <div id="ovAd"><div class="bt g cl" id="dblB"></div><div class="bt b cl" id="boxB"></div></div>
       <div class="rw">
         <div class="bt gl cl" id="ovHome"><svg class="i"><use href="#home"/></svg></div>
@@ -2179,7 +2180,7 @@ const capFrom = new THREE.Vector3(), capTo = new THREE.Vector3(), capVel = new T
 const tmp = new THREE.Vector3();
 const HIDE = 2.8, CAP = 1.6;
 const dadF = () => 1 + .3 * UP.dad;
-const JUMP = .66, SLIDE = .75;
+const JUMP = .66, SLIDE = .75, DROP = .13;
 let paused = false, slowT = 0, slowF = 1, tipT = 0, curTip = null;
 function slowmo(t, f) { slowT = Math.max(slowT, t); slowF = f; }
 function showTip(k, hold) {
@@ -2652,6 +2653,13 @@ function jump() {
 }
 function slide() {
   if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0 || S.kissT > 0) return;
+  if (S.dropT > 0) return;
+  if (S.jumpT > 0) {
+    // fast drop: swipe down in the air brings you straight down, then you roll into a slide
+    const h = Math.sin((1 - S.jumpT / JUMP) * Math.PI) * 1.5;
+    S.jumpT = 0; if (curTip === 'slide') hideTip();
+    if (h > .15) { S.dropT = DROP; S.dropH = h; snd('swipe'); stat('drop'); return; }
+  }
   if (S.slideT > 0) { S.slideT = SLIDE; return; }
   S.slideT = SLIDE; S.jumpT = 0; snd('slide'); if (curTip === 'slide') hideTip();
 }
@@ -2883,13 +2891,22 @@ $('coinP').onclick = () => { A(); renderShop(); showS('shopS', true); };
 $('avB').onclick = () => { A(); LOOK.sel = null; renderOutfits(); };
 $('ovHome').onclick = () => { A(); goHome(); };
 
+// Google Play rating card at a happy moment: a new best, after a few runs, at most 3 times, 20+ days apart (Play also limits how often it shows)
+function askReview() {
+  if (!S || !S.newBest || !AND('askReview')) return;
+  const r = store.get('ihrab_rate', { n: 0, at: 0, runs: 0 }) || { n: 0, at: 0, runs: 0 };
+  r.runs = (r.runs || 0) + 1; store.set('ihrab_rate', r);
+  if (r.runs < 4 || S.score < 600 || r.n >= 3 || Date.now() - (r.at || 0) < 20 * 864e5) return;
+  r.n++; r.at = Date.now(); store.set('ihrab_rate', r); track('review_ask', { n: r.n });
+  setTimeout(() => { try { Android.askReview(); } catch (e) {} }, 1600);
+}
 function showOver() {
   $('over').style.display = 'flex'; snd('lose'); $('overT').textContent = L.ovT; $('overR').textContent = L.because + reasons()[reasonI];
   $('overS').textContent = S.score; $('overB').textContent = S.newBest ? L.newBest : L.best(best); $('overB').classList.toggle('nb', !!S.newBest);
   $('overC').textContent = S.coins; $('ovCl').textContent = L.stCoins;
   $('ovD').textContent = (S.dist | 0) + L.mU; $('ovDl').textContent = L.stDist; $('ovN').textContent = S.st.near | 0; $('ovNl').textContent = L.stNear;
   setImg($('overPk'), portrait(CHAR, wornId(CHAR), 'run'));
-  ovAds(); ovXp(); askNotif(); setMenuBtns();
+  ovAds(); ovXp(); askNotif(); setMenuBtns(); askReview();
   const nx = CI + 1; let u = '';
   if (S.unl && nx < CITY.length) u = L.unl(stName(nx));
   else if (nx < CITY.length && STG.un === nx && NEED[CI] > S.score) u = L.toNext(NEED[CI] - S.score, stName(nx));
@@ -2916,6 +2933,7 @@ function applyLang() {
   if ($('lookS').style.display === 'flex') renderOutfits();
   if ($('mapS').style.display === 'flex') renderMap();
   for (const k in BUB) { const b = BUB[k]; if (b._n) b.textContent = lineOf(b._n)[lang === 'ar' ? 1 : 2]; }
+  if (mode === 'over' && S && typeof ovAds === 'function') ovAds();
 }
 
 let sx = null, sy = null;
@@ -3322,6 +3340,10 @@ function update(dt) {
   S.stun = Math.max(0, S.stun - dt); S.danceT = Math.max(0, S.danceT - dt); S.kissT = Math.max(0, S.kissT - dt); S.noisyT = Math.max(0, S.noisyT - dt);
   S.jumpT = Math.max(0, S.jumpT - dt / airF()); S.slideT = Math.max(0, S.slideT - dt / airF()); S.momStop = Math.max(0, S.momStop - dt);
   S.slipT = Math.max(0, S.slipT - dt); S.terrCool -= dt;
+  if (S.dropT > 0) {
+    if (S.hideT > 0 || S.danceT > 0 || S.kissT > 0 || S.rideT > 0 || S.flyT > 0) S.dropT = 0;
+    else if ((S.dropT -= dt) <= 0) { S.dropT = 0; S.slideT = SLIDE; snd('slide'); buzz(15); }
+  }
   if (S.rideT > 0 && !hiding) { S.rideT -= dt; if (S.rideT <= 0) endRide(false); }
   // first-run tutorial: a jump barrier, then a rug to slide under
   if (S.tut && !EV) {
@@ -3358,7 +3380,7 @@ function update(dt) {
   if (dadOn) { S.dadT -= dt; if (S.dadT <= 0) { toast(L.dadGone, '#fff'); S.dadLeave = true; } }
 
   // kid
-  const ku = kid.userData, jy = S.jumpT > 0 ? Math.sin((1 - S.jumpT / JUMP) * Math.PI) * 1.5 : 0;
+  const ku = kid.userData, jy = S.dropT > 0 ? S.dropH * (S.dropT / DROP) : S.jumpT > 0 ? Math.sin((1 - S.jumpT / JUMP) * Math.PI) * 1.5 : 0;
   if (hiding) { kid.visible = false; pillowG.visible = false; for (const k in rideG) rideG[k].visible = false; }
   else {
     kid.visible = true;
@@ -3777,6 +3799,29 @@ function openBox(paid) {
   }, 1100);
 }
 
+// ---- mystery boxes picked up on the street, opened after the run ----
+Object.assign(TX.ar, { mbGot: n => '🎁 صندوق مفاجآت! (' + n + ')', mbB: n => '🎁 افتح صناديقك (' + n + ')', mbH: '🎁 صندوق مفاجآت', mbNext: n => 'الصندوق التالي (' + n + ')', mbGems: n => n + ' جواهر 💎' });
+Object.assign(TX.en, { mbGot: n => '🎁 Mystery box! (' + n + ')', mbB: n => '🎁 Open your boxes (' + n + ')', mbH: '🎁 Mystery box', mbNext: n => 'Next box (' + n + ')', mbGems: n => n + ' gems 💎' });
+function mbRoll() {
+  const r = Math.random();
+  if (r < .18) { const n = pick([1, 1, 2, 2, 3]); addGems(n); return ['💎', L.mbGems(n)]; }
+  if (r < .5) { const n = pick([100, 150, 200, 300, 400]); addCoins(n); return ['🪙', L.boxGot.coins(n)]; }
+  return boxRoll(false);
+}
+function openMB() {
+  if (!S || !(S.mbox > 0)) return;
+  S.mbox--; const res = mbRoll(); track('mbox_open', {});
+  openGen(L.mbH, '', `<div class="boxA"><div class="bx">🎁</div></div>`); $('genX').style.display = 'none'; snd('warn');
+  setTimeout(() => {
+    $('genL').innerHTML = `<div class="boxA open"><div class="bx">${res[0]}</div><div class="rv">${escH(res[1])}</div></div>`;
+    $('genX').style.display = ''; $('genX').textContent = S.mbox > 0 ? L.mbNext(S.mbox) : L.close; S.mbNextOpen = S.mbox > 0;
+    snd('yay'); buzz(40); if (mode === 'over') { $('overC').textContent = S.coins; ovAds(); }
+  }, 1000);
+}
+$('mbB').onclick = () => openMB();
+$('genX').addEventListener('click', () => { if (S && S.mbNextOpen) { S.mbNextOpen = false; setTimeout(openMB, 60); } });
+window.__ihrab22 = { extraSpawn, openMB, mbRoll, askReview, showOver, get kidY() { return kid.position.y; } };
+
 // ---- wheels: the coin multiplier after a run and the daily lucky wheel ----
 function wheelHTML(segs) {
   const n = segs.length, a = 360 / n, cols = ['#ff5d6c', '#ffd54f', '#3ff0a6', '#5cc8ff', '#b388ff', '#ff9e40', '#f48fb1', '#80deea'];
@@ -3964,6 +4009,7 @@ $('revC').onclick = () => {
 
 // ---- over screen: the multiplier wheel and the slipper box ----
 function ovAds() {
+  const mb = S && S.mbox > 0; $('mbB').style.display = mb ? 'flex' : 'none'; if (mb) $('mbB').textContent = L.mbB(S.mbox);
   $('dblB').style.display = S.coins > 0 && !S.dbl ? 'flex' : 'none'; $('dblB').innerHTML = L.wheelB(S.coins);
   $('boxB').style.display = !S.boxed && capLeft('box') ? 'flex' : 'none'; $('boxB').textContent = L.boxB;
   $('ovAd').style.display = $('dblB').style.display === 'flex' || $('boxB').style.display === 'flex' ? 'flex' : 'none';
@@ -4237,11 +4283,23 @@ function extraPick(kind) {
   if (kind === 'balloon') { const b = balG.clone(); b.visible = true; b.position.y = -2; b.scale.setScalar(.7); g.add(b); }
   else if (kind === 'coin') g.add(coinT.clone());
   else if (kind.startsWith('lt:')) g.add(letterMesh(kind.slice(3)));
+  else if (kind === 'mbox') g.add(mboxMesh());
   else return null;
   g.userData.d = kind; return g;
 }
+function mboxMesh() {
+  const g = new THREE.Group();
+  const b = mesh(G.box(.62, .5, .62), 0x7c4dff, 0, -.1, 0); b.material = b.material.clone(); b.material.emissive = new THREE.Color(0x3d1a99); b.material.emissiveIntensity = .35; g.add(b);
+  const lid = mesh(G.box(.7, .14, .7), 0x9575cd, 0, .2, 0); g.add(lid);
+  const r1 = mesh(G.box(.14, .66, .72), 0xffca28, 0, 0, 0, false), r2 = mesh(G.box(.72, .66, .14), 0xffca28, 0, 0, 0, false); g.add(r1); g.add(r2);
+  const k1 = mesh(G.sph(.12, 10), 0xffca28, -.1, .36, 0, false), k2 = mesh(G.sph(.12, 10), 0xffca28, .1, .36, 0, false); k1.scale.set(1.3, .8, .7); k2.scale.set(1.3, .8, .7); g.add(k1); g.add(k2);
+  const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: letterTex('?'), transparent: true, depthTest: false })); q.position.y = .95; q.scale.set(.55, .55, 1); g.add(q);
+  return g;
+}
+const MB_MAX = 3;
 function extraSpawn(lane, z) {
   if (S.flyT > 0) return null;
+  if (S.t > 18 && (S.mbCool || 0) <= 0 && (S.mbN || 0) < MB_MAX && Math.random() < .05) { S.mbCool = 32; S.mbN = (S.mbN || 0) + 1; const p = extraPick('mbox'); p.userData.k = 'p'; return addObj(p, lane, z); }
   const s = ltState();
   if (!s.done && S.t > 8 && (S.ltCool || 0) <= 0 && Math.random() < .3) { S.ltCool = 14; const p = extraPick('lt:' + ltWord()[s.i]); p.userData.k = 'p'; return addObj(p, lane, z); }
   if (S.t > 14 && (S.balCool || 0) <= 0 && !S.rideT && Math.random() < .035) { S.balCool = 30; const p = extraPick('balloon'); p.userData.k = 'p'; return addObj(p, lane, z); }
@@ -4254,6 +4312,7 @@ function airRow() {
 function extraGrab(u, o) {
   const d = u.d;
   if (d === 'coin') { S.score += 5; gainC(2); snd('pick'); return true; }
+  if (d === 'mbox') { S.mbox = (S.mbox || 0) + 1; S.score += 25; pop(L.mbGot(S.mbox), '#b388ff'); snd('yay'); fx(['🎁', '✨'], kid); buzz(30); track('mbox_pick', {}); return true; }
   if (d === 'balloon') {
     if (S.rideT > 0) { S.rideT = 0; S.ride = null; for (const k in rideG) rideG[k].visible = false; }
     track('balloon', {}); S.flyD = S.flyT = 6 + (heroOn('lulu') ? 1 : 0); S.jumpT = S.slideT = 0; clearProj(); toast(L.balloon, '#80deea'); snd('ride'); buzz(30); fx(['🎈', '✨'], kid); return true;
@@ -4267,7 +4326,7 @@ function extraGrab(u, o) {
   return false;
 }
 function flyUpd(dt, hiding) {
-  S.ltCool = (S.ltCool || 0) - dt; S.balCool = (S.balCool || 0) - dt;
+  S.ltCool = (S.ltCool || 0) - dt; S.balCool = (S.balCool || 0) - dt; S.mbCool = (S.mbCool || 0) - dt;
   if (S.flyT > 0 && !hiding) {
     S.flyT -= dt; const k = 1 - S.flyT / S.flyD, e = Math.max(0, Math.min(1, k * 5, S.flyT / .9)), ku = kid.userData;
     S.jumpT = S.slideT = 0; kid.rotation.x = 0;

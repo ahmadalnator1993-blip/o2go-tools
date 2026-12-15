@@ -197,6 +197,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> { if (billing != null) billing.buy(MainActivity.this, sku); }); }
         @JavascriptInterface public void logEvent(String name, String json) { Analytics.log(MainActivity.this, name, json); }
         @JavascriptInterface public void scheduleReminders(String json) { Reminders.schedule(MainActivity.this, json); }
+        // Google Play in-app review; Play decides whether the card shows (quota), so the game only asks at happy moments
+        @JavascriptInterface public void askReview() {
+            runOnUiThread(() -> {
+                try {
+                    com.google.android.play.core.review.ReviewManager rm = com.google.android.play.core.review.ReviewManagerFactory.create(MainActivity.this);
+                    rm.requestReviewFlow().addOnCompleteListener(t -> { if (t.isSuccessful()) rm.launchReviewFlow(MainActivity.this, t.getResult()); });
+                } catch (Throwable e) { }
+            });
+        }
         @JavascriptInterface public void askNotifications() {
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                 runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 41));
