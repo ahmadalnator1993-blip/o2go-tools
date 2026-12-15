@@ -9,7 +9,7 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '
   args: ['--no-sandbox', '--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // name, y rotation, run time (null = standing)
-const shots = [['mom-front', Math.PI + .35, null], ['mom-run-1', Math.PI + .6, 0.0], ['mom-run-2', Math.PI + .6, 0.11], ['mom-run-3', Math.PI + .6, 0.2], ['mom-side', Math.PI + 1.45, 0.05], ['mom-back', .5, 0.12]];
+const shots = [['mom-front', .35, null], ['mom-run-1', .6, 0.0], ['mom-run-2', .6, 0.11], ['mom-run-3', .6, 0.2], ['mom-side', 1.45, 0.05], ['mom-back', Math.PI + .5, 0.12]];
 const errors = [];
 for (const [name, ry, rt] of shots) {
   const p = await browser.newPage();
