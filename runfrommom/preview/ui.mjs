@@ -20,15 +20,16 @@ for (const [name, act] of shots) {
   await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
   await p.evaluateOnNewDocument(() => {
     localStorage.setItem('ihrab_seen', JSON.stringify({ tut: 1, move: 1, jump: 1, slide: 1 })); localStorage.setItem('ihrab_q', '1');
-    localStorage.setItem('ihrab_wallet', '1250'); localStorage.setItem('ihrab_best', '3480'); localStorage.setItem('ihrab_lang', 'ar');
+    localStorage.setItem('ihrab_wallet', '1250'); localStorage.setItem('ihrab_best', '3480'); localStorage.setItem('ihrab_lang', JSON.stringify('ar'));
     localStorage.setItem('ihrab_stage', JSON.stringify({ cur: 2, un: 4, best: [3480, 2100, 900] }));
   });
   try {
     await p.goto(page, { waitUntil: 'load', timeout: 60000 });
     await wait(2500);
+    await p.evaluate(() => { const g = document.getElementById('genS'); if (g.style.display === 'flex') document.getElementById('genX').click(); });
     if (act === 'OVER') {
       await p.evaluate(() => { __ihrab.start(); });
-      for (let i = 0; i < 80; i++) { await wait(250); const m = await p.evaluate(() => { const S = __ihrab.S; if (__ihrab.mode === 'play' && S) S.gap = 0; if (__ihrab.mode === 'revive') document.getElementById('revN').click(); return document.getElementById('over').style.display; }); if (m === 'flex') break; if (i > 30) await p.mouse.click(200, 400); }
+      for (let i = 0; i < 160; i++) { await wait(250); const m = await p.evaluate(() => { const S = __ihrab.S; if (__ihrab.mode === 'play' && S) S.gap = 0; if (__ihrab.mode === 'revive') document.getElementById('revN').click(); return __ihrab.mode + '|' + document.getElementById('over').style.display; }); if (m.endsWith('flex')) break; if (m.startsWith('over') && i % 4 === 0) await p.mouse.click(200, 420); }
     } else if (act) await p.evaluate(act);
     await wait(1500);
     await p.screenshot({ path: `${out}/ui-${name}.png` });
