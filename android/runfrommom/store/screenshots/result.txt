@@ -1,3 +1,3 @@
-shots: 01-menu-ar, 02-run-ar, 03-jump-ar, 04-wedding-ar, 05-scooter-ar, 09-hole-ar, 10-bump-en, 11-cat-ar, 06-menu-en, 07-run-en, 08-slide-en
+shots: 01-menu-ar, 02-run-ar, 03-jump-ar, 04-wedding-ar, 05-scooter-ar, 09-hole-ar, 10-bump-en, 11-cat-ar, 12-map-ar, 13-look-girl-ar, 21-city1-ar, 22-city2-ar, 23-city3-ar, 24-city4-ar, 25-city5-ar, 26-city6-ar, 30-bus-ar, 31-corn-ar, 32-stairs-ar, 33-bike-girl-ar, 34-dig-line-en, 06-menu-en, 07-run-en, 08-slide-en
 errors:
 none
