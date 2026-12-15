@@ -461,6 +461,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
     <div class="srow cl" id="setVib"><span class="ic">📳</span><span class="n" id="sVib"></span><span class="tg" id="sVibT"></span></div>
     <div class="srow cl" id="recB1"><span class="ic">🎬</span><span class="n"><span id="sRec"></span><small id="sRecD"></small></span><span class="tg" id="sRecT"></span></div>
     <div class="srow cl" id="privB" style="display:none"><span class="ic">🔒</span><span class="n" id="sPriv"></span></div>
+    <div id="sCred" style="font-size:11px;opacity:.6;line-height:1.5;margin:10px 4px 0;text-align:center"></div>
     <div class="btn2 cl" id="setX"></div></div></div>
   <div id="pauseS" class="md"><div class="mc"><div class="ch" id="pauseH"></div><div class="bt y cl" id="resB"></div><div class="row2"><div class="btn2 cl" id="homeB"></div><div class="btn2 cl" id="vibB"></div></div><div class="btn2 cl" id="recB2"></div></div></div>
   <div id="revS" class="md"><div class="mc"><div class="ch" id="revH"></div><div id="revBar"><div id="revFill"></div></div><div class="bt g cl" id="revY"></div><div class="bt y cl" id="revC"></div><div class="btn2 cl" id="revN"></div></div></div>
@@ -564,77 +565,77 @@ const reasons = () => (CHAR === 'g' && L.reasonsG) || L.reasons;
 // ---------- texts ----------
 const TX = {
   ar: {
-    t1: 'اهرب', t2: 'من أمك!', go: 'يلّا اهرب 🏃‍♂️', shop: '🛒 التطويرات', langBtn: 'English',
-    hint: 'اسحب يمين وشمال • لفوق تنط • لتحت تتزحلق • تجنّب الشبشب', best: n => 'أعلى نتيجة: ' + n,
-    barl: '🩴 قديش بعيد عن أمك', exc: n => '🗣️ عذر (' + n + ')',
-    introQ: 'ليش أمك لاحقتك؟', run: 'اهرب!!! 🏃‍♂️',
-    reasons: ['كسرت المزهرية 🏺', 'أكلت حلو الضيوف 🍰', 'قصّيت شعر أختك ✂️', 'شخبطت عالحيطة بالألوان 🖍️', 'حطّيت الريموت بالغسالة 📺', 'فتحت كيس الطحين بالصالون 🌾'],
-    because: 'السبب: ', overT: 'انمسكت! 😵', score: n => 'النتيجة: ' + n, newBest: '🏆 رقم قياسي جديد!',
-    coinsE: (n, w) => '🪙 +' + n + ' • معك ' + w,
-    share: '📤 شارك اللقطة', again: 'كمان مرة 🔁', shopH: '🛒 التطويرات', wallet: w => 'معك 🪙 ' + w, max: 'كامل ✓', close: 'رجوع',
-    ups: [['👟 بوط أسرع', 'بتنقّل أسرع وبتبعد عن أمك أكتر'], ['🗣️ أعذار زيادة', 'كل عذر بيوقّف أمك كم ثانية'], ['👨 أبوك بيجي أكتر', 'بيطلع أكتر وبيمسك إيدك أطول']],
-    clipH: '🎥 لقطة الشبشب', clipN: 'إذا جهازك بيسمح، اضغط مطوّل على الفيديو واحفظه، أو صوّر الشاشة وهو شغّال.',
-    clipNone: 'هالجهاز ما سمح بتسجيل اللقطة، بس فيك تنسخ نتيجتك وتبعتها.', copy: '📋 انسخ النتيجة', copied: 'انسخت ✓',
-    shareTxt: (r, s) => 'انمسكت! السبب: ' + r + ' • النتيجة: ' + s + ' 😂 بتقدر تهرب من أمك أكتر مني؟ لعبة «اهرب من أمك»',
+    t1: 'اهرب', t2: 'من أمك!', go: 'هيّا اهرب 🏃‍♂️', shop: '🛒 التطويرات', langBtn: 'English',
+    hint: 'اسحب يميناً ويساراً • للأعلى تقفز • للأسفل تتزحلق • تجنّب الشبشب', best: n => 'أعلى نتيجة: ' + n,
+    barl: '🩴 كم تبعد عن أمك', exc: n => '🗣️ عذر (' + n + ')',
+    introQ: 'لماذا تلاحقك أمك؟', run: 'اهرب!!! 🏃‍♂️',
+    reasons: ['كسرتَ المزهرية 🏺', 'أكلتَ حلوى الضيوف 🍰', 'قصصتَ شعر أختك ✂️', 'رسمتَ على الحائط بالألوان 🖍️', 'وضعتَ جهاز التحكم في الغسالة 📺', 'فتحتَ كيس الطحين في الصالون 🌾'],
+    because: 'السبب: ', overT: 'أُمسِكتَ! 😵', score: n => 'النتيجة: ' + n, newBest: '🏆 رقم قياسي جديد!',
+    coinsE: (n, w) => '🪙 +' + n + ' • لديك ' + w,
+    share: '📤 شارك اللقطة', again: 'مرة أخرى 🔁', shopH: '🛒 التطويرات', wallet: w => 'لديك 🪙 ' + w, max: 'كامل ✓', close: 'رجوع',
+    ups: [['👟 بوط أسرع', 'تتنقّل أسرع وتبتعد عن أمك أكثر'], ['🗣️ أعذار إضافية', 'كل عذر يوقف أمك بضع ثوانٍ'], ['👨 أبوك يأتي أكثر', 'يظهر أكثر ويمسك يدك وقتاً أطول']],
+    clipH: '🎥 لقطة الشبشب', clipN: 'إن سمح جهازك، اضغط مطوّلاً على الفيديو واحفظه، أو سجّل الشاشة أثناء تشغيله.',
+    clipNone: 'لم يسمح هذا الجهاز بتسجيل اللقطة، لكن يمكنك نسخ نتيجتك وإرسالها.', copy: '📋 انسخ النتيجة', copied: 'نُسخت ✓',
+    shareTxt: (r, s) => 'أُمسِكتُ! السبب: ' + r + ' • النتيجة: ' + s + ' 😂 هل تستطيع الهرب من أمك أكثر مني؟ لعبة «اهرب من أمك»',
     rec: '● لقطة بطيئة',
-    aunt: 'خالتك انضمّت لأمك! 😱', uncle: 'خالك كمان إجا! 😨', dadCome: 'أبوك جاي! 👨 روح عنده', dadGrab: 'أبوك مسك إيدك وهرّبك! 💪',
-    dadGone: 'أبوك راح… ديّر بالك!', betray: 'أبوك سلّمك لأمك! 😱 خيانة!', teta: 'تيتا عالبرندة! 👵 ديّر بالك من صندلها',
-    kiss: 'تيتا مسكتك وغرقتك بوس! 😘', sis: 'أختك الفتّانة لحقتك! 📢 أعطيها إشي تسكت', bribe: x => 'أعطيت أختك ' + x + ' وسكتت 🤫',
-    sisTired: 'أختك تعبت وراحت 😮‍💨', shop: 'صاحب الدكانة بيوزّع شيبس 🥔', noisy: 'كرمش كرمش! أمك سامعتك 🔊',
-    tank: 'خزّان مي! ادخل وراه واختبي 🙈', box: 'كرتونة! ادخل فيها واختبي 📦', hidden: 'مرقت جنبك وما شافتك! 😎',
-    wed: 'عرس بالحارة! 🎉 دوّر عالفتحة', dance: 'سحبوك عالدبكة! 💃', wedOk: 'زمطت من العرس 😅',
-    ball: 'ولاد الحارة شاطوا الطابة ⚽ خلّيها توصلك!', kickB: 'شوطة رجعة! ⚽💥', hitU: 'طابة بخالك! وقع 😂', hitA: 'طابة بخالتك! وقعت 😂',
-    hitM: 'أمك تعثّرت بالطابة! 😂', excUsed: 'أمك بتفكّر بعذرك… 🤨', slipW: '⚠️ شبشب طاير!', sandW: '⚠️ صندل تيتا!',
-    smack: 'طاااخ! 🩴', ouch: x => 'آخ! ' + x, dadKnock: 'أبوك طيّرها! 💥',
-    ob: { cart: 'عربانة خضرة', gas: 'جرّة غاز', basket: 'سلّة غسيل', cat: 'بسّة', hole: 'حفرة', bump: 'مطب', neighbor: 'الجارة مسكتك' },
-    pk: { kaak: 'كعكة بسمسم!', shawarma: 'شاورما!', plate: 'كسرت صحن 😈', phone: 'خبّيت موبايلها!', chips: 'شيبس ببلاش!' },
-    it: { kaak: 'الكعكة', shawarma: 'الشاورما', plate: 'الصحن', phone: 'الموبايل', chips: 'الشيبس' },
-    pk2: { sandwich: 'ساندويشة!', juice: 'عصير!', bottle: 'قنينة عصير!', skate: 'سكيت بورد! 🛹', scooter: 'سكوتر! 🛴' },
+    aunt: 'خالتك انضمّت لأمك! 😱', uncle: 'وخالك جاء أيضاً! 😨', dadCome: 'أبوك قادم! 👨 اذهب إليه', dadGrab: 'أبوك أمسك يدك وهرّبك! 💪',
+    dadGone: 'ذهب أبوك… انتبه!', betray: 'أبوك سلّمك لأمك! 😱 خيانة!', teta: 'تيتا على الشرفة! 👵 انتبه من صندلها',
+    kiss: 'تيتا أمسكتك وأغرقتك بالقبلات! 😘', sis: 'أختك الواشية تلحقك! 📢 أعطِها شيئاً لتسكت', bribe: x => 'أعطيت أختك ' + x + ' وسكتت 🤫',
+    sisTired: 'تعبت أختك وذهبت 😮‍💨', shop: 'صاحب الدكان يوزّع الشيبس 🥔', noisy: 'كرمش كرمش! أمك تسمعك 🔊',
+    tank: 'خزّان ماء! ادخل خلفه واختبئ 🙈', box: 'كرتونة! ادخل فيها واختبئ 📦', hidden: 'مرّت بجانبك ولم ترَك! 😎',
+    wed: 'عرس في الحارة! 🎉 ابحث عن الفتحة', dance: 'سحبوك إلى الدبكة! 💃', wedOk: 'نجوت من العرس 😅',
+    ball: 'أولاد الحارة ركلوا الكرة ⚽ دعها تصل إليك!', kickB: 'ركلة مرتدّة! ⚽💥', hitU: 'الكرة أصابت خالك! سقط 😂', hitA: 'الكرة أصابت خالتك! سقطت 😂',
+    hitM: 'تعثّرت أمك بالكرة! 😂', excUsed: 'أمك تفكّر في عذرك… 🤨', slipW: '⚠️ شبشب طائر!', sandW: '⚠️ صندل تيتا!',
+    smack: 'طاااخ! 🩴', ouch: x => 'آخ! ' + x, dadKnock: 'أبوك أطاح به! 💥',
+    ob: { cart: 'عربة خضار', gas: 'جرّة غاز', basket: 'سلّة غسيل', cat: 'قطة', hole: 'حفرة', bump: 'مطب', neighbor: 'الجارة أمسكتك' },
+    pk: { kaak: 'كعكة بالسمسم!', shawarma: 'شاورما!', plate: 'كسرتَ صحناً 😈', phone: 'خبّأتَ هاتفها!', chips: 'شيبس مجاناً!' },
+    it: { kaak: 'الكعكة', shawarma: 'الشاورما', plate: 'الصحن', phone: 'الهاتف', chips: 'الشيبس' },
+    pk2: { sandwich: 'ساندويشة!', juice: 'عصير!', bottle: 'زجاجة عصير!', skate: 'سكيت بورد! 🛹', scooter: 'سكوتر! 🛴' },
     it2: { sandwich: 'الساندويشة', juice: 'العصير', bottle: 'العصير' },
-    ups2: [['🧲 مغناطيس الأكل', 'الأكل اللي جنبك بيجي لعندك'], ['🛹 ركبة أطول', 'السكيت بورد والسكوتر بيضلوا معك أكتر']],
+    ups2: [['🧲 مغناطيس الأكل', 'الطعام القريب منك يأتي إليك'], ['🛹 ركوب أطول', 'السكيت بورد والسكوتر يبقيان معك أطول']],
     tips: {
-      move: ['👈👉', 'اسحب أو اضغط يمين وشمال عشان تغيّر المسرب'], jump: ['⬆️', 'اسحب لفوق عشان تنط فوق الحاجز'], slide: ['⬇️', 'اسحب لتحت عشان تتزحلق من تحت السجادة'],
-      hide: ['🙈', 'خليك بنفس مسرب المخبأ عشان تختبي'], ball: ['⚽', 'وقّف بمسرب الطابة عشان تشوطها على اللي لاحقينك'], sister: ['📢', 'لقّط أكل عشان ترشي أختك وتسكت'],
-      wedding: ['🎉', 'روح عالدايرة الخضرا عشان ما يسحبوك عالدبكة'], teta: ['👵', 'غيّر مسربك لما تشوف الدايرة الحمرا'], shop: ['🥔', 'الشيبس نقاطه حلوة بس أمك بتسمع الكرمشة'],
-      dad: ['👨', 'روح لمسرب أبوك عشان يمسك إيدك ويهرّبك'], excuse: ['🗣️', 'أمك قرّبت! اضغط زر العذر تحت'], ride: ['🛹', 'لقّطه وبتبعد عن أمك مسافة منيحة'],
-      slipper: ['🩴', 'لما تشوف الدايرة الحمرا غيّر مسربك'], chat: ['🗨️', 'الجارة رح توقّف أمك، استغل وابعد'], catx: ['🐈', 'البسّة رح تعرقل أمك']
+      move: ['👈👉', 'اسحب أو اضغط يميناً ويساراً لتغيّر المسار'], jump: ['⬆️', 'اسحب للأعلى لتقفز فوق الحاجز'], slide: ['⬇️', 'اسحب للأسفل لتتزحلق تحت السجادة'],
+      hide: ['🙈', 'ابقَ في مسار المخبأ لتختبئ'], ball: ['⚽', 'قف في مسار الكرة لتركلها على من يلاحقونك'], sister: ['📢', 'اجمع الطعام لترشو أختك فتسكت'],
+      wedding: ['🎉', 'اذهب إلى الدائرة الخضراء كي لا يسحبوك إلى الدبكة'], teta: ['👵', 'غيّر مسارك عندما ترى الدائرة الحمراء'], shop: ['🥔', 'نقاط الشيبس عالية لكن أمك تسمع الكرمشة'],
+      dad: ['👨', 'اذهب إلى مسار أبيك ليمسك يدك ويهرّبك'], excuse: ['🗣️', 'اقتربت أمك! اضغط زر العذر في الأسفل'], ride: ['🛹', 'اجمعه لتبتعد عن أمك مسافة جيدة'],
+      slipper: ['🩴', 'عندما ترى الدائرة الحمراء غيّر مسارك'], chat: ['🗨️', 'الجارة ستوقف أمك، استغل الفرصة وابتعد'], catx: ['🐈', 'القطة ستعرقل أمك']
     },
-    near: '🔥 زمطة ع الشعرة! +25', rideEnd: 'طحت عن الركبة! 😅', rideOn: x => 'ركبت ' + x + '! بعّد عنها 💨', bar: 'حاجز', rug: 'سجادة',
-    chatIn: 'الجارة أم محمد طالعة 🗨️', chatT: 'الجارة وقّفت أمك تسولف! 😂 بعّد', catIn: 'بسّة قطعت الشارع! 🐈', catT: 'أمك تعثّرت بالبسّة! 😂',
-    paused: '⏸ استراحة', resume: 'كمّل ▶️', home: '🏠 القائمة', recOn: '🎬 وضع التصوير: شغّال', recOff: '🎬 وضع التصوير', vibOn: '📳 الاهتزاز: شغّال', vibOff: '📳 الاهتزاز: طافي',
-    revH: 'أمك رح تمسكك! 😱', revY: '📺 كمّل من مكانك', revN: 'لا، خلص', revived: 'رجعت! يلّا اهرب 💪', adNR: 'الإعلان مش جاهز، جرّب كمان شوي',
-    adH: '📺 إعلان', adN: 'هاد إعلان تجريبي. بالتطبيق بيطلع هون إعلان حقيقي.', dbl: n => '📺 ضاعف العملات (+' + n + ')', dblDone: n => 'تضاعفت! 🪙 +' + n,
-    outB: '👕 المظهر', dayB: '🎁 هدية اليوم', misB: '🎯 المهمات', outH: '👕 لبس الولد', wear: 'البسه', worn: 'لابسه ✓',
-    outs: ['اللبس العادي', 'بيجامة النوم', 'لبس الطابة', 'لبس العيد', 'سوبرمان الحارة', 'مريول المدرسة'],
-    dayH: '🎁 هدية اليوم', dayN: n => 'يوم ' + n, dayTake: n => 'خود 🪙 ' + n, dayDbl: '📺 ضاعفها', dayGot: n => 'أخدت 🪙 ' + n + ' • ارجع بكرة', dayNote: 'ارجع كل يوم عشان الهدية تكبر. إذا فوّتت يوم بترجع من الأول.',
-    misH: '🎯 مهمات اليوم', misNote: 'بتتجدد كل يوم', misDone: x => '✅ خلصت مهمة: ' + x,
-    mis: { run: n => 'اركض ' + n + ' متر بجولة وحدة', score: n => 'جيب ' + n + ' نقطة بجولة وحدة', food: n => 'لقّط ' + n + ' أكلة', hide: n => 'اختبي ' + n + ' مرّة', ball: n => 'شوط الطابة ' + n + ' مرّة',
-      near: n => 'زمطة ع الشعرة ' + n + ' مرّات', jump: n => 'نط فوق ' + n + ' حواجز', slide: n => 'تزحلق من تحت ' + n + ' سجّادات', ride: n => 'اركب سكيت أو سكوتر أو رولر أو بسكليت ' + n + ' مرّة', excuse: n => 'استعمل ' + n + ' أعذار', dad: n => 'خلّي أبوك يهرّبك ' + n + ' مرّة' },
-    freeC: n => '📺 شوف إعلان وخود 🪙 40 (باقي ' + n + ')', freeNone: 'خلصت إعلانات اليوم ✓', got: n => '🪙 +' + n,
-    stN: ['الحارة', 'وسط البلد والسوق', 'المدرسة والملعب', 'السطوح', 'الشاطئ', 'رمضان بالحارة', 'ليلة العيد', 'سوق الخضرة', 'موقف التكاسي', 'جرش الأثرية', 'المول', 'عرس بالحارة', 'البر والمخيّم', 'يوم الثلجة', 'سوق الجمعة', 'المطار', 'عمّان بالليل'],
-    stS: ['أمك شافت شو عملت والشبشب بإيدها! اهرب من الحارة.', 'هربت عالبلد! بين البسطات والكوسترات وبيّاع الترمس، وأمك وراك.', 'دخلت المدرسة تتخبّى، بس أمك لحقتك لعند الملعب!',
-      'طلعت عالسطوح! خزانات ودشّات وحبال غسيل، وأمك طالعة الدرج.', 'رحلة عالبحر! فكّرت أمك نسيت؟ الشبشب نزل معها عالشاطئ.', 'رمضان كريم! قبل الإفطار بشوي، والمسحّراتي والقطايف بطريقك.', 'ليلة العيد والأضواء بكل مكان. آخر هروبة قبل العيدية!',
-      'أمك نزلت تشتري خضرة… وشافتك! اهرب بين البطيخ والصناديق.', 'ركضت لعند التكاسي تدوّر على مهرب، والتكاسي صافّة بكل مكان.', 'وصلت جرش! أعمدة عمرها ألفين سنة، وشبشب أمك أقدم منها.',
-      'دخلت المول تتخبّى بين المحلات، بس الأرض مبلولة والعربايات بكل مكان.', 'عرس بالحارة! كراسي وسماعات ودبكة، وأمك طالعة من بين المعازيم.', 'رحلة عالبر! خيام ونار وجمال، والشبشب ما بيرحم حتى بالصحرا.',
-      'إجت الثلجة! الشوارع بيضا وزلقة، وأمك لابسة جزمة الشتا.', 'سوق الجمعة زحمة! شنط وكراسي وبسطات، اهرب قبل ما تمسكك.', 'بدك تسافر وتهرب للأبد؟ أمك لحقتك لعند بوابة المطار!',
-      'آخر مرحلة! عمّان بالليل بكل أضواءها وعوائقها. إذا فلتت هون، إنت البطل.'],
+    near: '🔥 نجاة بأعجوبة! +25', rideEnd: 'سقطتَ عن المركبة! 😅', rideOn: x => 'ركبتَ ' + x + '! ابتعد عنها 💨', bar: 'حاجز', rug: 'سجادة',
+    chatIn: 'الجارة أم محمد خارجة 🗨️', chatT: 'الجارة أوقفت أمك للحديث! 😂 ابتعد', catIn: 'قطة قطعت الشارع! 🐈', catT: 'تعثّرت أمك بالقطة! 😂',
+    paused: '⏸ استراحة', resume: 'تابِع ▶️', home: '🏠 القائمة', recOn: '🎬 وضع التصوير: مُفعّل', recOff: '🎬 وضع التصوير', vibOn: '📳 الاهتزاز: مُفعّل', vibOff: '📳 الاهتزاز: متوقف',
+    revH: 'أمك ستمسكك! 😱', revY: '📺 تابِع من مكانك', revN: 'لا، شكراً', revived: 'عدتَ! هيّا اهرب 💪', adNR: 'الإعلان غير جاهز، حاول بعد قليل',
+    adH: '📺 إعلان', adN: 'هذا إعلان تجريبي. في التطبيق يظهر هنا إعلان حقيقي.', dbl: n => '📺 ضاعف العملات (+' + n + ')', dblDone: n => 'تضاعفت! 🪙 +' + n,
+    outB: '👕 المظهر', dayB: '🎁 هدية اليوم', misB: '🎯 المهمات', outH: '👕 ملابس الولد', wear: 'ارتدِه', worn: 'ترتديه ✓',
+    outs: ['الملابس العادية', 'بيجامة النوم', 'ملابس الكرة', 'ملابس العيد', 'سوبرمان الحارة', 'زيّ المدرسة'],
+    dayH: '🎁 هدية اليوم', dayN: n => 'يوم ' + n, dayTake: n => 'خذ 🪙 ' + n, dayDbl: '📺 ضاعفها', dayGot: n => 'أخذتَ 🪙 ' + n + ' • عُد غداً', dayNote: 'عُد كل يوم لتكبر الهدية. إن فاتك يوم تبدأ من جديد.',
+    misH: '🎯 مهمات اليوم', misNote: 'تتجدد كل يوم', misDone: x => '✅ أنهيتَ مهمة: ' + x,
+    mis: { run: n => 'اركض ' + n + ' متر في جولة واحدة', score: n => 'اجمع ' + n + ' نقطة في جولة واحدة', food: n => 'التقط ' + n + ' أكلات', hide: n => 'اختبئ ' + n + ' مرّة', ball: n => 'اركل الكرة ' + n + ' مرّة',
+      near: n => 'انجُ بأعجوبة ' + n + ' مرّات', jump: n => 'اقفز فوق ' + n + ' حواجز', slide: n => 'تزحلق من تحت ' + n + ' سجّادات', ride: n => 'اركب سكيت أو سكوتر أو رولر أو بسكليت ' + n + ' مرّة', excuse: n => 'استعمل ' + n + ' أعذار', dad: n => 'دع أباك يهرّبك ' + n + ' مرّة' },
+    freeC: n => '📺 شاهد إعلاناً وخذ 🪙 40 (باقي ' + n + ')', freeNone: 'انتهت إعلانات اليوم ✓', got: n => '🪙 +' + n,
+    stN: ['الحارة', 'وسط البلد والسوق', 'المدرسة والملعب', 'السطوح', 'الشاطئ', 'رمضان في الحارة', 'ليلة العيد', 'سوق الخضار', 'موقف سيارات الأجرة', 'جرش الأثرية', 'المول', 'عرس في الحارة', 'البرّ والمخيّم', 'يوم الثلج', 'سوق الجمعة', 'المطار', 'عمّان ليلاً'],
+    stS: ['رأت أمك ما فعلت والشبشب في يدها! اهرب من الحارة.', 'هربتَ إلى وسط البلد! بين البسطات والكوسترات وبائع الترمس، وأمك خلفك.', 'دخلتَ المدرسة لتختبئ، لكن أمك لحقتك حتى الملعب!',
+      'صعدتَ إلى السطوح! خزانات وصحون لاقطة وحبال غسيل، وأمك تصعد الدرج.', 'رحلة إلى البحر! ظننتَ أن أمك نسيت؟ الشبشب نزل معها إلى الشاطئ.', 'رمضان كريم! قبيل الإفطار، والمسحّراتي والقطايف في طريقك.', 'ليلة العيد والأضواء في كل مكان. آخر هروب قبل العيدية!',
+      'نزلت أمك لتشتري الخضار… ورأتك! اهرب بين البطيخ والصناديق.', 'ركضتَ إلى موقف التكاسي تبحث عن مهرب، والتكاسي مصطفّة في كل مكان.', 'وصلتَ إلى جرش! أعمدة عمرها ألفا عام، وشبشب أمك أقدم منها.',
+      'دخلتَ المول لتختبئ بين المحلات، لكن الأرض مبلّلة والعربات في كل مكان.', 'عرس في الحارة! كراسٍ وسماعات ودبكة، وأمك تخرج من بين المدعوين.', 'رحلة إلى البرّ! خيام ونار وجِمال، والشبشب لا يرحم حتى في الصحراء.',
+      'جاء الثلج! الشوارع بيضاء وزلقة، وأمك ترتدي حذاء الشتاء.', 'سوق الجمعة مزدحم! حقائب وكراسٍ وبسطات، اهرب قبل أن تمسكك.', 'تريد أن تسافر وتهرب إلى الأبد؟ لحقتك أمك حتى بوابة المطار!',
+      'المرحلة الأخيرة! عمّان ليلاً بكل أضوائها وعوائقها. إن نجوتَ هنا فأنت البطل.'],
     stE: ['🏘️', '🏪', '🏫', '🏠', '🏖️', '🌙', '🎆', '🍉', '🚕', '🏛️', '🛍️', '💃', '🐪', '⛄', '🧺', '✈️', '🌃'],
-    mapH: '🗺️ خريطة الهروب', mapW: 'كل مرحلة بتفتح اللي بعدها لما تجيب السكور المطلوب', need: (n, x) => '🔒 جيب ' + n + ' نقطة بـ' + x + ' عشان تفتحها',
-    stBest: n => '🏆 أعلى نتيجة هون: ' + n, unl: x => '🔓 فتحت مرحلة جديدة: ' + x + '!', stIn: x => '📍 ' + x, toNext: (n, x) => 'باقي ' + n + ' نقطة وبتفتح ' + x,
-    goNext: x => '➡️ المرحلة الجاية: ' + x, allDone: '🏆 فتحت كل المراحل!', newOut: '👕 انفتح لبس جديد! شوفه بالمظهر',
-    boy: '👦 ولد', girl: '👧 بنت', outH2: '👕 المظهر', outsB: ['اللبس العادي', 'بيجامة النوم', 'لبس الطابة', 'مريول المدرسة', 'سوبرمان الحارة', 'لبس البحر', 'جلابية رمضان', 'لبس العيد', 'جاكيت الشتا'],
-    outsG: ['اللبس العادي', 'بيجامة النوم', 'لبس الطابة', 'مريول المدرسة', 'سوبر بنت الحارة', 'لبس البحر', 'جلابية رمضان', 'فستان العيد', 'جاكيت الشتا'],
-    sea: { summer: '☀️ صيفي', ramadan: '🌙 رمضاني', eid: '🎉 عيد', winter: '❄️ شتوي' }, unStage: x => '🔒 ' + x, freeSea: '🎁 ببلاش هالموسم', adOut: (a, n) => '📺 ' + a + '/' + n,
-    outLock: x => 'افتح مرحلة ' + x + ' عشان تلبسه', outAd: 'شوف إعلان، كل إعلان بيقرّبك من اللبس',
-    reasonsG: ['كسرتي المزهرية 🏺', 'أكلتي حلو الضيوف 🍰', 'قصّيتي شعر أختك ✂️', 'شخبطتي عالحيطة بالألوان 🖍️', 'حطّيتي الريموت بالغسالة 📺', 'فتحتي كيس الطحين بالصالون 🌾'],
-    wW: { spoon: '⚠️ معلقة خشب طايرة!', pot: '⚠️ طنجرة طايرة!', broom: '⚠️ مكنسة طايرة!' }, wHit: { spoon: 'طق! المعلقة 🥄', pot: 'دنننغ! الطنجرة 🍲', broom: 'فوووش! المكنسة 🧹' },
-    shield: 'المخدة صدّت الضربة! 🛡️', slip: 'تزحلقت عالمي! 💦', doorOpen: 'باب الكوستر انفتح! 🚐',
-    ob2: { line: 'حبل الغسيل', dig: 'حفريات البلدية', bus: 'الكوستر', sbus: 'باص المدرسة', pass: 'راكب نازل من الكوستر', termos: 'عربة الترمس', corn: 'عربة الذرة', crates: 'صناديق الخضرة', bags: 'شنط المدرسة', bench: 'مقعد', tank: 'خزان مي', dish: 'دش ستلايت', castle: 'قلعة رمل', cooler: 'ثلاجة البحر', umbr: 'شمسية', qatayef: 'عربة القطايف', musah: 'طبلة المسحّراتي', balloon: 'بسطة البالونات', car: 'سيارة صافّة', fruitbox: 'بسطة البطيخ', taxi: 'تكسي', column: 'عمود أثري', fcol: 'عمود واقع', trolleys: 'عربايات السوبرماركت', chairs: 'كراسي العرس', speaker: 'سماعات الدي جي', tent: 'بيت الشعر', fire: 'نار المخيّم', camel: 'جمل', snowman: 'رجل الثلج', snowpile: 'كومة ثلج', suitcase: 'شنط السفر' },
-    pk3: { pillow: 'مخدة! بتصد ضربة 🛡️', roller: 'رولر سكيت! 🛼', bike: 'بسكليت! 🚲' },
-    tips2: { cross: ['🛒', 'العربة بتقطع الشارع، شوف وين رايحة وغيّر مسربك'], water: ['💦', 'المي بتزحلقك لمسرب تاني! نط فوقها'], bus: ['🚐', 'الكوستر واقف بالمسرب، غيّر مسربك'], pillow: ['🛡️', 'لقّط المخدة، بتصدّلك ضربة وحدة'], terrain: ['🪜', 'طلعة ونزلة! كمّل ركض'] },
-    lbB: '🏆 الترتيب', lbNA: 'لوحة الترتيب بتشتغل بتطبيق اهرب من أمك على Google Play',
-    iapH: '💎 المتجر', noAds: '🚫 بدون إعلانات', noAdsD: 'كل الجوائز بتاخدها بدون ما تحضر إعلان', noAdsOn: 'بدون إعلانات ✓', pack: n => '🪙 ' + n + ' كوينز', buyNA: 'الشراء بيشتغل بتطبيق Google Play بس', bought: 'تم الشراء ✓ شكراً!', buyWait: 'المتجر لسا بيحمّل، جرّب كمان شوي', buyErr: 'ما زبط الشراء، ما انخصم إشي',
-    shopSign: 'دكانة أبو سمير', wedSign: '🎉 عرس أبو خالد 🎉', hideSign: 'اختبي 🙈', impact: 'طاااخ!'
+    mapH: '🗺️ خريطة الهروب', mapW: 'كل مرحلة تفتح التي بعدها عندما تحقق النتيجة المطلوبة', need: (n, x) => '🔒 اجمع ' + n + ' نقطة بـ' + x + ' لتفتحها',
+    stBest: n => '🏆 أعلى نتيجة هنا: ' + n, unl: x => '🔓 فتحتَ مرحلة جديدة: ' + x + '!', stIn: x => '📍 ' + x, toNext: (n, x) => 'باقي ' + n + ' نقطة وتُفتح ' + x,
+    goNext: x => '➡️ المرحلة التالية: ' + x, allDone: '🏆 فتحتَ كل المراحل!', newOut: '👕 فُتحت ملابس جديدة! شاهدها في المظهر',
+    boy: '👦 ولد', girl: '👧 بنت', outH2: '👕 المظهر', outsB: ['الملابس العادية', 'بيجامة النوم', 'ملابس الكرة', 'زيّ المدرسة', 'سوبرمان الحارة', 'ملابس البحر', 'جلابية رمضان', 'ملابس العيد', 'سترة الشتاء'],
+    outsG: ['الملابس العادية', 'بيجامة النوم', 'ملابس الكرة', 'زيّ المدرسة', 'سوبر بنت الحارة', 'ملابس البحر', 'جلابية رمضان', 'فستان العيد', 'سترة الشتاء'],
+    sea: { summer: '☀️ صيفي', ramadan: '🌙 رمضاني', eid: '🎉 عيد', winter: '❄️ شتوي' }, unStage: x => '🔒 ' + x, freeSea: '🎁 مجاناً هذا الموسم', adOut: (a, n) => '📺 ' + a + '/' + n,
+    outLock: x => 'افتح مرحلة ' + x + ' لترتديه', outAd: 'شاهد إعلاناً، كل إعلان يقرّبك من الملابس',
+    reasonsG: ['كسرتِ المزهرية 🏺', 'أكلتِ حلوى الضيوف 🍰', 'قصصتِ شعر أختك ✂️', 'رسمتِ على الحائط بالألوان 🖍️', 'وضعتِ جهاز التحكم في الغسالة 📺', 'فتحتِ كيس الطحين في الصالون 🌾'],
+    wW: { spoon: '⚠️ ملعقة خشب طائرة!', pot: '⚠️ طنجرة طائرة!', broom: '⚠️ مكنسة طائرة!' }, wHit: { spoon: 'طق! الملعقة 🥄', pot: 'دنننغ! الطنجرة 🍲', broom: 'فوووش! المكنسة 🧹' },
+    shield: 'الوسادة صدّت الضربة! 🛡️', slip: 'تزحلقتَ على الماء! 💦', doorOpen: 'فُتح باب الكوستر! 🚐',
+    ob2: { line: 'حبل الغسيل', dig: 'حفريات البلدية', bus: 'الكوستر', sbus: 'باص المدرسة', pass: 'راكب ينزل من الكوستر', termos: 'عربة الترمس', corn: 'عربة الذرة', crates: 'صناديق الخضار', bags: 'حقائب المدرسة', bench: 'مقعد', tank: 'خزان ماء', dish: 'صحن لاقط', castle: 'قلعة رمل', cooler: 'ثلاجة الرحلات', umbr: 'مظلة شمسية', qatayef: 'عربة القطايف', musah: 'طبلة المسحّراتي', balloon: 'بسطة البالونات', car: 'سيارة متوقفة', fruitbox: 'بسطة البطيخ', taxi: 'تكسي', column: 'عمود أثري', fcol: 'عمود ساقط', trolleys: 'عربات السوبرماركت', chairs: 'كراسي العرس', speaker: 'سماعات الدي جي', tent: 'بيت الشعر', fire: 'نار المخيّم', camel: 'جمل', snowman: 'رجل الثلج', snowpile: 'كومة ثلج', suitcase: 'شنط السفر' },
+    pk3: { pillow: 'وسادة! تصدّ ضربة 🛡️', roller: 'رولر سكيت! 🛼', bike: 'دراجة! 🚲' },
+    tips2: { cross: ['🛒', 'العربة تقطع الشارع، انظر إلى أين تتجه وغيّر مسارك'], water: ['💦', 'الماء يزحلقك إلى مسار آخر! اقفز فوقه'], bus: ['🚐', 'الكوستر متوقف في المسار، غيّر مسارك'], pillow: ['🛡️', 'التقط الوسادة، تصدّ عنك ضربة واحدة'], terrain: ['🪜', 'صعود ونزول! تابِع الركض'] },
+    lbB: '🏆 الترتيب', lbNA: 'لوحة الترتيب تعمل في تطبيق اهرب من أمك على Google Play',
+    iapH: '💎 المتجر', noAds: '🚫 بدون إعلانات', noAdsD: 'تأخذ كل الجوائز دون مشاهدة إعلانات', noAdsOn: 'بدون إعلانات ✓', pack: n => '🪙 ' + n + ' كوينز', buyNA: 'الشراء يعمل في تطبيق Google Play فقط', bought: 'تم الشراء ✓ شكراً!', buyWait: 'المتجر ما زال يُحمّل، حاول بعد قليل', buyErr: 'لم يتم الشراء، ولم يُخصم شيء',
+    shopSign: 'دكان أبو سمير', wedSign: '🎉 عرس أبو خالد 🎉', hideSign: 'اختبئ 🙈', impact: 'طاااخ!'
   },
   en: {
     t1: 'RUN', t2: 'from Mom!', go: 'Run! 🏃‍♂️', shop: '🛒 Upgrades', langBtn: 'عربي',
@@ -1979,7 +1980,22 @@ let ac = null, master = null, noiseBuf = null;
 function A() {
   if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ac.destination); } catch (e) { ac = null; } }
   if (ac && ac.state === 'suspended') ac.resume();
+  if (ac && !sfxAsked) loadAudio();
   return ac;
+}
+// recorded sound effects (Oculus Audio Pack 01, CC BY 4.0) + original music track; synth sounds stay as fallback
+const SFXN = ['slap', 'smack', 'kick', 'hit', 'thump', 'ring', 'jump', 'slide', 'swipe', 'warn', 'pick', 'yay', 'near', 'ride', 'dad', 'hide', 'crunch', 'lose'];
+const SFXB = {}, SFXV = { pick: .8, yay: .7, swipe: .7, warn: .8 }; let sfxAsked = false, musBuf = null, musSrc = null, musG = null, musPos = 0, musT0 = 0, musWant = false;
+function loadAudio() {
+  sfxAsked = true; if (typeof fetch !== 'function') return;
+  const get = (u, cb) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && ac.decodeAudioData(b, cb, () => {})).catch(() => {});
+  SFXN.forEach(k => get('audio/sfx/' + k + '.wav', b => { SFXB[k] = b; }));
+  get('audio/run-music.mp3', b => { musBuf = b; if (musWant) { musWant = false; musicOn(); } });
+}
+window.__audio = () => ({ ctx: ac && ac.state, sfx: Object.keys(SFXB).sort(), mus: !!musBuf, musDur: musBuf ? musBuf.duration : 0, playing: !!musSrc, synthLoop: !!musicIv });
+function playBuf(b, vol, rate) {
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = vol;
+  s.connect(g); g.connect(master); s.start();
 }
 function tone(f0, f1, d, type, vol, delay = 0) {
   if (!ac) return;
@@ -1998,6 +2014,7 @@ function noise(d, vol, freq, ftype = 'bandpass', delay = 0) {
 }
 function snd(k) {
   if (!ac) return;
+  if (SFXB[k]) { try { playBuf(SFXB[k], SFXV[k] || 1, /^(slap|hit|thump|kick|pick|jump|swipe)$/.test(k) ? .94 + Math.random() * .12 : 1); } catch (e) {} return; }
   try {
     switch (k) {
       case 'pick': tone(880, 1320, .08, 'square', .05); break;
@@ -2025,8 +2042,17 @@ function snd(k) {
 let musicIv = null, mstep = 0, mv = .45;
 const HIJ = [293.7, 311.1, 370, 392, 440, 466.2, 523.3, 587.3];
 const MEL = [0, 2, 3, 2, 4, 3, 2, 1, 0, 2, 3, 4, 5, 4, 3, 2];
+const musLevel = () => Math.min(.85, .42 * mv / .45);
 function musicOn() {
-  if (musicIv || !ac) return; mstep = 0;
+  if (!ac || muted) return;
+  if (musBuf) {
+    if (musSrc) return;
+    musG = ac.createGain(); musG.gain.value = 0; musG.gain.setTargetAtTime(musLevel(), ac.currentTime, .15); musG.connect(master);
+    musSrc = ac.createBufferSource(); musSrc.buffer = musBuf; musSrc.loop = true; musSrc.loopStart = 3; musSrc.loopEnd = 39;
+    musSrc.connect(musG); musSrc.start(0, musPos); musT0 = ac.currentTime - musPos; return;
+  }
+  if (sfxAsked && typeof fetch === 'function') { musWant = true; return; }
+  if (musicIv) return; mstep = 0;
   musicIv = setInterval(() => {
     if (!ac || muted) return;
     const s = mstep % 8;
@@ -2036,8 +2062,16 @@ function musicOn() {
     mstep++;
   }, 125);
 }
-function musicOff() { if (musicIv) { clearInterval(musicIv); musicIv = null; } }
-function musicVol(v) { mv = v; }
+function musicOff() {
+  musWant = false;
+  if (musicIv) { clearInterval(musicIv); musicIv = null; }
+  if (musSrc) {
+    let p = ac.currentTime - musT0; if (p > 39) p = 3 + (p - 39) % 36; musPos = p;
+    const s = musSrc, g = musG; musSrc = musG = null;
+    try { g.gain.setTargetAtTime(0, ac.currentTime, .05); s.stop(ac.currentTime + .25); } catch (e) {}
+  }
+}
+function musicVol(v) { mv = v; if (musG) musG.gain.setTargetAtTime(musLevel(), ac.currentTime, .3); }
 
 // recorded voice notes: voice/<ar|en>/NN.mp3, listed in voice/manifest.json
 const VF = { ar: {}, en: {} }, vCache = {}; let curV = null;
@@ -2597,7 +2631,7 @@ function beginPlay() {
   mode = 'play'; $('introC').style.display = 'none'; if (!EV) sister.visible = false;
   kid.userData.head.rotation.set(0, 0, 0);
   $('hud').style.display = 'flex'; $('exc').style.display = 'block'; updExc(); snd('pick'); applyBoosts(); track('run_start', { city: CI, hero: HERO[CHAR] || CHAR, week_city: CI === wkCity() ? 1 : 0, runs: (store.get('ihrab_runs', 0) | 0) + 1 }); store.set('ihrab_runs', (store.get('ihrab_runs', 0) | 0) + 1);
-  curLook.copy(camLook); stage.classList.add('playing'); musicVol(.45); musicOn();
+  curLook.copy(camLook); stage.classList.add('playing'); musicVol(.45); musPos = 0; musicOn();
   if (!seen.move) showTip('move', 999); else toast(L.stIn(stName(CI)), '#fff');
 }
 $('again').onclick = start;
@@ -2605,13 +2639,13 @@ $('again').onclick = start;
 Object.assign(TX.ar, {
   t3: 'الشبشب الطائر', playT: 'العب', tShop: 'المتجر', tLook: 'المظهر', tHome: 'الرئيسية', tMap: 'الخريطة', tRank: 'الترتيب',
   stageN: n => 'المرحلة ' + n, boyN: 'الولد', girlN: 'البنت', tagB: 'ولد', tagG: 'بنت',
-  pickH: 'اختار شخصيتك', pickW: 'مين رح يهرب من إمه اليوم؟', pickN: 'لكل شخصية 9 لبسات بتفتحها وانت بتلعب', pickGo: 'يلا نهرب',
-  lookH: 'المظهر', rar: ['عادي', 'نادر', 'مميّز'], wearNow: 'لابسه هلأ', owned: 'عندك', lockedT: 'مقفول',
-  mapT: 'خريطة الهروب', mapSub: (n, t) => n + ' من ' + t + ' مراحل مفتوحة', playHere: 'العب هون',
-  shopT: 'المتجر', vipH: 'بدون إعلانات', secCoins: 'كوينز', secFree: 'ببلاش', secUp: 'تطويرات', popular: 'الأكثر طلباً',
-  freeT: 'شوف إعلان وخود 40', freeLeft: n => 'باقيلك ' + n + ' اليوم', take: 'خود', gp: 'Google Play', priceNote: 'السعر بيطلع من Google Play بعملة بلدك',
-  setH: 'الإعدادات', sLang: 'اللغة', sSnd: 'الصوت', sVib: 'الاهتزاز', sRec: 'وضع التصوير', sRecD: 'بيخفي الأزرار عشان تصوّر فيديوهات', sPriv: 'الخصوصية',
-  ovT: 'مسكتك أمك!', stCoins: 'كوينز', stDist: 'المسافة', stNear: 'زمطات', mU: 'م', againT: 'العب كمان', bestS: n => 'أعلى نتيجة ' + n, langName: 'العربي'
+  pickH: 'اختر شخصيتك', pickW: 'من سيهرب من أمه اليوم؟', pickN: 'لكل شخصية 9 أزياء تفتحها أثناء اللعب', pickGo: 'هيّا نهرب',
+  lookH: 'المظهر', rar: ['عادي', 'نادر', 'مميّز'], wearNow: 'ترتديه الآن', owned: 'لديك', lockedT: 'مقفل',
+  mapT: 'خريطة الهروب', mapSub: (n, t) => n + ' من ' + t + ' مراحل مفتوحة', playHere: 'العب هنا',
+  shopT: 'المتجر', vipH: 'بدون إعلانات', secCoins: 'كوينز', secFree: 'مجاناً', secUp: 'تطويرات', popular: 'الأكثر طلباً',
+  freeT: 'شاهد إعلاناً وخذ 40', freeLeft: n => 'باقٍ لك ' + n + ' اليوم', take: 'خذ', gp: 'Google Play', priceNote: 'السعر يظهر من Google Play بعملة بلدك',
+  setH: 'الإعدادات', sCred: 'المؤثرات الصوتية: «Oculus Audio Pack 01» من Oculus VR, LLC بترخيص CC BY 4.0، مع تعديل وتسمية جديدة. الموسيقى: تأليف خاص بعينات Meta Nylon Guitar (CC0).', sLang: 'اللغة', sSnd: 'الصوت', sVib: 'الاهتزاز', sRec: 'وضع التصوير', sRecD: 'يخفي الأزرار لتصوّر الفيديوهات', sPriv: 'الخصوصية',
+  ovT: 'أمسكتك أمك!', stCoins: 'كوينز', stDist: 'المسافة', stNear: 'نجاة', mU: 'م', againT: 'العب مجدداً', bestS: n => 'أعلى نتيجة ' + n, langName: 'العربي'
 });
 Object.assign(TX.en, {
   t3: 'Flying Slipper', playT: 'Play', tShop: 'Shop', tLook: 'Look', tHome: 'Home', tMap: 'Map', tRank: 'Ranks',
@@ -2621,7 +2655,7 @@ Object.assign(TX.en, {
   mapT: 'Escape map', mapSub: (n, t) => n + ' of ' + t + ' stages open', playHere: 'Play here',
   shopT: 'Shop', vipH: 'No ads', secCoins: 'Coins', secFree: 'Free', secUp: 'Upgrades', popular: 'Most popular',
   freeT: 'Watch an ad, get 40', freeLeft: n => n + ' left today', take: 'Get', gp: 'Google Play', priceNote: 'Prices come from Google Play in your currency',
-  setH: 'Settings', sLang: 'Language', sSnd: 'Sound', sVib: 'Vibration', sRec: 'Recording mode', sRecD: 'Hides the buttons so you can film clips', sPriv: 'Privacy',
+  setH: 'Settings', sCred: 'Sound effects: "Oculus Audio Pack 01" by Oculus VR, LLC, licensed under CC BY 4.0, edited and renamed. Music: original, made with Meta Nylon Guitar samples (CC0).', sLang: 'Language', sSnd: 'Sound', sVib: 'Vibration', sRec: 'Recording mode', sRecD: 'Hides the buttons so you can film clips', sPriv: 'Privacy',
   ovT: 'Mom caught you!', stCoins: 'Coins', stDist: 'Distance', stNear: 'Close calls', mU: 'm', againT: 'Play again', bestS: n => 'Best ' + n, langName: 'English'
 });
 const hexC = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
@@ -2814,7 +2848,7 @@ $('avB').onclick = () => { A(); LOOK.sel = null; renderOutfits(); };
 $('ovHome').onclick = () => { A(); goHome(); };
 
 function showOver() {
-  $('over').style.display = 'flex'; $('overT').textContent = L.ovT; $('overR').textContent = L.because + reasons()[reasonI];
+  $('over').style.display = 'flex'; snd('lose'); $('overT').textContent = L.ovT; $('overR').textContent = L.because + reasons()[reasonI];
   $('overS').textContent = S.score; $('overB').textContent = S.newBest ? L.newBest : L.best(best); $('overB').classList.toggle('nb', !!S.newBest);
   $('overC').textContent = S.coins; $('ovCl').textContent = L.stCoins;
   $('ovD').textContent = (S.dist | 0) + L.mU; $('ovDl').textContent = L.stDist; $('ovN').textContent = S.st.near | 0; $('ovNl').textContent = L.stNear;
@@ -2838,7 +2872,7 @@ function applyLang() {
   set('tbShop', L.tShop); set('tbLook', L.tLook); set('tbHome', L.tHome); set('tbMap', L.tMap); set('tbRank', L.tRank);
   set('pickH', L.pickH); set('pickW', L.pickW); set('pickN', L.pickN); set('pickGoT', L.pickGo); set('pcBt', L.tagB); set('pcGt', L.tagG); set('pcBn', L.boyN); set('pcGn', L.girlN);
   set('lookH', L.lookH); set('segB', L.boy); set('segG', L.girl);
-  set('setH', L.setH); set('sLang', L.sLang); set('sSnd', L.sSnd); set('sVib', L.sVib); set('sRec', L.sRec); set('sRecD', L.sRecD); set('sPriv', L.sPriv); set('setX', L.close); set('genX', L.close);
+  set('setH', L.setH); set('sCred', L.sCred); set('sLang', L.sLang); set('sSnd', L.sSnd); set('sVib', L.sVib); set('sRec', L.sRec); set('sRecD', L.sRecD); set('sPriv', L.sPriv); set('setX', L.close); set('genX', L.close);
   set('barlbl', L.barl); set('againT', L.againT); set('shopH', L.shopT); set('clipH', L.clipH);
   set('clipX', L.close); set('copyB', L.copy); set('recTag', L.rec); set('introQ', L.introQ);
   $('mute').textContent = muted ? '🔇' : '🔊';
@@ -2977,8 +3011,8 @@ function endRide(fell) {
 
 // ---------- cinematic endings: a different shot each time Mom catches you ----------
 Object.assign(TX.ar, {
-  endI: ['طاااخ!', 'عالظهر!', 'رجعتلك!', 'ماتريكس فاشل!', 'من إذنه!', 'بووينغ!', 'زحليقة!', 'شايف نجوم!', 'نزلت من السما!', 'هدف!'],
-  endM: ['طاااخ! 🩴', 'وقع على وجهه! 😵', 'الشبشب برجع لصاحبه! 🪃', 'حاول يتفادى زي الأفلام 🕶️', 'تعال لهون يا حبيبي! 👂', 'نط متر لفوق! 🦘', 'تزحلق للآخر! 💨', 'لف لف لف… 💫', 'أمك بترمي من السما! ☁️', 'إصابة مباشرة من عيون أمك! 🎯']
+  endI: ['طاااخ!', 'على الظهر!', 'عاد إليك!', 'ماتريكس فاشل!', 'من أذنه!', 'بووينغ!', 'زحلقة!', 'يرى النجوم!', 'نزل من السماء!', 'هدف!'],
+  endM: ['طاااخ! 🩴', 'سقط على وجهه! 😵', 'الشبشب يعود لصاحبته! 🪃', 'حاول أن يتفادى كالأفلام 🕶️', 'تعال إلى هنا يا حبيبي! 👂', 'قفز متراً للأعلى! 🦘', 'تزحلق حتى النهاية! 💨', 'دوران دوران… 💫', 'أمك ترمي من السماء! ☁️', 'إصابة مباشرة من عيون أمك! 🎯']
 });
 Object.assign(TX.en, {
   endI: ['SMACK!', 'RIGHT IN THE BACK!', 'BOOMERANG!', 'NICE TRY, NEO!', 'BY THE EAR!', 'BOING!', 'WIPEOUT!', 'SEEING STARS!', 'AIRSTRIKE!', 'BULLSEYE!'],
@@ -3539,43 +3573,43 @@ function update(dt) {
 
 // ---------- coin store, run items, cosmetics and rewarded extras ----------
 Object.assign(TX.ar, {
-  needC: n => 'ناقصك 🪙 ' + n,
+  needC: n => 'ينقصك 🪙 ' + n,
   upn: {
-    shoes: ['👟 بوط أسرع', 'بتبعد عن أمك أسرع وبتنقّل بين المسارات أخفّ'],
-    ride: ['🛹 سكيت أقوى', 'بيضل معك أطول، ومن المستوى 3 بيتحمّل ضربة، ومن 6 ضربتين'],
-    magnet: ['🧲 مغناطيس الأكل', 'الأكل اللي جنبك بيجي لعندك من أبعد'],
-    pil: ['🛡️ مخدة من البيت', 'بتبلّش الجولة بمخدة بتصد ضربة، بعدين ضربتين، وبالآخر بترجعلك'],
-    cmul: ['🪙 جيبة أوسع', 'كل كوين بتلمّه بيزيد 10% بكل مستوى'],
-    food: ['🥪 ساندويش أدسم', 'الأكل والعصير بيعطوا 20% أكثر بكل مستوى'],
-    air: ['🦘 قفزة وزحليقة أطول', 'بتضل بالهوا وتحت العوائق أطول'],
-    scout: ['🔭 كاشف الطريق', 'أسهم بتورجيك العائق الجاي من بعيد'],
+    shoes: ['👟 بوط أسرع', 'تبتعد عن أمك أسرع وتتنقّل بين المسارات بخفة'],
+    ride: ['🛹 سكيت أقوى', 'يبقى معك أطول، ومن المستوى 3 يتحمّل ضربة، ومن 6 ضربتين'],
+    magnet: ['🧲 مغناطيس الأكل', 'الطعام القريب يأتي إليك من مسافة أبعد'],
+    pil: ['🛡️ وسادة من البيت', 'تبدأ الجولة بوسادة تصدّ ضربة، ثم ضربتين، وأخيراً تعود إليك'],
+    cmul: ['🪙 جيب أوسع', 'كل كوين تجمعه يزيد 10% في كل مستوى'],
+    food: ['🥪 ساندويش أشهى', 'الطعام والعصير يعطيان 20% أكثر في كل مستوى'],
+    air: ['🦘 قفزة وزحلقة أطول', 'تبقى في الهواء وتحت العوائق مدة أطول'],
+    scout: ['🔭 كاشف الطريق', 'أسهم تُريك العائق القادم من بعيد'],
     exc: TX.ar.ups[1], dad: TX.ar.ups[2]
   },
-  secRun: 'أغراض للجولة', have: n => 'عندك ' + n, boughtI: x => 'اشتريت ' + x,
+  secRun: 'أغراض للجولة', have: n => 'لديك ' + n, boughtI: x => 'اشتريتَ ' + x,
   itm: {
-    rev: ['🎟️ تذكرة رجعة', 'لما أمك تمسكك بتكمّل من مكانك بدون إعلان'],
-    hs: ['🛹 انطلاقة سكيت', 'بتبلّش الجولة راكب سكيت'],
-    ex: ['🗣️ عذرين زيادة', 'بتبلّش الجولة ومعك عذرين زيادة'],
-    gex: ['✨ عذر ذهبي', 'كل عذر بيوقّف أمك 5 ثواني بدل ثانيتين'],
-    wh: ['📣 صفارة أبوك', 'بتنادي أبوك وقت ما بدك، مرة بالجولة'],
-    x2: ['💰 كوينز ×2', 'كل كوينز الجولة الجاية مضاعفة']
+    rev: ['🎟️ تذكرة عودة', 'عندما تمسكك أمك تتابع من مكانك دون إعلان'],
+    hs: ['🛹 انطلاقة سكيت', 'تبدأ الجولة راكباً السكيت'],
+    ex: ['🗣️ عذران إضافيان', 'تبدأ الجولة ومعك عذران إضافيان'],
+    gex: ['✨ عذر ذهبي', 'كل عذر يوقف أمك 5 ثوانٍ بدل ثانيتين'],
+    wh: ['📣 صفّارة أبيك', 'تنادي أباك متى شئت، مرة في الجولة'],
+    x2: ['💰 كوينز ×2', 'كل كوينز الجولة القادمة مضاعفة']
   },
-  itmS: { rev: 'تذكرة', hs: 'سكيت', ex: 'عذرين', gex: 'عذر ذهبي', wh: 'صفارة', x2: 'كوينز ×2' },
-  boxS: ['🎁 صندوق مفاجأة', 'بيطلع منه زي نادر أو أغراض أو كوينز أكثر من سعره'],
-  secPet: 'رفيق بيركض معك', pets: { cat: ['🐱 قطة', 'بتركض جنبك وبتلمّ الأكل من المسار اللي جنبك'], dog: ['🐶 جرو', 'بيركض جنبك وبيلمّ الأكل من المسار اللي جنبك'] },
-  secSl: 'شباشب أمك', sls: { blue: ['🩴 الشبشب الأزرق', 'الأصلي'], gold: ['✨ شبشب ذهبي', 'بيلمع وبيرنّ لما يضرب'], crocs: ['🟢 كروكس', 'أخضر وصوته غريب'], qab: ['🪵 قبقاب خشب', 'تقيل وصوته طقّة'], teta: ['👵 صندل ستّك', 'عتيق بس بيوجع'] },
-  secRd: 'شكل السكيت', rds: { def: ['🛹 الأصلي', 'كل ركبة بشكلها'], escoot: ['🛴 سكوتر كهربا', 'أي ركبة بتصير سكوتر كهربا'], bike: ['🚲 بسكليت', 'أي ركبة بتصير بسكليت'], cart: ['🛒 عربية سوبرماركت', 'أي ركبة بتصير عربية سوبرماركت'] },
-  petOff: 'وقّفه', worn2: 'مستعمل ✓', use: 'استعمله',
-  boardHold: 'السكيت تحمّل الضربة! 🛹💪', pilBack: 'رجعتلك المخدة! 🛡️',
-  revT: n => '🎟️ كمّل بتذكرة (عندك ' + n + ')', revC: c => 'كمّل بـ 🪙 ' + c,
-  wheelB: n => '🎡 ضاعف 🪙' + n, wheelH: '🎡 عجلة المضاعفة', wheelW: 'العجلة بتوقف على ×2 أو ×3 أو ×5', wheelGot: (m, n) => '×' + m + '! صار معك 🪙 ' + n,
+  itmS: { rev: 'تذكرة', hs: 'سكيت', ex: 'عذران', gex: 'عذر ذهبي', wh: 'صفارة', x2: 'كوينز ×2' },
+  boxS: ['🎁 صندوق مفاجأة', 'يخرج منه زيّ نادر أو أغراض أو كوينز أكثر من سعره'],
+  secPet: 'رفيق يركض معك', pets: { cat: ['🐱 قطة', 'تركض بجانبك وتجمع الطعام من المسار المجاور'], dog: ['🐶 جرو', 'يركض بجانبك ويجمع الطعام من المسار المجاور'] },
+  secSl: 'شباشب أمك', sls: { blue: ['🩴 الشبشب الأزرق', 'الأصلي'], gold: ['✨ شبشب ذهبي', 'يلمع ويرنّ عندما يضرب'], crocs: ['🟢 كروكس', 'أخضر وصوته غريب'], qab: ['🪵 قبقاب خشب', 'ثقيل وصوته طقّة'], teta: ['👵 صندل جدتك', 'قديم لكنه يوجع'] },
+  secRd: 'شكل السكيت', rds: { def: ['🛹 الأصلي', 'كل مركبة بشكلها'], escoot: ['🛴 سكوتر كهربائي', 'كل مركبة تصبح سكوتر كهربائياً'], bike: ['🚲 دراجة', 'كل مركبة تصبح دراجة'], cart: ['🛒 عربة سوبرماركت', 'كل مركبة تصبح عربة سوبرماركت'] },
+  petOff: 'أوقفه', worn2: 'مستعمل ✓', use: 'استخدمه',
+  boardHold: 'السكيت تحمّل الضربة! 🛹💪', pilBack: 'عادت إليك الوسادة! 🛡️',
+  revT: n => '🎟️ تابِع بتذكرة (لديك ' + n + ')', revC: c => 'تابِع بـ 🪙 ' + c,
+  wheelB: n => '🎡 ضاعف 🪙' + n, wheelH: '🎡 عجلة المضاعفة', wheelW: 'العجلة بتوقف على ×2 أو ×3 أو ×5', wheelGot: (m, n) => '×' + m + '! أصبح لديك 🪙 ' + n,
   boxB: '🎁 صندوق الشبشب', boxH: '🎁 صندوق الشبشب الذهبي',
-  boxGot: { coins: n => '🪙 ' + n + ' كوين!', rev: '🎟️ تذكرة رجعة!', outP: (nm, a, b) => 'خطوة لـ ' + nm + ' (' + a + ' / ' + b + ')', out: nm => 'زي جديد: ' + nm + '!' },
-  luckH: '🎡 عجلة الحظ', luckW: 'لفّة ببلاش كل يوم، ولفّتين زيادة بإعلان', spinFree: '🎡 لفّ ببلاش', spinAd: n => '📺 لفّ كمان (باقي ' + n + ')', spinNone: 'خلصت لفّات اليوم، ارجع بكرة',
-  x2H: '💰 كوينز ×2 لربع ساعة', x2W: 'كل الكوينز اللي بتلمّها بتصير مضاعفة 15 دقيقة', x2Go: '📺 شغّلها', x2More: '📺 زيد ربع ساعة', x2On: m => 'شغّالة: باقي ' + m + ' دقيقة', x2Start: 'الكوينز صارت ×2 لربع ساعة! 🔥', minS: m => m + 'د',
-  tryB: '📺 جرّبه 3 جولات', tryOn: n => 'بتجرّبه: باقي ' + n, tryStart: 'لبسته تجربة 3 جولات 👕', tryEnd: 'خلصت تجربة الزي 👕',
-  swapDone: 'تبدّلت المهمة 🔄', day7: 'اليوم السابع فيه زي نادر 👕', dayOut: nm => '👕 زي نادر إلك: ' + nm + '!',
-  boostH: 'قوّي جولتك', boostFree: '📺 ببلاش', armed: 'جاهز ✓', whUsed: 'صفّرت لأبوك! 📣 روح عنده'
+  boxGot: { coins: n => '🪙 ' + n + ' كوين!', rev: '🎟️ تذكرة عودة!', outP: (nm, a, b) => 'خطوة لـ ' + nm + ' (' + a + ' / ' + b + ')', out: nm => 'زيّ جديد: ' + nm + '!' },
+  luckH: '🎡 عجلة الحظ', luckW: 'لفّة مجانية كل يوم، ولفّتان إضافيتان بإعلان', spinFree: '🎡 لفّ مجاناً', spinAd: n => '📺 لفّ مجدداً (باقي ' + n + ')', spinNone: 'انتهت لفّات اليوم، عُد غداً',
+  x2H: '💰 كوينز ×2 لربع ساعة', x2W: 'كل الكوينز التي تجمعها تصبح مضاعفة لمدة 15 دقيقة', x2Go: '📺 شغّلها', x2More: '📺 أضف ربع ساعة', x2On: m => 'تعمل: باقي ' + m + ' دقيقة', x2Start: 'أصبحت الكوينز ×2 لربع ساعة! 🔥', minS: m => m + 'د',
+  tryB: '📺 جرّبه 3 جولات', tryOn: n => 'تجرّبه: باقي ' + n, tryStart: 'ارتديته تجربةً لـ 3 جولات 👕', tryEnd: 'انتهت تجربة الزيّ 👕',
+  swapDone: 'تغيّرت المهمة 🔄', day7: 'اليوم السابع فيه زيّ نادر 👕', dayOut: nm => '👕 زيّ نادر لك: ' + nm + '!',
+  boostH: 'قوّي جولتك', boostFree: '📺 ببلاش', armed: 'جاهز ✓', whUsed: 'صفّرتَ لأبيك! 📣 اذهب إليه'
 });
 Object.assign(TX.en, {
   needC: n => 'You need 🪙 ' + n + ' more',
@@ -3984,21 +4018,21 @@ window.__ihrab15 = { INV, ARM, COS, get TRIAL() { return TRIAL; }, UP, openBox, 
 
 // ---------- gems, city of the week, daily letters, balloon flight, new heroes, season pass, reminders ----------
 Object.assign(TX.ar, {
-  needG: n => 'ناقصك 💎 ' + n,
-  evB: 'الموسم', evH: '🏆 الموسم والتحديات', evW: 'كل يوم وكل أسبوع وكل شهر في جوائز جديدة',
-  ltSec: '🔤 حروف اليوم', ltNote: 'التقط حروف الكلمة بالطريق بالترتيب', ltGot: (c, i, n) => 'حرف «' + c + '»! (' + i + '/' + n + ')', ltDone: w => '🎉 جمعت «' + w + '»! +300 🪙 +3 💎', ltDoneS: 'جمعتها اليوم ✓ ارجع بكرا لكلمة جديدة',
+  needG: n => 'ينقصك 💎 ' + n,
+  evB: 'الموسم', evH: '🏆 الموسم والتحديات', evW: 'كل يوم وكل أسبوع وكل شهر جوائز جديدة',
+  ltSec: '🔤 حروف اليوم', ltNote: 'التقط حروف الكلمة في الطريق بالترتيب', ltGot: (c, i, n) => 'حرف «' + c + '»! (' + i + '/' + n + ')', ltDone: w => '🎉 جمعت «' + w + '»! +300 🪙 +3 💎', ltDoneS: 'جمعتها اليوم ✓ عُد غداً لكلمة جديدة',
   ltRw: 'الجائزة: 300 🪙 و 3 💎',
-  wkSec: '🏙️ مدينة الأسبوع', wkNote: n => 'هالأسبوع: ' + n + ' • الكوينز فيها ×1.5 حتى لو مسكّرة عندك', wkGoal: n => 'اعمل ' + n + ' نقطة فيها', wkPlay: 'العب فيها هسا', wkGot: 'أخذتها ✓', wkBest: n => 'أعلى نتيجة إلك فيها هالأسبوع: ' + n,
+  wkSec: '🏙️ مدينة الأسبوع', wkNote: n => 'هذا الأسبوع: ' + n + ' • الكوينز فيها ×1.5 حتى لو كانت مقفلة عندك', wkGoal: n => 'حقّق ' + n + ' نقطة فيها', wkPlay: 'العب فيها الآن', wkGot: 'أخذتها ✓', wkBest: n => 'أعلى نتيجة لك فيها هذا الأسبوع: ' + n,
   wkRw: ['🪙 300', '💎 3', '💎 5 + 🪙 500'], wkWon: r => '🏙️ جائزة مدينة الأسبوع: ' + r, wkTag: '🏙️ مدينة الأسبوع',
-  psSec: '🎟️ باس الموسم', psNote: (lv, d) => 'المستوى ' + lv + ' من 30 • باقي ' + d + ' يوم', psFree: 'ببلاش', psPrem: 'المميز', psBuy: '👑 فعّل الباس المميز', psOn: '👑 الباس المميز شغّال', psClaim: 'خود', psLock: '🔒',
-  psXp: (x, lv, p) => '🏆 +' + x + ' نقطة للموسم • ' + (lv >= 30 ? 'خلّصت كل مستويات الموسم' : p + '/20 للمستوى ' + (lv + 1)), psUp: lv => '🏆 وصلت المستوى ' + lv + ' بالموسم!', psGot: 'وصلتك الجائزة', psPremGot: '👑 صار عندك الباس المميز لهالشهر!',
-  psNA: 'الباس المميز بيشتغل من نسخة اللعبة على جوجل بلاي',
+  psSec: '🎟️ باس الموسم', psNote: (lv, d) => 'المستوى ' + lv + ' من 30 • باقي ' + d + ' يوم', psFree: 'مجاناً', psPrem: 'المميز', psBuy: '👑 فعّل الباس المميز', psOn: '👑 الباس المميز شغّال', psClaim: 'خذ', psLock: '🔒',
+  psXp: (x, lv, p) => '🏆 +' + x + ' نقطة للموسم • ' + (lv >= 30 ? 'أنهيتَ كل مستويات الموسم' : p + '/20 للمستوى ' + (lv + 1)), psUp: lv => '🏆 وصلتَ المستوى ' + lv + ' في الموسم!', psGot: 'وصلتك الجائزة', psPremGot: '👑 أصبح لديك الباس المميز لهذا الشهر!',
+  psNA: 'الباس المميز يعمل في نسخة اللعبة على جوجل بلاي',
   rw: { c: n => '🪙 ' + n, g: n => '💎 ' + n, i: k => (TX.ar.itm[k] || ['🎒'])[0], sl: '🌈 شبشب قوس قزح' },
-  heroH: 'اختار البطل', heroN: { '': ['عادي', 'بدون ميزة'], sami: ['🧢 سامي ابن عمك', 'مغناطيس الأكل أقوى بمستويين'], lulu: ['🎀 لولو أختك الصغيرة', 'بتنط وبتتزحلق أطول 20%'] },
-  heroOn: 'مختار ✓', heroUse: 'اختار',
-  balloon: '🎈 طرت بالبالون! لمّ الكوينز من فوق', landed: 'نزلت عالأرض 🎈',
-  gemSec: '💎 الجواهر', gemX: ['💎 5 ⬅️ 🪙 600', 'بدّل جواهر بكوينز'], gemTk: ['🎟️ تذكرة رجعة', 'بـ 3 جواهر'],
-  gemHow: 'الجواهر بتجيك من حروف اليوم ومدينة الأسبوع وباس الموسم'
+  heroH: 'اختر البطل', heroN: { '': ['عادي', 'بدون ميزة'], sami: ['🧢 سامي ابن عمّك', 'مغناطيس الأكل أقوى بمستويين'], lulu: ['🎀 لولو أختك الصغيرة', 'تقفز وتتزحلق أطول بـ 20%'] },
+  heroOn: 'مختار ✓', heroUse: 'اختر',
+  balloon: '🎈 طرتَ بالبالون! اجمع الكوينز من الأعلى', landed: 'نزلتَ إلى الأرض 🎈',
+  gemSec: '💎 الجواهر', gemX: ['💎 5 ⬅️ 🪙 600', 'استبدل الجواهر بالكوينز'], gemTk: ['🎟️ تذكرة عودة', 'بـ 3 جواهر'],
+  gemHow: 'تأتيك الجواهر من حروف اليوم ومدينة الأسبوع وباس الموسم'
 });
 Object.assign(TX.en, {
   needG: n => 'You need 💎 ' + n,
@@ -4017,7 +4051,7 @@ Object.assign(TX.en, {
   gemSec: '💎 Gems', gemX: ['💎 5 ⬅️ 🪙 600', 'Swap gems for coins'], gemTk: ['🎟️ Comeback ticket', 'For 3 gems'],
   gemHow: 'Gems come from the letters of the day, the city of the week and the season pass'
 });
-TX.ar.sls.rainbow = ['🌈 شبشب قوس قزح', 'بس من باس الموسم المميز']; TX.en.sls.rainbow = ['🌈 Rainbow slipper', 'Only from the premium season pass'];
+TX.ar.sls.rainbow = ['🌈 شبشب قوس قزح', 'فقط من باس الموسم المميز']; TX.en.sls.rainbow = ['🌈 Rainbow slipper', 'Only from the premium season pass'];
 
 // ---- gems ----
 let GEMS = +store.get('ihrab_gems', 0) || 0;
@@ -4234,7 +4268,7 @@ function evMenu() {
 function remind() {
   if (!AND('scheduleReminders')) return;
   const ar = lang !== 'en';
-  const msgs = ar ? ['🎁 هديتك اليومية جاهزة! ادخل خودها قبل ما تروح السلسلة', '🎡 عجلة الحظ المجانية رجعت! لفّها', '🏙️ مدينة الأسبوع بتستناك، والكوينز فيها ×1.5', '🔤 كلمة اليوم الجديدة نزلت بالحارة', '🩴 أمك لسا بتدوّر عليك... ارجع اهرب!']
+  const msgs = ar ? ['🎁 هديتك اليومية جاهزة! ادخل وخذها قبل أن تنقطع السلسلة', '🎡 عادت عجلة الحظ المجانية! لفّها', '🏙️ مدينة الأسبوع بانتظارك، والكوينز فيها ×1.5', '🔤 نزلت كلمة اليوم الجديدة في الحارة', '🩴 أمك ما زالت تبحث عنك... عُد واهرب!']
     : ['🎁 Your daily gift is ready! Grab it before your streak ends', '🎡 Your free lucky spin is back!', '🏙️ The city of the week is waiting, coins ×1.5', '🔤 A new word of the day is on the street', '🩴 Mom is still looking for you... come back and run!'];
   try { Android.scheduleReminders(JSON.stringify(msgs)); } catch (e) {}
 }
