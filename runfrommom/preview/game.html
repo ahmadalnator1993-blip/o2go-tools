@@ -2046,6 +2046,8 @@ function reset() {
   hideEventProps();
   if (capSl) { scene.remove(capSl); capSl = null; }
   if (impact) { scene.remove(impact); impact.material.map.dispose(); impact.material.dispose(); impact = null; }
+  for (const x of capX) { scene.remove(x); x.material.map.dispose(); x.material.dispose(); } capX.length = 0;
+  if (S && S.kidS) kid.scale.setScalar(S.kidS); mom.visible = true;
   if (rec && rec.state === 'recording') stopRec();
   S = {
     lane: 1, x: 0, speed: 11 + HARD() * .5, dist: 0, score: 0, coins: 0, gap: 70, spawn: 1.4, throwT: 5, stun: 0, t: 0,
@@ -2060,7 +2062,7 @@ function reset() {
   pillowG.visible = false;
   for (const k in rideG) rideG[k].visible = false; kid.position.y = 0;
   dad.visible = false; aunt.visible = uncle.visible = false; kid.visible = true;
-  for (const h of [kid, mom, aunt, uncle, dad]) { h.rotation.set(0, 0, 0); h.position.y = 0; h.userData.head.rotation.set(0, 0, 0); h.userData.torso.rotation.set(0, 0, 0); }
+  for (const h of [kid, mom, aunt, uncle, dad]) { h.rotation.set(0, 0, 0); h.position.y = 0; h.userData.head.rotation.set(0, 0, 0); h.userData.torso.rotation.set(0, 0, 0); h.userData.body.position.set(0, 0, 0); h.userData.body.rotation.set(0, 0, 0); }
   slowT = 0; hideTip(); paused = false;
   for (const k in BUB) BUB[k]._t = 0;
 }
@@ -2872,6 +2874,156 @@ function endRide(fell) {
   if (fell) { pop(L.rideEnd, '#ffcc80'); S.stun = .25; }
 }
 
+
+// ---------- cinematic endings: a different shot each time Mom catches you ----------
+Object.assign(TX.ar, {
+  endI: ['طاااخ!', 'عالظهر!', 'رجعتلك!', 'ماتريكس فاشل!', 'من إذنه!', 'بووينغ!', 'زحليقة!', 'شايف نجوم!', 'نزلت من السما!', 'هدف!'],
+  endM: ['طاااخ! 🩴', 'وقع على وجهه! 😵', 'الشبشب برجع لصاحبه! 🪃', 'حاول يتفادى زي الأفلام 🕶️', 'تعال لهون يا حبيبي! 👂', 'نط متر لفوق! 🦘', 'تزحلق للآخر! 💨', 'لف لف لف… 💫', 'أمك بترمي من السما! ☁️', 'إصابة مباشرة من عيون أمك! 🎯']
+});
+Object.assign(TX.en, {
+  endI: ['SMACK!', 'RIGHT IN THE BACK!', 'BOOMERANG!', 'NICE TRY, NEO!', 'BY THE EAR!', 'BOING!', 'WIPEOUT!', 'SEEING STARS!', 'AIRSTRIKE!', 'BULLSEYE!'],
+  endM: ['SMACK! 🩴', 'Face-plant! 😵', 'The slipper always comes back! 🪃', 'Tried to dodge like the movies 🕶️', 'Come here, you! 👂', 'Jumped a meter high! 🦘', 'Total wipeout! 💨', 'Round and round… 💫', "Mom's air strike! ☁️", "Direct hit, through Mom's eyes! 🎯"]
+});
+let endForce = -1; const capX = [], endV = new THREE.Vector3(), endW = new THREE.Vector3();
+const smo = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+function slowRun(dt, f = .22) { S.slowT += dt * f; animRun(kid, S.slowT, 13, 1); animRun(mom, S.slowT, 12, .9); kid.position.set(S.x, 0, 0); }
+function flyArc(e, lift, spin = 6.3) {
+  capSl.position.set(lerp(capFrom.x, capTo.x, e), lerp(capFrom.y, capTo.y, e) + Math.sin(e * Math.PI) * lift, lerp(capFrom.z, capTo.z, e));
+  capSl.rotation.set(-.6 + e * spin, .3, 0);
+}
+function bez(p, t, o) { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+  return o.set(a * p[0].x + b * p[1].x + c * p[2].x + d * p[3].x, a * p[0].y + b * p[1].y + c * p[2].y + d * p[3].y, a * p[0].z + b * p[1].z + c * p[2].z + d * p[3].z); }
+function faceTo(h, x, z) { h.rotation.y = Math.atan2(-(x - h.position.x), -(z - h.position.z)); }
+function once(k) { if (S['e_' + k]) return false; S['e_' + k] = true; return true; }
+// kid falls flat: dir -1 = on the face (forward), +1 = on the back
+function kidFall(h, dir, dur = .45) {
+  const f = clamp(h / dur, 0, 1), u = kid.userData;
+  kid.rotation.x = dir * 1.5 * f * f; animIdle(kid, T, false);
+  u.armL.rotation.set(dir < 0 ? -2.9 : -2.4, 0, -.5); u.armR.rotation.set(dir < 0 ? -2.9 : -2.4, 0, .5);
+  u.legL.rotation.x = dir < 0 ? .25 : -.2; u.legR.rotation.x = dir < 0 ? -.1 : .15;
+  if (f >= 1 && once('land')) { snd('thump'); shake = .35; buzz(80); }
+}
+const ENDS = [
+  { // 0 the classic: slipper right in the back of the head
+    cap: 1.6, to: [1.5, 0], rest: 'stand',
+    fly(k, e, dt) { flyArc(e, .9); slowRun(dt);
+      cam.position.set(capSl.position.x + .12, capSl.position.y + .2, capSl.position.z + .9); cam.lookAt(capTo.x, capTo.y + .05, capTo.z - .4); },
+    hit(h, dt) { kid.rotation.z = lerp(kid.rotation.z, .35, Math.min(1, dt * 6)); animIdle(kid, T, false);
+      cam.position.set(capTo.x + .5 + h * 1.2 + (Math.random() - .5) * shake, capTo.y + .3 + h * .4, capTo.z + 1.4 + h * 1.5); cam.lookAt(capTo.x, capTo.y - .2, capTo.z); }
+  },
+  { // 1 in the back, he falls on his face
+    cap: 1.5, to: [1.1, .18], rest: 'down',
+    fly(k, e, dt) { flyArc(e, .7); slowRun(dt);
+      cam.position.set(S.x + 3.3, 1.35, 1.1 - e * .5); cam.lookAt(S.x, 1.05, .4 - e * .4); },
+    hit(h, dt) { kidFall(h, -1); kid.position.z = -.3 * clamp(h / .45, 0, 1);
+      if (h < .9) { cam.position.set(S.x + 2.7 + h * .5 + (Math.random() - .5) * shake * .3, .75 + h * .3, .1); cam.lookAt(S.x, .4, -.5); } }
+  },
+  { // 2 boomerang: it flies past him, turns around and hits him in the face
+    cap: 2.3, to: [1.45, -.25], rest: 'down',
+    init() { S.bz = [capFrom.clone(), new THREE.Vector3(S.x + 2.6, 2.7, -1.4), new THREE.Vector3(S.x - 1.3, 2.2, -4.3), capTo.clone()]; },
+    fly(k, e, dt) { bez(S.bz, e, capSl.position); capSl.rotation.set(.25, capSl.rotation.y + dt * 22, .2);
+      if (e < .55) slowRun(dt); else { animIdle(kid, T, false); kid.userData.head.rotation.x = lerp(kid.userData.head.rotation.x, .45, Math.min(1, dt * 5)); animRun(mom, S.slowT += dt * .2, 12, .9); }
+      cam.position.set(S.x - 3.3, 2.2, -3.3 + e * 1.1); cam.lookAt(S.x + .3, 1.5, -1.4); },
+    hit(h, dt) { kidFall(h, 1, .5); kid.position.z = .35 * clamp(h / .5, 0, 1);
+      if (h < .9) { cam.position.set(S.x - 1.5 - h * .4, .95 + h * .3, -2.5 - h * .3); cam.lookAt(S.x, .5, .5); } }
+  },
+  { // 3 slow-motion "matrix" dodge, camera circles him, it still gets him
+    cap: 2.6, rest: 'down',
+    fly(k, e, dt) { const u = kid.userData, lean = .95 * smo(k * 1.7);
+      kid.position.set(S.x, 0, 0); animIdle(kid, T, false); kid.rotation.x = lean;
+      u.armL.rotation.set(0, 0, -1.3 + Math.sin(T * 7) * .25); u.armR.rotation.set(0, 0, 1.3 - Math.sin(T * 7) * .25);
+      u.legL.rotation.x = -.5 * smo(k * 1.7); u.legR.rotation.x = .3 * smo(k * 1.7);
+      animRun(mom, S.slowT += dt * .12, 12, .9);
+      u.head.getWorldPosition(capTo); flyArc(e, .6, 9);
+      const a = -.35 + e * 2.7; cam.position.set(S.x + Math.sin(a) * 2.7, 1.45, Math.cos(a) * 2.7); cam.lookAt(S.x, 1.05, .4); },
+    hit(h, dt) { const f = clamp(h / .3, 0, 1), u = kid.userData; kid.rotation.x = .95 + .55 * f;
+      animIdle(kid, T, false); u.armL.rotation.set(0, 0, -1.5); u.armR.rotation.set(0, 0, 1.5); u.legL.rotation.x = -.3;
+      if (f >= 1 && once('land')) { snd('thump'); shake = .3; }
+      if (h < .9) { const a = 2.35 + h * .3; cam.position.set(S.x + Math.sin(a) * 2.4, 1.2 - h * .3, Math.cos(a) * 2.4); cam.lookAt(S.x, .4, .9); } }
+  },
+  { // 4 no throw: Mom catches up and grabs him by the ear
+    cap: 1.4, to: [1.5, 0], rest: 'own', snd: 'slap', end: 3,
+    init() { capSl.visible = false; },
+    fly(k, e, dt) { slowRun(dt, .3); kid.position.set(S.x, 0, 0);
+      mom.position.lerp(endV.set(S.x + .5, 0, .5), Math.min(1, dt * 3.2)); faceTo(mom, S.x, 0); animRun(mom, T, 12, .95);
+      cam.position.set(S.x + 2.5, 1.6, 1.7 - e * .5); cam.lookAt(S.x + .25, 1.2, .3); },
+    hit(h, dt) { const u = kid.userData, m = mom.userData, w = Math.sin(T * 16);
+      mom.position.lerp(endV.set(S.x + .48, 0, .46), Math.min(1, dt * 8)); faceTo(mom, S.x, 0); animIdle(mom, T, false);
+      m.armL.rotation.set(-1.95, 0, -.25); m.armR.rotation.set(-2.7 + Math.sin(T * 14) * .35, 0, 0);
+      kid.rotation.y = lerp(kid.rotation.y, -.25, Math.min(1, dt * 6)); kid.rotation.z = lerp(kid.rotation.z, -.16, Math.min(1, dt * 6));
+      kid.position.set(S.x, .1 + Math.abs(w) * .025, 0); animIdle(kid, T, false);
+      u.head.rotation.z = -.35; u.armL.rotation.set(-.5 + w * .5, 0, -.5); u.armR.rotation.set(-.5 - w * .5, 0, .5);
+      u.legL.rotation.x = w * .45; u.legR.rotation.x = -w * .45;
+      if (h > .5 && once('shout')) snd('shout');
+      cam.position.lerp(endV.set(S.x - 1.05 + h * .12, 1.5, -2.3 + h * .2), Math.min(1, dt * 4)); cam.lookAt(S.x + .22, 1.25, .2); }
+  },
+  { // 5 right in the bum: he jumps a meter
+    cap: 1.4, to: [.82, .2], rest: 'stand', hold: 1.3, snd: 'thump',
+    fly(k, e, dt) { flyArc(e, .5); slowRun(dt);
+      cam.position.set(S.x + 2.4, .75, 1.0 - e * .3); cam.lookAt(S.x, .85, .3); },
+    hit(h, dt) { const u = kid.userData, j = clamp(h / .8, 0, 1);
+      kid.position.set(S.x, Math.sin(j * Math.PI) * 1.15 + (j >= 1 ? Math.abs(Math.sin(h * 9)) * .12 * Math.max(0, 1.3 - h) : 0), -.6 * j);
+      animIdle(kid, T, false); kid.rotation.x = -.2; u.armL.rotation.set(.8, 0, -.25); u.armR.rotation.set(.8, 0, .25);
+      u.legL.rotation.x = -.9 + Math.sin(T * 18) * .4; u.legR.rotation.x = .5 - Math.sin(T * 18) * .4;
+      if (h < .05 && once('boing')) snd('jump');
+      cam.position.set(S.x + 2.3 + h * .4, .9 + kid.position.y * .6, .9 - h * .3); cam.lookAt(S.x, .9 + kid.position.y * .7, kid.position.z); }
+  },
+  { // 6 hits his feet: trip and slide on the ground
+    cap: 1.3, to: [.2, .25], rest: 'down', snd: 'hit',
+    fly(k, e, dt) { flyArc(e, .35, 10); slowRun(dt);
+      cam.position.set(S.x + .75, .32, -2.6 + e * .3); cam.lookAt(S.x, .45, 0); },
+    hit(h, dt) { kidFall(h, -1, .35); kid.position.z = -1.9 * (1 - Math.exp(-h * 2.4)); kid.rotation.y = Math.sin(h * 3) * .25 * Math.exp(-h);
+      kid.userData.legL.rotation.x = .7; kid.userData.legR.rotation.x = .35;
+      if (h > .3 && once('dust')) fx(['💨', '💨', '💥'], kid);
+      if (h < .9) { cam.position.set(S.x + .95, .28, kid.position.z - 2.1); cam.lookAt(S.x, .25, kid.position.z + .2); } }
+  },
+  { // 7 head hit, he spins, sees stars and sits down
+    cap: 1.6, to: [1.5, 0], rest: 'own', end: 3,
+    init() { for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex('⭐', 128, 128, null, '#ffeb3b', 100), transparent: true, depthTest: false }));
+      sp.scale.set(.3, .3, 1); sp.visible = false; scene.add(sp); capX.push(sp); } },
+    fly(k, e, dt) { flyArc(e, .8); slowRun(dt);
+      cam.position.set(S.x - 2.5, 1.85, -2.6); cam.lookAt(S.x, 1.35, .5); },
+    hit(h, dt) { const u = kid.userData, s = smo((h - .7) / .5);
+      kid.rotation.y += dt * 11 * Math.exp(-h * 1.3); animIdle(kid, T, false);
+      kid.position.set(S.x, -.78 * s, 0); u.legL.rotation.x = u.legR.rotation.x = -1.5 * s;
+      u.armL.rotation.set(-.3, 0, -.6); u.armR.rotation.set(-.3, 0, .6); u.head.rotation.z = Math.sin(T * 5) * .3;
+      u.head.getWorldPosition(endW);
+      capX.forEach((sp, i) => { sp.visible = true; const a = T * 4 + i * 2.1; sp.position.set(endW.x + Math.cos(a) * .38, endW.y + .32, endW.z + Math.sin(a) * .38); });
+      if (h > .15 && once('stars')) snd('near');
+      if (h > 1) { mom.position.lerp(endV.set(S.x + .9, 0, .9), Math.min(1, dt * 2.5)); faceTo(mom, S.x, 0); animRun(mom, T * .3, 4, .2); }
+      if (h < .9) { cam.position.set(capTo.x + .5 + h * .9 + (Math.random() - .5) * shake, capTo.y + .2, capTo.z + 1.3 + h * 1.2); cam.lookAt(capTo.x, capTo.y - .3, capTo.z); }
+      else { cam.position.lerp(endV.set(S.x - 1.9, 1.45, -2.1), Math.min(1, dt * 2)); cam.lookAt(S.x + .3, .75, .3); } }
+  },
+  { // 8 Mom throws it sky-high, it drops on his head: squash
+    cap: 2.4, to: [1.5, 0], rest: 'stand', hold: 1.2, snd: 'thump',
+    init() { capSl.scale.setScalar(1.6); },
+    fly(k, e, dt) { capSl.position.set(lerp(capFrom.x, capTo.x, e), lerp(capFrom.y, capTo.y, e) + Math.sin(e * Math.PI) * 9, lerp(capFrom.z, capTo.z, e));
+      capSl.rotation.set(e * 14, .3, 0);
+      if (e < .55) slowRun(dt); else { animIdle(kid, T, false); kid.userData.head.rotation.x = lerp(kid.userData.head.rotation.x, .7, Math.min(1, dt * 5)); animRun(mom, S.slowT += dt * .2, 12, .9); }
+      cam.position.set(S.x + .2, 8.2, 2.3); cam.lookAt(S.x, 0, 0); },
+    hit(h, dt) { const d = Math.exp(-h * 3.2) * Math.cos(h * 16), b = S.kidS;
+      kid.scale.set(b * (1 + .38 * d), b * (1 - .48 * d), b * (1 + .38 * d)); animIdle(kid, T, false);
+      kid.userData.head.rotation.x = 0;
+      cam.position.lerp(endV.set(S.x + .6, 3.2, -2.5), Math.min(1, dt * 2.5)); cam.lookAt(S.x, .9, 0); }
+  },
+  { // 9 through Mom's eyes: she aims... bullseye
+    cap: 1.25, to: [1.5, .1], rest: 'down',
+    init() { mom.visible = false; capFrom.set(mom.position.x + .25, 1.7, mom.position.z - .4); },
+    fly(k, e, dt) { flyArc(e, .25, 11); slowRun(dt);
+      kid.userData.head.rotation.y = lerp(kid.userData.head.rotation.y, e > .35 ? 1.3 : 0, Math.min(1, dt * 6));
+      endV.set(mom.position.x, 1.85, mom.position.z); cam.position.copy(endV).lerp(capTo, e * .4); cam.lookAt(capTo); },
+    hit(h, dt) { mom.visible = true; kidFall(h, -1); kid.position.z = -.25 * clamp(h / .45, 0, 1);
+      if (h < .9) { cam.position.set(S.x + 2.6, 1.0, 1.3); cam.lookAt(S.x, .4, -.3); } }
+  }
+];
+function pickEnd() {
+  if (endForce >= 0) return endForce % ENDS.length;
+  if (!capSeen) return 0;
+  let bag = store.get('ihrab_endBag', []); if (!Array.isArray(bag)) bag = [];
+  bag = bag.filter(i => i >= 0 && i < ENDS.length);
+  if (!bag.length) { bag = [...ENDS.keys()].sort(() => Math.random() - .5); if (bag[0] === store.get('ihrab_endLast', -1)) bag.push(bag.shift()); }
+  const i = bag.shift(); store.set('ihrab_endBag', bag); store.set('ihrab_endLast', i); return i;
+}
 function capture() {
   mode = 'over'; S.over = 0; S.score = Math.floor(S.score); S.capHit = false; S.slowT = T; S.skip = false;
   S.newBest = S.score > best; if (S.newBest) { best = S.score; store.set('ihrab_best', best); }
@@ -2883,15 +3035,17 @@ function capture() {
   S.jumpT = S.slideT = S.rideT = 0; for (const k in rideG) rideG[k].visible = false; kid.position.y = 0; kid.rotation.x = 0;
   if (EV && EV.type === 'hide') EV.g.userData.eyes.visible = false;
   mom.rotation.x = 0; mom.position.y = 0;
-  capFrom.set(mom.position.x + .35, 2.5, mom.position.z); capTo.set(S.x, 1.5, 0);
+  S.endI = pickEnd(); const E = S.end = ENDS[S.endI]; S.capLen = E.cap || CAP; S.kidS = kid.scale.y; mom.visible = true;
+  capFrom.set(mom.position.x + .35, 2.5, mom.position.z); capTo.set(S.x, (E.to || [1.5, 0])[0], (E.to || [1.5, 0])[1]);
   capSl = makeSlipper('slipper'); capSl.scale.setScalar(1.15); capSl.position.copy(capFrom); scene.add(capSl);
+  if (E.init) E.init();
   $('lbT').style.display = $('lbB').style.display = 'block'; $('recTag').style.display = 'block';
   line(7, 1.6, 2); startRec(); buzz(60);
 }
 // after you've seen the slow-mo once, a tap skips it
 function skipCap() {
   if (mode !== 'over' || S.skip) return;
-  S.skip = true; S.capHit = true; S.over = CAP + 2.3; if (capSl) capSl.visible = false;
+  S.skip = true; S.capHit = true; S.over = (S.capLen || CAP) + 9; if (capSl) capSl.visible = false; mom.visible = true;
   if (rec && rec.state === 'recording') stopRec();
   $('lbT').style.display = $('lbB').style.display = 'none'; $('recTag').style.display = 'none'; showOver();
 }
@@ -2943,30 +3097,32 @@ function update(dt) {
     if (shopG.visible) animIdle(shopK, T, false);
     if (chatN.visible) animIdle(chatN, T, false);
     for (const ob of objs) if (ob.userData.h) animIdle(ob.userData.h, T, true);
-    if (o < CAP) {
-      const k = o / CAP, e = k * k * (3 - 2 * k);
-      capSl.position.set(lerp(capFrom.x, capTo.x, e), lerp(capFrom.y, capTo.y, e) + Math.sin(e * Math.PI) * .9, lerp(capFrom.z, capTo.z, e));
-      capSl.rotation.set(-.6 + e * 6.3, .3, 0);
-      S.slowT += dt * .22; animRun(kid, S.slowT, 13, 1); animRun(mom, S.slowT, 12, .9); kid.position.set(S.x, 0, 0);
-      cam.position.set(capSl.position.x + .12, capSl.position.y + .2, capSl.position.z + .9); cam.lookAt(capTo.x, capTo.y + .05, capTo.z - .4);
+    const E = S.end || ENDS[0], CL = S.capLen || CAP;
+    if (o < CL) {
+      const k = o / CL; E.fly(k, smo(k), dt);
     } else {
       if (!S.capHit) {
-        S.capHit = true; snd('smack'); shake = .6; toast(L.smack, '#ffeb3b'); line(20, 1.2, 2); buzz(140);
-        impact = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(L.impact, 512, 180, null, '#ffeb3b', 120), transparent: true, depthTest: false }));
-        impact.scale.set(2.4, .85, 1); impact.position.set(capTo.x, capTo.y + .9, capTo.z); scene.add(impact);
+        S.capHit = true; snd(E.snd || 'smack'); if (E.snd) snd('smack'); shake = .6; toast(L.endM[S.endI], '#ffeb3b'); line(20, 1.2, 2); buzz(140);
+        impact = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex(L.endI[S.endI], 512, 180, null, '#ffeb3b', 120), transparent: true, depthTest: false }));
+        impact.scale.set(2.4, .85, 1); kid.userData.head.getWorldPosition(endW); impact.position.set(endW.x, endW.y + .75, endW.z); scene.add(impact);
         capVel.set(rnd(-1.5, 1.5), 4, 3); fx(['💥', '⭐', '💫'], kid);
       }
-      const h = o - CAP;
-      capVel.y -= 12 * dt; capSl.position.addScaledVector(capVel, dt); capSl.rotation.x += dt * 12;
-      if (capSl.position.y < .05) { capSl.position.y = .05; capVel.set(0, 0, 0); }
+      const h = o - CL, hold = E.hold || .9;
+      if (capSl.visible) { capVel.y -= 12 * dt; capSl.position.addScaledVector(capVel, dt); capSl.rotation.x += dt * 12;
+        if (capSl.position.y < .05) { capSl.position.y = .05; capVel.set(0, 0, 0); } }
       if (impact) { impact.material.opacity = Math.max(0, 1 - h / 1.4); impact.scale.set(2.4 + h * .5, .85 + h * .18, 1); }
-      if (h < .9) {
-        shake = Math.max(0, shake - dt);
-        kid.rotation.z = lerp(kid.rotation.z, .35, Math.min(1, dt * 6)); animIdle(kid, T, false);
-        cam.position.set(capTo.x + .5 + h * 1.2 + (Math.random() - .5) * shake, capTo.y + .3 + h * .4, capTo.z + 1.4 + h * 1.5); cam.lookAt(capTo.x, capTo.y - .2, capTo.z);
+      shake = Math.max(0, shake - dt);
+      if (E.rest === 'own' || h < hold) E.hit(h, dt);
+      else if (E.rest === 'down') {
+        E.hit(h, dt); const kp = kid.position, sl = .25 + Math.min(1, (h - hold) / 1.2) * .75;
+        mom.position.lerp(endV.set(kp.x + .75, 0, kp.z + 1.0), Math.min(1, dt * 3)); faceTo(mom, kp.x, kp.z); animIdle(mom, T, false);
+        mom.userData.armR.rotation.set(-2.7 + Math.sin(T * 12) * .35, 0, 0);
+        for (const [hh, ox] of [[aunt, -.9], [uncle, 1.9]]) if (hh.visible) { hh.rotation.x = 0; hh.position.lerp(tmp.set(kp.x + ox, 0, kp.z + 1.6), Math.min(1, dt * 2.5)); animRun(hh, T * sl, 6, .4); }
+        cam.position.lerp(endV.set(kp.x - 1.9, 2.0, kp.z - 2.7), Math.min(1, dt * 2)); cam.lookAt(kp.x + .35, .45, kp.z + .45);
       } else {
-        kid.rotation.z = lerp(kid.rotation.z, 0, Math.min(1, dt * 4));
-        const sl = .25 + Math.min(1, (h - .9) / 1.2) * .75;
+        kid.rotation.z = lerp(kid.rotation.z, 0, Math.min(1, dt * 4)); kid.position.y = lerp(kid.position.y, 0, Math.min(1, dt * 6));
+        if (S.kidS) kid.scale.setScalar(lerp(kid.scale.y, S.kidS, Math.min(1, dt * 6)));
+        const sl = .25 + Math.min(1, (h - hold) / 1.2) * .75;
         animRun(mom, T * sl, 4, .2);
         mom.position.lerp(tmp.set(S.x + .9, 0, .9), Math.min(1, dt * 3)); mom.rotation.y = lerp(mom.rotation.y, .5, Math.min(1, dt * 3));
         for (const [hh, ox] of [[aunt, -.9], [uncle, 1.9]]) if (hh.visible) { hh.rotation.x = 0; hh.position.lerp(tmp.set(S.x + ox, 0, 1.6), Math.min(1, dt * 2.5)); animRun(hh, T * sl, 6, .4); }
@@ -2974,8 +3130,9 @@ function update(dt) {
         animIdle(kid, T, false); kid.userData.armL.rotation.set(-2.9, 0, -.3); kid.userData.armR.rotation.set(-2.9, 0, .3);
         cam.position.lerp(tmp.set(S.x - 2.2, 2.3, -4.6), Math.min(1, dt * 2)); cam.lookAt(S.x + .4, 1.0, .6);
       }
-      if (h > 2.1 && rec && rec.state === 'recording') stopRec();
-      if (h > 2.3 && $('over').style.display !== 'flex') {
+      const endAt = E.end || hold + 1.4;
+      if (h > endAt - .2 && rec && rec.state === 'recording') stopRec();
+      if (h > endAt && $('over').style.display !== 'flex') {
         $('lbT').style.display = $('lbB').style.display = 'none'; $('recTag').style.display = 'none'; showOver();
       }
     }
@@ -3287,7 +3444,8 @@ if (dayState().avail && (store.get('ihrab_day', null) || seen.tut)) setTimeout((
 window.__ihrab = { get S() { return S; }, get mode() { return mode; }, get EV() { return EV; }, get paused() { return paused; }, get Q() { return Q; }, start, startEvent, setLang(l) { lang = l; applyLang(); },
   jump, slide, move, pauseGame, resumeGame, skipCap, missions: () => missions(), spawnBarrier, startRide, spawnOb(kind, lane, z) { return spawnOb(kind, lane, z || -30); }, get wallet() { return wallet; }, ads, seen,
   applyCity, setChar, renderMap, renderOutfits, STG, OUTD, get CI() { return CI; }, terrain(k, z) { const t = makeTerrain(k); addObj(t, -1, z || -30); return t; }, groundAt,
-  pick(kind, lane, z) { const p = makePickup(kind); p.userData.k = 'p'; return addObj(p, lane, z || -20); }, throwW(l, k) { throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), l, k); }, onPurchase: (a, b) => window.onPurchase(a, b) };
+  pick(kind, lane, z) { const p = makePickup(kind); p.userData.k = 'p'; return addObj(p, lane, z || -20); }, throwW(l, k) { throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), l, k); }, onPurchase: (a, b) => window.onPurchase(a, b),
+  capture, pickEnd, setEnd(i) { endForce = i; }, set capSeen(v) { capSeen = v; }, endInfo() { return { i: S.endI, kid: kid.position.toArray(), rx: kid.rotation.x, sy: kid.scale.y, mv: mom.visible, cx: capX.length }; }, step(dt, n = 1) { for (let i = 0; i < n; i++) update(dt); R.render(scene, cam); }, get cam() { return cam; } };
 window.__kid = () => kid; window.__mom = () => mom; window.__animRun = animRun; window.__rideG = () => rideG; window.__objs = () => objs; window.__proj = () => proj; window.__throw = l => throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), l, 'slipper');
 })();
 </script>
