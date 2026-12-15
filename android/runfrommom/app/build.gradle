@@ -24,9 +24,9 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // TODO before Play release: replace with the real Run from your mom AdMob app ID and rewarded unit ID.
-            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
-            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
+            // Real Run from your mom AdMob IDs (debug keeps Google test IDs).
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-4647899953334911~2584242099']
+            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-4647899953334911/6603378150"'
         }
     }
     buildFeatures { buildConfig true }
