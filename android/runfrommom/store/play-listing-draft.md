@@ -37,7 +37,7 @@ Collect sandwiches, shawarma, ka'ak, juice boxes and chips for coins.
 Grandma on the balcony, a sister who tells on you, a wedding with dabke, the neighbors' football, a chatty neighbor who stops Mom, and a street cat that trips her up.
 
 🗺️ 17 STAGES TO UNLOCK
-From the neighborhood to the beach, Ancient Jerash, the mall, a desert camp, a snow day, the airport and Amman by night. Each stage has its own obstacles and gets faster, and a high score opens the next one.
+From the neighborhood to the beach, ancient ruins, the mall, a desert camp, a snow day, the airport and the city by night. Each stage has its own obstacles and gets faster, and a high score opens the next one.
 
 👦👧 PICK YOUR RUNNER
 Play as the boy or the girl, and unlock outfits as you progress.
@@ -82,7 +82,7 @@ Save the slow-motion clip of the moment Mom catches you and send it to your frie
 التيتا ع البلكونة، الأخت الفتّانة، عرس ودبكة، طابة ولاد الحارة، الجارة اللي بتوقّف أمك تسولف، وقطة الشارع اللي بتعثّرها.
 
 🗺️ 17 مرحلة بتفتحها
-من الحارة للشاطئ وجرش الأثرية والمول والبر والمخيّم ويوم الثلجة والمطار وعمّان بالليل. كل مرحلة إلها عوائقها وبتصير أسرع، وبالسكور العالي بتفتح اللي بعدها.
+من الحارة للشاطئ والمدينة الأثرية والمول والبر والمخيّم ويوم الثلجة والمطار والمدينة بالليل. كل مرحلة إلها عوائقها وبتصير أسرع، وبالسكور العالي بتفتح اللي بعدها.
 
 👦👧 اختار شخصيتك
 العب بالولد أو البنت، وافتح لبسات جديدة وانت بتتقدّم.
