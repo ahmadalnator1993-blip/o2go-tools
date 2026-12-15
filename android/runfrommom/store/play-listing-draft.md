@@ -6,7 +6,7 @@
 **Tags:** Runner, Arcade, Funny, Casual, Offline, Arabic
 **Content rating:** expected "Everyone / PEGI 3" (cartoon slapstick: a flying slipper). Ahmad answers the questionnaire in Play Console.
 **Contains ads:** Yes, only rewarded videos the player chooses (keep running, double coins, free coins, double daily gift). No ad ever interrupts a run.
-**In-app purchases:** Yes: remove ads, and coin packs of 1,000 / 3,000 / 8,000 (prices set by Ahmad in Play Console).
+**In-app purchases:** Yes: remove ads; coin packs of 1,000 / 3,000 / 8,000 (prices set by Ahmad in Play Console); and a monthly season pass, product id `season_pass` (managed product, consumable, bought again each season), price $4.99.
 **Target audience:** 13+ (keeps AdMob outside the Families program; Ahmad decides in Play Console)
 **Price:** Free
 **Privacy policy URL:** https://raw.githack.com/ahmadalnator1993-blip/o2go-tools/run-from-your-mom/runfrommom/privacy.html
