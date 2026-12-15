@@ -72,6 +72,25 @@
   .up .b.no{background:#e0e0e0;box-shadow:0 3px 0 #bdbdbd;color:#9e9e9e}
   #clipV{width:70%;max-height:50vh;border-radius:14px;background:#000}
   #clipN{font-size:clamp(12px,3.6vw,16px);color:#6d4c41;text-align:center}
+  .btn2.on{background:#ffd54f;box-shadow:0 5px 0 #c49000}
+  .node{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px;box-shadow:0 3px 0 #e0d5c5;text-align:start;cursor:pointer;width:100%;box-sizing:border-box}
+  .node .em{font-size:clamp(26px,8vw,38px)}
+  .node .nm{font-weight:900;font-size:clamp(15px,4.4vw,20px)}
+  .node .st{font-size:clamp(12px,3.4vw,15px);color:#6d4c41;line-height:1.3}
+  .node .rq{font-size:clamp(11px,3.2vw,14px);color:#8d6e63;font-weight:800;margin-top:3px}
+  .node.lock{opacity:.6;filter:grayscale(.85)}
+  .node.cur{background:#fff3c4;box-shadow:0 3px 0 #ffb300}
+  .path{width:5px;height:14px;margin:0 auto;background:repeating-linear-gradient(#bcaaa4 0 4px,transparent 4px 8px)}
+  .tabs{display:flex;gap:8px;justify-content:center}
+  .ogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .oc{background:#fff;border-radius:16px;padding:8px;box-shadow:0 2px 0 #e0d5c5;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+  .oc.cur{background:#fff3c4}
+  .oc .n{font-weight:900;font-size:clamp(13px,3.8vw,17px)}
+  .oc .sw i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15);margin:0 2px}
+  .oc .sea{font-size:clamp(10px,3vw,13px);background:#e1f5fe;border-radius:8px;padding:0 6px;color:#0277bd;font-weight:800}
+  .oc .b{background:#ffd54f;border-radius:30px;padding:7px 10px;font-weight:900;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #c49000;font-size:clamp(12px,3.6vw,16px)}
+  .oc .b.no{background:#e0e0e0;box-shadow:0 3px 0 #bdbdbd;color:#9e9e9e}
+  #overU{font-weight:900;font-size:clamp(15px,4.6vw,23px);color:#b9f6ca;margin-top:4px}
   @media (prefers-reduced-motion:reduce){.fx{animation-duration:.01s}}
 </style>
 </head>
@@ -93,8 +112,9 @@
     <div class="title stroke" id="t1"></div>
     <div class="title2 stroke" id="t2"></div>
     <div class="btn" id="go"></div>
+    <div class="row"><div class="btn2 sm" id="boyB"></div><div class="btn2 sm" id="girlB"></div><div class="btn2 sm" id="mapB"></div></div>
     <div class="row"><div class="btn2 sm" id="shopB1"></div><div class="btn2 sm" id="outB"></div><div class="btn2 sm" id="dayB"></div><div class="btn2 sm" id="misB"></div></div>
-    <div class="row"><div class="btn2 sm" id="lang"></div><div class="btn2 sm" id="recB1"></div></div>
+    <div class="row"><div class="btn2 sm" id="lang"></div><div class="btn2 sm" id="recB1"></div><div class="btn2 sm" id="lbB1"></div></div>
     <div class="hint stroke" id="hint"></div>
     <div class="hint stroke" id="bestM"></div>
   </div>
@@ -104,7 +124,8 @@
       <div id="overS" class="stroke"></div>
       <div id="overB" class="stroke"></div>
       <div id="overC" class="stroke"></div>
-      <div class="row"><div class="btn2 sm" id="dblB"></div><div class="btn2 sm" id="shareB"></div><div class="btn2 sm" id="shopB2"></div><div class="btn2 sm" id="misB2"></div></div>
+      <div id="overU" class="stroke"></div>
+      <div class="row"><div class="btn2 sm" id="nextB"></div><div class="btn2 sm" id="dblB"></div><div class="btn2 sm" id="shareB"></div><div class="btn2 sm" id="shopB2"></div><div class="btn2 sm" id="misB2"></div></div>
       <div class="btn" id="again"></div>
     </div>
   </div>
@@ -197,6 +218,13 @@ const LINES = {
   20: ['kid', 'آآآه!', 'Ouch!']
 };
 
+const GLN = {
+  1: ['mom', 'تعالي هون يا بنت!', 'Get back here, young lady!'], 8: ['mom', 'يا رجل اترك البنت!', 'Let go of the girl, man!'],
+  10: ['aunt', 'مسكناها يا أختي!', "We've got her, sis!"], 11: ['uncle', 'ولك وين رايحة؟', 'Hey kiddo, where are you going?'],
+  13: ['sis', 'ماما هون هون!', "Mom! She's over here!"], 14: ['dad', 'يلا اركضي معي!', 'Come on, run with me!'], 15: ['dad', 'آسف يا بابا، أمك اتصلت!', 'Sorry sweetie, your mom called!']
+};
+const lineOf = n => (CHAR === 'g' && GLN[n]) || LINES[n];
+const reasons = () => (CHAR === 'g' && L.reasonsG) || L.reasons;
 // ---------- texts ----------
 const TX = {
   ar: {
@@ -240,13 +268,32 @@ const TX = {
     paused: '⏸ استراحة', resume: 'كمّل ▶️', home: '🏠 القائمة', recOn: '🎬 وضع التصوير: شغّال', recOff: '🎬 وضع التصوير', vibOn: '📳 الاهتزاز: شغّال', vibOff: '📳 الاهتزاز: طافي',
     revH: 'أمك رح تمسكك! 😱', revY: '📺 كمّل من مكانك', revN: 'لا، خلص', revived: 'رجعت! يلّا اهرب 💪', adNR: 'الإعلان مش جاهز، جرّب كمان شوي',
     adH: '📺 إعلان', adN: 'هاد إعلان تجريبي. بالتطبيق بيطلع هون إعلان حقيقي.', dbl: n => '📺 ضاعف العملات (+' + n + ')', dblDone: n => 'تضاعفت! 🪙 +' + n,
-    outB: '👕 اللبس', dayB: '🎁 هدية اليوم', misB: '🎯 المهمات', outH: '👕 لبس الولد', wear: 'البسه', worn: 'لابسه ✓',
+    outB: '👕 المظهر', dayB: '🎁 هدية اليوم', misB: '🎯 المهمات', outH: '👕 لبس الولد', wear: 'البسه', worn: 'لابسه ✓',
     outs: ['اللبس العادي', 'بيجامة النوم', 'لبس الطابة', 'لبس العيد', 'سوبرمان الحارة', 'مريول المدرسة'],
     dayH: '🎁 هدية اليوم', dayN: n => 'يوم ' + n, dayTake: n => 'خود 🪙 ' + n, dayDbl: '📺 ضاعفها', dayGot: n => 'أخدت 🪙 ' + n + ' • ارجع بكرة', dayNote: 'ارجع كل يوم عشان الهدية تكبر. إذا فوّتت يوم بترجع من الأول.',
     misH: '🎯 مهمات اليوم', misNote: 'بتتجدد كل يوم', misDone: x => '✅ خلصت مهمة: ' + x,
     mis: { run: n => 'اركض ' + n + ' متر بجولة وحدة', score: n => 'جيب ' + n + ' نقطة بجولة وحدة', food: n => 'لقّط ' + n + ' أكلة', hide: n => 'اختبي ' + n + ' مرّة', ball: n => 'شوط الطابة ' + n + ' مرّة',
-      near: n => 'زمطة ع الشعرة ' + n + ' مرّات', jump: n => 'نط فوق ' + n + ' حواجز', slide: n => 'تزحلق من تحت ' + n + ' سجّادات', ride: n => 'اركب سكيت أو سكوتر ' + n + ' مرّة', excuse: n => 'استعمل ' + n + ' أعذار', dad: n => 'خلّي أبوك يهرّبك ' + n + ' مرّة' },
+      near: n => 'زمطة ع الشعرة ' + n + ' مرّات', jump: n => 'نط فوق ' + n + ' حواجز', slide: n => 'تزحلق من تحت ' + n + ' سجّادات', ride: n => 'اركب سكيت أو سكوتر أو رولر أو بسكليت ' + n + ' مرّة', excuse: n => 'استعمل ' + n + ' أعذار', dad: n => 'خلّي أبوك يهرّبك ' + n + ' مرّة' },
     freeC: n => '📺 شوف إعلان وخود 🪙 40 (باقي ' + n + ')', freeNone: 'خلصت إعلانات اليوم ✓', got: n => '🪙 +' + n,
+    stN: ['الحارة', 'وسط البلد والسوق', 'المدرسة والملعب', 'السطوح', 'شط العقبة', 'رمضان بالحارة', 'ليلة العيد'],
+    stS: ['أمك شافت شو عملت والشبشب بإيدها! اهرب من الحارة.', 'هربت عالبلد! بين البسطات والكوسترات وبيّاع الترمس، وأمك وراك.', 'دخلت المدرسة تتخبّى، بس أمك لحقتك لعند الملعب!',
+      'طلعت عالسطوح! خزانات ودشّات وحبال غسيل، وأمك طالعة الدرج.', 'رحلة العقبة! فكّرت أمك نسيت؟ الشبشب نزل معها عالشط.', 'رمضان كريم! قبل الإفطار بشوي، والمسحّراتي والقطايف بطريقك.', 'ليلة العيد والأضواء بكل مكان. آخر هروبة قبل العيدية!'],
+    stE: ['🏘️', '🏪', '🏫', '🏠', '🏖️', '🌙', '🎆'],
+    mapH: '🗺️ خريطة الهروب', mapW: 'كل مرحلة بتفتح اللي بعدها لما تجيب السكور المطلوب', need: (n, x) => '🔒 جيب ' + n + ' نقطة بـ' + x + ' عشان تفتحها',
+    stBest: n => '🏆 أعلى نتيجة هون: ' + n, unl: x => '🔓 فتحت مرحلة جديدة: ' + x + '!', stIn: x => '📍 ' + x, toNext: (n, x) => 'باقي ' + n + ' نقطة وبتفتح ' + x,
+    goNext: x => '➡️ المرحلة الجاية: ' + x, allDone: '🏆 فتحت كل المراحل!', newOut: '👕 انفتح لبس جديد! شوفه بالمظهر',
+    boy: '👦 ولد', girl: '👧 بنت', outH2: '👕 المظهر', outsB: ['اللبس العادي', 'بيجامة النوم', 'لبس الطابة', 'مريول المدرسة', 'سوبرمان الحارة', 'لبس البحر', 'جلابية رمضان', 'لبس العيد', 'جاكيت الشتا'],
+    outsG: ['اللبس العادي', 'بيجامة النوم', 'لبس الطابة', 'مريول المدرسة', 'سوبر بنت الحارة', 'لبس البحر', 'جلابية رمضان', 'فستان العيد', 'جاكيت الشتا'],
+    sea: { summer: '☀️ صيفي', ramadan: '🌙 رمضاني', eid: '🎉 عيد', winter: '❄️ شتوي' }, unStage: x => '🔒 ' + x, freeSea: '🎁 ببلاش هالموسم', adOut: (a, n) => '📺 ' + a + '/' + n,
+    outLock: x => 'افتح مرحلة ' + x + ' عشان تلبسه', outAd: 'شوف إعلان، كل إعلان بيقرّبك من اللبس',
+    reasonsG: ['كسرتي المزهرية 🏺', 'أكلتي حلو الضيوف 🍰', 'قصّيتي شعر أختك ✂️', 'شخبطتي عالحيطة بالألوان 🖍️', 'حطّيتي الريموت بالغسالة 📺', 'فتحتي كيس الطحين بالصالون 🌾'],
+    wW: { spoon: '⚠️ معلقة خشب طايرة!', pot: '⚠️ طنجرة طايرة!', broom: '⚠️ مكنسة طايرة!' }, wHit: { spoon: 'طق! المعلقة 🥄', pot: 'دنننغ! الطنجرة 🍲', broom: 'فوووش! المكنسة 🧹' },
+    shield: 'المخدة صدّت الضربة! 🛡️', slip: 'تزحلقت عالمي! 💦', doorOpen: 'باب الكوستر انفتح! 🚐',
+    ob2: { line: 'حبل الغسيل', dig: 'حفريات البلدية', bus: 'الكوستر', sbus: 'باص المدرسة', pass: 'راكب نازل من الكوستر', termos: 'عربة الترمس', corn: 'عربة الذرة', crates: 'صناديق الخضرة', bags: 'شنط المدرسة', bench: 'مقعد', tank: 'خزان مي', dish: 'دش ستلايت', castle: 'قلعة رمل', cooler: 'ثلاجة البحر', umbr: 'شمسية', qatayef: 'عربة القطايف', musah: 'المسحّراتي', balloon: 'بيّاع البالونات' },
+    pk3: { pillow: 'مخدة! بتصد ضربة 🛡️', roller: 'رولر سكيت! 🛼', bike: 'بسكليت! 🚲' },
+    tips2: { cross: ['🛒', 'العربة بتقطع الشارع، شوف وين رايحة وغيّر مسربك'], water: ['💦', 'المي بتزحلقك لمسرب تاني! نط فوقها'], bus: ['🚐', 'باب الكوستر رح ينفتح وينزل منه راكب'], pillow: ['🛡️', 'لقّط المخدة، بتصدّلك ضربة وحدة'], terrain: ['🪜', 'طلعة ونزلة! كمّل ركض'] },
+    lbB: '🏆 الترتيب', lbNA: 'لوحة الترتيب بتشتغل بتطبيق اهرب من أمك على Google Play',
+    iapH: '💎 المتجر', noAds: '🚫 بدون إعلانات', noAdsD: 'كل الجوائز بتاخدها بدون ما تحضر إعلان', noAdsOn: 'بدون إعلانات ✓', pack: n => '🪙 ' + n + ' كوينز', buyNA: 'الشراء بيشتغل بتطبيق Google Play بس', bought: 'تم الشراء ✓ شكراً!',
     shopSign: 'دكانة أبو سمير', wedSign: '🎉 عرس أبو خالد 🎉', hideSign: 'اختبي 🙈', impact: 'طاااخ!'
   },
   en: {
@@ -290,16 +337,36 @@ const TX = {
     paused: '⏸ Paused', resume: 'Resume ▶️', home: '🏠 Menu', recOn: '🎬 Recording mode: on', recOff: '🎬 Recording mode', vibOn: '📳 Vibration: on', vibOff: '📳 Vibration: off',
     revH: 'Mom is about to get you! 😱', revY: '📺 Keep going', revN: 'No thanks', revived: "You're back! Run 💪", adNR: 'The ad is not ready, try again soon',
     adH: '📺 Ad', adN: 'This is a test ad. The app shows a real ad here.', dbl: n => '📺 Double coins (+' + n + ')', dblDone: n => 'Doubled! 🪙 +' + n,
-    outB: '👕 Outfits', dayB: '🎁 Daily gift', misB: '🎯 Missions', outH: '👕 Outfits', wear: 'Wear', worn: 'Wearing ✓',
+    outB: '👕 Appearance', dayB: '🎁 Daily gift', misB: '🎯 Missions', outH: '👕 Outfits', wear: 'Wear', worn: 'Wearing ✓',
     outs: ['Everyday clothes', 'Pajamas', 'Football kit', 'Eid outfit', 'Street superhero', 'School uniform'],
     dayH: '🎁 Daily gift', dayN: n => 'Day ' + n, dayTake: n => 'Take 🪙 ' + n, dayDbl: '📺 Double it', dayGot: n => 'You got 🪙 ' + n + ' • Come back tomorrow', dayNote: 'Come back every day and the gift grows. Miss a day and it starts over.',
     misH: '🎯 Today\'s missions', misNote: 'New missions every day', misDone: x => '✅ Mission done: ' + x,
     mis: { run: n => 'Run ' + n + ' m in one round', score: n => 'Score ' + n + ' in one round', food: n => 'Grab ' + n + ' snacks', hide: n => 'Hide ' + n + ' times', ball: n => 'Kick the ball ' + n + ' times',
-      near: n => 'Get ' + n + ' close calls', jump: n => 'Jump over ' + n + ' barriers', slide: n => 'Slide under ' + n + ' rugs', ride: n => 'Ride a board or scooter ' + n + ' times', excuse: n => 'Use ' + n + ' excuses', dad: n => 'Let Dad save you ' + n + ' times' },
+      near: n => 'Get ' + n + ' close calls', jump: n => 'Jump over ' + n + ' barriers', slide: n => 'Slide under ' + n + ' rugs', ride: n => 'Ride a board, scooter, skates or bike ' + n + ' times', excuse: n => 'Use ' + n + ' excuses', dad: n => 'Let Dad save you ' + n + ' times' },
     freeC: n => '📺 Watch an ad for 🪙 40 (' + n + ' left)', freeNone: 'No more ads today ✓', got: n => '🪙 +' + n,
+    stN: ['The Neighborhood', 'Downtown & the Souk', 'School & Playground', 'The Rooftops', 'Aqaba Beach', 'Ramadan Nights', 'Eid Eve'],
+    stS: ['Mom saw what you did and the slipper is in her hand! Run through the neighborhood.', 'You made it downtown! Stalls, minibuses and the termos seller, and Mom is right behind you.', 'You ran into school to hide, but Mom followed you to the playground!',
+      'Up on the rooftops! Water tanks, dishes and washing lines, and Mom is coming up the stairs.', 'Trip to Aqaba! Thought Mom forgot? The slipper came to the beach too.', 'Ramadan Kareem! Just before iftar, with the musaharati and qatayef carts in your way.', 'Eid eve with lights everywhere. One last run before Eid money!'],
+    stE: ['🏘️', '🏪', '🏫', '🏠', '🏖️', '🌙', '🎆'],
+    mapH: '🗺️ Escape map', mapW: 'Each stage unlocks the next when you reach its score', need: (n, x) => '🔒 Score ' + n + ' in ' + x + ' to unlock',
+    stBest: n => '🏆 Best here: ' + n, unl: x => '🔓 New stage unlocked: ' + x + '!', stIn: x => '📍 ' + x, toNext: (n, x) => n + ' more points to unlock ' + x,
+    goNext: x => '➡️ Go to ' + x, allDone: '🏆 All stages unlocked!', newOut: '👕 New outfit unlocked! See Appearance',
+    boy: '👦 Boy', girl: '👧 Girl', outH2: '👕 Appearance', outsB: ['Everyday clothes', 'Pajamas', 'Football kit', 'School uniform', 'Street superhero', 'Beach outfit', 'Ramadan jalabiya', 'Eid outfit', 'Winter jacket'],
+    outsG: ['Everyday clothes', 'Pajamas', 'Football kit', 'School uniform', 'Street supergirl', 'Beach outfit', 'Ramadan jalabiya', 'Eid dress', 'Winter jacket'],
+    sea: { summer: '☀️ Summer', ramadan: '🌙 Ramadan', eid: '🎉 Eid', winter: '❄️ Winter' }, unStage: x => '🔒 ' + x, freeSea: '🎁 Free this season', adOut: (a, n) => '📺 ' + a + '/' + n,
+    outLock: x => 'Unlock ' + x + ' to wear it', outAd: 'Watch ads, each one brings the outfit closer',
+    reasonsG: null,
+    wW: { spoon: '⚠️ Flying wooden spoon!', pot: '⚠️ Flying pot!', broom: '⚠️ Flying broom!' }, wHit: { spoon: 'Thwack! The spoon 🥄', pot: 'Clang! The pot 🍲', broom: 'Whoosh! The broom 🧹' },
+    shield: 'The pillow blocked it! 🛡️', slip: 'Slipped on the water! 💦', doorOpen: 'The minibus door opened! 🚐',
+    ob2: { line: 'Washing line', dig: 'Road works', bus: 'Minibus', sbus: 'School bus', pass: 'A passenger got off', termos: 'Termos cart', corn: 'Corn cart', crates: 'Veggie crates', bags: 'School bags', bench: 'Bench', tank: 'Water tank', dish: 'Satellite dish', castle: 'Sandcastle', cooler: 'Cooler box', umbr: 'Beach umbrella', qatayef: 'Qatayef cart', musah: 'The musaharati', balloon: 'Balloon seller' },
+    pk3: { pillow: 'Pillow! Blocks one hit 🛡️', roller: 'Roller skates! 🛼', bike: 'Bike! 🚲' },
+    tips2: { cross: ['🛒', "The cart is crossing the street, watch where it goes"], water: ['💦', 'Water slides you to another lane! Jump over it'], bus: ['🚐', 'The minibus door will open and someone gets off'], pillow: ['🛡️', 'Grab the pillow to block one hit'], terrain: ['🪜', 'Ups and downs! Keep running'] },
+    lbB: '🏆 Leaderboard', lbNA: 'The leaderboard works in the Run from your mom app on Google Play',
+    iapH: '💎 Store', noAds: '🚫 No ads', noAdsD: 'Get every reward without watching an ad', noAdsOn: 'No ads ✓', pack: n => '🪙 ' + n + ' coins', buyNA: 'Purchases work in the Google Play app only', bought: 'Purchased ✓ Thank you!',
     shopSign: "Abu Samir's Shop", wedSign: '🎉 Wedding! 🎉', hideSign: 'HIDE 🙈', impact: 'SMACK!'
   }
 };
+for (const l in TX) Object.assign(TX[l].tips, TX[l].tips2);
 let L = TX[lang];
 
 // ---------- helpers ----------
@@ -462,8 +529,44 @@ function makeFood(kind) {
   } else if (kind === 'chips') g.add(chipsBag());
   return g;
 }
+// mom's other weapons (the slipper stays the main one)
+function makeWeapon(kind) {
+  const g = new THREE.Group();
+  if (kind === 'spoon') {
+    g.add(mesh(G.cyl(.028, .034, .62, 8), 0xb07a46, 0, 0, 0));
+    const bw = mesh(G.sph(.1, 12), 0xc68b52, 0, .38, 0); bw.scale.set(1, 1.5, .4); g.add(bw);
+  } else if (kind === 'pot') {
+    g.add(mesh(G.cyl(.24, .21, .28, 18), 0x90a4ae, 0, 0, 0)); g.add(mesh(G.cyl(.25, .25, .03, 18), 0xb0bec5, 0, .14, 0));
+    for (const sx of [-1, 1]) g.add(mesh(G.box(.12, .04, .06), 0x37474f, sx * .3, .08, 0));
+    g.add(mesh(G.cyl(.08, .08, .02, 10), 0x5d4037, 0, -.13, 0, false));
+  } else {
+    g.add(mesh(G.cyl(.022, .022, 1.0, 8), 0xa1887f, 0, .1, 0));
+    g.add(mesh(G.cyl(.05, .19, .34, 12), 0xd7b46a, 0, -.55, 0)); g.add(mesh(G.cyl(.052, .06, .06, 10), 0xc62828, 0, -.38, 0, false));
+  }
+  return g;
+}
 function rideModel(kind) {
   const g = new THREE.Group();
+  if (kind === 'roller') {
+    for (const x of [-.095, .095]) {
+      g.add(mesh(G.box(.12, .14, .26), 0x7e57c2, x, .13, -.04)); g.add(mesh(G.box(.12, .12, .1), 0x7e57c2, x, .25, .04));
+      g.add(mesh(G.box(.11, .02, .28), 0xfafafa, x, .055, -.04, false));
+      for (const z of [-.15, -.05, .05, .13]) { const w = mesh(G.cyl(.032, .032, .05, 10), 0xff4081, x, .03, z - .04); w.rotation.z = Math.PI / 2; g.add(w); }
+    }
+    return g;
+  }
+  if (kind === 'bike') {
+    for (const z of [-.55, .5]) { const t = new THREE.Mesh(new THREE.TorusGeometry(.3, .035, 8, 22), M(0x212121)); t.position.set(0, .33, z); t.rotation.y = Math.PI / 2; t.castShadow = true; g.add(t); g.add(mesh(G.cyl(.03, .03, .08, 8), 0xbdbdbd, 0, .33, z, false).rotateZ(Math.PI / 2)); }
+    const fc = 0xe53935;
+    const b1 = mesh(G.cyl(.028, .028, .95, 8), fc, 0, .58, 0); b1.rotation.x = Math.PI / 2 - .25; g.add(b1);
+    const b2 = mesh(G.cyl(.028, .028, .62, 8), fc, 0, .55, .3); b2.rotation.x = -.3; g.add(b2);
+    const b3 = mesh(G.cyl(.025, .025, .62, 8), fc, 0, .6, -.5); b3.rotation.x = .3; g.add(b3);
+    g.add(mesh(G.box(.14, .05, .25), 0x212121, 0, .88, .3)); 
+    const hb = mesh(G.cyl(.02, .02, .5, 8), 0x37474f, 0, .95, -.55); hb.rotation.z = Math.PI / 2; g.add(hb);
+    for (const x of [-.24, .24]) g.add(mesh(G.cyl(.03, .03, .08, 8), 0x212121, x, .95, -.55).rotateZ(Math.PI / 2));
+    g.add(mesh(G.box(.08, .02, .1), 0x424242, .1, .33, .0)); g.add(mesh(G.box(.08, .02, .1), 0x424242, -.1, .33, .0));
+    return g;
+  }
   if (kind === 'skate') {
     const deck = mesh(G.cap(.11, .46), 0xff7043, 0, .1, 0); deck.rotation.x = Math.PI / 2; deck.scale.set(1.15, 1, .16); g.add(deck);
     g.add(mesh(G.box(.24, .006, .6), 0x212121, 0, .12, 0, false));
@@ -533,7 +636,7 @@ function rugTex() {
 }
 let STRIPE = null, RUG = null;
 // jump barrier (low) and slide barrier (hanging rug); wide = across all 3 lanes
-function makeBarrier(type, wide) {
+function makeBarrier(type, wide, vr) {
   const g = new THREE.Group(), W = wide ? 5.7 : 1.6;
   if (type === 'jump') {
     if (!STRIPE) STRIPE = stripeTex();
@@ -543,6 +646,17 @@ function makeBarrier(type, wide) {
     g.add(mesh(G.box(W, .12, .05), sm, 0, .26, 0));
     for (const x of [-W / 2 + .1, W / 2 - .1]) for (const z of [-.18, .18]) { const l = mesh(G.box(.06, .72, .06), 0xfafafa, x, .35, z * .5); l.rotation.x = z > 0 ? .35 : -.35; g.add(l); }
     for (const x of [-W / 2 + .1, W / 2 - .1]) g.add(mesh(G.sph(.06, 8), 0xff6d00, x, .72, 0, false));
+  } else if (vr && vr !== 'rug') {
+    // a low washing line (or lanterns, Eid lights, beach towels) you slide under
+    for (const x of [-W / 2 - .05, W / 2 + .05]) g.add(mesh(G.cyl(.04, .05, 1.75, 8), vr === 'towel' ? 0xfafafa : 0x6d4c41, x, .87, 0));
+    g.add(mesh(G.box(W + .2, .02, .02), 0x5d4037, 0, 1.7, 0, false));
+    const n = Math.max(2, Math.round(W / .55));
+    for (let k = 0; k < n; k++) {
+      const x = -W / 2 + .3 + k * (W - .6) / Math.max(1, n - 1);
+      if (vr === 'line' || vr === 'towel') { const hgt = vr === 'towel' ? .78 : .55 + Math.random() * .3; g.add(mesh(G.box(.42, hgt, .03), vr === 'towel' ? pick([0xff7043, 0x26c6da, 0xffeb3b, 0xec407a, 0xffffff]) : CLOTH[k % 6], x, 1.68 - hgt / 2, 0)); }
+      else if (vr === 'lant') { g.add(mesh(G.cyl(.12, .16, .3, 6), BM(BULBC[k % 5]), x, 1.38, 0)); g.add(mesh(G.cyl(0, .13, .13, 6), BM(0xffd54f), x, 1.58, 0, false)); g.add(mesh(G.cyl(.01, .01, .3, 4), 0x5d4037, x, 1.2, 0, false)); }
+      else { g.add(mesh(G.sph(.09, 8), BM(BULBC[k % 5]), x, 1.56, 0)); g.add(mesh(G.box(.3, .3, .02), BM(BULBC[(k + 2) % 5]), x + .15, 1.4, 0)); }
+    }
   } else {
     if (!RUG) RUG = rugTex();
     for (const x of [-W / 2 - .05, W / 2 + .05]) g.add(mesh(G.cyl(.05, .06, 2.45, 8), 0x6d4c41, x, 1.22, 0));
@@ -551,7 +665,25 @@ function makeBarrier(type, wide) {
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(W - .05, 1.2), new THREE.MeshLambertMaterial({ map: RUG, side: THREE.DoubleSide }));
     rug.position.y = -.6; rug.castShadow = true; piv.add(rug); g.userData.piv = piv;
   }
-  g.userData.need = type; g.userData.wide = !!wide; g.userData.kind = type === 'jump' ? 'bar' : 'rug';
+  g.userData.need = type; g.userData.wide = !!wide; g.userData.kind = type === 'jump' ? 'bar' : (vr && vr !== 'rug' ? 'line' : 'rug');
+  return g;
+}
+// ups and downs that span the whole street: stairs or a hump; ground height follows them
+function makeTerrain(kind) {
+  const g = new THREE.Group(), col = CUR.road === 'roof' ? 0xb8b0a2 : CUR.road === 'sand' ? 0xdcc48e : 0xcfc2a6;
+  let L, f;
+  if (kind === 'stairs') {
+    L = 7; f = r => { const a = Math.abs(r); return a >= 3.5 ? 0 : a <= 1.5 ? 1 : Math.ceil((3.5 - a) / .5) * .25; };
+    g.add(mesh(G.box(9, 1, 3), col, 0, .5, 0));
+    for (let k = 1; k <= 4; k++) for (const sd of [-1, 1]) { const z = sd * (3.5 - (k - .5) * .5); g.add(mesh(G.box(9, k * .25, .5), col, 0, k * .125, z)); g.add(mesh(G.box(9, .03, .06), 0x8d8478, 0, k * .25 + .01, z + sd * .22, false)); }
+    for (const sx of [-4.4, 4.4]) for (const sd of [-1, 1]) { const rl = mesh(G.box(.06, .06, 2.3), 0x546e7a, sx, 1.45, sd * 2.45, false); rl.rotation.x = sd * -.42; g.add(rl); }
+  } else {
+    L = 8; f = r => { const a = Math.abs(r); return a >= 4 ? 0 : .9 * (Math.cos(a / 4 * Math.PI) + 1) / 2; };
+    for (let k = 0; k < 16; k++) { const z = -4 + k * .5 + .25, h = f(z); g.add(mesh(G.box(9, Math.max(.02, h), .52), col, 0, h / 2, z)); }
+    for (const sx of [-4.4, 4.4]) g.add(mesh(G.box(.08, .12, 8), 0x9e9e9e, sx, .5, 0, false));
+  }
+  mergeGroup(g); g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+  g.userData.terr = { L, f }; g.userData.k = 't'; g.userData.wide = true; g.userData.done = true;
   return g;
 }
 
@@ -586,6 +718,11 @@ function makeHuman(o) {
     head.add(mesh(G.sph(.235, 14), o.hair || 0x2b1d14, 0, .07, .04));
   }
   if (o.pony) head.add(mesh(G.sph(.12, 10), o.hair || 0x3e2723, 0, .02, .27));
+  if (o.long) { const lh = mesh(G.box(.42, .46, .16), o.hair || 0x3e2723, 0, -.14, .17); head.add(lh); }
+  if (o.bow) { head.add(mesh(G.box(.2, .1, .07), o.bow, 0, .25, .14)); head.add(mesh(G.sph(.04, 6), o.bow, 0, .25, .14, false)); }
+  if (o.cap) { head.add(mesh(G.cyl(.215, .235, .12, 14), o.cap, 0, .19, .02)); head.add(mesh(G.box(.3, .03, .2), o.cap, 0, .15, -.22)); }
+  if (o.beanie) { head.add(mesh(G.cyl(.21, .24, .22, 14), o.beanie, 0, .2, .02)); head.add(mesh(G.sph(.07, 8), 0xffffff, 0, .34, .02)); }
+  if (o.scarf) { const sc = new THREE.Mesh(new THREE.TorusGeometry(.17, .06, 8, 16), M(o.scarf)); sc.position.y = 1.14; sc.rotation.x = Math.PI / 2; torso.add(sc); torso.add(mesh(G.box(.1, .3, .05), o.scarf, .1, .95, -.2)); }
   if (o.kufi) head.add(mesh(G.cyl(.2, .21, .1, 14), o.kufi, 0, .17, .02));
   if (o.cape) { const cp = mesh(G.box(.52, .95, .03), o.cape, 0, .25, .27); cp.rotation.x = .18; torso.add(cp); }
   if (o.mustache) head.add(mesh(G.box(.18, .045, .05), o.mustache === true ? 0x2b1d14 : o.mustache, 0, -.08, -.2));
@@ -629,6 +766,37 @@ function animDance(h, t) {
   u.armL.rotation.set(-2.8, 0, -.3 + s * .3); u.armR.rotation.set(-2.8, 0, .3 - s * .3);
 }
 
+// ---------- stages (cities) ----------
+// score in stage i that opens stage i+1
+const NEED = [1200, 1600, 2000, 2400, 2800, 3200];
+const STG = Object.assign({ cur: 0, un: 1, best: [] }, store.get('ihrab_stage', {}) || {});
+STG.un = clamp(STG.un | 0, 1, 7); if (STG.un === 1 && best >= NEED[0]) STG.un = 2; STG.cur = clamp(STG.cur | 0, 0, STG.un - 1);
+if (!Array.isArray(STG.best)) STG.best = [];
+function saveStg() { store.set('ihrab_stage', STG); }
+const CITY = [
+  { sky: 0xbfe3f5, fog: [38, 95], hemi: [0xffffff, 0xb59a74, .75], sun: [0xfff1d6, .95], road: 'paver', walk: 0xd8ccb4, curb: 0x9e9e9e, bld: 'hara', lines: 'cloth', lamps: 1 },
+  { sky: 0xcde6f5, fog: [36, 92], hemi: [0xffffff, 0xa89478, .78], sun: [0xfff4e0, .95], road: 'asph', walk: 0xcfc6b8, curb: 0xbdbdbd, bld: 'souk', lines: 'flags', lamps: 1 },
+  { sky: 0xc4e4ff, fog: [38, 95], hemi: [0xffffff, 0x9fae84, .78], sun: [0xfff6e6, .95], road: 'asph', walk: 0xc9c2b6, curb: 0xffd54f, bld: 'school', lines: 'flags', lamps: 1 },
+  { sky: 0xa6d4f5, fog: [40, 100], hemi: [0xffffff, 0xa59c8c, .8], sun: [0xfff1d6, 1], road: 'roof', walk: 0xbdb5a8, curb: 0x8d8478, bld: 'roof', lines: 'cloth', lamps: 0 },
+  { sky: 0x8fd3f7, fog: [42, 110], hemi: [0xffffff, 0xe6cf9a, .82], sun: [0xfffbe8, 1.05], road: 'sand', walk: 0xf0dcae, curb: 0xe0c78f, bld: 'beach', lines: null, lamps: 0 },
+  { sky: 0xf6b27a, fog: [34, 88], hemi: [0xffe0c2, 0x8a6a58, .68], sun: [0xffb074, .85], road: 'paver', walk: 0xd2c2a6, curb: 0x9e9e9e, bld: 'hara', lines: 'lant', lamps: 1 },
+  { sky: 0x101a3a, fog: [28, 80], hemi: [0x9fb4ff, 0x3a3040, .55], sun: [0xbfd0ff, .5], road: 'asph', walk: 0x8f8a80, curb: 0x6d6d6d, bld: 'night', lines: 'lights', lamps: 1 }
+];
+// obstacles each stage throws at you, the kind of hanging thing to slide under, and its ups and downs
+const OBS = [
+  ['cart', 'gas', 'basket', 'hole', 'neighbor', 'bump', 'water', 'dig', 'hole', 'bump'],
+  ['crates', 'termos', 'corn', 'bus', 'gas', 'neighbor', 'water', 'cart', 'crates', 'bus'],
+  ['bags', 'bench', 'sbus', 'hole', 'water', 'bags', 'bench', 'bump', 'sbus', 'corn'],
+  ['tank', 'dish', 'gas', 'basket', 'tank', 'dish', 'water', 'basket'],
+  ['castle', 'cooler', 'umbr', 'corn', 'water', 'castle', 'cooler', 'umbr'],
+  ['cart', 'qatayef', 'musah', 'termos', 'neighbor', 'dig', 'bump', 'qatayef'],
+  ['bus', 'dig', 'balloon', 'bump', 'hole', 'corn', 'balloon', 'water']
+];
+const SLV = [['rug', 'line'], ['rug', 'line'], ['line', 'rug'], ['line', 'line', 'rug'], ['towel'], ['lant', 'rug'], ['lights', 'line']];
+const TER = [['stairs'], null, ['stairs'], ['ramp', 'stairs'], ['ramp'], ['stairs'], ['ramp']];
+let CUR = CITY[0], CI = 0;
+const stName = i => L.stN[i];
+
 // ---------- street ----------
 function paverTex() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
@@ -641,13 +809,40 @@ function paverTex() {
   for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(60,40,20,${Math.random() * .08})`; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 40); t.encoding = THREE.sRGBEncoding; return t;
 }
-const roadTex = paverTex();
+function asphTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#5b5e63'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const g = 70 + Math.random() * 40 | 0; x.fillStyle = `rgba(${g},${g},${g + 4},.5)`; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
+  x.fillStyle = '#f5f5f5'; for (const px of [99, 155]) x.fillRect(px - 2, 20, 4, 96);
+  x.fillStyle = '#e8e2c8'; for (const px of [6, 250]) x.fillRect(px - 3, 0, 6, 256);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 26); t.encoding = THREE.sRGBEncoding; return t;
+}
+function sandTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#ecd6a4'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 3000; i++) { const g = Math.random(); x.fillStyle = g < .5 ? 'rgba(170,130,70,.18)' : 'rgba(255,250,230,.35)'; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
+  x.fillStyle = 'rgba(150,110,60,.18)'; for (let i = 0; i < 10; i++) { const fx0 = 60 + Math.random() * 140, fy = i * 26; x.beginPath(); x.ellipse(fx0 + (i % 2) * 14, fy, 5, 9, 0, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 40); t.encoding = THREE.sRGBEncoding; return t;
+}
+function roofTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#c3bcae'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1800; i++) { x.fillStyle = `rgba(80,70,60,${Math.random() * .1})`; x.fillRect(Math.random() * 256, Math.random() * 256, 3, 3); }
+  x.strokeStyle = 'rgba(90,80,70,.35)'; x.lineWidth = 3; for (let k = 0; k <= 256; k += 128) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k, 256); x.moveTo(0, k); x.lineTo(256, k); x.stroke(); }
+  x.fillStyle = 'rgba(60,60,60,.2)'; x.beginPath(); x.ellipse(70, 180, 30, 14, .4, 0, 7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 40); t.encoding = THREE.sRGBEncoding; return t;
+}
+const RT = {}, RTF = { paver: paverTex, asph: asphTex, sand: sandTex, roof: roofTex };
+let roadTex = RT.paver = paverTex();
 const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 160), new THREE.MeshLambertMaterial({ map: roadTex }));
 road.rotation.x = -Math.PI / 2; road.position.z = -60; road.receiveShadow = true; scene.add(road);
+const walks = [], curbs = [];
 for (const sx of [-1, 1]) {
-  scene.add(mesh(G.box(2, .25, 160), 0xd8ccb4, sx * 5.5, .12, -60, false));
-  scene.add(mesh(G.box(.15, .27, 160), 0x9e9e9e, sx * 4.5, .13, -60, false));
+  const w = mesh(G.box(2, .25, 160), new THREE.MeshLambertMaterial({ color: 0xd8ccb4 }), sx * 5.5, .12, -60, false); scene.add(w); walks.push(w);
+  const c = mesh(G.box(.15, .27, 160), new THREE.MeshLambertMaterial({ color: 0x9e9e9e }), sx * 4.5, .13, -60, false); scene.add(c); curbs.push(c);
 }
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(60, 170), new THREE.MeshStandardMaterial({ color: 0x1e88e5, roughness: .25, metalness: .1 }));
+sea.rotation.x = -Math.PI / 2; sea.position.set(-36.5, .04, -60); sea.visible = false; scene.add(sea);
 // merge a group's meshes into one mesh per material (far fewer draw calls on phones)
 function mergeGroup(g) {
   const by = new Map();
@@ -669,16 +864,17 @@ function mergeGroup(g) {
     const mm = new THREE.Mesh(bg, mat); mm.receiveShadow = true; g.add(mm);
   }
 }
+const BM = c => matCache['b' + c] || (matCache['b' + c] = new THREE.MeshBasicMaterial({ color: c }));
 const STONE = [0xeadfc6, 0xe3d3b0, 0xd9c9a6, 0xf0e6d0, 0xdccfb7];
+const NSTONE = [0xa89c86, 0x9c9180, 0xb3a68e, 0x8f8676];
+const AWN = [0xe53935, 0x43a047, 0x1e88e5, 0xfb8c00, 0x8e24aa, 0xfdd835];
 const buildings = [];
-function makeBuilding(side) {
-  const g = new THREE.Group(), h = 6 + Math.random() * 7, w = 5 + Math.random() * 3;
-  const col = STONE[Math.random() * STONE.length | 0];
+function haraBlock(g, side, h, w, col, night) {
   g.add(mesh(G.box(4, h, w), col, 0, h / 2, 0, false));
   const face = -side * 2.01;
   for (let fy = 1.6; fy < h - 1; fy += 2.4) {
     for (let fz = -w / 2 + 1.1; fz < w / 2 - .6; fz += 1.7) {
-      g.add(mesh(G.box(.06, 1.1, .8), 0x3f5566, face, fy, fz, false));
+      g.add(mesh(G.box(.06, 1.1, .8), night && Math.random() < .6 ? BM(pick([0xffe082, 0xffd180, 0xfff59d])) : 0x3f5566, face, fy, fz, false));
       if (Math.random() < .35) g.add(mesh(G.box(.5, .45, .7), 0xf5f5f5, face - side * .25, fy - .75, fz, false));
     }
     if (Math.random() < .5) {
@@ -692,34 +888,122 @@ function makeBuilding(side) {
     tank.rotation.z = Math.PI / 2; g.add(tank);
   }
   if (Math.random() < .4) g.add(mesh(G.box(.05, .9, 1.4), 0x6d4c41, face, .45, (Math.random() - .5) * (w - 2), false));
+  return face;
+}
+function makeBuilding(side) {
+  const g = new THREE.Group(), st = CUR.bld;
+  let w = 5 + Math.random() * 3;
+  if (st === 'hara' || st === 'night') {
+    const h = 6 + Math.random() * 7;
+    const face = haraBlock(g, side, h, w, st === 'night' ? pick(NSTONE) : pick(STONE), st === 'night');
+    if (CI === 5 && Math.random() < .5) { // Ramadan: a crescent on the roof and a lantern by the door
+      const cr = new THREE.Mesh(new THREE.TorusGeometry(.45, .09, 8, 20, Math.PI * 1.3), BM(0xffd54f)); cr.position.set(0, h + 1.1, 0); cr.rotation.set(0, Math.PI / 2, -.6); g.add(cr);
+      g.add(mesh(G.cyl(.14, .18, .34, 6), BM(0xffb300), face - side * .3, 2.2, w / 2 - .6, false));
+    }
+  } else if (st === 'souk') {
+    w = 4 + Math.random() * 2.5; const h = 4 + Math.random() * 3.5, col = pick([0xe8d5b0, 0xd7c29a, 0xf1e3c6, 0xcdb38a]);
+    g.add(mesh(G.box(4, h, w), col, 0, h / 2, 0, false));
+    const face = -side * 2.01;
+    g.add(mesh(G.box(.06, 2.2, w - 1), 0x3e2723, face, 1.1, 0, false));
+    g.add(mesh(G.box(.05, .9, w - 1), 0x9e9e9e, face - side * .01, 2.0, 0, false));
+    const aw = mesh(G.box(1.4, .08, w - .5), pick(AWN), face - side * .62, 2.6, 0, false); aw.rotation.z = side * .32; g.add(aw);
+    g.add(mesh(G.box(.08, .55, w - 1.4), pick([0x1565c0, 0xc62828, 0x2e7d32, 0x6a1b9a]), face - side * .03, 3.2, 0, false));
+    for (let k = 0; k < 3; k++) {
+      const cz = -w / 2 + .9 + k * (w - 1.8) / 2, cx = face - side * (1.1 + Math.random() * .3);
+      g.add(mesh(G.box(.6, .4, .6), 0xa1887f, cx, .45, cz, false));
+      const fc = pick([0xff7043, 0x66bb6a, 0xffca28, 0xe53935, 0x8d6e63]);
+      for (let i = 0; i < 4; i++) g.add(mesh(G.sph(.12, 6), fc, cx + (i % 2 - .5) * .25, .72, cz + ((i >> 1) - .5) * .25, false));
+    }
+    for (let fy = 4.4; fy < h - .6; fy += 2.2) for (let fz = -w / 2 + 1; fz < w / 2 - .5; fz += 1.6) g.add(mesh(G.box(.06, 1, .7), 0x3f5566, face, fy, fz, false));
+  } else if (st === 'school') {
+    w = 7 + Math.random() * 3;
+    if (side < 0) {
+      const h = 7; g.add(mesh(G.box(4, h, w), 0xf3e5ab, 0, h / 2, 0, false));
+      const face = -side * 2.01;
+      g.add(mesh(G.box(.04, .5, w), 0x1e88e5, face, 3.3, 0, false));
+      for (const fy of [1.7, 4.9]) for (let fz = -w / 2 + 1; fz < w / 2 - .6; fz += 1.5) g.add(mesh(G.box(.06, 1.1, 1), 0x4a6a80, face, fy, fz, false));
+      if (Math.random() < .5) { g.add(mesh(G.cyl(.04, .04, 4, 6), 0xbdbdbd, face - side * .8, 2, 0, false)); g.add(mesh(G.box(.03, .5, .8), 0xce1126, face - side * .8, 3.7, .4, false)); g.add(mesh(G.box(.031, .25, .8), 0x007a3d, face - side * .8, 3.45, .4, false)); }
+    } else {
+      const face = -side * 2.01;
+      g.add(mesh(G.box(4, .05, w), 0x7cb342, 0, .03, 0, false));
+      for (let fz = -w / 2; fz <= w / 2; fz += 1.2) g.add(mesh(G.box(.05, 1.6, .05), 0x546e7a, face, .8, fz, false));
+      for (const fy of [.3, 1.55]) g.add(mesh(G.box(.04, .05, w), 0x546e7a, face, fy, 0, false));
+      for (let fz = -w / 2 + .3; fz < w / 2; fz += .3) g.add(mesh(G.box(.012, 1.25, .012), 0x90a4ae, face, .92, fz, false));
+      if (Math.random() < .5) { for (const z of [-.9, .9]) g.add(mesh(G.box(.08, 1.6, .08), 0xffffff, .6, .8, z, false)); g.add(mesh(G.box(.08, .08, 1.9), 0xffffff, .6, 1.6, 0, false)); }
+      else { for (const z of [-.9, .9]) { const p = mesh(G.box(.08, 2.2, .08), 0xe53935, .4, 1.1, z, false); g.add(p); } g.add(mesh(G.box(.08, .08, 1.9), 0xe53935, .4, 2.2, 0, false)); for (const z of [-.4, .4]) { g.add(mesh(G.box(.01, 1.5, .01), 0x424242, .4, 1.45, z, false)); g.add(mesh(G.box(.3, .05, .25), 0x1e88e5, .4, .7, z, false)); } }
+    }
+  } else if (st === 'roof') {
+    const face = -side * 2.01;
+    g.add(mesh(G.box(.3, .9, w), 0xcfc6b4, face, .45, 0, false));
+    if (Math.random() < .6) { const tk = mesh(G.cyl(.5, .5, 1.1, 12), Math.random() < .5 ? 0xfafafa : 0x263238, face + side * .9, .75, (Math.random() - .5) * (w - 2), false); g.add(tk); }
+    if (Math.random() < .5) { const d = new THREE.Mesh(new THREE.SphereGeometry(.45, 12, 6, 0, Math.PI * 2, 0, Math.PI / 3), M(0xeeeeee)); d.position.set(face + side * .6, 1.2, (Math.random() - .5) * (w - 2)); d.rotation.z = side * 1.1; g.add(d); g.add(mesh(G.cyl(.03, .03, .9, 6), 0x9e9e9e, face + side * .6, .7, d.position.z, false)); }
+    const top = rnd(-3, .3); g.add(mesh(G.box(3, 10, w - .4), pick(STONE), side * 1.2, top - 5, 0, false));
+    for (let i = 0; i < 2; i++) { const t = mesh(G.cyl(.4, .4, .8, 10), pick([0xfafafa, 0x263238]), side * 1.2 + rnd(-.8, .8), top + .4, rnd(-w / 3, w / 3), false); t.rotation.z = Math.PI / 2; g.add(t); }
+    if (Math.random() < .4) { const hb = rnd(1.5, 5), hb2 = top + hb; g.add(mesh(G.box(3, 12, 2.5), pick(STONE), side * 3.5, hb2 - 6, 0, false)); }
+  } else if (st === 'beach') {
+    w = 5 + Math.random() * 4;
+    if (side < 0) {
+      g.add(mesh(G.box(1.2, .03, w), 0xffffff, 1.5, .06, 0, false));
+      if (Math.random() < .35) { g.add(mesh(G.box(1, .5, 2.6), pick([0xffffff, 0xe53935, 0xfdd835]), -6, .2, 0, false)); g.add(mesh(G.cyl(.04, .04, 2.2, 6), 0x6d4c41, -6, 1.5, 0, false)); g.add(mesh(G.box(.02, 1.2, .9), 0xfafafa, -6, 1.7, .45, false)); }
+      if (Math.random() < .4) { const um = mesh(G.cyl(0, .9, .35, 10), pick([0xff7043, 0x26c6da, 0xffeb3b]), .3, 2.1, rnd(-w / 3, w / 3), false); g.add(um); g.add(mesh(G.cyl(.03, .03, 2, 6), 0xffffff, .3, 1, um.position.z, false)); }
+    } else {
+      for (let i = 0; i < 2; i++) {
+        const px = rnd(-1.2, 1), pz = rnd(-w / 2 + .8, w / 2 - .8), ph = rnd(3.2, 4.4);
+        for (let k = 0; k < 6; k++) g.add(mesh(G.cyl(.13, .16, ph / 6 + .02, 8), 0x8d6e63, px + Math.sin(k * .35) * .25, ph / 12 + k * ph / 6, pz, false));
+        for (let k = 0; k < 6; k++) { const lf = mesh(G.box(1.5, .05, .32), 0x2e7d32, px + .25, ph + .05, pz, false); lf.rotation.set(0, k * Math.PI / 3, -.35); lf.position.x += Math.cos(k * Math.PI / 3) * .55; lf.position.z += -Math.sin(k * Math.PI / 3) * .55; g.add(lf); }
+      }
+      if (Math.random() < .6) { const hh = rnd(8, 14); g.add(mesh(G.box(3, hh, w - .5), pick([0xffffff, 0xf5f0e6, 0xe3f2fd]), side * 3.5, hh / 2, 0, false)); for (let fy = 1.5; fy < hh - .5; fy += 1.6) g.add(mesh(G.box(.05, .7, w - 1.2), 0x4fc3f7, side * 3.5 - side * 1.52, fy, 0, false)); }
+      if (Math.random() < .5) { g.add(mesh(G.box(.5, .1, 1.3), pick([0xffffff, 0x1e88e5]), -1.4, .35, rnd(-1, 1), false)); }
+    }
+  }
   mergeGroup(g);
   g.position.x = side * 8.5; g.userData.len = w; g.userData.side = side;
   scene.add(g); return g;
 }
-for (const side of [-1, 1]) {
-  let z = 12;
-  while (z > -110) { const b = makeBuilding(side); b.position.z = z - b.userData.len / 2; z -= b.userData.len + .15; buildings.push(b); }
-}
 const lines = [];
 const CLOTH = [0xe53935, 0x1e88e5, 0xfdd835, 0xffffff, 0x43a047, 0x8e24aa];
-for (let i = 0; i < 4; i++) {
+const BULBC = [0xffeb3b, 0xff4081, 0x40c4ff, 0x69f0ae, 0xffab40];
+function makeLine(kind) {
   const g = new THREE.Group();
   g.add(mesh(G.box(13, .025, .025), 0x5d4037, 0, 0, 0, false));
-  for (let k = 0; k < 6; k++) g.add(mesh(G.box(.6, .75 + Math.random() * .3, .03), CLOTH[(Math.random() * 6) | 0], -5 + k * 2 + Math.random() * .4, -.42, 0, false));
-  g.position.set(0, 6.4, -20 - i * 25); scene.add(g); lines.push(g);
+  for (let k = 0; k < (kind === 'cloth' ? 6 : 12); k++) {
+    const x = kind === 'cloth' ? -5 + k * 2 + Math.random() * .4 : -5.5 + k;
+    if (kind === 'cloth') g.add(mesh(G.box(.6, .75 + Math.random() * .3, .03), CLOTH[(Math.random() * 6) | 0], x, -.42, 0, false));
+    else if (kind === 'flags') { const f = mesh(G.box(.38, .38, .02), CLOTH[k % 6], x, -.22, 0, false); f.rotation.z = Math.PI / 4; g.add(f); }
+    else if (kind === 'lant') { const c = BULBC[k % 5]; g.add(mesh(G.cyl(.01, .01, .3, 4), 0x5d4037, x, -.15, 0, false)); g.add(mesh(G.cyl(.13, .17, .32, 6), BM(c), x, -.45, 0, false)); g.add(mesh(G.cyl(0, .14, .14, 6), BM(0xffd54f), x, -.24, 0, false)); }
+    else { g.add(mesh(G.sph(.09, 8), BM(BULBC[k % 5]), x, -.08 - Math.abs(Math.sin(k)) * .1, 0, false)); g.add(mesh(G.sph(.09, 8), BM(BULBC[(k + 2) % 5]), x + .5, -.12, 0, false)); }
+  }
+  if (kind === 'lights' || kind === 'lant') { const cr = new THREE.Mesh(new THREE.TorusGeometry(.35, .07, 8, 20, Math.PI * 1.3), BM(0xffd54f)); cr.position.set(0, -.6, 0); cr.rotation.z = -.6; g.add(cr); }
+  return g;
 }
 const lamps = [];
 for (let i = 0; i < 8; i++) {
   const g = new THREE.Group(), s = i % 2 ? 1 : -1;
   g.add(mesh(G.cyl(.07, .09, 4.6, 8), 0x37474f, 0, 2.3, 0, false));
   g.add(mesh(G.box(.9, .08, .1), 0x37474f, -s * .45, 4.55, 0, false));
-  g.add(mesh(G.box(.3, .12, .2), 0xfff59d, -s * .85, 4.48, 0, false));
+  const bulb = mesh(G.box(.3, .12, .2), 0xfff59d, -s * .85, 4.48, 0, false); g.add(bulb); g.userData.bulb = bulb;
   g.position.set(s * 4.9, 0, -i * 14); scene.add(g); lamps.push(g);
+}
+// dress the whole street for a stage: sky, light, road, buildings and what hangs overhead
+function applyCity(i) {
+  CI = clamp(i, 0, CITY.length - 1); CUR = CITY[CI]; const C = CUR;
+  scene.background = new THREE.Color(C.sky); scene.fog.color.setHex(C.sky); scene.fog.near = C.fog[0]; scene.fog.far = C.fog[1];
+  hemi.color.setHex(C.hemi[0]); hemi.groundColor.setHex(C.hemi[1]); hemi.intensity = C.hemi[2]; sun.color.setHex(C.sun[0]); sun.intensity = C.sun[1];
+  roadTex = RT[C.road] || (RT[C.road] = RTF[C.road]()); road.material.map = roadTex; road.material.needsUpdate = true;
+  walks.forEach((w, k) => w.material.color.setHex(C.bld === 'beach' && k === 0 ? 0xecd6a4 : C.walk)); curbs.forEach(c => c.material.color.setHex(C.curb));
+  curbs[0].visible = C.bld !== 'beach'; sea.visible = C.bld === 'beach';
+  for (const b of buildings) { scene.remove(b); b.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } buildings.length = 0;
+  for (const side of [-1, 1]) { let z = 12; while (z > -110) { const b = makeBuilding(side); b.position.z = z - b.userData.len / 2; z -= b.userData.len + .15; buildings.push(b); } }
+  for (const l of lines) scene.remove(l); lines.length = 0;
+  if (C.lines) for (let k = 0; k < 4; k++) { const g = makeLine(C.lines); g.position.set(0, 6.4, -20 - k * 25); scene.add(g); lines.push(g); }
+  for (const l of lamps) { l.visible = !!C.lamps; l.userData.bulb.material = C.bld === 'night' || CI === 5 ? BM(0xfff59d) : M(0xfff59d); }
 }
 
 // ---------- obstacles / pickups ----------
-const PKP = { kaak: 15, shawarma: 25, plate: 40, phone: 50, chips: 30, sandwich: 30, juice: 20, bottle: 20, skate: 10, scooter: 10 };
-const FOOD = { kaak: 1, shawarma: 1, chips: 1, sandwich: 1, juice: 1, bottle: 1 }, RIDES = { skate: 5, scooter: 7 };
+const PKP = { kaak: 15, shawarma: 25, plate: 40, phone: 50, chips: 30, sandwich: 30, juice: 20, bottle: 20, skate: 10, scooter: 10, roller: 10, bike: 15, pillow: 10 };
+const FOOD = { kaak: 1, shawarma: 1, chips: 1, sandwich: 1, juice: 1, bottle: 1 }, RIDES = { skate: 5, scooter: 7, roller: 6, bike: 8 };
+const WEAP = { spoon: 1, pot: 1, broom: 1 };
+function makePillow() { const g = new THREE.Group(); const p = mesh(G.sph(.32, 16), 0xf8bbd0, 0, 0, 0); p.scale.set(1.25, .42, .95); g.add(p); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(G.sph(.05, 6), 0xec407a, sx * .38, 0, sz * .28, false)); g.add(mesh(G.box(.3, .02, .2), 0xffffff, 0, .13, 0, false)); return g; }
 const TPL = {};
 function makeObstacle(kind) {
   const g = new THREE.Group();
@@ -760,6 +1044,106 @@ function makeObstacle(kind) {
     if (!SIGNM) SIGNM = new THREE.MeshStandardMaterial({ map: signTex(), transparent: true, alphaTest: .5, side: THREE.DoubleSide });
     g.add(mesh(G.cyl(.03, .03, 1.1, 8), 0x9e9e9e, .95, .55, .2));
     g.add(mesh(new THREE.PlaneGeometry(.42, .42), SIGNM, .95, 1.22, .22, false));
+  } else if (kind === 'dig') {
+    // municipality road works: an open trench, a dirt pile, a small yellow digger and warning tape
+    g.add(mesh(G.box(1.5, .05, 1.1), 0x2b1a10, 0, .025, .1, false));
+    for (let i = 0; i < 7; i++) { const d = mesh(G.sph(.26 + Math.random() * .12, 8), 0x8d6e48, -.5 + Math.random(), .1, .75 + Math.random() * .25); d.scale.y = .55; g.add(d); }
+    const dg = new THREE.Group(); dg.position.set(.1, 0, -.75); g.add(dg);
+    for (const tx of [-.33, .33]) dg.add(mesh(G.box(.2, .2, .9), 0x263238, tx, .1, 0));
+    dg.add(mesh(G.box(.75, .38, .7), 0xfbc02d, 0, .4, 0));
+    dg.add(mesh(G.box(.45, .45, .45), 0xfbc02d, -.12, .82, .08)); dg.add(mesh(G.box(.46, .3, .3), 0x90caf9, -.12, .88, -.08, false));
+    const arm = new THREE.Group(); arm.position.set(.22, .6, -.2); dg.add(arm);
+    const a1 = mesh(G.box(.12, .12, .8), 0xf9a825, 0, .25, -.35); a1.rotation.x = .55; arm.add(a1);
+    const a2 = mesh(G.box(.1, .5, .1), 0xf9a825, 0, .3, -.72); arm.add(a2);
+    arm.add(mesh(G.box(.3, .2, .22), 0x424242, 0, .05, -.75)); g.userData.arm = arm;
+    if (!STRIPE) STRIPE = stripeTex();
+    const tm = new THREE.MeshLambertMaterial({ map: STRIPE });
+    for (const tx of [-.85, .85]) g.add(mesh(G.cyl(.03, .03, .8, 6), 0xe0e0e0, tx, .4, .55));
+    g.add(mesh(G.box(1.7, .08, .01), tm, 0, .7, .55, false)); g.add(cone(-.85, -.3));
+  } else if (kind === 'bus' || kind === 'sbus') {
+    // a parked minibus; its side door slides open and someone steps out
+    const col = kind === 'bus' ? 0xf5f5f5 : 0xfbc02d;
+    g.add(mesh(G.box(1.62, 1.6, 4.2), col, 0, 1.15, 0));
+    g.add(mesh(G.box(1.5, .2, 3.9), col, 0, 2.02, .05));
+    g.add(mesh(G.box(1.64, .5, 3.5), 0x263238, 0, 1.52, .25, false));
+    g.add(mesh(G.box(1.45, .62, .05), 0x37474f, 0, 1.45, -2.11, false));
+    g.add(mesh(G.box(1.64, .1, 4.22), kind === 'bus' ? 0x1565c0 : 0x212121, 0, .95, 0, false));
+    for (const lx of [-.55, .55]) g.add(mesh(G.box(.25, .14, .04), BM(0xfff9c4), lx, .7, -2.11, false));
+    for (const wx of [-.75, .75]) for (const wz of [-1.4, 1.4]) { const w = mesh(G.cyl(.32, .32, .2, 14), 0x212121, wx, .32, wz); w.rotation.z = Math.PI / 2; g.add(w); }
+    g.add(mesh(G.box(.02, 1.25, .78), 0x111111, .81, 1.05, -1.25, false));
+    const door = mesh(G.box(.05, 1.25, .8), col, .84, 1.05, -1.25); g.add(door); g.userData.door = door;
+    if (kind === 'sbus') g.add(mesh(G.box(1.2, .25, .04), 0x212121, 0, 2.0, -2.13, false));
+    g.userData.half = 2.1; g.userData.bus = true;
+  } else if (kind === 'pass') {
+    const h = makeHuman({ shirt: pick([0x6d4c41, 0x546e7a, 0x8d6e63]), pants: 0x37474f, hair: 0x3e2723, mustache: Math.random() < .5 }); h.rotation.y = Math.PI; g.add(h); g.userData.h = h;
+  } else if (kind === 'termos' || kind === 'corn' || kind === 'qatayef') {
+    // a street seller pushing a cart across the road
+    const c = new THREE.Group(); g.add(c);
+    c.add(mesh(G.box(1.0, .45, .65), kind === 'qatayef' ? 0x2e7d32 : 0x8d6e63, 0, .7, 0));
+    for (const wz of [-.35, .35]) { const w = mesh(G.cyl(.24, .24, .08, 12), 0x3e2723, .25, .26, wz); w.rotation.x = Math.PI / 2; c.add(w); }
+    c.add(mesh(G.cyl(.03, .03, .5, 6), 0x5d4037, -.25, .45, 0, false));
+    for (const hz of [-.28, .28]) { const hd = mesh(G.cyl(.025, .025, .55, 6), 0x5d4037, -.72, .95, hz, false); hd.rotation.z = 1.1; c.add(hd); }
+    if (kind === 'termos') {
+      c.add(mesh(G.cyl(.22, .22, .7, 16), 0xcfd8dc, .15, 1.28, 0)); c.add(mesh(G.cyl(.23, .23, .06, 16), 0xc62828, .15, 1.65, 0)); c.add(mesh(G.sph(.06, 8), 0xc62828, .15, 1.71, 0));
+      const tap = mesh(G.cyl(.025, .025, .14, 6), 0x9e9e9e, .38, 1.05, 0, false); tap.rotation.z = Math.PI / 2; c.add(tap);
+      for (let i = 0; i < 4; i++) c.add(mesh(G.cyl(.045, .035, .1, 8), 0xffffff, -.25, .98 + i * .07, .2, false));
+    } else if (kind === 'corn') {
+      c.add(mesh(G.cyl(.25, .22, .3, 14), 0x212121, .15, 1.08, 0));
+      for (let i = 0; i < 5; i++) { const cb = mesh(G.cap(.045, .16), 0xffd54f, -.05 + i * .08, 1.26, (i % 2 - .5) * .12, false); cb.rotation.z = .4; c.add(cb); }
+      c.add(mesh(G.cyl(.02, .02, 1.3, 6), 0x9e9e9e, .4, 1.5, -.25, false)); c.add(mesh(G.cyl(0, .6, .25, 10), 0xe53935, .4, 2.2, -.25));
+    } else {
+      c.add(mesh(G.box(.9, .04, .55), 0xfafafa, 0, .95, 0, false));
+      for (let i = 0; i < 9; i++) c.add(mesh(G.cyl(.08, .08, .025, 10), 0xd7a85f, -.3 + (i % 3) * .3, .98 + (i / 3 | 0) * .025, -.15 + (i % 2) * .1, false));
+      c.add(mesh(G.cyl(.12, .15, .28, 6), BM(0xffca28), .35, 1.2, 0, false));
+    }
+    const sel = makeHuman({ shirt: pick([0x795548, 0x455a64, 0x5d4037]), pants: 0x37474f, hair: 0x424242, mustache: true });
+    sel.position.set(-1.05, 0, 0); sel.rotation.y = -Math.PI / 2; g.add(sel); g.userData.h = sel; g.userData.walker = true;
+    g.userData.cross = true;
+  } else if (kind === 'musah') {
+    const h = makeHuman({ dress: 0xf5f5f5, kufi: 0xffffff, skin: 0xc89466, mustache: 0x5d4037 }); g.add(h); g.userData.h = h; g.userData.walker = true;
+    const drum = mesh(G.cyl(.22, .22, .18, 14), 0x8d6e63, .1, 1.0, -.32); drum.rotation.x = Math.PI / 2; h.userData.torso.add(drum); drum.position.set(0, .2, -.32);
+    h.userData.torso.add(mesh(G.cyl(.23, .23, .02, 14), 0xfff3e0, 0, .2, -.42).rotateX(Math.PI / 2));
+    h.rotation.y = -Math.PI / 2; g.userData.cross = true; g.userData.drum = true;
+  } else if (kind === 'water') {
+    // spilled water from a tipped bucket: it slides you into another lane
+    g.userData.need = 'water';
+    if (!GC.water) GC.water = new THREE.MeshStandardMaterial({ color: 0x4fc3f7, transparent: true, opacity: .72, roughness: .05, metalness: .35 });
+    const pd = new THREE.Mesh(new THREE.CircleGeometry(.78, 26), GC.water); pd.rotation.x = -Math.PI / 2; pd.position.y = .02; pd.scale.set(1.1, .75, 1); g.add(pd);
+    for (let i = 0; i < 3; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(.18, 14), GC.water); d.rotation.x = -Math.PI / 2; d.position.set(rnd(-.8, .8), .021, rnd(.5, .9)); g.add(d); }
+    const bk = mesh(G.cyl(.2, .15, .35, 12), 0x1e88e5, .75, .17, -.55); bk.rotation.z = Math.PI / 2.2; g.add(bk);
+  } else if (kind === 'crates') {
+    for (let i = 0; i < 3; i++) { const cx = (i - 1) * .5, cy = i === 1 ? .9 : .3; g.add(mesh(G.box(.5, .4, .5), 0xa1887f, cx, cy, 0)); g.add(mesh(G.box(.52, .05, .52), 0x6d4c41, cx, cy + .1, 0, false)); const fc = pick([0xff7043, 0xe53935, 0x66bb6a, 0xffca28]); for (let k = 0; k < 4; k++) g.add(mesh(G.sph(.1, 6), fc, cx + (k % 2 - .5) * .22, cy + .26, (k >> 1) * .22 - .11, false)); }
+  } else if (kind === 'bags') {
+    g.userData.need = 'jump';
+    const bc = [0xe53935, 0x1e88e5, 0x8e24aa, 0x43a047];
+    for (let i = 0; i < 4; i++) { const b = mesh(G.box(.42, .4, .2), bc[i], (i - 1.5) * .38, .2, (i % 2) * .15); b.rotation.y = rnd(-.3, .3); g.add(b); g.add(mesh(G.box(.3, .15, .04), 0xfafafa, b.position.x, .25, b.position.z - .11, false)); }
+  } else if (kind === 'bench') {
+    g.userData.need = 'jump';
+    g.add(mesh(G.box(1.5, .07, .4), 0x8d6e63, 0, .45, 0)); g.add(mesh(G.box(1.5, .07, .4), 0x8d6e63, 0, .45, 0));
+    for (const lx of [-.65, .65]) g.add(mesh(G.box(.07, .45, .35), 0x424242, lx, .22, 0));
+  } else if (kind === 'tank') {
+    g.add(mesh(G.box(.9, .35, .9), 0x8d8478, 0, .17, 0)); g.add(mesh(G.cyl(.5, .5, 1.25, 16), pick([0xfafafa, 0x263238]), 0, .97, 0)); g.add(mesh(G.cyl(.15, .15, .12, 10), 0x9e9e9e, 0, 1.65, 0));
+  } else if (kind === 'dish') {
+    g.add(mesh(G.cyl(.04, .05, 1.1, 8), 0x9e9e9e, 0, .55, 0)); g.add(mesh(G.box(.5, .05, .5), 0x757575, 0, .03, 0));
+    const d = new THREE.Mesh(new THREE.SphereGeometry(.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3), DS(0xf5f5f5)); d.position.set(0, 1.3, .1); d.rotation.x = 1.2; d.castShadow = true; g.add(d);
+    const lnb = mesh(G.cyl(.02, .02, .5, 6), 0x616161, 0, 1.15, .42, false); lnb.rotation.x = 1.1; g.add(lnb);
+  } else if (kind === 'castle') {
+    g.userData.need = 'jump';
+    g.add(mesh(G.box(1.2, .3, .7), 0xe0c27a, 0, .15, 0));
+    for (const tx of [-.45, 0, .45]) { g.add(mesh(G.cyl(.14, .17, .32, 10), 0xd9b86a, tx, .44, 0)); g.add(mesh(G.cyl(0, .15, .18, 10), 0xd0ad5e, tx, .69, 0)); }
+    g.add(mesh(G.cyl(.01, .01, .3, 4), 0x5d4037, 0, .9, 0, false)); g.add(mesh(G.box(.16, .1, .01), 0xe53935, .08, 1.0, 0, false));
+    g.add(mesh(G.cyl(.12, .08, .16, 10), 0x29b6f6, .7, .08, .25));
+  } else if (kind === 'cooler') {
+    g.userData.need = 'jump';
+    g.add(mesh(G.box(.8, .38, .5), 0x1e88e5, 0, .2, 0)); g.add(mesh(G.box(.84, .1, .54), 0xfafafa, 0, .43, 0)); g.add(mesh(G.box(.4, .04, .06), 0xfafafa, 0, .52, 0, false));
+    g.add(mesh(G.sph(.2, 12), 0xffeb3b, .7, .2, .2));
+  } else if (kind === 'umbr') {
+    g.add(mesh(G.cyl(.04, .04, 2.2, 6), 0xfafafa, 0, 1.1, 0)); const cp = mesh(G.cyl(0, 1.0, .4, 12), pick([0xff7043, 0x26c6da, 0xffeb3b, 0xec407a]), 0, 2.1, 0); g.add(cp);
+    const ch = new THREE.Group(); ch.position.set(.1, 0, .35); g.add(ch); ch.add(mesh(G.box(.55, .05, 1.0), 0x1e88e5, 0, .35, 0)); const bk = mesh(G.box(.55, .6, .05), 0x1e88e5, 0, .62, .5); bk.rotation.x = -.4; ch.add(bk);
+    for (const lx of [-.25, .25]) for (const lz of [-.45, .45]) ch.add(mesh(G.cyl(.02, .02, .35, 4), 0xbdbdbd, lx, .17, lz, false));
+  } else if (kind === 'balloon') {
+    const h = makeHuman({ shirt: 0x26a69a, pants: 0x37474f, hair: 0x212121 }); h.rotation.y = Math.PI; g.add(h); g.userData.h = h;
+    for (let i = 0; i < 7; i++) { const bx = rnd(-.5, .5) + .35, by = 2.4 + rnd(0, .8), bz = rnd(-.3, .3); g.add(mesh(G.sph(.2, 10), BM(BULBC[i % 5]), bx, by, bz, false)); g.add(mesh(G.cyl(.004, .004, by - 1.2, 3), 0xeeeeee, (bx + .35) / 2, (by + 1.2) / 2, bz / 2, false)); }
   } else {
     const h = makeHuman({ dress: 0x2e7d32, hijab: 0xeeeeee, skin: 0xd9a676 }); h.rotation.y = Math.PI; g.add(h); g.userData.h = h;
   }
@@ -770,8 +1154,9 @@ function makePickup(kind) {
   const g = new THREE.Group();
   if (FOOD[kind] || RIDES[kind]) {
     if (!TPL[kind]) { TPL[kind] = FOOD[kind] ? makeFood(kind) : rideModel(kind); if (kind === 'kaak' || kind === 'sandwich' || kind === 'shawarma') mergeGroup(TPL[kind]); }
-    const c = TPL[kind].clone(); if (RIDES[kind]) { c.scale.setScalar(1.25); c.position.y = -.35; } g.add(c);
+    const c = TPL[kind].clone(); if (RIDES[kind]) { c.scale.setScalar(kind === 'bike' ? 1 : 1.25); c.position.y = kind === 'bike' ? -.85 : -.35; } g.add(c);
   }
+  else if (kind === 'pillow') g.add(makePillow());
   else if (kind === 'plate') { const p = new THREE.Group(); p.add(mesh(G.cyl(.38, .25, .06, 22), 0xffffff, 0, 0, 0)); p.add(mesh(G.cyl(.4, .4, .02, 22), 0x1e88e5, 0, .035, 0)); p.rotation.x = 1.2; g.add(p); }
   else { g.add(mesh(G.box(.32, .6, .05), 0x111111, 0, 0, 0)); g.add(mesh(G.box(.27, .5, .01), 0x4fc3f7, 0, 0, -.03)); }
   g.userData.d = kind; return g;
@@ -779,24 +1164,57 @@ function makePickup(kind) {
 
 // ---------- cast ----------
 const LX = [-1.9, 0, 1.9];
-const OUTFITS = [
-  [0, { shirt: 0xe53935, pants: 0x1e3a6e, shoes: 0xffffff }],
-  [150, { shirt: 0x81d4fa, pants: 0x81d4fa, shoes: 0xf48fb1 }],
-  [250, { shirt: 0x1e88e5, pants: 0xffffff, shoes: 0x212121 }],
-  [350, { dress: 0xfafafa, kufi: 0xffffff, shoes: 0x6d4c41 }],
-  [500, { shirt: 0x1565c0, pants: 0x1565c0, cape: 0xd32f2f, shoes: 0xd32f2f }],
-  [400, { shirt: 0x90caf9, pants: 0x546e7a, shoes: 0x212121 }]
-];
-const kid = makeHuman(Object.assign({ hair: 0x2b1d14, scale: .72 }, OUTFITS[0][1])); scene.add(kid);
-function dressKid(i) {
-  const o = OUTFITS[i] ? OUTFITS[i][1] : OUTFITS[0][1];
-  const nh = makeHuman(Object.assign({ hair: 0x2b1d14, scale: .72 }, o));
+// boy and girl, each with outfits that open with coins, ads, stage progress or the season
+const OUTS = {
+  b: [
+    ['b0', {}, { shirt: 0xe53935, pants: 0x1e3a6e, shoes: 0xffffff }],
+    ['b1', { c: 150 }, { shirt: 0x81d4fa, pants: 0x81d4fa, shoes: 0xf48fb1 }],
+    ['b2', { ad: 2 }, { shirt: 0x1e88e5, pants: 0xffffff, shoes: 0x212121 }],
+    ['b3', { st: 2 }, { shirt: 0x90caf9, pants: 0x546e7a, shoes: 0x212121 }],
+    ['b4', { c: 500 }, { shirt: 0x1565c0, pants: 0x1565c0, cape: 0xd32f2f, shoes: 0xd32f2f }],
+    ['b5', { st: 4, sea: 'summer' }, { shirt: 0x4dd0e1, pants: 0xff7043, cap: 0xff7043, shoes: 0xfafafa }],
+    ['b6', { st: 5, sea: 'ramadan' }, { dress: 0x8d6e63, kufi: 0xffffff, shoes: 0x4e342e }],
+    ['b7', { st: 6, sea: 'eid' }, { dress: 0xfafafa, kufi: 0xffffff, shoes: 0x6d4c41 }],
+    ['b8', { win: 1, sea: 'winter' }, { shirt: 0x1565c0, pants: 0x424242, scarf: 0xe53935, beanie: 0xe53935, shoes: 0x212121 }]
+  ],
+  g: [
+    ['g0', {}, { shirt: 0xec407a, pants: 0x5c6bc0, shoes: 0xffffff, bow: 0xffffff }],
+    ['g1', { c: 150 }, { shirt: 0xce93d8, pants: 0xce93d8, shoes: 0xf48fb1 }],
+    ['g2', { ad: 2 }, { shirt: 0x1e88e5, pants: 0xffffff, shoes: 0x212121, bow: 0x1e88e5 }],
+    ['g3', { st: 2 }, { dress: 0x5c6bc0, shoes: 0x212121, bow: 0xffffff }],
+    ['g4', { c: 500 }, { shirt: 0x7b1fa2, pants: 0x7b1fa2, cape: 0xffd54f, shoes: 0xffd54f }],
+    ['g5', { st: 4, sea: 'summer' }, { shirt: 0xffeb3b, pants: 0x26c6da, cap: 0xff4081, shoes: 0xfafafa }],
+    ['g6', { st: 5, sea: 'ramadan' }, { dress: 0x00897b, bow: 0xffd54f, shoes: 0x4e342e }],
+    ['g7', { st: 6, sea: 'eid' }, { dress: 0xf06292, bow: 0xffffff, shoes: 0xfafafa }],
+    ['g8', { win: 1, sea: 'winter' }, { shirt: 0xd81b60, pants: 0x424242, scarf: 0xffffff, beanie: 0xffffff, shoes: 0x212121 }]
+  ]
+};
+const CBASE = { b: { hair: 0x2b1d14, scale: .72 }, g: { hair: 0x4e342e, pony: true, long: true, skin: 0xe4b48a, scale: .7 } };
+let CHAR = store.get('ihrab_char', 'b') === 'g' ? 'g' : 'b';
+// older saves kept outfits as numbers 0..5
+if (!OUTD.cur || typeof OUTD.cur !== 'object') {
+  const map = ['b0', 'b1', 'b2', 'b7', 'b4', 'b3'], own = ['b0', 'g0'];
+  for (const n of OUTD.own || []) if (map[n] && !own.includes(map[n])) own.push(map[n]);
+  const cur = map[OUTD.cur | 0] || 'b0';
+  OUTD.own = own; OUTD.cur = { b: cur, g: 'g0' }; OUTD.ad = {}; store.set('ihrab_out', OUTD);
+}
+OUTD.ad = OUTD.ad || {}; for (const k of ['b0', 'g0']) if (!OUTD.own.includes(k)) OUTD.own.push(k);
+const inWinter = () => { const m = new Date().getMonth(); return m === 11 || m <= 1; };
+const outRow = id => OUTS[id[0]].find(r => r[0] === id);
+function outOwned(id) {
+  const r = outRow(id); if (!r) return false; const u = r[1];
+  return OUTD.own.includes(id) || (u.st != null && STG.un > u.st) || (u.win && inWinter());
+}
+function outOpts(c) { const id = OUTD.cur[c], r = outRow(id || c + '0'); return Object.assign({}, CBASE[c], (r && outOwned(r[0]) ? r : outRow(c + '0'))[2]); }
+const kid = makeHuman(outOpts(CHAR)); scene.add(kid);
+function dressKid() {
+  const nh = makeHuman(outOpts(CHAR));
   while (kid.children.length) kid.remove(kid.children[0]);
   const u = nh.userData; kid.add(u.body);
   Object.assign(kid.userData, { body: u.body, torso: u.torso, head: u.head, legL: u.legL, legR: u.legR, armL: u.armL, armR: u.armR, raise: false });
 }
-if (OUTD.cur) dressKid(OUTD.cur);
-const rideG = { skate: rideModel('skate'), scooter: rideModel('scooter') };
+const rideG = { skate: rideModel('skate'), scooter: rideModel('scooter'), roller: rideModel('roller'), bike: rideModel('bike') };
+const pillowG = makePillow(); pillowG.scale.setScalar(.7); pillowG.visible = false; scene.add(pillowG);
 for (const k in rideG) { rideG[k].visible = false; scene.add(rideG[k]); }
 const chatN = makeHuman({ dress: 0xef6c00, hijab: 0x37474f, skin: 0xdcae80 }); chatN.visible = false; scene.add(chatN);
 const catX = makeObstacle('cat'); catX.visible = false; scene.add(catX);
@@ -898,7 +1316,7 @@ let curB = null;
 const pv = new THREE.Vector3();
 // one bubble at a time: a low-priority quip never covers a line that matters
 function line(n, dur = 2.3, pri = 1) {
-  const ln = LINES[n]; if (!ln) return;
+  const ln = lineOf(n); if (!ln) return;
   if (curB && curB._t > .25 && curB._pri > pri) return;
   const who = ln[0]; let b = BUB[who];
   if (!b) { b = document.createElement('div'); b.className = 'bub'; b.style.setProperty('--b', BCOL[who]); ui.appendChild(b); BUB[who] = b; }
@@ -1084,12 +1502,12 @@ function hint(k) {
 const warnGeo = new THREE.PlaneGeometry(1.6, 3);
 
 function throwAt(from, lane, kind) {
-  const sl = kind === 'slipper';
-  const s = makeSlipper(kind); s.scale.setScalar(1.3); s.position.copy(from);
+  const sl = kind !== 'sandal', wp = !!WEAP[kind];
+  const s = wp ? makeWeapon(kind) : makeSlipper(kind); s.scale.setScalar(wp ? 1.15 : 1.3); s.position.copy(from);
   const warn = new THREE.Mesh(warnGeo, new THREE.MeshBasicMaterial({ color: sl ? 0xff1744 : 0xff4081, transparent: true, opacity: .4 }));
   warn.rotation.x = -Math.PI / 2; warn.position.set(LX[lane], .03, 0); scene.add(warn);
-  s.userData = { lane, t: 0, dur: sl ? .95 : 1.15, from: from.clone(), warn, kind };
-  scene.add(s); proj.push(s); snd('warn'); pop(sl ? L.slipW : L.sandW, sl ? '#ffcc80' : '#f8bbd0'); if (sl) hint('slipper');
+  s.userData = { lane, t: 0, dur: sl ? .95 : 1.15, from: from.clone(), warn, kind, hard: sl };
+  scene.add(s); proj.push(s); snd('warn'); pop(wp ? L.wW[kind] : sl ? L.slipW : L.sandW, sl ? '#ffcc80' : '#f8bbd0'); if (sl) hint('slipper');
 }
 function clearProj() { for (const s of proj) { scene.remove(s); scene.remove(s.userData.warn); s.userData.warn.material.dispose(); } proj.length = 0; }
 function hideEventProps() {
@@ -1112,8 +1530,10 @@ function reset() {
     excuses: 1 + UP.exc, excuseT: 0, excReply: 0, hideT: 0, danceT: 0, kissT: 0, noisyT: 0, crunchT: 0, evT: 5,
     down: { mom: 0, aunt: 0, uncle: 0 }, introT: 0, introRun: false, capHit: false, slowT: 0, newBest: false,
     jumpT: 0, slideT: 0, rideT: 0, ride: null, prevLane: 1, laneAt: -9, revived: false, revT: 0, momStop: 0, tut: !seen.tut, tutStep: 0,
-    st: { food: 0, hide: 0, ball: 0, near: 0, jump: 0, slide: 0, ride: 0, excuse: 0, dad: 0 }, dbl: false
+    st: { food: 0, hide: 0, ball: 0, near: 0, jump: 0, slide: 0, ride: 0, excuse: 0, dad: 0 }, dbl: false,
+    shield: 0, unl: false, slipT: 0, terrCool: 4
   };
+  pillowG.visible = false;
   for (const k in rideG) rideG[k].visible = false; kid.position.y = 0;
   dad.visible = false; aunt.visible = uncle.visible = false; kid.visible = true;
   for (const h of [kid, mom, aunt, uncle, dad]) { h.rotation.set(0, 0, 0); h.position.y = 0; h.userData.head.rotation.set(0, 0, 0); h.userData.torso.rotation.set(0, 0, 0); }
@@ -1296,7 +1716,11 @@ function adsLeft() { const a = store.get('ihrab_adc', {}) || {}; return a.day ==
 function renderShop() {
   $('shopW').textContent = L.wallet(wallet);
   const n = adsLeft();
-  $('shopL').innerHTML = `<div class="up"><div class="n">${n ? L.freeC(n) : L.freeNone}</div><div class="b${n ? '' : ' no'}" data-k="ad">📺</div></div>` + UPC.map(([k, c], i) => {
+  const iap = SKU.map(([k, c]) => {
+    const own = k === 'no_ads' && noAds, pr = price(k);
+    return `<div class="up"><div><div class="n">${k === 'no_ads' ? L.noAds : L.pack(c)}</div>${k === 'no_ads' ? `<div class="d">${L.noAdsD}</div>` : ''}</div><div class="b${own ? ' no' : ''}" data-buy="${k}">${own ? L.noAdsOn : (pr || '💎')}</div></div>`;
+  }).join('');
+  $('shopL').innerHTML = `<div class="up"><div class="n">${n ? L.freeC(n) : L.freeNone}</div><div class="b${n ? '' : ' no'}" data-k="ad">📺</div></div>` + iap + UPC.map(([k, c], i) => {
     const lv = UP[k], cost = c[lv], dots = '●'.repeat(lv) + '○'.repeat(5 - lv);
     return `<div class="up"><div><div class="n">${upName(i)[0]} <span class="lv">${dots}</span></div><div class="d">${upName(i)[1]}</div></div><div class="b${cost == null || wallet < cost ? ' no' : ''}" data-k="${k}">${cost == null ? L.max : '🪙 ' + cost}</div></div>`;
   }).join('');
@@ -1304,6 +1728,7 @@ function renderShop() {
 }
 $('shopL').addEventListener('click', e => {
   const b = e.target.closest('.b'); if (!b) return;
+  if (b.dataset.buy) { if (!(b.dataset.buy === 'no_ads' && noAds)) buy(b.dataset.buy); return; }
   const k = b.dataset.k;
   if (k === 'ad') {
     if (!adsLeft()) return;
@@ -1322,6 +1747,7 @@ const ads = {
   show(tag, cb) {
     A(); if (ads.cb) return;
     ads.cb = cb; ads.tag = tag;
+    if (noAds) { setTimeout(() => ads.done(tag, true, ''), 0); return; }
     if (window.Android && Android.showRewarded) { try { Android.showRewarded(tag); return; } catch (e) {} }
     // web stand-in: a 3 second test screen, then the reward
     let n = 3; $('adH').textContent = L.adH; $('adN').textContent = L.adN; $('adC').textContent = n; $('adS').style.display = 'flex';
@@ -1384,28 +1810,109 @@ function renderDay() {
   if (st.avail) { $('dayTake').onclick = () => take(1); $('dayDbl').onclick = () => ads.show('daily', ok => take(ok ? 2 : 1)); }
 }
 
-// ---------- outfits ----------
+// ---------- appearance (boy / girl and their outfits) ----------
+function outSw(o) { return [o.shirt || o.dress, o.pants, o.cape || o.cap || o.scarf || o.bow].filter(c => c != null).map(c => `<i style="background:#${c.toString(16).padStart(6, '0')}"></i>`).join(''); }
 function renderOutfits() {
-  openGen(L.outH, L.wallet(wallet), OUTFITS.map(([c], i) => {
-    const own = OUTD.own.includes(i), cur = OUTD.cur === i;
-    return `<div class="up" style="width:100%;box-sizing:border-box"><div class="n">${L.outs[i]}</div><div class="b${cur || (!own && wallet < c) ? ' no' : ''}" data-o="${i}">${cur ? L.worn : own ? L.wear : '🪙 ' + c}</div></div>`;
-  }).join(''));
+  const c = CHAR, names = c === 'b' ? L.outsB : L.outsG;
+  const tabs = `<div class="tabs"><div class="btn2 sm${c === 'b' ? ' on' : ''}" data-ch="b">${L.boy}</div><div class="btn2 sm${c === 'g' ? ' on' : ''}" data-ch="g">${L.girl}</div></div>`;
+  const cards = OUTS[c].map(([id, u, o], i) => {
+    const own = outOwned(id), cur = OUTD.cur[c] === id;
+    let lab, no = false;
+    if (cur) { lab = L.worn; no = true; }
+    else if (own) lab = L.wear;
+    else if (u.c) { lab = '🪙 ' + u.c; no = wallet < u.c; }
+    else if (u.ad) lab = L.adOut(OUTD.ad[id] || 0, u.ad);
+    else if (u.win) lab = L.adOut(OUTD.ad[id] || 0, 3);
+    else { lab = L.unStage(stName(u.st)); no = true; }
+    const sea = u.sea ? `<span class="sea">${L.sea[u.sea]}${u.win && inWinter() ? ' • ' + L.freeSea : ''}</span>` : '';
+    return `<div class="oc${cur ? ' cur' : ''}"><div class="n">${names[i]}</div><div class="sw">${outSw(o)}</div>${sea}<div class="b${no ? ' no' : ''}" data-o="${id}">${lab}</div></div>`;
+  }).join('');
+  openGen(L.outH2, L.wallet(wallet), tabs + `<div class="ogrid">${cards}</div>`);
 }
+function setChar(c) { if (c !== 'b' && c !== 'g') return; CHAR = c; store.set('ihrab_char', c); dressKid(); setMenuBtns(); }
 $('genL').addEventListener('click', e => {
+  const t = e.target.closest('[data-ch]'); if (t) { setChar(t.dataset.ch); renderOutfits(); return; }
+  const st = e.target.closest('[data-st]'); if (st) { pickStage(+st.dataset.st); return; }
   const b = e.target.closest('[data-o]'); if (!b) return;
-  const i = +b.dataset.o, c = OUTFITS[i][0];
-  if (!OUTD.own.includes(i)) { if (wallet < c) return; wallet -= c; store.set('ihrab_wallet', wallet); OUTD.own.push(i); snd('yay'); }
-  OUTD.cur = i; store.set('ihrab_out', OUTD); dressKid(i); renderOutfits();
+  const id = b.dataset.o, r = outRow(id); if (!r) return; const u = r[1];
+  const wearIt = () => { OUTD.cur[CHAR] = id; store.set('ihrab_out', OUTD); dressKid(); renderOutfits(); };
+  if (outOwned(id)) { wearIt(); return; }
+  if (u.c) { if (wallet < u.c) return; wallet -= u.c; store.set('ihrab_wallet', wallet); OUTD.own.push(id); snd('yay'); wearIt(); return; }
+  if (u.ad || u.win) {
+    const need = u.ad || 3;
+    ads.show('outfit', ok => {
+      if (!ok) return; OUTD.ad[id] = (OUTD.ad[id] || 0) + 1;
+      if (OUTD.ad[id] >= need) { OUTD.own.push(id); OUTD.cur[CHAR] = id; snd('yay'); toast(L.newOut, '#c5e1a5'); dressKid(); }
+      store.set('ihrab_out', OUTD); renderOutfits();
+    });
+    return;
+  }
+  if (u.st != null) toast(L.outLock(stName(u.st)), '#fff');
 });
+
+// ---------- stage map ----------
+function renderMap() {
+  const html = L.stN.map((nm, i) => {
+    const open = i < STG.un, cur = i === CI, b = STG.best[i] || 0;
+    const rq = open ? (b ? L.stBest(b) : '') : L.need(NEED[i - 1], stName(i - 1));
+    return (i ? '<div class="path"></div>' : '') + `<div class="node${open ? '' : ' lock'}${cur ? ' cur' : ''}" data-st="${i}"><div class="em">${open ? L.stE[i] : '🔒'}</div><div><div class="nm">${i + 1}. ${nm}</div><div class="st">${L.stS[i]}</div>${rq ? `<div class="rq">${rq}</div>` : ''}</div></div>`;
+  }).join('');
+  openGen(L.mapH, L.mapW, html);
+}
+function pickStage(i) {
+  if (i >= STG.un) { toast(L.need(NEED[i - 1], stName(i - 1)), '#fff'); return; }
+  STG.cur = i; saveStg(); applyCity(i); $('genS').style.display = 'none'; setMenuBtns(); snd('pick');
+}
+// opens the next stage the moment you reach its score
+function checkUnlock() {
+  if (S.unl || CI >= NEED.length || STG.un !== CI + 1 || S.score < NEED[CI]) return;
+  S.unl = true; STG.un++; saveStg();
+  toast(L.unl(stName(CI + 1)), '#b9f6ca'); snd('yay'); buzz(40); fx(['🔓', '⭐', '🎉'], kid);
+  if ([...OUTS.b, ...OUTS.g].some(r => r[1].st === CI + 1)) setTimeout(() => { if (mode === 'play') toast(L.newOut, '#c5e1a5'); }, 2300);
+}
+
+// ---------- Google Play: leaderboard, cloud save, purchases (the app provides window.Android) ----------
+const AND = n => window.Android && typeof Android[n] === 'function';
+let noAds = !!store.get('ihrab_noads', false);
+function cloudSnap() { return JSON.stringify({ ts: Date.now(), best, wallet, up: UP, out: OUTD, stage: STG, char: CHAR, noAds }); }
+function cloudSave() { store.set('ihrab_ts', Date.now()); if (AND('saveGame')) try { Android.saveGame(cloudSnap()); } catch (e) {} }
+window.onCloudLoad = json => {
+  try {
+    const d = typeof json === 'string' ? JSON.parse(json) : json; if (!d || !d.ts || d.ts <= (+store.get('ihrab_ts', 0) || 0)) return;
+    best = Math.max(best, +d.best || 0); wallet = +d.wallet || wallet; Object.assign(UP, d.up || {});
+    if (d.out && d.out.cur) { OUTD.own = Array.from(new Set([...(OUTD.own || []), ...(d.out.own || [])])); OUTD.cur = d.out.cur; OUTD.ad = Object.assign(OUTD.ad || {}, d.out.ad || {}); }
+    if (d.stage) { STG.un = Math.max(STG.un, d.stage.un | 0); STG.best = (d.stage.best || []).map((v, i) => Math.max(v || 0, STG.best[i] || 0)); }
+    if (d.noAds) noAds = true; if (d.char) CHAR = d.char === 'g' ? 'g' : 'b';
+    for (const [k, v] of [['ihrab_best', best], ['ihrab_wallet', wallet], ['ihrab_up', UP], ['ihrab_out', OUTD], ['ihrab_char', CHAR], ['ihrab_noads', noAds], ['ihrab_ts', d.ts]]) store.set(k, v);
+    saveStg(); dressKid(); if (mode === 'menu') { showBest(); setMenuBtns(); }
+  } catch (e) {}
+};
+function submitScore(sc) { if (AND('submitScore')) try { Android.submitScore(CI, sc | 0); } catch (e) {} }
+function showBoard() { if (AND('showLeaderboard')) { try { Android.showLeaderboard(CI); } catch (e) {} } else toast(L.lbNA, '#fff'); }
+const SKU = [['no_ads', 0], ['coins_1000', 1000], ['coins_3000', 3000], ['coins_8000', 8000]];
+function price(sku) { if (AND('getPrice')) try { return Android.getPrice(sku) || ''; } catch (e) {} return ''; }
+function buy(sku) { if (AND('buy')) { try { Android.buy(sku); } catch (e) {} } else toast(L.buyNA, '#fff'); }
+window.onPurchase = (sku, ok) => {
+  if (!(ok === true || ok === 'true')) return;
+  const row = SKU.find(r => r[0] === sku); if (!row) return;
+  if (sku === 'no_ads') { noAds = true; store.set('ihrab_noads', true); } else addCoins(row[1]);
+  toast(L.bought, '#c5e1a5'); snd('yay'); renderShop(); cloudSave();
+};
 function openGen(h, w, html) { $('genH').textContent = h; $('genW').textContent = w; $('genL').innerHTML = html; $('genX').textContent = L.close; $('genS').style.display = 'flex'; }
 $('genX').onclick = () => { $('genS').style.display = 'none'; };
 function setMenuBtns() {
-  $('outB').textContent = L.outB; $('misB').textContent = L.misB + misBadge(); $('misB2').textContent = L.misB + misBadge();
+  $('outB').textContent = L.outB; $('boyB').textContent = L.boy; $('girlB').textContent = L.girl;
+  $('boyB').classList.toggle('on', CHAR === 'b'); $('girlB').classList.toggle('on', CHAR === 'g');
+  $('mapB').textContent = '🗺️ ' + stName(CI); $('lbB1').textContent = L.lbB; $('misB').textContent = L.misB + misBadge(); $('misB2').textContent = L.misB + misBadge();
   $('dayB').innerHTML = L.dayB + (dayState().avail ? '<span class="badge">1</span>' : '');
   $('recB1').textContent = $('recB2').textContent = recMode ? L.recOn : L.recOff;
   $('vibB').textContent = vibOn ? L.vibOn : L.vibOff;
 }
 $('outB').onclick = () => { A(); renderOutfits(); };
+$('boyB').onclick = () => { A(); setChar('b'); };
+$('girlB').onclick = () => { A(); setChar('g'); };
+$('mapB').onclick = () => { A(); renderMap(); };
+$('lbB1').onclick = () => { A(); showBoard(); };
 $('dayB').onclick = () => { A(); renderDay(); };
 $('misB').onclick = $('misB2').onclick = () => { A(); renderMissions(); };
 function setRecMode(on) { recMode = on; store.set('ihrab_recmode', on); stage.classList.toggle('recmode', on); setMenuBtns(); }
@@ -1459,11 +1966,18 @@ $('revY').onclick = () => {
 };
 function updExc() { const n = S ? S.excuses : 0; $('exc').innerHTML = '🗣️<span class="bd">' + n + '</span>'; $('exc').classList.toggle('off', n <= 0); }
 function showOver() {
-  $('over').style.display = 'flex'; $('overT').textContent = L.overT; $('overR').textContent = L.because + L.reasons[reasonI];
+  $('over').style.display = 'flex'; $('overT').textContent = L.overT; $('overR').textContent = L.because + reasons()[reasonI];
   $('overS').textContent = L.score(S.score); $('overB').textContent = S.newBest ? L.newBest : L.best(best); $('overC').textContent = L.coinsE(S.coins, wallet);
   $('dblB').style.display = S.coins > 0 && !S.dbl ? 'block' : 'none'; $('dblB').textContent = L.dbl(S.coins); setMenuBtns();
+  let u = ''; const nx = CI + 1;
+  if (S.unl && nx < CITY.length) u = L.unl(stName(nx));
+  else if (nx < CITY.length && STG.un === nx && NEED[CI] > S.score) u = L.toNext(NEED[CI] - S.score, stName(nx));
+  else if (STG.un >= CITY.length && CI === CITY.length - 1) u = L.allDone;
+  $('overU').textContent = u;
+  const canNext = nx < CITY.length && STG.un > nx; $('nextB').style.display = canNext ? 'block' : 'none'; if (canNext) $('nextB').textContent = L.goNext(stName(nx));
   if (!capSeen) { capSeen = true; store.set('ihrab_capSeen', true); }
 }
+$('nextB').onclick = () => { if (CI + 1 >= STG.un) return; STG.cur = CI + 1; saveStg(); applyCity(STG.cur); start(); };
 $('dblB').onclick = () => {
   if (!S || S.dbl || S.coins <= 0) return;
   ads.show('double', ok => { if (!ok || S.dbl) return; S.dbl = true; addCoins(S.coins); toast(L.dblDone(S.coins), '#ffd54f'); S.coins *= 2; snd('yay'); showOver(); });
@@ -1476,7 +1990,7 @@ function applyLang() {
   set('clipX', L.close); set('copyB', L.copy); set('recTag', L.rec); set('introQ', L.introQ);
   $('mute').textContent = muted ? '🔇' : '🔊';
   showBest(); updExc(); refreshSigns(); refreshLabels(); renderShop(); setMenuBtns();
-  for (const k in BUB) { const b = BUB[k]; if (b._n) b.textContent = lang === 'ar' ? LINES[b._n][1] : LINES[b._n][2]; }
+  for (const k in BUB) { const b = BUB[k]; if (b._n) b.textContent = lineOf(b._n)[lang === 'ar' ? 1 : 2]; }
 }
 function showClip(txt) {
   const v = $('clipV'); $('clipS').style.display = 'flex'; $('copyB').textContent = L.copy;
@@ -1485,7 +1999,7 @@ function showClip(txt) {
   else { v.style.display = 'none'; $('clipN').textContent = L.clipNone; }
 }
 $('shareB').onclick = () => {
-  const txt = L.shareTxt(L.reasons[reasonI], S.score);
+  const txt = L.shareTxt(reasons()[reasonI], S.score);
   if (window.Android && Android.shareFile && clipBlob) {
     try {
       const fr = new FileReader(), mt = clipType.split(';')[0] || 'video/mp4';
@@ -1536,7 +2050,7 @@ function slide() {
 function start() {
   A(); reset(); reasonI = Math.random() * 6 | 0; mode = 'intro';
   for (const id of ['menu', 'over', 'shopS', 'clipS', 'genS', 'pauseS', 'revS']) $(id).style.display = 'none';
-  $('introQ').textContent = L.introQ; $('introR').textContent = L.reasons[reasonI]; $('introC').style.display = 'block';
+  $('introQ').textContent = L.introQ; $('introR').textContent = reasons()[reasonI]; $('introC').style.display = 'block';
   const p = buildProp(reasonI); p.position.set(-1.15, 0, .55); scene.add(p); decor.push(p);
   kid.position.set(0, 0, 0); kid.rotation.y = Math.PI + .5; mom.position.set(.15, 0, 2.3); mom.rotation.y = -.4; S.momX = .15; S.momZ = 2.3;
   line(pick([2, 3, 4]), 1.8); snd('warn');
@@ -1546,7 +2060,7 @@ function beginPlay() {
   kid.userData.head.rotation.set(0, 0, 0);
   $('hud').style.display = 'flex'; $('exc').style.display = 'block'; updExc(); snd('pick');
   curLook.copy(camLook); stage.classList.add('playing'); musicVol(.45); musicOn();
-  if (!seen.move) showTip('move', 999);
+  if (!seen.move) showTip('move', 999); else toast(L.stIn(stName(CI)), '#fff');
 }
 $('go').onclick = start; $('again').onclick = start;
 let sx = null, sy = null;
@@ -1580,35 +2094,61 @@ addEventListener('keydown', e => {
 });
 
 // ---------- spawn ----------
-const OB = ['cart', 'gas', 'basket', 'hole', 'neighbor', 'gas', 'bump', 'hole', 'basket', 'bump'];
 const PK = ['kaak', 'kaak', 'shawarma', 'sandwich', 'juice', 'bottle', 'plate', 'phone'];
-function addObj(o, lane, z) { o.position.set(lane < 0 ? 0 : LX[lane], o.userData.k === 'p' ? (RIDES[o.userData.d] ? .9 : 1) : 0, z); o.userData.lane = lane; scene.add(o); objs.push(o); return o; }
-function spawnBarrier(type, wide, lane) {
-  const o = makeBarrier(type, wide); o.userData.k = 'o';
+function groundAt(z) {
+  let h = 0;
+  for (const o of objs) { const tr = o.userData.terr; if (!tr) continue; const r = z - o.position.z; if (r > -tr.L / 2 && r < tr.L / 2) h = Math.max(h, tr.f(r)); }
+  return h;
+}
+function addObj(o, lane, z) { o.position.set(lane < 0 ? 0 : LX[lane], (o.userData.k === 'p' ? (RIDES[o.userData.d] ? .9 : 1) : 0) + (o.userData.k === 't' ? 0 : groundAt(z)), z); o.userData.lane = lane; scene.add(o); objs.push(o); return o; }
+function spawnBarrier(type, wide, lane, vr) {
+  const o = makeBarrier(type, wide, type === 'slide' ? (vr || pick(SLV[CI])) : null); o.userData.k = 'o';
   return addObj(o, wide ? -1 : lane, -70);
 }
+function spawnOb(kind, lane, z = -70) {
+  const o = makeObstacle(kind); o.userData.k = 'o'; addObj(o, lane, z); const u = o.userData;
+  if (u.bus) { u.ds = lane === 0 ? 1 : lane === 2 ? -1 : pick([-1, 1]); o.scale.x = u.ds; }
+  if (u.cross) { u.dir = pick([-1, 1]); o.position.x = -u.dir * 3.6; o.rotation.y = u.dir > 0 ? 0 : Math.PI; u.go = false; }
+  return o;
+}
+function spawnPick(lane, z) {
+  let kind = PK[Math.random() * PK.length | 0];
+  if (!S.rideT && S.t > 9 && Math.random() < .08) kind = pick(['skate', 'scooter', 'roller', 'bike']);
+  else if (!S.shield && S.t > 6 && Math.random() < .05) kind = 'pillow';
+  const p = makePickup(kind); p.userData.k = 'p'; return addObj(p, lane, z);
+}
 function spawnRow() {
-  const lanes = [0, 1, 2].sort(() => Math.random() - .5), late = S.t > 60;
+  const lanes = [0, 1, 2].sort(() => Math.random() - .5), late = S.t > 60, OBL = OBS[CI];
+  // ups and downs across the whole street
+  if (TER[CI] && S.t > 10 && S.terrCool <= 0 && Math.random() < .08) {
+    addObj(makeTerrain(pick(TER[CI])), -1, -70); S.terrCool = 7; hint('terrain');
+    if (Math.random() < .7) spawnPick(lanes[0], -70);
+    return;
+  }
   // barriers to jump over or slide under
   if (S.t > 7 && Math.random() < (late ? .3 : .22)) {
     const type = Math.random() < .5 ? 'jump' : 'slide';
     if (Math.random() < (S.t > 25 ? .45 : .25)) spawnBarrier(type, true);
     else {
       spawnBarrier(type, false, lanes[0]);
-      if (Math.random() < .5) { const o = makeObstacle(OB[Math.random() * OB.length | 0]); o.userData.k = 'o'; addObj(o, lanes[1], -70); }
-      const p = makePickup(PK[Math.random() * PK.length | 0]); p.userData.k = 'p'; addObj(p, lanes[2], -70 - Math.random() * 6);
+      if (Math.random() < .5) { const k = pick(OBL); if (!CROSS[k]) spawnOb(k, lanes[1]); }
+      spawnPick(lanes[2], -70 - Math.random() * 6);
     }
     return;
   }
+  const first = pick(OBL);
+  if (CROSS[first]) { if (S.t > 5) spawnOb(first, 1); if (Math.random() < .6) spawnPick(lanes[2], -70 - Math.random() * 6); return; }
   const n = Math.random() < Math.min(late ? .75 : .6, S.speed / 30) ? 2 : 1;
   for (let i = 0; i < n; i++) {
-    const o = makeObstacle(OB[Math.random() * OB.length | 0]); o.userData.k = 'o'; addObj(o, lanes[i], -70);
+    let k = i ? pick(OBL) : first; if (CROSS[k] || (i && k === first && Math.random() < .5)) k = pick(OBL.filter(x => !CROSS[x]));
+    spawnOb(k, lanes[i]);
   }
-  if (Math.random() < .75) {
-    let kind = PK[Math.random() * PK.length | 0];
-    if (!S.rideT && S.t > 9 && Math.random() < .07) kind = Math.random() < .55 ? 'skate' : 'scooter';
-    const p = makePickup(kind); p.userData.k = 'p'; addObj(p, lanes[2], -70 - Math.random() * 6);
-  }
+  if (Math.random() < .75) spawnPick(lanes[2], -70 - Math.random() * 6);
+}
+const CROSS = { termos: 1, corn: 1, qatayef: 1, musah: 1 };
+function slipLane() {
+  S.prevLane = S.lane; S.laneAt = S.t; S.lane = S.lane === 1 ? pick([0, 2]) : 1; S.slipT = .6;
+  pop(L.slip, '#81d4fa'); snd('slide'); buzz(25);
 }
 
 // chasers hop over the low barriers on their own
@@ -1623,7 +2163,7 @@ function nearMiss() {
 function startRide(kind) {
   const first = !S.st.ride;
   S.ride = kind; S.rideT = RIDES[kind] + UP.ride; S.jumpT = S.slideT = 0;
-  toast(L.rideOn(L.pk2[kind].replace(/!.*$/, '')), '#80deea'); snd('ride'); buzz(30); stat('ride'); fx(['💨', '✨'], kid);
+  toast(L.rideOn((L.pk2[kind] || L.pk3[kind]).replace(/!.*$/, '')), '#80deea'); snd('ride'); buzz(30); stat('ride'); fx(['💨', '✨'], kid);
   if (first) line(18, 1.2, 0);
 }
 function endRide(fell) {
@@ -1636,6 +2176,7 @@ function capture() {
   S.newBest = S.score > best; if (S.newBest) { best = S.score; store.set('ihrab_best', best); }
   wallet += S.coins; store.set('ihrab_wallet', wallet);
   misProg('run', S.dist | 0, true); misProg('score', S.score, true);
+  STG.best[CI] = Math.max(STG.best[CI] || 0, S.score); saveStg(); submitScore(S.score); cloudSave(); pillowG.visible = false;
   $('hud').style.display = 'none'; $('exc').style.display = 'none'; showBest(); hideTip(); stage.classList.remove('playing');
   clearProj(); dad.visible = false; S.dadState = null; S.dadLeave = false; musicOff(); S.hideT = 0; kid.visible = true;
   S.jumpT = S.slideT = S.rideT = 0; for (const k in rideG) rideG[k].visible = false; kid.position.y = 0; kid.rotation.x = 0;
@@ -1747,15 +2288,16 @@ function update(dt) {
   // after the first minute it keeps getting harder
   S.speed = Math.min(26 + late * .06, 34, S.speed + dt * .22);
   const riding = S.rideT > 0 && !hiding;
-  let v = S.speed * (S.stun > 0 ? .45 : 1) * (dadOn ? 1.5 : 1) * (riding ? 1.3 : 1);
+  let v = S.speed * (S.stun > 0 ? .45 : 1) * (dadOn ? 1.5 : 1) * (riding ? (S.ride === 'bike' ? 1.4 : 1.3) : 1);
   if (hiding) v = 0; else if (S.danceT > 0) v *= .22; else if (S.kissT > 0) v *= .3;
   S.stun = Math.max(0, S.stun - dt); S.danceT = Math.max(0, S.danceT - dt); S.kissT = Math.max(0, S.kissT - dt); S.noisyT = Math.max(0, S.noisyT - dt);
   S.jumpT = Math.max(0, S.jumpT - dt); S.slideT = Math.max(0, S.slideT - dt); S.momStop = Math.max(0, S.momStop - dt);
+  S.slipT = Math.max(0, S.slipT - dt); S.terrCool -= dt;
   if (S.rideT > 0 && !hiding) { S.rideT -= dt; if (S.rideT <= 0) endRide(false); }
   // first-run tutorial: a jump barrier, then a rug to slide under
   if (S.tut && !EV) {
     if (S.tutStep === 0 && S.t > 4 && seen.move) { S.tutStep = 1; spawnBarrier('jump', true); }
-    else if (S.tutStep === 1 && S.t > 9) { S.tutStep = 2; spawnBarrier('slide', true); }
+    else if (S.tutStep === 1 && S.t > 9) { S.tutStep = 2; spawnBarrier('slide', true, -1, 'rug'); }
     else if (S.tutStep === 2 && S.t > 14) { S.tutStep = 3; S.tut = false; seen.tut = 1; store.set('ihrab_seen', seen); }
   }
   for (const k in S.down) S.down[k] = Math.max(0, S.down[k] - dt);
@@ -1763,7 +2305,7 @@ function update(dt) {
   if (S.mom8 > 0 && (S.mom8 -= dt) <= 0) line(8, 1.8);
   if (S.mom9 > 0 && (S.mom9 -= dt) <= 0) line(9, 1.8);
   if (S.noisyT > 0 && (S.crunchT -= dt) <= 0) { S.crunchT = .32; snd('crunch'); }
-  S.dist += v * dt; S.score += v * dt * .6;
+  S.dist += v * dt; S.score += v * dt * .6; checkUnlock();
   roadTex.offset.y += v * dt / 4;
 
   if (!S.auntIn && S.t > 14) { S.auntIn = true; aunt.visible = true; toast(L.aunt, '#ffd54f'); line(10); }
@@ -1779,7 +2321,7 @@ function update(dt) {
   else if (S.danceT > 0) dg = -8;
   else if (S.kissT > 0) dg = -9;
   else if (S.momStop > 0) dg = 10;
-  else if (riding) dg = 12;
+  else if (riding) dg = S.ride === 'bike' ? 14 : 12;
   else dg = 2.4 + .45 * UP.shoes - (chasers - 1) * .6 - Math.min(1.4, late * .015);
   if (!dadOn && !hiding) { if (S.noisyT > 0) dg -= 4; if (EV && EV.type === 'sister' && EV.phase === 'on') dg -= 3.5; }
   if (S.gap < 35 && S.excuses > 0 && S.excuseT <= 0 && !hiding && !dadOn) hint('excuse');
@@ -1788,18 +2330,18 @@ function update(dt) {
 
   // kid
   const ku = kid.userData, jy = S.jumpT > 0 ? Math.sin((1 - S.jumpT / JUMP) * Math.PI) * 1.5 : 0;
-  if (hiding) { kid.visible = false; for (const k in rideG) rideG[k].visible = false; }
+  if (hiding) { kid.visible = false; pillowG.visible = false; for (const k in rideG) rideG[k].visible = false; }
   else {
     kid.visible = true;
     S.x += (LX[S.lane] - S.x) * Math.min(1, dt * (12 + 3 * UP.shoes));
-    const base = riding ? (S.ride === 'scooter' ? .13 : .16) : 0;
-    kid.position.set(S.x, base + jy, 0); kid.rotation.set(0, (LX[S.lane] - S.x) * -.25, 0);
+    const base = riding ? ({ scooter: .13, skate: .16, roller: .1, bike: .22 })[S.ride] || 0 : 0, gk = groundAt(0);
+    kid.position.set(S.x, base + jy + gk, 0); kid.rotation.set(0, (LX[S.lane] - S.x) * -.25 + (S.slipT > 0 ? (1 - S.slipT / .6) * Math.PI * 2 : 0), 0);
     if (S.danceT > 0) { animDance(kid, T); kid.rotation.y = Math.sin(T * 4) * .7; }
     else if (S.kissT > 0) { animIdle(kid, T, false); ku.armL.rotation.set(-.4, 0, -.7); ku.armR.rotation.set(-.4, 0, .7); kid.rotation.y = Math.sin(T * 12) * .4; }
     else if (S.slideT > 0) {
       // slide on your back, feet first
       const k = 1 - S.slideT / SLIDE, e = Math.min(1, k * 6, (1 - k) * 6);
-      kid.rotation.x = 1.15 * e; kid.position.y = .06 * e;
+      kid.rotation.x = 1.15 * e; kid.position.y = .06 * e + gk;
       ku.legL.rotation.x = ku.legR.rotation.x = .25 * e; ku.body.position.y = 0; ku.torso.rotation.x = 0;
       ku.armL.rotation.set(-2.9, 0, -.4); ku.armR.rotation.set(-2.9, 0, .4); ku.head.rotation.x = -.5 * e;
     }
@@ -1807,14 +2349,17 @@ function update(dt) {
       ku.body.position.y = Math.abs(Math.sin(T * 6)) * .03; ku.torso.rotation.x = -.12; ku.head.rotation.x = 0;
       ku.legL.rotation.x = -.2; ku.legR.rotation.x = .35;
       if (S.ride === 'scooter') { ku.armL.rotation.set(-1.25, 0, .15); ku.armR.rotation.set(-1.25, 0, -.15); }
+      else if (S.ride === 'bike') { const pd = Math.sin(T * 9); ku.torso.rotation.x = -.35; ku.legL.rotation.x = -1.25 + pd * .45; ku.legR.rotation.x = -1.25 - pd * .45; ku.armL.rotation.set(-1.35, 0, .12); ku.armR.rotation.set(-1.35, 0, -.12); }
+      else if (S.ride === 'roller') { const s2 = Math.sin(T * 5); ku.torso.rotation.x = -.25; ku.legL.rotation.x = s2 * .45; ku.legR.rotation.x = -s2 * .45; ku.armL.rotation.set(s2 * .6, 0, -.3); ku.armR.rotation.set(-s2 * .6, 0, .3); }
       else { kid.rotation.y += -.5; ku.armL.rotation.set(-.3, 0, -1.1); ku.armR.rotation.set(-.3, 0, 1.1); }
     }
     else if (jy > 0) { ku.legL.rotation.x = -.9; ku.legR.rotation.x = .5; ku.armL.rotation.set(-2.5, 0, -.3); ku.armR.rotation.set(-2.5, 0, .3); ku.torso.rotation.x = -.1; ku.body.position.y = 0; ku.head.rotation.x = 0; }
     else { ku.head.rotation.x = 0; animRun(kid, T, S.stun > 0 ? 7 : 13 + v * .1, 1); }
     for (const k in rideG) {
       const rg = rideG[k]; rg.visible = riding && S.ride === k;
-      if (rg.visible) { rg.position.set(S.x, jy, 0); rg.rotation.set(0, k === 'skate' ? -.5 + (LX[S.lane] - S.x) * -.25 : (LX[S.lane] - S.x) * -.25, 0); }
+      if (rg.visible) { rg.position.set(S.x, jy + gk, 0); rg.rotation.set(0, k === 'skate' ? -.5 + (LX[S.lane] - S.x) * -.25 : (LX[S.lane] - S.x) * -.25, 0); }
     }
+    pillowG.visible = S.shield > 0; if (pillowG.visible) { pillowG.position.set(S.x, kid.position.y + .78, .26); pillowG.rotation.set(-1.25, 0, Math.sin(T * 13) * .08); }
   }
 
   // dad: waits on the street, grabs your hand when you reach his lane (and sometimes hands you over)
@@ -1824,7 +2369,7 @@ function update(dt) {
     toast(L.dadCome, '#90caf9');
   }
   if (S.dadState) {
-    S.dadState.z += v * dt; dad.position.set(LX[S.dadState.lane], 0, S.dadState.z); dad.rotation.y = Math.PI; animIdle(dad, T, false);
+    S.dadState.z += v * dt; dad.position.set(LX[S.dadState.lane], groundAt(S.dadState.z), S.dadState.z); dad.rotation.y = Math.PI; animIdle(dad, T, false);
     if (S.dadState.z > -20) hint('dad');
     if (Math.abs(S.dadState.z) < 1 && S.lane === S.dadState.lane && !hiding) {
       S.dadState = null; S.dadT = 6 + UP.dad; S.stun = 0; S.betray = Math.random() < .35 ? 3 : -1; S.rang = false;
@@ -1861,34 +2406,54 @@ function update(dt) {
   for (const o of objs) {
     o.position.z += v * dt; const u = o.userData;
     if (u.k === 'p') o.rotation.y += dt * 3;
-    if (u.h) animIdle(u.h, T, true);
+    if (u.h) { if (u.walker && u.go) { animRun(u.h, T, 8, .55); if (u.drum) u.h.userData.armR.rotation.set(-1.3 + Math.sin(T * 12) * .45, 0, .3); } else animIdle(u.h, T, true); }
+    if (u.arm) u.arm.rotation.x = Math.sin(T * 2.2) * .35;
+    // sellers' carts and the musaharati cross the street
+    if (u.cross && !u.done) {
+      if (!u.go && o.position.z > -50) u.go = true;
+      if (u.go) o.position.x += u.dir * Math.abs(u.x0 || 3.6) / 50 * v * dt;
+      u.lane = o.position.x < -.95 ? 0 : o.position.x > .95 ? 2 : 1;
+    }
+    // the minibus door slides open and a passenger steps into the next lane
+    if (u.bus) {
+      if (!u.opened && o.position.z > -26) {
+        u.opened = true; u.ot = 0; const pl = u.lane + u.ds;
+        if (pl >= 0 && pl <= 2) { const ps = spawnOb('pass', pl, o.position.z - 1.25); ps.position.x = o.position.x + u.ds * .9; ps.userData.walkX = true; }
+        if (o.position.z > -24 && hint('bus')) {} else if (o.position.z < -20) pop(L.doorOpen, '#fff59d');
+      }
+      if (u.opened && u.ot < 1) { u.ot = Math.min(1, u.ot + dt * 2.5); u.door.position.z = -1.25 + u.ot * .82; u.door.position.x = .84 + Math.min(1, u.ot * 4) * .07; }
+    }
+    if (u.walkX) o.position.x = lerp(o.position.x, LX[u.lane], Math.min(1, dt * 3));
     if (u.fly) { u.fly.y -= 20 * dt; o.position.addScaledVector(u.fly, dt); o.rotation.x += dt * 8; continue; }
     // rugs swing up when the chasers push through them
     if (u.piv) { if (o.position.z > 1.4) u.sw = Math.min(1.35, (u.sw || 0) + dt * 5); u.piv.rotation.x = u.sw || 0; }
-    if (!u.done && o.position.z > -15 && o.position.z < -2) { if (u.need === 'jump' && u.kind === 'bar') hint('jump'); else if (u.need === 'slide') hint('slide'); else if (RIDES[u.d]) hint('ride'); }
+    if (!u.done && o.position.z > -15 && o.position.z < -2) { if (u.need === 'jump' && u.kind === 'bar') hint('jump'); else if (u.need === 'slide') hint('slide'); else if (RIDES[u.d]) hint('ride'); else if (u.d === 'pillow') hint('pillow'); else if (u.cross && u.go) hint('cross'); else if (u.need === 'water') hint('water'); }
     // snack magnet pulls food from the next lane
     if (u.k === 'p' && !u.done && UP.magnet && FOOD[u.d] && u.lane !== S.lane && o.position.z > -(5 + UP.magnet * 2.5) && o.position.z < .6) {
       o.position.x = lerp(o.position.x, S.x, Math.min(1, dt * 7)); if (Math.abs(o.position.x - S.x) < .5) u.lane = S.lane;
     }
     // close call: you left this lane a moment before it got you
-    if (u.k === 'o' && !u.done && !u.nm && !u.wide && u.lane === S.prevLane && u.lane !== S.lane && Math.abs(o.position.z) < .8 && S.t - S.laneAt < .3) { u.nm = true; nearMiss(); }
-    if (u.done || hiding || Math.abs(o.position.z) > .8 || !(u.wide || u.lane === S.lane)) continue;
+    if (u.k === 'o' && !u.done && !u.nm && !u.wide && !u.cross && u.lane === S.prevLane && u.lane !== S.lane && Math.abs(o.position.z) < .8 && S.t - S.laneAt < .3) { u.nm = true; nearMiss(); }
+    if (u.done || hiding || Math.abs(o.position.z) > .8 + (u.half || 0) || !(u.wide || u.lane === S.lane)) continue;
+    if (u.cross && (Math.abs(o.position.x - S.x) > .85 || Math.abs(o.position.x) > 3)) continue;
     u.done = true;
     if (u.k === 'p') {
       o.visible = false;
       if (RIDES[u.d]) { startRide(u.d); continue; }
+      if (u.d === 'pillow') { S.shield = 1; S.score += 10; pop(L.pk3.pillow, '#f8bbd0'); snd('yay'); continue; }
       if (EV && EV.type === 'sister' && EV.phase === 'on') { EV.phase = 'out'; toast(L.bribe(L.it[u.d] || L.it2[u.d]), '#f48fb1'); snd('pick'); continue; }
-      const pts = PKP[u.d]; S.score += pts; S.coins += pts; S.gap = Math.min(100, S.gap + 4); pop('+' + pts + ' ' + (L.pk[u.d] || L.pk2[u.d]), '#c5e1a5'); snd('pick');
+      const pts = PKP[u.d]; S.score += pts; S.coins += pts; S.gap = Math.min(100, S.gap + 4); pop('+' + pts + ' ' + (L.pk[u.d] || L.pk2[u.d] || L.pk3[u.d]), '#c5e1a5'); snd('pick');
       if (FOOD[u.d]) stat('food');
       if (u.d === 'chips') { S.noisyT = 6; S.crunchT = 0; toast(L.noisy, '#ffcc80'); S.mom9 = 1; }
     }
+    else if (u.need === 'water') { if (!airborne && !S.slipT) slipLane(); }
     else if (u.need === 'jump' && airborne) { if (u.kind === 'bar') { stat('jump'); S.score += 10; pop('+10 ⬆️', '#c5e1a5'); } }
     else if (u.need === 'slide' && low) { stat('slide'); S.score += 10; pop('+10 ⬇️', '#c5e1a5'); }
     else if (S.dadT > 0) { u.fly = new THREE.Vector3((Math.random() - .5) * 8, 9, -6); pop(L.dadKnock, '#90caf9'); snd('hit'); if (u.piv) u.sw = 1.35; }
     else if (riding) { endRide(true); u.fly = new THREE.Vector3((Math.random() - .5) * 6, 7, -5); snd('hit'); buzz(40); }
-    else { S.gap -= 22; S.stun = .7; shake = .35; pop(L.ouch(L.ob[u.kind] || L[u.kind]), '#ef9a9a'); snd('hit'); buzz(45); }
+    else { S.gap -= 22; S.stun = .7; shake = .35; pop(L.ouch(L.ob[u.kind] || L.ob2[u.kind] || L[u.kind]), '#ef9a9a'); snd('hit'); buzz(45); }
   }
-  for (let i = objs.length - 1; i >= 0; i--) if (objs[i].position.z > 9 || objs[i].position.y < -5) { scene.remove(objs[i]); objs.splice(i, 1); }
+  for (let i = objs.length - 1; i >= 0; i--) if (objs[i].position.z > 9 + (objs[i].userData.half || 0) + (objs[i].userData.terr ? objs[i].userData.terr.L / 2 : 0) || objs[i].position.y < -5) { scene.remove(objs[i]); objs.splice(i, 1); }
   for (let i = decor.length - 1; i >= 0; i--) { decor[i].position.z += v * dt; if (decor[i].position.z > 14) { scene.remove(decor[i]); decor.splice(i, 1); } }
 
   // chasers
@@ -1915,7 +2480,7 @@ function update(dt) {
     const momTarget = 2 + Math.max(0, S.gap) * .06;
     S.momZ += (momTarget - S.momZ) * Math.min(1, dt * 3);
     if (S.momStop <= 0) S.momX += (S.x - S.momX) * Math.min(1, dt * 2.2);
-    mom.position.set(S.momX, hopAt(S.momZ), S.momZ);
+    mom.position.set(S.momX, hopAt(S.momZ) + groundAt(S.momZ), S.momZ);
     const mu = mom.userData;
     if (S.momStop > 0 && EV && EV.type === 'chat') {
       mom.rotation.set(0, EV.side > 0 ? Math.PI / 2 : -Math.PI / 2, 0); animIdle(mom, T, false);
@@ -1932,7 +2497,7 @@ function update(dt) {
       h.userData.head.rotation.y = 0;
       if (S.down[key] > 0) { S[zk] += v * dt * .85; h.rotation.set(lerp(h.rotation.x, -1.4, Math.min(1, dt * 8)), 0, 0); animIdle(h, T, false); }
       else { S[zk] += (S.momZ + oz - S[zk]) * Math.min(1, dt * rate); h.rotation.set(lerp(h.rotation.x, 0, Math.min(1, dt * 6)), 0, 0); animRun(h, T, key === 'aunt' ? 11.5 : 11, .92); }
-      h.position.set(S.momX + ox, hopAt(S[zk]), S[zk]);
+      h.position.set(S.momX + ox, hopAt(S[zk]) + groundAt(S[zk]), S[zk]);
     }
   }
 
@@ -1950,21 +2515,24 @@ function update(dt) {
   if (S.throwT < 0) {
     S.throwT = Math.max(late ? 1.5 : 2.2, 5.5 - S.speed / 8) + Math.random() * (late ? 1.3 : 2);
     if (S.dadT <= 0 && !hiding && S.danceT <= 0 && !S.down.mom && S.excuseT <= 0) {
-      throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), S.lane, 'slipper'); if (Math.random() < .5) line(6, 1.4, 1);
+      // the slipper is the main weapon; now and then she grabs a spoon, a pot or the broom
+      const wk = S.t > 15 && Math.random() < .22 ? pick(['spoon', 'pot', 'broom']) : 'slipper';
+      throwAt(tmp.set(mom.position.x, 2.4 + mom.position.y, mom.position.z), S.lane, wk); if (Math.random() < .5) line(6, 1.4, 1);
     }
   }
   for (let i = proj.length - 1; i >= 0; i--) {
     const s = proj[i], u = s.userData; u.t += dt / u.dur; const k = Math.min(1, u.t);
-    if (u.kind === 'slipper') s.position.set(lerp(u.from.x, LX[u.lane], k), u.from.y + Math.sin(k * Math.PI) * 1.6 - k * 1.4, lerp(u.from.z, 0, k));
+    if (u.hard) s.position.set(lerp(u.from.x, LX[u.lane], k), u.from.y + Math.sin(k * Math.PI) * 1.6 - k * 1.4, lerp(u.from.z, 0, k));
     else s.position.set(lerp(u.from.x, LX[u.lane], k), lerp(u.from.y, .9, k) + Math.sin(k * Math.PI) * 1.2, lerp(u.from.z, 0, k));
     s.rotation.x += dt * 16; s.rotation.y += dt * 6;
     u.warn.material.opacity = .25 + .25 * Math.sin(T * 30);
     if (k >= 1) {
       if (S.lane === u.lane && S.hideT <= 0) {
-        if (u.kind === 'slipper' && S.dadT <= 0 && S.rideT > 0) { endRide(true); snd('slap'); buzz(40); }
-        else if (u.kind === 'slipper' && S.dadT <= 0) { S.gap -= 30; S.stun = .9; shake = .5; pop(L.smack, '#ef5350'); snd('slap'); line(20, 1.2, 1); buzz(70); }
+        if (u.hard && S.dadT <= 0 && S.shield > 0) { S.shield = 0; pop(L.shield, '#f8bbd0'); snd('thump'); fx(['🛡️', '✨'], kid); buzz(25); }
+        else if (u.hard && S.dadT <= 0 && S.rideT > 0) { endRide(true); snd('slap'); buzz(40); }
+        else if (u.hard && S.dadT <= 0) { S.gap -= 30; S.stun = .9; shake = .5; pop(WEAP[u.kind] ? L.wHit[u.kind] : L.smack, '#ef5350'); snd(u.kind === 'pot' ? 'thump' : 'slap'); if (u.kind === 'pot') snd('ring'); line(20, 1.2, 1); buzz(70); }
         else if (u.kind === 'sandal') { S.gap -= 12; S.kissT = 1.6; S.stun = 0; toast(L.kiss, '#f8bbd0'); snd('kiss'); fx(['😘', '💋', '❤️', '💋', '😘'], kid); buzz(30); S.jumpT = S.slideT = 0; }
-      } else if (u.kind === 'slipper' && S.hideT <= 0 && u.lane === S.prevLane && S.t - S.laneAt < .35) nearMiss();
+      } else if (u.hard && S.hideT <= 0 && u.lane === S.prevLane && S.t - S.laneAt < .35) nearMiss();
       scene.remove(s); scene.remove(u.warn); u.warn.material.dispose(); proj.splice(i, 1);
     }
   }
@@ -2007,11 +2575,13 @@ function loop(now) {
   if (!paused) { update(d); if (mode === 'play' && S.t > 2.5 && slowT <= 0) qCheck(real); }
   R.render(scene, cam); requestAnimationFrame(loop);
 }
-reset(); applyLang(); applyQ(); setRecMode(recMode);
+applyCity(STG.cur); reset(); applyLang(); applyQ(); setRecMode(recMode);
 requestAnimationFrame(loop);
 if (dayState().avail && (store.get('ihrab_day', null) || seen.tut)) setTimeout(() => { if (mode === 'menu') renderDay(); }, 600);
 window.__ihrab = { get S() { return S; }, get mode() { return mode; }, get EV() { return EV; }, get paused() { return paused; }, get Q() { return Q; }, start, startEvent, setLang(l) { lang = l; applyLang(); },
-  jump, slide, move, pauseGame, resumeGame, skipCap, missions: () => missions(), spawnBarrier, startRide, spawnOb(kind, lane, z) { const o = makeObstacle(kind); o.userData.k = 'o'; return addObj(o, lane, z || -30); }, get wallet() { return wallet; }, ads, seen };
+  jump, slide, move, pauseGame, resumeGame, skipCap, missions: () => missions(), spawnBarrier, startRide, spawnOb(kind, lane, z) { return spawnOb(kind, lane, z || -30); }, get wallet() { return wallet; }, ads, seen,
+  applyCity, setChar, renderMap, renderOutfits, STG, OUTD, get CI() { return CI; }, terrain(k, z) { const t = makeTerrain(k); addObj(t, -1, z || -30); return t; }, groundAt,
+  pick(kind, lane, z) { const p = makePickup(kind); p.userData.k = 'p'; return addObj(p, lane, z || -20); }, throwW(l, k) { throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), l, k); }, onPurchase: (a, b) => window.onPurchase(a, b) };
 window.__kid = () => kid; window.__rideG = () => rideG; window.__objs = () => objs; window.__proj = () => proj; window.__throw = l => throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), l, 'slipper');
 })();
 </script>
