@@ -1,5 +1,5 @@
 """App Store Connect helper (runs in CI with the API key secrets). Usage: asc.py <info|meta|shots|subs|price> """
-import base64, hashlib, json, os, re, sys, textwrap, time
+import time, base64, hashlib, json, os, re, sys, textwrap, time
 import jwt, requests
 body = re.sub(r'-----[A-Z ]*-----|\s', '', os.environ['ASC_KEY_P8'])
 pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
@@ -393,6 +393,97 @@ def cmd_noads():
             r = call("POST", "/v1/subscriptionPrices", {"data": {"type": "subscriptionPrices", "attributes": {"preserveCurrentPrice": False}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": sid}}, "subscriptionPricePoint": {"data": {"type": "subscriptionPricePoints", "id": ppid}}, "territory": {"data": {"type": "territories", "id": t}}}}}, quiet=okc > 3)
             okc += bool(r)
         print(k, pid, "created; prices set in", okc, "of", len(pts), "territories")
+NOTES = {
+"tt": """No account, login or sign-up exists in this app. Nothing to delete, no user-generated content shared with others.
+
+PURPOSE AND AUDIENCE: TrustTalk Teleprompter is a teleprompter + selfie camera for people who film talking videos (Reels, TikTok, YouTube Shorts): creators, small-business owners, teachers. Problem solved: speaking to the camera without forgetting the words. The script scrolls next to the lens while the app records, with optional beauty and colour filters.
+
+HOW TO USE: 1) Open the app. 2) Type or paste a few lines in the script box (sample text is already there). 3) Tap "Open camera" and allow camera and microphone. 4) Tap the record button, read the scrolling text, tap again to stop. 5) On the result screen tap Save (saves to Photos) or Share. No sample files or credentials are needed.
+
+EXTERNAL SERVICES: Google AdMob (banner and rewarded ads for free users, with Google UMP consent and the App Tracking Transparency prompt). Apple StoreKit for subscriptions. Apple Vision (on device) for face landmarks used by the beauty filters. No servers of our own: scripts and videos stay on the device. No AI services, no analytics SDK besides AdMob.
+
+REGIONS: The app works the same in every region. Interface languages: English and Arabic (plus the system language where translated).
+
+REGULATED CONTENT: None. No third-party protected material.
+
+IN-APP PURCHASES (auto-renewable subscriptions, group "TrustTalk Pro"): TrustTalk Pro Monthly and TrustTalk Pro Yearly unlock 4K and 60 fps recording, the newer colour filters, jaw / teeth / under-eye beauty tools, extra voice effects, removal of the TrustTalk watermark, no 2-minute length limit and no ads. "No Ads" (monthly, lower level in the same group) only removes the ads. Free users can also watch a rewarded ad to unlock one Pro feature for a single video. To see the paywall: tap the PRO button at the top of the first screen, or tap any locked filter.""",
+"cap": """No account, login or sign-up exists in this app. Nothing to delete, no user-generated content shared with others.
+
+PURPOSE AND AUDIENCE: TrustTalk Captions adds animated word-by-word captions to a video. It is for people who post short talking videos (Reels, TikTok, Shorts) and want captions without typing them. Problem solved: most viewers watch muted, and writing captions by hand is slow.
+
+HOW TO USE: 1) Open the app and tap "Choose video", pick any short video with speech from Photos. 2) Pick the spoken language and tap the button to create captions; speech is transcribed on the device. 3) Edit any word, pick a ready-made look or a style, font, colours and position. 4) Tap Export; the captioned video is saved to Photos. Any short video with speech works as a sample; no credentials needed.
+
+EXTERNAL SERVICES: Speech recognition runs on device (Whisper model bundled/downloaded once, and Apple Speech). Optional caption translation uses Google ML Kit on-device translation (language packs are downloaded from Google). Google AdMob (banner, interstitial after export, rewarded) for free users, with Google UMP consent and the App Tracking Transparency prompt. Apple StoreKit for subscriptions. No servers of our own: videos never leave the device.
+
+REGIONS: The app works the same in every region. Interface languages: English and Arabic.
+
+REGULATED CONTENT: None. No third-party protected material; bundled fonts are open-licensed (SIL OFL).
+
+IN-APP PURCHASES (auto-renewable subscriptions, group "Captions Pro"): Captions Pro Monthly and Captions Pro Yearly unlock the premium caption styles and fonts, remove the watermark, remove the 60-second limit for free videos and remove ads. "No Ads" (monthly, lower level in the same group) only removes the ads. Free users can also watch a rewarded ad to export one video with a Pro look. To see the paywall: pick any style marked PRO, or export a video longer than 60 seconds.""",
+"th": """No account, login or sign-up exists in this game. Nothing to delete, no user-generated content.
+
+PURPOSE AND AUDIENCE: Tint Harbor is a casual offline colour-sorting puzzle game for a general audience. The player sorts coloured cargo into matching groups to clear each level.
+
+HOW TO USE: Open the game and tap Play; tap a stack to pick the top piece and tap another stack to drop it, until every stack holds one colour. Coins earned in levels pay for hints and undo. No credentials or sample files needed.
+
+EXTERNAL SERVICES: Google AdMob rewarded ads (the player chooses to watch an ad for a hint or coins), with Google UMP consent and the App Tracking Transparency prompt. Apple StoreKit for in-app purchases. No servers of our own, no analytics SDK besides AdMob, no AI services. Progress is stored on the device.
+
+REGIONS: The game works the same in every region.
+
+REGULATED CONTENT: None. All artwork and sounds are original; no third-party protected material.
+
+IN-APP PURCHASES: "No-Ads Pass" (non-consumable) removes ads permanently. "Bag of coins" and "Chest of coins" (consumables) add in-game coins used for hints and undo. They are in the Shop: tap the cart button on the home screen.""",
+}
+def _ids(k):
+    return app_ids(APPS[k]) if k in APPS else app_ids({"bundle": "com.techevo.tintharbor"})
+def cmd_notes():
+    for k in ("tt", "cap", "th"):
+        app, info, ver = _ids(k)
+        rd = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail", quiet=True)
+        r = rd and rd.get("data") and call("PATCH", f"/v1/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["data"]["id"], "attributes": {"notes": NOTES[k]}}})
+        print(k, "notes", len(NOTES[k]), bool(r), ver["attributes"].get("versionString"), ver["attributes"].get("appStoreState"))
+def cmd_noadsshot():
+    for k in ("tt", "cap"):
+        a = APPS[k]; app, info, ver = app_ids(a)
+        data = open(f"ios-store/{a['dir']}/paywall-noads.jpg", "rb").read()
+        for grp in get(f"/v1/apps/{app['id']}/subscriptionGroups")["data"]:
+            for s in get(f"/v1/subscriptionGroups/{grp['id']}/subscriptions")["data"]:
+                if s["attributes"]["productId"] != NOADS[k][0]: continue
+                old = call("GET", f"/v1/subscriptions/{s['id']}/appStoreReviewScreenshot", quiet=True)
+                if old and old.get("data"): call("DELETE", f"/v1/subscriptionAppStoreReviewScreenshots/{old['data']['id']}")
+                sh = call("POST", "/v1/subscriptionAppStoreReviewScreenshots", {"data": {"type": "subscriptionAppStoreReviewScreenshots", "attributes": {"fileName": "paywall.jpg", "fileSize": len(data)}, "relationships": {"subscription": {"data": {"type": "subscriptions", "id": s["id"]}}}}})
+                if not sh: continue
+                sh = sh["data"]
+                for op in sh["attributes"]["uploadOperations"]:
+                    h = {x["name"]: x["value"] for x in op["requestHeaders"]}
+                    requests.request(op["method"], op["url"], headers=h, data=data[op["offset"]:op["offset"] + op["length"]])
+                call("PATCH", f"/v1/subscriptionAppStoreReviewScreenshots/{sh['id']}", {"data": {"type": "subscriptionAppStoreReviewScreenshots", "id": sh["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+                time.sleep(8)
+                print(k, s["attributes"]["productId"], "state", get(f"/v1/subscriptions/{s['id']}")["data"]["attributes"]["state"])
+def cmd_ver11():
+    """rename the rejected 1.0 to 1.1.0 and attach the newest valid 1.1.0 build"""
+    for k in ("tt", "cap"):
+        app, info, ver = app_ids(APPS[k])
+        r = call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"], "attributes": {"versionString": "1.1.0"}}})
+        b = [x for x in get("/v1/builds", **{"filter[app]": app["id"], "limit": 10, "sort": "-uploadedDate"})["data"] if x["attributes"]["processingState"] == "VALID"][0]
+        r2 = call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
+        print(k, "version 1.1.0", bool(r), "build", b["attributes"]["version"], "attached", r2 is not None)
+def cmd_thbeta():
+    app, info, ver = _ids("th")
+    tt, _, _ = app_ids(APPS["tt"])
+    g0 = get(f"/v1/apps/{tt['id']}/betaGroups")["data"]
+    testers = []
+    for g in g0: testers += get(f"/v1/betaGroups/{g['id']}/betaTesters")["data"]
+    print("existing testers", [(t["attributes"].get("firstName"), t["attributes"].get("inviteType")) for t in testers])
+    gs = get(f"/v1/apps/{app['id']}/betaGroups")["data"]
+    g = next((x for x in gs if x["attributes"]["name"] == "Team"), None)
+    if not g:
+        g = call("POST", "/v1/betaGroups", {"data": {"type": "betaGroups", "attributes": {"name": "Team", "isInternalGroup": True, "hasAccessToAllBuilds": True}, "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})
+        g = g and g["data"]
+    print("group", bool(g))
+    if g and testers:
+        r = call("POST", f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": t["id"]} for t in testers]})
+        print("testers added", r is not None, len(testers))
 def cmd_setbuild():
     k, want = sys.argv[2].split(":"); a = APPS[k]
     app, info, ver = app_ids(a)
