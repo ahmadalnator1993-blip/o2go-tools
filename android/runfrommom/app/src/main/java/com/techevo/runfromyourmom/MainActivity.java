@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
     private boolean loadingRewarded = false;
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
     private ConsentInformation consent;
+    private Billing billing;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -87,7 +88,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; } // stay inside the game
             @Override
-            public void onPageFinished(WebView v, String url) { hideSplash(900); }
+            public void onPageFinished(WebView v, String url) { hideSplash(900); if (billing == null) startBilling(); }
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
@@ -114,7 +115,7 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() { handleBack(); }
 
     @Override protected void onPause() { js("window.onAppPause && onAppPause()"); if (web != null) web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); js("window.onAppResume && onAppResume()"); } }
+    @Override protected void onResume() { super.onResume(); if (web != null) { web.onResume(); js("window.onAppResume && onAppResume()"); } if (billing != null) billing.refresh(); }
     @Override protected void onDestroy() { if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 
     /** Saves the slow-motion clip the game made and opens Android's share sheet (WhatsApp, Instagram, ...). */
@@ -170,6 +171,17 @@ public class MainActivity extends Activity {
         js("window.onRewardResult && onRewardResult(" + JSONObject.quote(tag) + "," + ok + "," + JSONObject.quote(reason) + ")");
     }
 
+    private void startBilling() {
+        billing = new Billing(this, new Billing.Listener() {
+            @Override public void granted(String sku, boolean restored) {
+                js(restored ? "window.onOwned && onOwned(" + JSONObject.quote(sku) + ")" : "window.onPurchase && onPurchase(" + JSONObject.quote(sku) + ",true)");
+            }
+            @Override public void failed(String sku, String why) {
+                js("window.onPurchase && onPurchase(" + JSONObject.quote(sku) + ",false," + JSONObject.quote(why) + ")");
+            }
+        });
+    }
+
     private void js(String code) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); }); }
 
     class Bridge {
@@ -181,6 +193,8 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, e -> { }));
         }
         @JavascriptInterface public void shareFile(String b64, String mime, String name, String text) { runOnUiThread(() -> MainActivity.this.shareFile(b64, mime, name, text)); }
+        @JavascriptInterface public String getPrice(String sku) { return billing == null ? "" : billing.price(sku); }
+        @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> { if (billing != null) billing.buy(MainActivity.this, sku); }); }
         @JavascriptInterface public void logEvent(String name, String json) { Analytics.log(MainActivity.this, name, json); }
         @JavascriptInterface public void vibrate(int ms) {
             Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);

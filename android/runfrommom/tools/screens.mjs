@@ -27,12 +27,14 @@ async function shot(name, lang, act, ms, extra) {
     await p.evaluate(() => { const x = document.getElementById('genX'); const g = document.getElementById('genS'); if (g && getComputedStyle(g).display !== 'none' && x) x.click(); });
     await p.evaluate(act);
     await wait(ms);
+    // shots that wait for the run to start set __shotAt (a time) once their scene is ready
+    for (let i = 0; i < 300; i++) { const r = await p.evaluate(() => window.__shotAt === undefined ? -1 : window.__shotAt - Date.now()); if (r === -1 && i === 0) break; if (r !== -1 && r <= 0) break; await wait(r > 0 ? Math.min(r, 200) : 100); }
     await p.screenshot({ path: `${out}/${name}.png` });
     done.push(name);
   } catch (e) { errors.push(name + ': ' + e.message); }
   await ctx.close();
 }
-const god = `setInterval(() => { try { const S = __ihrab.S; if (S && S.gap < 70) S.gap = 70; } catch (e) {} }, 100);`;
+const god = `window.WP = (f, d) => { window.__shotAt = Infinity; const i = setInterval(() => { if (__ihrab.mode === 'play') { clearInterval(i); f(); window.__shotAt = Date.now() + d; } }, 100); }; setInterval(() => { try { const S = __ihrab.S; if (S && S.gap < 70) S.gap = 70; } catch (e) {} }, 100);`;
 await shot('01-menu-ar', 'ar', '0', 800);
 await shot('02-run-ar', 'ar', god + '__ihrab.start()', 9000);
 await shot('03-jump-ar', 'ar', god + '__ihrab.start(); setTimeout(() => { __ihrab.spawnBarrier("jump", true); }, 8000); setTimeout(() => __ihrab.jump(), 9300)', 9550);
@@ -44,12 +46,12 @@ await shot('11-cat-ar', 'ar', god + '__ihrab.start(); setTimeout(() => __ihrab.s
 const all = { ihrab_stage: JSON.stringify({ cur: 0, un: 7, best: [1500, 1800, 2100, 2500, 2900, 3300, 0] }) };
 await shot('12-map-ar', 'ar', '__ihrab.renderMap(); document.getElementById("mapB").click()', 900, all);
 await shot('13-look-girl-ar', 'ar', '__ihrab.setChar("g"); document.getElementById("outB").click()', 900, all);
-for (let c = 1; c < 7; c++) await shot('2' + c + '-city' + c + '-ar', 'ar', god + `__ihrab.applyCity(${c}); __ihrab.start()`, 9500, all);
-await shot('30-bus-ar', 'ar', god + '__ihrab.applyCity(1); __ihrab.start(); setTimeout(() => { __ihrab.S.throwT = 99; __ihrab.spawnOb("bus", 1, -40); }, 7500)', 9300, all);
-await shot('31-corn-ar', 'ar', god + '__ihrab.applyCity(1); __ihrab.start(); setTimeout(() => { __ihrab.S.throwT = 99; __ihrab.spawnOb("corn", 1, -60); }, 7000)', 9600, all);
-await shot('32-stairs-ar', 'ar', god + '__ihrab.start(); setTimeout(() => { __ihrab.S.throwT = 99; __ihrab.terrain("stairs", -12); }, 7500)', 8600, all);
-await shot('33-bike-girl-ar', 'ar', god + '__ihrab.setChar("g"); __ihrab.applyCity(4); __ihrab.start(); setTimeout(() => __ihrab.startRide("bike"), 7500)', 9200, all);
-await shot('34-dig-line-en', 'en', god + '__ihrab.start(); setTimeout(() => { __ihrab.S.throwT = 99; __ihrab.spawnOb("dig", __ihrab.S.lane, -16); __ihrab.spawnBarrier("slide", true, -1, "line"); }, 7800)', 8500, all);
+for (let c = 1; c < 7; c++) await shot('2' + c + '-city' + c + '-ar', 'ar', god + `__ihrab.applyCity(${c}); __ihrab.start(); WP(() => 0, 2500)`, 0, all);
+await shot('30-bus-ar', 'ar', god + '__ihrab.applyCity(1); __ihrab.start(); WP(() => { __ihrab.S.throwT = 99; __ihrab.spawnOb("bus", 1, -40); }, 1500)', 0, all);
+await shot('31-corn-ar', 'ar', god + '__ihrab.applyCity(1); __ihrab.start(); WP(() => { __ihrab.S.throwT = 99; __ihrab.spawnOb("corn", 1, -60); }, 2600)', 0, all);
+await shot('32-stairs-ar', 'ar', god + '__ihrab.start(); WP(() => { __ihrab.S.throwT = 99; __ihrab.terrain("stairs", -12); }, 1000)', 0, all);
+await shot('33-bike-girl-ar', 'ar', god + '__ihrab.setChar("g"); __ihrab.applyCity(4); __ihrab.start(); WP(() => __ihrab.startRide("bike"), 1500)', 0, all);
+await shot('34-dig-line-en', 'en', god + '__ihrab.start(); WP(() => { __ihrab.S.throwT = 99; __ihrab.spawnOb("dig", __ihrab.S.lane, -16); __ihrab.spawnBarrier("slide", true, -1, "line"); }, 700)', 0, all);
 await shot('06-menu-en', 'en', '0', 800);
 await shot('07-run-en', 'en', god + '__ihrab.start(); setTimeout(() => __ihrab.startEvent("teta"), 7000)', 10000);
 await shot('08-slide-en', 'en', god + '__ihrab.start(); setTimeout(() => { __ihrab.spawnBarrier("slide", true); }, 8000); setTimeout(() => __ihrab.slide(), 9200)', 9500);
