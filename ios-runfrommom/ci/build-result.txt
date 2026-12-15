@@ -1,0 +1,18 @@
+run 1 at 2026-12-15T22:38:49Z commit d6bae5d
+xcode: Xcode 26.3
+job: success
+app record: none yet
+ad ids: test
+upload: skipped (build 101)
+--- bundle
+register bundle id com.techevo.runfromyourmom 201 
+--- ios-runfrommom/sim.log (errors)
+--- ios-runfrommom/sim.log (end)
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/RunFromMom-gnftsftttmqrhwgnldifzuicyzqs/Build/Products/Debug-iphonesimulator/Run\ from\ Mom.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/RunFromMom-gnftsftttmqrhwgnldifzuicyzqs/Build/Products/Debug-iphonesimulator/Run\ from\ Mom.app (in target 'RunFromMom' from project 'RunFromMom')
+    cd /Users/runner/work/o2go-tools/o2go-tools/ios-runfrommom
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/RunFromMom-gnftsftttmqrhwgnldifzuicyzqs/Build/Products/Debug-iphonesimulator/Run\ from\ Mom.app
+
+** BUILD SUCCEEDED **
+
