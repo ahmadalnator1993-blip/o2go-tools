@@ -41,7 +41,7 @@ await scene('hub', rich16, async p => {
   await p.evaluate(() => { const X = __ihrab16; X.passS().xp = 260; document.getElementById('evB').click(); });
   await shot(p, '02-hub-top');
   for (const [n, y] of [['02-hub-city', 420], ['02-hub-pass', 820], ['02-hub-pass2', 1600], ['02-hub-end', 9999]]) {
-    await p.evaluate(y => { const l = document.getElementById('genL'); l.scrollTop = y; }, y); await shot(p, n);
+    await p.evaluate(y => { const l = document.querySelector('#genS .mc'); l.scrollTop = y; }, y); await shot(p, n);
   }
 });
 await scene('gemshop', rich16, async p => {
@@ -50,6 +50,7 @@ await scene('gemshop', rich16, async p => {
 });
 await scene('heroes', rich16, async p => {
   await p.evaluate(() => document.getElementById('go').click()); await shot(p, '04-pick-heroes');
+  await p.evaluate(() => { document.getElementById('girlB') ? document.getElementById('girlB').click() : __ihrab.setChar('g'); }); await wait(300);
   await p.evaluate(() => { const b = document.querySelector('[data-hero="lulu"]'); if (b) b.click(); }); await wait(500); await shot(p, '04-pick-lulu');
 });
 const play16 = (name, seed, setup, shots) => scene(name, Object.assign({}, rich16, seed), async p => {
@@ -64,7 +65,7 @@ await play16('fly', { ihrab_hero: { b: 'sami', g: '', own: ['sami'] } },
    ['08-balloon-fly', 40, null], ['09-balloon-air-coins', 40, null]]);
 await play16('rainbow', { ihrab_cos: { pets: [], pet: '', sl: ['blue', 'rainbow'], slc: 'rainbow', rd: ['def'], rdc: 'def' } },
   () => { const G = __ihrab; G.start(); G.step(1 / 30, 120); G.S.gap = 70; },
-  [['10-rainbow-slipper', 8, "__ihrab.throwW(__ihrab.S.lane,'slipper');__ihrab.throwW(0,'slipper');"]]);
+  [['10-rainbow-slipper', 5, "__ihrab.throwW(__ihrab.S.lane,'slipper');__ihrab.throwW(0,'slipper');"]]);
 await scene('over16', rich16, async p => {
   await p.evaluate(() => { const G = __ihrab; G.start(); G.step(1 / 30, 120); G.S.coins = 146; G.S.score = 1240; G.S.t = 3; G.S.gap = -50; G.step(1 / 30, 1); G.skipCap && G.skipCap(); G.step(1 / 30, 150); });
   await shot(p, '11-over-season-xp');

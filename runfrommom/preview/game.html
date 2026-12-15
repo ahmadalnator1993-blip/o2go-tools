@@ -768,7 +768,7 @@ function strapGeo() {
 // a real shibshib: two-tone rubber sole, one wide curved strap
 function slSkin(sk) {
   const g = new THREE.Group();
-  if (sk === 'rainbow') { [0xe53935, 0xffb300, 0x43a047, 0x1e88e5, 0x8e24aa].forEach((c, i) => g.add(mesh(soleGeo(.012), c, 0, i * .013, 0))); g.add(mesh(strapGeo(), DS(0xffffff), 0, .08, -.045)); return g; }
+  if (sk === 'rainbow') { [0xe53935, 0xffb300, 0x43a047, 0x1e88e5, 0x8e24aa].forEach((c, i) => { const m = mesh(soleGeo(.014), c, 0, i * .015, 0); const k = 1 - i * .15; m.scale.set(k, 1, k); g.add(m); }); g.add(mesh(strapGeo(), DS(0xffffff), 0, .08, -.045)); return g; }
   if (sk === 'gold') { g.add(mesh(soleGeo(.014), 0xc67c00, 0, 0, 0)); g.add(mesh(soleGeo(.018), 0xffb300, 0, .02, 0)); g.add(mesh(strapGeo(), DS(0xe65100), 0, .045, -.045)); g.add(mesh(G.sph(.02, 6), 0xffffff, .05, .07, -.06, false)); }
   else if (sk === 'crocs') {
     g.add(mesh(soleGeo(.03), 0x1b5e20, 0, 0, 0)); const d = mesh(G.sph(.09, 14), 0x76ff03, 0, .045, -.07); d.scale.set(1, .6, 1.2); g.add(d);
@@ -3963,7 +3963,7 @@ Object.assign(TX.ar, {
   wkSec: '🏙️ مدينة الأسبوع', wkNote: n => 'هالأسبوع: ' + n + ' • الكوينز فيها ×1.5 حتى لو مسكّرة عندك', wkGoal: n => 'اعمل ' + n + ' نقطة فيها', wkPlay: 'العب فيها هسا', wkGot: 'أخذتها ✓', wkBest: n => 'أعلى نتيجة إلك فيها هالأسبوع: ' + n,
   wkRw: ['🪙 300', '💎 3', '💎 5 + 🪙 500'], wkWon: r => '🏙️ جائزة مدينة الأسبوع: ' + r, wkTag: '🏙️ مدينة الأسبوع',
   psSec: '🎟️ باس الموسم', psNote: (lv, d) => 'المستوى ' + lv + ' من 30 • باقي ' + d + ' يوم', psFree: 'ببلاش', psPrem: 'المميز', psBuy: '👑 فعّل الباس المميز', psOn: '👑 الباس المميز شغّال', psClaim: 'خود', psLock: '🔒',
-  psXp: (x, lv) => '🏆 +' + x + ' نقطة للموسم • المستوى ' + lv, psUp: lv => '🏆 وصلت المستوى ' + lv + ' بالموسم!', psGot: 'وصلتك الجائزة', psPremGot: '👑 صار عندك الباس المميز لهالشهر!',
+  psXp: (x, lv, p) => '🏆 +' + x + ' نقطة للموسم • ' + (lv >= 30 ? 'خلّصت كل مستويات الموسم' : p + '/20 للمستوى ' + (lv + 1)), psUp: lv => '🏆 وصلت المستوى ' + lv + ' بالموسم!', psGot: 'وصلتك الجائزة', psPremGot: '👑 صار عندك الباس المميز لهالشهر!',
   psNA: 'الباس المميز بيشتغل من نسخة اللعبة على جوجل بلاي',
   rw: { c: n => '🪙 ' + n, g: n => '💎 ' + n, i: k => (TX.ar.itm[k] || ['🎒'])[0], sl: '🌈 شبشب قوس قزح' },
   heroH: 'اختار البطل', heroN: { '': ['عادي', 'بدون ميزة'], sami: ['🧢 سامي ابن عمك', 'مغناطيس الأكل أقوى بمستويين'], lulu: ['🎀 لولو أختك الصغيرة', 'بتنط وبتتزحلق أطول 20%'] },
@@ -3980,7 +3980,7 @@ Object.assign(TX.en, {
   wkSec: '🏙️ City of the week', wkNote: n => 'This week: ' + n + ' • coins ×1.5 there, even if it is still locked', wkGoal: n => 'Score ' + n + ' there', wkPlay: 'Play it now', wkGot: 'Claimed ✓', wkBest: n => 'Your best there this week: ' + n,
   wkRw: ['🪙 300', '💎 3', '💎 5 + 🪙 500'], wkWon: r => '🏙️ City of the week prize: ' + r, wkTag: '🏙️ City of the week',
   psSec: '🎟️ Season pass', psNote: (lv, d) => 'Level ' + lv + ' of 30 • ' + d + ' days left', psFree: 'Free', psPrem: 'Premium', psBuy: '👑 Get the premium pass', psOn: '👑 Premium pass on', psClaim: 'Claim', psLock: '🔒',
-  psXp: (x, lv) => '🏆 +' + x + ' season points • level ' + lv, psUp: lv => '🏆 Season level ' + lv + '!', psGot: 'Prize claimed', psPremGot: '👑 Premium pass unlocked for this month!',
+  psXp: (x, lv, p) => '🏆 +' + x + ' season points • ' + (lv >= 30 ? 'season complete' : p + '/20 to level ' + (lv + 1)), psUp: lv => '🏆 Season level ' + lv + '!', psGot: 'Prize claimed', psPremGot: '👑 Premium pass unlocked for this month!',
   psNA: 'The premium pass works in the Google Play version of the game',
   rw: { c: n => '🪙 ' + n, g: n => '💎 ' + n, i: k => (TX.en.itm[k] || ['🎒'])[0], sl: '🌈 Rainbow slipper' },
   heroH: 'Pick your hero', heroN: { '': ['Classic', 'No perk'], sami: ['🧢 Sami, your cousin', 'Food magnet two levels stronger'], lulu: ['🎀 Lulu, your little sister', 'Jumps and slides last 20% longer'] },
@@ -4195,7 +4195,7 @@ function runExtras() {
 }
 function ovXp() {
   let el = $('ovXp'); if (!el) { $('ovAd').insertAdjacentHTML('afterend', '<div id="ovXp"></div>'); el = $('ovXp'); }
-  el.textContent = S && S.pxp ? L.psXp(S.pxp, passLv()) : '';
+  el.textContent = S && S.pxp ? L.psXp(S.pxp, passLv(), passS().xp % PXP) : '';
 }
 function evMenu() {
   $('evT').textContent = L.evB + ' ' + passLv() + '/' + PST; const n = evCount() + (ltState().done ? 0 : 0); $('evBd').textContent = n ? n : '';
