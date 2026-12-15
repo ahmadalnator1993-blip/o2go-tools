@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *  Coins are given only after Play confirms the purchase has been consumed, so a coin pack is never given twice. */
 final class Billing {
     static final String NO_ADS = "no_ads";
-    static final String[] COINS = {"coins_1000", "coins_3000", "coins_8000"};
+    static final String[] COINS = {"coins_1000", "coins_3000", "coins_8000", "season_pass"};
     interface Listener { void granted(String sku, boolean restored); void failed(String sku, String why); }
 
     private final Listener l;

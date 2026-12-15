@@ -300,6 +300,20 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
 .oc img,.prev img{pointer-events:none}
 
   #clipV{width:70%;max-height:50vh;border-radius:14px;background:#000}
+
+.gemP{padding:0 calc(var(--u)*10);gap:calc(var(--u)*4);font-size:calc(var(--u)*15)}.gemP .gi{font-size:calc(var(--u)*15)}
+.evc{background:linear-gradient(135deg,#7c4dff,#ff4081);border:none;box-shadow:0 calc(var(--u)*3) 0 rgba(0,0,0,.25);font-size:calc(var(--u)*13)}.evc .bdg{position:static;margin-inline-start:calc(var(--u)*2)}.evc .bdg:empty{display:none}
+.evbox{background:rgba(255,255,255,.06);border:calc(var(--u)*1) solid var(--line);border-radius:calc(var(--u)*16);padding:calc(var(--u)*12);margin-bottom:calc(var(--u)*10);display:flex;flex-direction:column;gap:calc(var(--u)*8)}
+.ltw{display:flex;gap:calc(var(--u)*6);justify-content:center;direction:rtl}.ltw i{font-style:normal;width:calc(var(--u)*44);height:calc(var(--u)*50);display:flex;align-items:center;justify-content:center;border-radius:calc(var(--u)*12);background:rgba(10,8,35,.55);border:calc(var(--u)*2) dashed rgba(255,255,255,.25);font-family:Lalezar,sans-serif;font-size:calc(var(--u)*26);color:rgba(255,255,255,.35)}.ltw i.on{background:linear-gradient(180deg,#9575ff,#651fff);border:calc(var(--u)*2) solid #ffd54f;color:#fff}
+.wkc{display:flex;gap:calc(var(--u)*10);align-items:center}.wkc .th{width:calc(var(--u)*58);height:calc(var(--u)*58);border-radius:calc(var(--u)*14);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*28);flex:none}.wkc .n{font-weight:800;font-size:calc(var(--u)*16)}.wkc .d{font-size:calc(var(--u)*11.5);opacity:.75}
+.wkg{display:flex;justify-content:space-between;align-items:center;font-size:calc(var(--u)*13);font-weight:700;padding:calc(var(--u)*6) calc(var(--u)*10);border-radius:calc(var(--u)*10);background:rgba(10,8,35,.4)}.wkg b{color:#ffd54f}.wkg.ok{opacity:.6}
+.psbar{height:calc(var(--u)*10);border-radius:calc(var(--u)*5);background:rgba(10,8,35,.6);overflow:hidden}.psbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd54f,#ff9100)}
+.psh,.psr{display:grid;grid-template-columns:calc(var(--u)*30) 1fr 1fr;gap:calc(var(--u)*6);align-items:center}.psh b{text-align:center;font-size:calc(var(--u)*12);opacity:.8}
+.psr .t{width:calc(var(--u)*28);height:calc(var(--u)*28);border-radius:50%;background:rgba(10,8,35,.6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--u)*12)}.psr.rch .t{background:#ffd54f;color:#3a2600}
+.psc{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*7) calc(var(--u)*8);border-radius:calc(var(--u)*10);background:rgba(10,8,35,.45);font-size:calc(var(--u)*12);font-weight:700;min-height:calc(var(--u)*34)}.psc em{font-style:normal;font-size:calc(var(--u)*11);opacity:.8}.psc.pr{background:rgba(124,77,255,.22)}.psc.can{background:linear-gradient(180deg,#2ee59d,#13b26b);color:#053d24}.psc.can em{opacity:1;font-weight:800}.psc.got{opacity:.45}
+.heroR{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6);justify-content:center;padding:0 calc(var(--u)*14);margin-top:calc(var(--u)*6)}.heroR .hh{width:100%;text-align:center;font-weight:800;font-size:calc(var(--u)*13);opacity:.85}
+.hro{flex:1;min-width:0;max-width:calc(var(--u)*120);background:rgba(10,8,35,.55);border:calc(var(--u)*2) solid var(--line);border-radius:calc(var(--u)*14);padding:calc(var(--u)*7);text-align:center;display:flex;flex-direction:column;gap:calc(var(--u)*2)}.hro .n{font-weight:800;font-size:calc(var(--u)*12)}.hro .d{font-size:calc(var(--u)*10);opacity:.75;line-height:1.25}.hro b{font-size:calc(var(--u)*11);color:#ffd54f}.hro.on{border-color:#ffd54f;background:rgba(255,213,79,.15)}
+#ovXp{text-align:center;font-weight:800;font-size:calc(var(--u)*13);color:#ffd54f;margin:calc(var(--u)*4) 0}#ovXp:empty{display:none}
 </style>
 </head>
 <body>
@@ -754,6 +768,7 @@ function strapGeo() {
 // a real shibshib: two-tone rubber sole, one wide curved strap
 function slSkin(sk) {
   const g = new THREE.Group();
+  if (sk === 'rainbow') { [0xe53935, 0xffb300, 0x43a047, 0x1e88e5, 0x8e24aa].forEach((c, i) => g.add(mesh(soleGeo(.012), c, 0, i * .013, 0))); g.add(mesh(strapGeo(), DS(0xffffff), 0, .08, -.045)); return g; }
   if (sk === 'gold') { g.add(mesh(soleGeo(.014), 0xc67c00, 0, 0, 0)); g.add(mesh(soleGeo(.018), 0xffb300, 0, .02, 0)); g.add(mesh(strapGeo(), DS(0xe65100), 0, .045, -.045)); g.add(mesh(G.sph(.02, 6), 0xffffff, .05, .07, -.06, false)); }
   else if (sk === 'crocs') {
     g.add(mesh(soleGeo(.03), 0x1b5e20, 0, 0, 0)); const d = mesh(G.sph(.09, 14), 0x76ff03, 0, .045, -.07); d.scale.set(1, .6, 1.2); g.add(d);
@@ -1747,6 +1762,7 @@ function makeObstacle(kind) {
   return g;
 }
 function makePickup(kind) {
+  const ex = extraPick(kind); if (ex) return ex;
   const g = new THREE.Group();
   if (FOOD[kind] || RIDES[kind]) {
     if (!TPL[kind]) { TPL[kind] = FOOD[kind] ? makeFood(kind) : rideModel(kind); if (kind === 'kaak' || kind === 'sandwich' || kind === 'shawarma') mergeGroup(TPL[kind]); }
@@ -1804,7 +1820,7 @@ function outOwned(id) {
 function outOpts(c) { const tr = trialId(c), id = tr || OUTD.cur[c], r = outRow(id || c + '0'); return Object.assign({}, CBASE[c], (r && (tr || outOwned(r[0])) ? r : outRow(c + '0'))[2]); }
 const kid = makeHuman(outOpts(CHAR)); scene.add(kid);
 function dressKid() {
-  const nh = makeHuman(outOpts(CHAR));
+  const nh = makeHuman(heroOpts(outOpts(CHAR)));
   while (kid.children.length) kid.remove(kid.children[0]);
   const u = nh.userData; kid.add(u.body);
   Object.assign(kid.userData, { body: u.body, torso: u.torso, head: u.head, legL: u.legL, legR: u.legR, armL: u.armL, armR: u.armR, raise: false });
@@ -2311,7 +2327,7 @@ const UPC = [['shoes', [60, 150, 300, 500, 800, 1300, 2000, 3200]], ['ride', [90
   ['food', [120, 300, 600, 1100, 1800]], ['air', [200, 600, 1400]], ['scout', [1500]], ['exc', [50, 120, 250, 450, 700]], ['dad', [80, 180, 350, 550, 850]]];
 function adsLeft() { const a = store.get('ihrab_adc', {}) || {}; return a.day === dayKey() ? Math.max(0, 3 - (+a.n || 0)) : 3; }
 $('shopL').addEventListener('click', e => {
-  if (shopClick(e)) return;
+  if (shopClick(e) || gemClick(e)) return;
   const b = e.target.closest('[data-buy],[data-k]'); if (!b || b.classList.contains('no') && !b.dataset.buy) return;
   if (b.dataset.buy) { if (!(b.dataset.buy === 'no_ads' && noAds)) buy(b.dataset.buy); return; }
   const k = b.dataset.k;
@@ -2339,6 +2355,7 @@ const ads = {
     const iv = setInterval(() => { n--; $('adC').textContent = n; if (n <= 0) { clearInterval(iv); $('adS').style.display = 'none'; ads.done(tag, true, ''); } }, 1000);
   },
   done(tag, ok, reason) {
+    try { track(ok ? 'ad_reward' : 'ad_fail', { tag, reason: reason || '' }); } catch (e) {}
     const cb = ads.cb; ads.cb = null; ads.tag = null;
     if (!ok && reason === 'not_ready') toast(L.adNR, '#fff');
     if (cb) cb(!!ok, reason || '');
@@ -2396,9 +2413,9 @@ function renderDay() {
 }
 
 // ---------- appearance (boy / girl and their outfits) ----------
-function setChar(c) { if (c !== 'b' && c !== 'g') return; CHAR = c; store.set('ihrab_char', c); dressKid(); setMenuBtns(); }
+function setChar(c) { if (c !== 'b' && c !== 'g') return; CHAR = c; store.set('ihrab_char', c); dressKid(); setMenuBtns(); renderHeroes(); }
 $('genL').addEventListener('click', e => {
-  if (genClick(e)) return;
+  if (genClick(e) || evClick(e)) return;
   const t = e.target.closest('[data-ch]'); if (t) { setChar(t.dataset.ch); renderOutfits(); return; }
   const st = e.target.closest('[data-st]'); if (st) { pickStage(+st.dataset.st); return; }
   const b = e.target.closest('[data-o]'); if (!b) return;
@@ -2430,7 +2447,7 @@ function checkUnlock() {
 // ---------- Google Play: leaderboard, cloud save, purchases (the app provides window.Android) ----------
 const AND = n => window.Android && typeof Android[n] === 'function';
 let noAds = !!store.get('ihrab_noads', false);
-function cloudSnap() { return JSON.stringify({ ts: Date.now(), best, wallet, up: UP, out: OUTD, stage: STG, char: CHAR, noAds, inv: INV, cos: COS }); }
+function cloudSnap() { return JSON.stringify({ ts: Date.now(), best, wallet, up: UP, out: OUTD, stage: STG, char: CHAR, noAds, inv: INV, cos: COS, gems: GEMS, hero: HERO, pass: PASS }); }
 function cloudSave() { store.set('ihrab_ts', Date.now()); if (AND('saveGame')) try { Android.saveGame(cloudSnap()); } catch (e) {} }
 window.onCloudLoad = json => {
   try {
@@ -2438,7 +2455,7 @@ window.onCloudLoad = json => {
     best = Math.max(best, +d.best || 0); wallet = +d.wallet || wallet; Object.assign(UP, d.up || {});
     if (d.out && d.out.cur) { OUTD.own = Array.from(new Set([...(OUTD.own || []), ...(d.out.own || [])])); OUTD.cur = d.out.cur; OUTD.ad = Object.assign(OUTD.ad || {}, d.out.ad || {}); }
     if (d.stage) { STG.un = Math.max(STG.un, d.stage.un | 0); STG.best = (d.stage.best || []).map((v, i) => Math.max(v || 0, STG.best[i] || 0)); }
-    if (d.inv) { Object.assign(INV, d.inv); saveInv(); } if (d.cos) { Object.assign(COS, d.cos); saveCos(); reskinMom(); }
+    if (d.inv) { Object.assign(INV, d.inv); saveInv(); } if (d.gems != null) { GEMS = Math.max(GEMS, +d.gems || 0); saveGems(); } if (d.hero) { HERO.own = Array.from(new Set([...HERO.own, ...(d.hero.own || [])])); HERO.b = d.hero.b || HERO.b; HERO.g = d.hero.g || HERO.g; store.set('ihrab_hero', HERO); } if (d.pass && d.pass.m === monKey()) { const P = passS(); P.xp = Math.max(P.xp, d.pass.xp || 0); P.prem = P.prem || !!d.pass.prem; P.gf = Array.from(new Set([...P.gf, ...(d.pass.gf || [])])); P.gp = Array.from(new Set([...P.gp, ...(d.pass.gp || [])])); passSave(); } if (d.cos) { Object.assign(COS, d.cos); saveCos(); reskinMom(); }
     if (d.noAds) noAds = true; if (d.char) CHAR = d.char === 'g' ? 'g' : 'b';
     for (const [k, v] of [['ihrab_best', best], ['ihrab_wallet', wallet], ['ihrab_up', UP], ['ihrab_out', OUTD], ['ihrab_char', CHAR], ['ihrab_noads', noAds], ['ihrab_ts', d.ts]]) store.set(k, v);
     saveStg(); dressKid(); if (mode === 'menu') { showBest(); setMenuBtns(); }
@@ -2478,7 +2495,7 @@ function pauseGame() {
 }
 function resumeGame() { if (!paused) return; paused = false; $('pauseS').style.display = 'none'; last = performance.now(); A(); musicOn(); }
 function goHome() {
-  extraOff(); trialTick(); paused = false; $('pauseS').style.display = 'none'; reset(); mode = 'menu'; stage.classList.remove('playing');
+  extraOff(); trialTick(); if (CI !== STG.cur) applyCity(STG.cur); paused = false; $('pauseS').style.display = 'none'; reset(); mode = 'menu'; stage.classList.remove('playing');
   for (const id of ['hud', 'exc', 'introC', 'over', 'revS', 'lbT', 'lbB', 'recTag', 'pickS', 'lookS', 'mapS', 'setS']) $(id).style.display = 'none';
   $('menu').style.display = 'flex'; setMenuBtns(); showBest();
 }
@@ -2567,7 +2584,7 @@ function start() {
 function beginPlay() {
   mode = 'play'; $('introC').style.display = 'none'; if (!EV) sister.visible = false;
   kid.userData.head.rotation.set(0, 0, 0);
-  $('hud').style.display = 'flex'; $('exc').style.display = 'block'; updExc(); snd('pick'); applyBoosts();
+  $('hud').style.display = 'flex'; $('exc').style.display = 'block'; updExc(); snd('pick'); applyBoosts(); track('run_start', { city: CI, hero: HERO[CHAR] || CHAR, week_city: CI === wkCity() ? 1 : 0, runs: (store.get('ihrab_runs', 0) | 0) + 1 }); store.set('ihrab_runs', (store.get('ihrab_runs', 0) | 0) + 1);
   curLook.copy(camLook); stage.classList.add('playing'); musicVol(.45); musicOn();
   if (!seen.move) showTip('move', 999); else toast(L.stIn(stName(CI)), '#fff');
 }
@@ -2660,7 +2677,7 @@ function openPick() {
   setImg($('pcBi'), portrait('b', wornId('b'), 'run')); setImg($('pcGi'), portrait('g', wornId('g'), 'run'));
   const own = OUTS[CHAR].filter(r => outOwned(r[0]));
   $('pickSw').innerHTML = own.slice(0, 4).map(r => `<i><img src="${portrait(CHAR, r[0], 'front')}" alt=""></i>`).join('') + (OUTS[CHAR].length > 4 ? `<i>+${OUTS[CHAR].length - Math.min(4, own.length)}</i>` : '');
-  renderBoosts(); showS('pickS', true);
+  renderBoosts(); renderHeroes(); showS('pickS', true);
 }
 
 // appearance
@@ -2790,7 +2807,7 @@ function showOver() {
   $('overC').textContent = S.coins; $('ovCl').textContent = L.stCoins;
   $('ovD').textContent = (S.dist | 0) + L.mU; $('ovDl').textContent = L.stDist; $('ovN').textContent = S.st.near | 0; $('ovNl').textContent = L.stNear;
   setImg($('overPk'), portrait(CHAR, wornId(CHAR), 'run'));
-  ovAds(); setMenuBtns();
+  ovAds(); ovXp(); askNotif(); setMenuBtns();
   const nx = CI + 1; let u = '';
   if (S.unl && nx < CITY.length) u = L.unl(stName(nx));
   else if (nx < CITY.length && STG.un === nx && NEED[CI] > S.score) u = L.toNext(NEED[CI] - S.score, stName(nx));
@@ -2868,12 +2885,14 @@ function spawnOb(kind, lane, z = -70) {
   return o;
 }
 function spawnPick(lane, z) {
+  const ex = extraSpawn(lane, z); if (ex) return ex;
   let kind = PK[Math.random() * PK.length | 0];
   if (!S.rideT && S.t > 9 && Math.random() < .08) kind = pick(['skate', 'scooter', 'roller', 'bike']);
   else if (!S.shield && S.t > 6 && Math.random() < .05) kind = 'pillow';
   const p = makePickup(kind); p.userData.k = 'p'; return addObj(p, lane, z);
 }
 function spawnRow() {
+  if (S.flyT > .9) { airRow(); return; }
   const lanes = [0, 1, 2].sort(() => Math.random() - .5), late = S.t > 60, OBL = OBS[CI];
   // ups and downs across the whole street
   if (TER[CI] && S.t > 10 && S.terrCool <= 0 && Math.random() < .08) {
@@ -3080,7 +3099,7 @@ function pickEnd() {
 function capture() {
   mode = 'over'; S.over = 0; S.score = Math.floor(S.score); S.capHit = false; S.slowT = T; S.skip = false;
   S.newBest = S.score > best; if (S.newBest) { best = S.score; store.set('ihrab_best', best); }
-  wallet += S.coins; store.set('ihrab_wallet', wallet); trialRun(); extraOff();
+  wallet += S.coins; store.set('ihrab_wallet', wallet); trialRun(); extraOff(); runExtras();
   misProg('run', S.dist | 0, true); misProg('score', S.score, true);
   STG.best[CI] = Math.max(STG.best[CI] || 0, S.score); saveStg(); submitScore(S.score); cloudSave(); pillowG.visible = false;
   $('hud').style.display = 'none'; $('exc').style.display = 'none'; showBest(); hideTip(); stage.classList.remove('playing');
@@ -3349,18 +3368,20 @@ function update(dt) {
     if (u.piv) { if (o.position.z > 1.4) u.sw = Math.min(1.35, (u.sw || 0) + dt * 5); u.piv.rotation.x = u.sw || 0; }
     if (!u.done && o.position.z > -15 && o.position.z < -2) { if (u.need === 'jump' && u.kind === 'bar') hint('jump'); else if (u.need === 'slide') hint('slide'); else if (RIDES[u.d]) hint('ride'); else if (u.d === 'pillow') hint('pillow'); else if (u.cross && u.go) hint('cross'); else if (u.need === 'water') hint('water'); }
     // snack magnet pulls food from the next lane
-    if (u.k === 'p' && !u.done && UP.magnet && FOOD[u.d] && u.lane !== S.lane && o.position.z > -(5 + UP.magnet * 2.5) && o.position.z < .6) {
+    if (u.k === 'p' && !u.done && magLv() && FOOD[u.d] && u.lane !== S.lane && o.position.z > -(5 + magLv() * 2.5) && o.position.z < .6) {
       o.position.x = lerp(o.position.x, S.x, Math.min(1, dt * 7)); if (Math.abs(o.position.x - S.x) < .5) u.lane = S.lane;
     }
     // close call: you left this lane a moment before it got you
     if (u.k === 'o' && !u.done && !u.nm && !u.wide && !u.cross && u.lane === S.prevLane && u.lane !== S.lane && Math.abs(o.position.z) < .8 && S.t - S.laneAt < .3) { u.nm = true; nearMiss(); }
     if (petGrab(o, u)) continue;
+    if (S.flyT > 0 && u.k === 'o') continue;
     if (u.done || hiding || Math.abs(o.position.z) > .8 + (u.half || 0) || !(u.wide || u.lane === S.lane)) continue;
     if (u.cross && (Math.abs(o.position.x - S.x) > .85 || Math.abs(o.position.x) > 3)) continue;
     u.done = true;
     if (u.k === 'p') {
       o.visible = false;
       if (RIDES[u.d]) { startRide(u.d); continue; }
+      if (extraGrab(u, o)) continue;
       if (u.d === 'pillow') { S.shield = Math.max(S.shield, 1); S.score += 10; pop(L.pk3.pillow, '#f8bbd0'); snd('yay'); continue; }
       if (EV && EV.type === 'sister' && EV.phase === 'on') { EV.phase = 'out'; toast(L.bribe(L.it[u.d] || L.it2[u.d]), '#f48fb1'); snd('pick'); continue; }
       const pts = Math.round(PKP[u.d] * (FOOD[u.d] ? 1 + .2 * UP.food : 1)); S.score += pts; gainC(pts); S.gap = Math.min(100, S.gap + 4); pop('+' + pts + ' ' + (L.pk[u.d] || L.pk2[u.d] || L.pk3[u.d]), '#c5e1a5'); snd('pick');
@@ -3448,7 +3469,7 @@ function update(dt) {
     s.rotation.x += dt * 16; s.rotation.y += dt * 6;
     u.warn.material.opacity = .25 + .25 * Math.sin(T * 30);
     if (k >= 1) {
-      if (S.lane === u.lane && S.hideT <= 0) {
+      if (S.lane === u.lane && S.hideT <= 0 && !(S.flyT > 0)) {
         if (u.hard && S.dadT <= 0 && S.shield > 0) { S.shield--; if (!S.shield && S.pilRe) { S.pilRe = 0; S.pilReT = 40; } pop(L.shield, '#f8bbd0'); snd('thump'); fx(['🛡️', '✨'], kid); buzz(25); }
         else if (u.hard && S.dadT <= 0 && S.rideT > 0) { if (S.rideHP > 0) { S.rideHP--; pop(L.boardHold, '#80deea'); snd('thump'); buzz(25); } else { endRide(true); snd('slap'); buzz(40); } }
         else if (u.hard && S.dadT <= 0) { S.gap -= 30; S.stun = .9; shake = .5; pop(WEAP[u.kind] ? L.wHit[u.kind] : L.smack, '#ef5350'); snd(u.kind === 'pot' ? 'thump' : u.kind === 'slipper' ? slSnd() : 'slap'); if (u.kind === 'pot') snd('ring'); line(20, 1.2, 1); buzz(70); }
@@ -3573,12 +3594,12 @@ const ARM = {};
 const ITM = [['rev', 250], ['hs', 120], ['ex', 80], ['gex', 100], ['wh', 150], ['x2', 200]];
 const SHO = [0, .45, .9, 1.35, 1.8, 2.25, 2.6, 2.9, 3.15];
 const PETS = [['cat', 1800], ['dog', 2200]];
-const SLS = [['blue', 0], ['teta', 700], ['crocs', 900], ['qab', 1200], ['gold', 1500]];
+const SLS = [['blue', 0], ['teta', 700], ['crocs', 900], ['qab', 1200], ['gold', 1500], ['rainbow', null]];
 const RDS = [['def', 0], ['escoot', 1200], ['bike', 1600], ['cart', 2000]];
 const CAPS = { box: 6, spin: 2, hs: 3, trial: 4, swap: 3, x2: 3 };
 function saveInv() { store.set('ihrab_inv', INV); }
 function saveCos() { store.set('ihrab_cos', COS); }
-function airF() { return 1 + .15 * (UP.air || 0); }
+function airF() { return 1 + .15 * (UP.air || 0) + (heroOn('lulu') ? .2 : 0); }
 function dayCnt(k) { const a = store.get('ihrab_cap', {}) || {}; return a.day === dayKey() ? (+a[k] || 0) : 0; }
 function dayInc(k) { const a = store.get('ihrab_cap', {}) || {}, d = dayKey(), b = a.day === d ? a : { day: d }; b[k] = (+b[k] || 0) + 1; store.set('ihrab_cap', b); }
 function capLeft(k) { return Math.max(0, CAPS[k] - dayCnt(k)); }
@@ -3590,7 +3611,7 @@ function x2Until() { return +store.get('ihrab_x2u', 0) || 0; }
 function x2On() { return Date.now() < x2Until(); }
 function x2Min() { return Math.max(0, Math.ceil((x2Until() - Date.now()) / 60000)); }
 function x2Add() { store.set('ihrab_x2u', Math.max(Date.now(), x2Until()) + 15 * 60000); }
-function cMul() { return (1 + .1 * (UP.cmul || 0)) * (x2On() ? 2 : 1) * (S && S.x2r ? 2 : 1); }
+function cMul() { return (1 + .1 * (UP.cmul || 0)) * (x2On() ? 2 : 1) * (S && S.x2r ? 2 : 1) * (mode !== 'menu' && CI === wkCity() ? 1.5 : 1); }
 function gainC(n) { S.cfr = (S.cfr || 0) + n * cMul(); const w = Math.floor(S.cfr); S.cfr -= w; S.coins += w; }
 function hudMul() { const m = cMul(); return m > 1.04 ? ' ×' + Math.round(m * 10) / 10 : ''; }
 
@@ -3607,7 +3628,7 @@ function cosCur(t) { return t === 'pet' ? COS.pet : t === 'sl' ? COS.slc : COS.r
 function cosRow(t, k, c, nm) {
   const own = cosOwn(t, k), on = cosCur(t) === k;
   const b = on ? `<div class="bt gl cl${t === 'pet' ? '' : ' no'}" data-cs="${t}:${k}">${t === 'pet' ? L.petOff : L.worn2}</div>`
-    : own ? `<div class="bt g cl" data-cs="${t}:${k}">${L.use}</div>` : `<div class="bt y cl${wallet < c ? ' no' : ''}" data-cs="${t}:${k}">${svgI('coin')}${c}</div>`;
+    : own ? `<div class="bt g cl" data-cs="${t}:${k}">${L.use}</div>` : c == null ? `<div class="bt gl no">👑</div>` : `<div class="bt y cl${wallet < c ? ' no' : ''}" data-cs="${t}:${k}">${svgI('coin')}${c}</div>`;
   return rowH(nm[0], nm[1], b);
 }
 function shopMore() {
@@ -3615,6 +3636,7 @@ function shopMore() {
   let h = `<div class="free x2r"><div class="ic">${svgI('video')}</div><div style="flex:1"><div class="ft1">${L.x2H}</div><div class="ft2">${x2On() ? L.x2On(x2Min()) : xl ? L.freeLeft(xl) : L.freeNone}</div></div><div class="bt g cl${xl ? '' : ' no'}" data-x2="1">${x2On() ? L.x2More : L.x2Go}</div></div>`;
   h += `<div class="sec">${L.secRun}</div>` + ITM.map(([k, c]) => rowH(L.itm[k][0], L.itm[k][1] + ' • ' + L.have(INV[k] || 0), `<div class="bt y cl${wallet < c ? ' no' : ''}" data-bi="${k}">${svgI('coin')}${c}</div>`)).join('');
   h += rowH(L.boxS[0], L.boxS[1], `<div class="bt y cl${wallet < 300 ? ' no' : ''}" data-bx="1">${svgI('coin')}300</div>`);
+  h += gemShop();
   h += shopUps();
   h += `<div class="sec">${L.secPet}</div>` + PETS.map(([k, c]) => cosRow('pet', k, c, L.pets[k])).join('');
   h += `<div class="sec">${L.secSl}</div>` + SLS.map(([k, c]) => cosRow('sl', k, c, L.sls[k])).join('');
@@ -3628,7 +3650,7 @@ function shopClick(e) {
   if (t.dataset.bi) { const k = t.dataset.bi; if (spend(itmPrice(k))) { INV[k] = (INV[k] || 0) + 1; saveInv(); snd('yay'); toast(L.boughtI(L.itm[k][0]), '#ffd54f'); } renderShop(); return true; }
   if (t.dataset.bx) { if (spend(300)) openBox(true); renderShop(); return true; }
   const [ty, k] = t.dataset.cs.split(':'), list = ty === 'pet' ? PETS : ty === 'sl' ? SLS : RDS, c = list.find(r => r[0] === k)[1];
-  if (!cosOwn(ty, k)) { if (!spend(c)) return true; (ty === 'pet' ? COS.pets : ty === 'sl' ? COS.sl : COS.rd).push(k); snd('yay'); }
+  if (!cosOwn(ty, k)) { if (c == null || !spend(c)) return true; (ty === 'pet' ? COS.pets : ty === 'sl' ? COS.sl : COS.rd).push(k); snd('yay'); }
   if (ty === 'pet') COS.pet = COS.pet === k ? '' : k;
   else if (ty === 'sl') { COS.slc = k; reskinMom(); }
   else COS.rdc = k;
@@ -3720,6 +3742,7 @@ function renderX2() {
 $('wheelB').onclick = () => { A(); renderLuck(); };
 $('x2B').onclick = () => { A(); renderX2(); };
 function menuExtra() {
+  try { evMenu(); } catch (e) {}
   $('wheelBd').textContent = spinFree() ? '1' : '';
   $('x2Bd').textContent = x2On() ? L.minS(x2Min()) : ''; $('x2B').classList.toggle('on', x2On());
 }
@@ -3910,6 +3933,7 @@ function petUpd(dt, hiding) {
 
 // ---- hooks the game loop calls ----
 function playExtra(dt, hiding) {
+  flyUpd(dt, hiding);
   if (S.pilReT > 0 && (S.pilReT -= dt) <= 0) { S.shield = Math.max(S.shield, 1); pop(L.pilBack, '#f8bbd0'); snd('yay'); }
   for (const sp of scoutS) sp.visible = false;
   if (UP.scout && !hiding) {
@@ -3927,8 +3951,280 @@ function playExtra(dt, hiding) {
   }
   petUpd(dt, hiding);
 }
-function extraOff() { for (const sp of scoutS) sp.visible = false; if (petG) petG.visible = false; $('whB').style.display = 'none'; }
+function extraOff() { balG.visible = false; for (const sp of scoutS) sp.visible = false; if (petG) petG.visible = false; $('whB').style.display = 'none'; }
 window.__ihrab15 = { INV, ARM, COS, get TRIAL() { return TRIAL; }, UP, openBox, renderLuck, luckSpin, renderX2, swapMis, buyStage, renderBoosts, applyBoosts, ovAds, cMul, rideShow, petLane, get petG() { return petG; }, scoutS, stPrice, outAlt, x2Add, spinTo, MW, LW, dayOutfit };
+
+// ---------- gems, city of the week, daily letters, balloon flight, new heroes, season pass, reminders ----------
+Object.assign(TX.ar, {
+  needG: n => 'ناقصك 💎 ' + n,
+  evB: 'الموسم', evH: '🏆 الموسم والتحديات', evW: 'كل يوم وكل أسبوع وكل شهر في جوائز جديدة',
+  ltSec: '🔤 حروف اليوم', ltNote: 'التقط حروف الكلمة بالطريق بالترتيب', ltGot: (c, i, n) => 'حرف «' + c + '»! (' + i + '/' + n + ')', ltDone: w => '🎉 جمعت «' + w + '»! +300 🪙 +3 💎', ltDoneS: 'جمعتها اليوم ✓ ارجع بكرا لكلمة جديدة',
+  ltRw: 'الجائزة: 300 🪙 و 3 💎',
+  wkSec: '🏙️ مدينة الأسبوع', wkNote: n => 'هالأسبوع: ' + n + ' • الكوينز فيها ×1.5 حتى لو مسكّرة عندك', wkGoal: n => 'اعمل ' + n + ' نقطة فيها', wkPlay: 'العب فيها هسا', wkGot: 'أخذتها ✓', wkBest: n => 'أعلى نتيجة إلك فيها هالأسبوع: ' + n,
+  wkRw: ['🪙 300', '💎 3', '💎 5 + 🪙 500'], wkWon: r => '🏙️ جائزة مدينة الأسبوع: ' + r, wkTag: '🏙️ مدينة الأسبوع',
+  psSec: '🎟️ باس الموسم', psNote: (lv, d) => 'المستوى ' + lv + ' من 30 • باقي ' + d + ' يوم', psFree: 'ببلاش', psPrem: 'المميز', psBuy: '👑 فعّل الباس المميز', psOn: '👑 الباس المميز شغّال', psClaim: 'خود', psLock: '🔒',
+  psXp: (x, lv) => '🏆 +' + x + ' نقطة للموسم • المستوى ' + lv, psUp: lv => '🏆 وصلت المستوى ' + lv + ' بالموسم!', psGot: 'وصلتك الجائزة', psPremGot: '👑 صار عندك الباس المميز لهالشهر!',
+  psNA: 'الباس المميز بيشتغل من نسخة اللعبة على جوجل بلاي',
+  rw: { c: n => '🪙 ' + n, g: n => '💎 ' + n, i: k => (TX.ar.itm[k] || ['🎒'])[0], sl: '🌈 شبشب قوس قزح' },
+  heroH: 'اختار البطل', heroN: { '': ['عادي', 'بدون ميزة'], sami: ['🧢 سامي ابن عمك', 'مغناطيس الأكل أقوى بمستويين'], lulu: ['🎀 لولو أختك الصغيرة', 'بتنط وبتتزحلق أطول 20%'] },
+  heroOn: 'مختار ✓', heroUse: 'اختار',
+  balloon: '🎈 طرت بالبالون! لمّ الكوينز من فوق', landed: 'نزلت عالأرض 🎈',
+  gemSec: '💎 الجواهر', gemX: ['💎 5 ⬅️ 🪙 600', 'بدّل جواهر بكوينز'], gemTk: ['🎟️ تذكرة رجعة', 'بـ 3 جواهر'],
+  gemHow: 'الجواهر بتجيك من حروف اليوم ومدينة الأسبوع وباس الموسم'
+});
+Object.assign(TX.en, {
+  needG: n => 'You need 💎 ' + n,
+  evB: 'Season', evH: '🏆 Season & challenges', evW: 'New prizes every day, every week and every month',
+  ltSec: '🔤 Letters of the day', ltNote: 'Grab the letters of the word on the street, in order', ltGot: (c, i, n) => 'Letter «' + c + '»! (' + i + '/' + n + ')', ltDone: w => '🎉 You spelled «' + w + '»! +300 🪙 +3 💎', ltDoneS: 'Done today ✓ come back tomorrow for a new word',
+  ltRw: 'Prize: 300 🪙 and 3 💎',
+  wkSec: '🏙️ City of the week', wkNote: n => 'This week: ' + n + ' • coins ×1.5 there, even if it is still locked', wkGoal: n => 'Score ' + n + ' there', wkPlay: 'Play it now', wkGot: 'Claimed ✓', wkBest: n => 'Your best there this week: ' + n,
+  wkRw: ['🪙 300', '💎 3', '💎 5 + 🪙 500'], wkWon: r => '🏙️ City of the week prize: ' + r, wkTag: '🏙️ City of the week',
+  psSec: '🎟️ Season pass', psNote: (lv, d) => 'Level ' + lv + ' of 30 • ' + d + ' days left', psFree: 'Free', psPrem: 'Premium', psBuy: '👑 Get the premium pass', psOn: '👑 Premium pass on', psClaim: 'Claim', psLock: '🔒',
+  psXp: (x, lv) => '🏆 +' + x + ' season points • level ' + lv, psUp: lv => '🏆 Season level ' + lv + '!', psGot: 'Prize claimed', psPremGot: '👑 Premium pass unlocked for this month!',
+  psNA: 'The premium pass works in the Google Play version of the game',
+  rw: { c: n => '🪙 ' + n, g: n => '💎 ' + n, i: k => (TX.en.itm[k] || ['🎒'])[0], sl: '🌈 Rainbow slipper' },
+  heroH: 'Pick your hero', heroN: { '': ['Classic', 'No perk'], sami: ['🧢 Sami, your cousin', 'Food magnet two levels stronger'], lulu: ['🎀 Lulu, your little sister', 'Jumps and slides last 20% longer'] },
+  heroOn: 'Picked ✓', heroUse: 'Pick',
+  balloon: '🎈 Balloon ride! Grab the coins up there', landed: 'Back on the ground 🎈',
+  gemSec: '💎 Gems', gemX: ['💎 5 ⬅️ 🪙 600', 'Swap gems for coins'], gemTk: ['🎟️ Comeback ticket', 'For 3 gems'],
+  gemHow: 'Gems come from the letters of the day, the city of the week and the season pass'
+});
+TX.ar.sls.rainbow = ['🌈 شبشب قوس قزح', 'بس من باس الموسم المميز']; TX.en.sls.rainbow = ['🌈 Rainbow slipper', 'Only from the premium season pass'];
+
+// ---- gems ----
+let GEMS = +store.get('ihrab_gems', 0) || 0;
+function saveGems() { store.set('ihrab_gems', GEMS); const n = $('gemN'); if (n) n.textContent = GEMS; }
+function addGems(n) { GEMS += n; saveGems(); }
+function spendGems(n) { if (GEMS < n) { toast(L.needG(n - GEMS), '#fff'); return false; } GEMS -= n; saveGems(); return true; }
+$('coinP').insertAdjacentHTML('afterend', '<div class="pill cl gemP" id="gemP"><span class="gi">💎</span><span id="gemN">0</span></div>');
+$('outC').insertAdjacentHTML('afterend', '<div class="chip cl evc" id="evB" style="top:94px;inset-inline-start:16px"><span>🏆</span><span id="evT"></span><span class="bdg" id="evBd"></span></div>');
+saveGems();
+
+// ---- daily letters ----
+const WORDS = { ar: ['ماما', 'شبشب', 'هروب', 'بابا', 'حارة', 'مطبخ', 'كعك', 'عصير', 'ستّي'], en: ['MOM', 'SLIPPER', 'RUN', 'HOME', 'DAD', 'SNACK', 'JUICE'] };
+function hashS(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function ltWord() { const w = WORDS[lang === 'en' ? 'en' : 'ar']; return [...w[hashS(dayKey()) % w.length].replace('ّ', '')]; }
+let LT = store.get('ihrab_lt', null);
+function ltState() { if (!LT || LT.d !== dayKey()) LT = { d: dayKey(), i: 0, done: false }; return LT; }
+function ltSave() { store.set('ihrab_lt', LT); }
+const ltTex = {};
+function letterTex(c) {
+  if (ltTex[c]) return ltTex[c];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); if (!x) return null;
+  x.fillStyle = '#7c4dff'; x.strokeStyle = '#ffd54f'; x.lineWidth = 10; x.beginPath(); x.arc(64, 64, 54, 0, Math.PI * 2); x.fill(); x.stroke();
+  x.fillStyle = '#fff'; x.font = 'bold 76px "Lalezar", "Baloo Bhaijaan 2", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c, 64, 70);
+  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return ltTex[c] = t;
+}
+function letterMesh(c) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: letterTex(c), transparent: true })); sp.scale.set(1.05, 1.05, 1); return sp; }
+
+// ---- city of the week ----
+function wkKey() { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7); }
+function wkCity() { return 1 + (wkKey() * 5) % (CITY.length - 1); }
+const WKG = [800, 1800, 3200];
+let WK = store.get('ihrab_wk', null);
+function wkState() { if (!WK || WK.w !== wkKey()) WK = { w: wkKey(), best: 0, got: [0, 0, 0] }; return WK; }
+function wkGive(i) {
+  if (i === 0) addCoins(300); else if (i === 1) addGems(3); else { addGems(5); addCoins(500); }
+}
+
+// ---- season pass ----
+const PST = 30, PXP = 20;
+function monKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1); }
+function daysLeft() { const d = new Date(), e = new Date(d.getFullYear(), d.getMonth() + 1, 1); return Math.max(1, Math.ceil((e - d) / 864e5)); }
+let PASS = store.get('ihrab_pass', null);
+function passS() { if (!PASS || PASS.m !== monKey()) PASS = { m: monKey(), xp: 0, prem: false, gf: [], gp: [] }; return PASS; }
+function passSave() { store.set('ihrab_pass', PASS); }
+function passLv() { return Math.min(PST, Math.floor(passS().xp / PXP)); }
+const ITK = ['rev', 'hs', 'ex', 'gex', 'wh', 'x2'];
+function psRw(t, prem) {
+  if (!prem) return t % 5 === 0 ? ['g', 2] : t % 3 === 0 ? ['i', ITK[(t / 3) % ITK.length]] : ['c', 40 + 10 * t];
+  if (t === 30) return ['sl', 'rainbow'];
+  return t % 5 === 0 ? ['g', 5] : t % 4 === 0 ? ['i', ITK[(t / 4 + 2) % ITK.length]] : ['c', 100 + 20 * t];
+}
+function rwTxt(r) { return r[0] === 'sl' ? L.rw.sl : L.rw[r[0]](r[1]); }
+function giveRw(r) {
+  if (r[0] === 'c') addCoins(r[1]); else if (r[0] === 'g') addGems(r[1]);
+  else if (r[0] === 'i') { INV[r[1]] = (INV[r[1]] || 0) + 1; saveInv(); }
+  else if (r[0] === 'sl') { if (!COS.sl.includes(r[1])) COS.sl.push(r[1]); COS.slc = r[1]; saveCos(); reskinMom(); }
+}
+function psClaim(t, prem) {
+  const P = passS(), lst = prem ? P.gp : P.gf;
+  if (t > passLv() || lst.includes(t) || (prem && !P.prem)) return;
+  lst.push(t); passSave(); track('pass_claim', { tier: t, premium: prem ? 1 : 0 }); giveRw(psRw(t, prem)); snd('yay'); buzz(25); toast(L.psGot + ': ' + rwTxt(psRw(t, prem)), '#ffd54f'); renderEv(); setMenuBtns();
+}
+function passRun() {
+  const P = passS(), lv0 = passLv(), x = 2 + Math.floor(S.score / 100);
+  P.xp = Math.min(PST * PXP, P.xp + x); passSave(); S.pxp = x;
+  if (passLv() > lv0) setTimeout(() => toast(L.psUp(passLv()), '#ffd54f'), 900);
+}
+function evCount() {
+  const P = passS(), lv = passLv(); let n = 0;
+  for (let t = 1; t <= lv; t++) { if (!P.gf.includes(t)) n++; if (P.prem && !P.gp.includes(t)) n++; }
+  return n;
+}
+
+// ---- the season hub ----
+function renderEv() {
+  const w = ltWord(), s = ltState(), W = wkState(), wc = wkCity(), P = passS(), lv = passLv();
+  let h = `<div class="sec">${L.ltSec}</div><div class="evbox"><div class="ltw">${w.map((c, i) => `<i class="${s.done || i < s.i ? 'on' : ''}">${escH(c)}</i>`).join('')}</div><div class="mw">${s.done ? L.ltDoneS : L.ltNote + ' • ' + L.ltRw}</div></div>`;
+  h += `<div class="sec">${L.wkSec}</div><div class="evbox"><div class="wkc"><span class="th" style="${thumbStyle(wc)}">${L.stE[wc] || '🏙️'}</span><div style="flex:1;min-width:0"><div class="n">${escH(stName(wc))}</div><div class="d">${L.wkNote(escH(stName(wc)))}</div><div class="d">${L.wkBest(W.best)}</div></div></div>`;
+  h += WKG.map((g, i) => `<div class="wkg${W.got[i] ? ' ok' : ''}"><span>${W.got[i] ? '✅' : '🎯'} ${L.wkGoal(g)}</span><b>${W.got[i] ? L.wkGot : L.wkRw[i]}</b></div>`).join('');
+  h += `<div class="bt y cl" data-wkp="1">${L.wkPlay}</div></div>`;
+  h += `<div class="sec">${L.psSec}</div><div class="evbox"><div class="mw">${L.psNote(lv, daysLeft())}</div><div class="psbar"><i style="width:${Math.round((P.xp % PXP) / PXP * 100)}%"></i></div>`;
+  h += P.prem ? `<div class="bt gl">${L.psOn}</div>` : `<div class="bt b cl" data-psb="1">${L.psBuy}${price('season_pass') ? ' • ' + price('season_pass') : ''}</div>`;
+  h += `<div class="psh"><span></span><b>${L.psFree}</b><b>👑 ${L.psPrem}</b></div>`;
+  for (let t = 1; t <= PST; t++) {
+    const cell = prem => { const r = psRw(t, prem), got = (prem ? P.gp : P.gf).includes(t), can = t <= lv && !got && (!prem || P.prem);
+      return `<div class="psc${got ? ' got' : can ? ' can cl' : ''}${prem ? ' pr' : ''}"${can ? ` data-psc="${t}:${prem ? 1 : 0}"` : ''}><span>${rwTxt(r)}</span><em>${got ? '✓' : can ? L.psClaim : t > lv ? L.psLock : (prem ? '👑' : '')}</em></div>`; };
+    h += `<div class="psr${t <= lv ? ' rch' : ''}"><span class="t">${t}</span>${cell(false)}${cell(true)}</div>`;
+  }
+  h += `</div><div class="mw" style="text-align:center">${L.gemHow}</div>`;
+  openGen(L.evH, L.evW, h);
+}
+function evClick(e) {
+  const c = e.target.closest('[data-psc]'), b = e.target.closest('[data-psb]'), p = e.target.closest('[data-wkp]'); if (!c && !b && !p) return false;
+  A();
+  if (c) { const [t, pr] = c.dataset.psc.split(':'); psClaim(+t, pr === '1'); }
+  else if (b) { if (AND('buy')) buy('season_pass'); else toast(L.psNA, '#fff'); }
+  else { $('genS').style.display = 'none'; applyCity(wkCity()); start(); }
+  return true;
+}
+$('evB').onclick = () => { A(); renderEv(); };
+$('gemP').onclick = () => { A(); renderEv(); };
+const _onPurchase = window.onPurchase;
+window.onPurchase = (sku, ok, why) => {
+  track(ok ? 'purchase' : 'purchase_fail', { sku });
+  if (sku === 'season_pass') { if (ok) { passS().prem = true; passSave(); toast(L.psPremGot, '#ffd54f'); snd('yay'); if ($('genS').style.display === 'flex') renderEv(); setMenuBtns(); } return; }
+  return _onPurchase(sku, ok, why);
+};
+
+// ---- heroes ----
+const HEROES = { sami: { c: 'b', g: 30 }, lulu: { c: 'g', g: 30 } };
+let HERO = store.get('ihrab_hero', { b: '', g: '', own: [] }) || { b: '', g: '', own: [] };
+HERO.own = HERO.own || [];
+function heroOn(k) { return HERO[CHAR] === k; }
+function heroOpts(o) {
+  try {
+  if (heroOn('sami')) { o.skin = 0xc68a5a; o.hair = 0x141414; if (!o.cap && !o.kufi && !o.beanie) o.cap = 0x2e7d32; }
+  if (heroOn('lulu')) { o.scale = (o.scale || 1) * .86; o.pony = true; o.hair = 0x6d4c41; }
+  } catch (e) {}
+  return o;
+}
+function magLv() { return (UP.magnet || 0) + (heroOn('sami') ? 2 : 0); }
+function renderHeroes() {
+  const r = $('heroR'); if (!r) return;
+  const ks = ['', ...Object.keys(HEROES).filter(k => HEROES[k].c === CHAR)];
+  r.innerHTML = `<div class="hh">${L.heroH}</div>` + ks.map(k => {
+    const own = !k || HERO.own.includes(k), on = (HERO[CHAR] || '') === k, nm = L.heroN[k];
+    return `<div class="hro cl${on ? ' on' : ''}" data-hero="${k}"><div class="n">${nm[0]}</div><div class="d">${nm[1]}</div><b>${on ? L.heroOn : own ? L.heroUse : '💎 ' + HEROES[k].g}</b></div>`;
+  }).join('');
+}
+$('pickSw').insertAdjacentHTML('afterend', '<div id="heroR" class="heroR"></div>');
+$('heroR').addEventListener('click', e => {
+  const h = e.target.closest('[data-hero]'); if (!h) return; A(); const k = h.dataset.hero;
+  if (k && !HERO.own.includes(k)) { if (!spendGems(HEROES[k].g)) return; HERO.own.push(k); snd('yay'); }
+  HERO[CHAR] = k; store.set('ihrab_hero', HERO); dressKid(); renderHeroes(); setMenuBtns();
+});
+
+// ---- balloon flight and air coins ----
+const balG = new THREE.Group();
+for (const [x, y, c] of [[-.32, 2.05, 0xef5350], [.3, 2.15, 0x42a5f5], [0, 2.45, 0xffca28]]) {
+  const b = mesh(G.sph(.34, 14), c, x, y, 0); b.scale.y = 1.18; balG.add(b);
+  const s = mesh(G.cyl(.01, .01, y - .2, 4), 0xeeeeee, x / 2, (y + .2) / 2 - .1, 0, false); s.rotation.z = x * .3; balG.add(s);
+}
+balG.visible = false; scene.add(balG);
+const coinT = (() => { const g = new THREE.Group(); const c = mesh(G.cyl(.3, .3, .08, 20), 0xffb300, 0, 0, 0); c.rotation.x = Math.PI / 2; g.add(c); const f = mesh(G.cyl(.21, .21, .1, 16), 0xffe082, 0, 0, 0, false); f.rotation.x = Math.PI / 2; g.add(f); return g; })();
+function extraPick(kind) {
+  const g = new THREE.Group();
+  if (kind === 'balloon') { const b = balG.clone(); b.visible = true; b.position.y = -2; b.scale.setScalar(.7); g.add(b); }
+  else if (kind === 'coin') g.add(coinT.clone());
+  else if (kind.startsWith('lt:')) g.add(letterMesh(kind.slice(3)));
+  else return null;
+  g.userData.d = kind; return g;
+}
+function extraSpawn(lane, z) {
+  if (S.flyT > 0) return null;
+  const s = ltState();
+  if (!s.done && S.t > 8 && (S.ltCool || 0) <= 0 && Math.random() < .3) { S.ltCool = 14; const p = extraPick('lt:' + ltWord()[s.i]); p.userData.k = 'p'; return addObj(p, lane, z); }
+  if (S.t > 14 && (S.balCool || 0) <= 0 && !S.rideT && Math.random() < .035) { S.balCool = 30; const p = extraPick('balloon'); p.userData.k = 'p'; return addObj(p, lane, z); }
+  return null;
+}
+function airRow() {
+  S.coinL = S.coinL == null ? 1 : clamp(S.coinL + pick([-1, 0, 1]), 0, 2);
+  for (let i = 0; i < 4; i++) { const p = extraPick('coin'); p.userData.k = 'p'; p.userData.air = 1; addObj(p, S.coinL, -70 - i * 1.6); p.position.y = 3.7; }
+}
+function extraGrab(u, o) {
+  const d = u.d;
+  if (d === 'coin') { S.score += 5; gainC(2); snd('pick'); return true; }
+  if (d === 'balloon') {
+    if (S.rideT > 0) { S.rideT = 0; S.ride = null; for (const k in rideG) rideG[k].visible = false; }
+    track('balloon', {}); S.flyD = S.flyT = 6 + (heroOn('lulu') ? 1 : 0); S.jumpT = S.slideT = 0; clearProj(); toast(L.balloon, '#80deea'); snd('ride'); buzz(30); fx(['🎈', '✨'], kid); return true;
+  }
+  if (d.startsWith('lt:')) {
+    const s = ltState(), w = ltWord(); s.i++; S.score += 20;
+    if (s.i >= w.length) { s.done = true; track('letters_done', {}); addCoins(300); addGems(3); toast(L.ltDone(w.join('')), '#ffd54f'); snd('yay'); fx(['🎉', '💎', '🪙'], kid); buzz(50); }
+    else { pop(L.ltGot(d.slice(3), s.i, w.length), '#b388ff'); snd('pick'); }
+    ltSave(); return true;
+  }
+  return false;
+}
+function flyUpd(dt, hiding) {
+  S.ltCool = (S.ltCool || 0) - dt; S.balCool = (S.balCool || 0) - dt;
+  if (S.flyT > 0 && !hiding) {
+    S.flyT -= dt; const k = 1 - S.flyT / S.flyD, e = Math.max(0, Math.min(1, k * 5, S.flyT / .9)), ku = kid.userData;
+    S.jumpT = S.slideT = 0; kid.rotation.x = 0;
+    kid.position.y += 3 * e; ku.armL.rotation.set(-2.85, 0, -.2); ku.armR.rotation.set(-2.85, 0, .2);
+    ku.legL.rotation.x = Math.sin(T * 7) * .35; ku.legR.rotation.x = -Math.sin(T * 7) * .35; ku.torso.rotation.x = 0;
+    balG.visible = true; balG.position.set(kid.position.x, kid.position.y + .1, kid.position.z); balG.rotation.z = Math.sin(T * 2) * .08;
+    S.gap = Math.min(100, S.gap + 6 * dt);
+    if (S.flyT <= 0) { balG.visible = false; pop(L.landed, '#80deea'); }
+  } else balG.visible = false;
+  for (const o of objs) if (o.userData.air) { const ty = S.flyT > .3 ? 3.7 : 1; o.position.y += (ty - o.position.y) * Math.min(1, dt * 3); }
+}
+
+// ---- after a run ----
+function runExtras() {
+  track('run_end', { city: CI, score: S.score | 0, coins: S.coins | 0, secs: S.t | 0, end: S.endI == null ? -1 : S.endI });
+  passRun();
+  if (CI === wkCity()) {
+    const W = wkState(); W.best = Math.max(W.best, S.score); const won = [];
+    WKG.forEach((g, i) => { if (!W.got[i] && W.best >= g) { W.got[i] = 1; wkGive(i); won.push(L.wkRw[i]); } });
+    store.set('ihrab_wk', W); if (won.length) setTimeout(() => toast(L.wkWon(won.join(' • ')), '#ffd54f'), 1600);
+  }
+  remind();
+}
+function ovXp() {
+  let el = $('ovXp'); if (!el) { $('ovAd').insertAdjacentHTML('afterend', '<div id="ovXp"></div>'); el = $('ovXp'); }
+  el.textContent = S && S.pxp ? L.psXp(S.pxp, passLv()) : '';
+}
+function evMenu() {
+  $('evT').textContent = L.evB + ' ' + passLv() + '/' + PST; const n = evCount() + (ltState().done ? 0 : 0); $('evBd').textContent = n ? n : '';
+  saveGems();
+}
+
+// ---- reminders on the phone (Android app) ----
+function remind() {
+  if (!AND('scheduleReminders')) return;
+  const ar = lang !== 'en';
+  const msgs = ar ? ['🎁 هديتك اليومية جاهزة! ادخل خودها قبل ما تروح السلسلة', '🎡 عجلة الحظ المجانية رجعت! لفّها', '🏙️ مدينة الأسبوع بتستناك، والكوينز فيها ×1.5', '🔤 كلمة اليوم الجديدة نزلت بالحارة', '🩴 أمك لسا بتدوّر عليك... ارجع اهرب!']
+    : ['🎁 Your daily gift is ready! Grab it before your streak ends', '🎡 Your free lucky spin is back!', '🏙️ The city of the week is waiting, coins ×1.5', '🔤 A new word of the day is on the street', '🩴 Mom is still looking for you... come back and run!'];
+  try { Android.scheduleReminders(JSON.stringify(msgs)); } catch (e) {}
+}
+function askNotif() { if (AND('askNotifications') && !store.get('ihrab_nask', 0) && best > 0) { store.set('ihrab_nask', 1); try { Android.askNotifications(); } catch (e) {} } }
+
+
+function gemShop() {
+  return `<div class="sec">${L.gemSec} • ${GEMS}</div>` + rowH(L.gemX[0], L.gemX[1], `<div class="bt b cl${GEMS < 5 ? ' no' : ''}" data-gx="1">💎 5</div>`) + rowH(L.gemTk[0], L.gemTk[1], `<div class="bt b cl${GEMS < 3 ? ' no' : ''}" data-gt="1">💎 3</div>`) + `<div class="mw" style="padding:0 4px 6px">${L.gemHow}</div>`;
+}
+function gemClick(e) {
+  const x = e.target.closest('[data-gx]'), t = e.target.closest('[data-gt]'); if (!x && !t) return false; A();
+  if (x && spendGems(5)) { addCoins(600); snd('yay'); toast('🪙 +600', '#ffd54f'); }
+  if (t && spendGems(3)) { INV.rev = (INV.rev || 0) + 1; saveInv(); snd('yay'); toast(L.boughtI(L.itm.rev[0]), '#ffd54f'); }
+  renderShop(); return true;
+}
+// ---- game events for Firebase Analytics (Android app) ----
+function track(name, o) { if (AND('logEvent')) try { Android.logEvent(name, JSON.stringify(o || {})); } catch (e) {} }
+window.__ihrab16 = { get GEMS() { return GEMS; }, addGems, ltWord, ltState, wkCity, wkState, passS, passLv, psRw, psClaim, renderEv, renderHeroes, get HERO() { return HERO; }, magLv, balG, extraPick, airRow, extraSpawn, runExtras, evCount };
 
 function loop(now) {
   const real = (now - last) / 1000, raw = Math.min(.05, real); last = now;

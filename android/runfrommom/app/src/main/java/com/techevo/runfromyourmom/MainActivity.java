@@ -196,6 +196,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getPrice(String sku) { return billing == null ? "" : billing.price(sku); }
         @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> { if (billing != null) billing.buy(MainActivity.this, sku); }); }
         @JavascriptInterface public void logEvent(String name, String json) { Analytics.log(MainActivity.this, name, json); }
+        @JavascriptInterface public void scheduleReminders(String json) { Reminders.schedule(MainActivity.this, json); }
+        @JavascriptInterface public void askNotifications() {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 41));
+        }
         @JavascriptInterface public void vibrate(int ms) {
             Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
             if (v == null || !v.hasVibrator()) return;
