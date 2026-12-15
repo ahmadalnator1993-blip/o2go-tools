@@ -222,7 +222,7 @@ const TX = {
     ball: 'ولاد الحارة شاطوا الطابة ⚽ خلّيها توصلك!', kickB: 'شوطة رجعة! ⚽💥', hitU: 'طابة بخالك! وقع 😂', hitA: 'طابة بخالتك! وقعت 😂',
     hitM: 'أمك تعثّرت بالطابة! 😂', excUsed: 'أمك بتفكّر بعذرك… 🤨', slipW: '⚠️ شبشب طاير!', sandW: '⚠️ صندل تيتا!',
     smack: 'طاااخ! 🩴', ouch: x => 'آخ! ' + x, dadKnock: 'أبوك طيّرها! 💥',
-    ob: { cart: 'عربانة خضرة', gas: 'جرّة غاز', basket: 'سلّة غسيل', cat: 'بسّة', neighbor: 'الجارة مسكتك' },
+    ob: { cart: 'عربانة خضرة', gas: 'جرّة غاز', basket: 'سلّة غسيل', cat: 'بسّة', hole: 'حفرة', bump: 'مطب', neighbor: 'الجارة مسكتك' },
     pk: { kaak: 'كعكة بسمسم!', shawarma: 'شاورما!', plate: 'كسرت صحن 😈', phone: 'خبّيت موبايلها!', chips: 'شيبس ببلاش!' },
     it: { kaak: 'الكعكة', shawarma: 'الشاورما', plate: 'الصحن', phone: 'الموبايل', chips: 'الشيبس' },
     pk2: { sandwich: 'ساندويشة!', juice: 'عصير!', bottle: 'قنينة عصير!', skate: 'سكيت بورد! 🛹', scooter: 'سكوتر! 🛴' },
@@ -272,7 +272,7 @@ const TX = {
     ball: 'The neighborhood kids kicked the ball ⚽ Let it reach you!', kickB: 'Kicked it back! ⚽💥', hitU: 'Ball to the uncle! He went down 😂', hitA: 'Ball to the aunt! She went down 😂',
     hitM: 'Mom tripped on the ball! 😂', excUsed: 'Mom is thinking about your excuse… 🤨', slipW: '⚠️ Flying slipper!', sandW: "⚠️ Grandma's sandal!",
     smack: 'SMACK! 🩴', ouch: x => 'Ouch! ' + x, dadKnock: 'Dad smashed it! 💥',
-    ob: { cart: 'Veggie cart', gas: 'Gas cylinder', basket: 'Laundry basket', cat: 'Cat', neighbor: 'The neighbor grabbed you' },
+    ob: { cart: 'Veggie cart', gas: 'Gas cylinder', basket: 'Laundry basket', cat: 'Cat', hole: 'Pothole', bump: 'Speed bump', neighbor: 'The neighbor grabbed you' },
     pk: { kaak: "Sesame ka'ak!", shawarma: 'Shawarma!', plate: 'Smashed a plate 😈', phone: "Hid Mom's phone!", chips: 'Free chips!' },
     it: { kaak: "the ka'ak", shawarma: 'the shawarma', plate: 'the plate', phone: 'the phone', chips: 'the chips' },
     pk2: { sandwich: 'Sandwich!', juice: 'Juice!', bottle: 'Juice bottle!', skate: 'Skateboard! 🛹', scooter: 'Scooter! 🛴' },
@@ -482,6 +482,43 @@ function stripeTex() {
   x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 32); x.fillStyle = '#e53935';
   for (let i = -2; i < 10; i++) { x.beginPath(); x.moveTo(i * 32, 32); x.lineTo(i * 32 + 16, 32); x.lineTo(i * 32 + 32, 0); x.lineTo(i * 32 + 16, 0); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; return t;
+}
+function bumpTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.fillStyle = '#fdd835'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#212121';
+  for (let i = -2; i < 10; i++) { x.beginPath(); x.moveTo(i * 32, 64); x.lineTo(i * 32 + 16, 64); x.lineTo(i * 32 + 32, 0); x.lineTo(i * 32 + 16, 0); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+let BUMPM = null, SIGNM = null;
+function signTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#c62828'; x.beginPath(); x.moveTo(64, 6); x.lineTo(124, 118); x.lineTo(4, 118); x.closePath(); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.moveTo(64, 30); x.lineTo(104, 106); x.lineTo(24, 106); x.closePath(); x.fill();
+  x.fillStyle = '#212121'; x.beginPath(); x.moveTo(36, 96); x.quadraticCurveTo(64, 58, 92, 96); x.closePath(); x.fill();
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function cone(x, z) {
+  const g = new THREE.Group();
+  g.add(mesh(G.box(.36, .04, .36), 0x212121, 0, .02, 0));
+  g.add(mesh(G.cyl(.035, .17, .6, 14), 0xff6d00, 0, .32, 0));
+  g.add(mesh(G.cyl(.075, .115, .1, 14), 0xffffff, 0, .4, 0, false));
+  g.add(mesh(G.cyl(.11, .145, .07, 14), 0xffffff, 0, .22, 0, false));
+  g.position.set(x, 0, z); return g;
+}
+function makeCat() {
+  // a clear orange street cat: body, four legs, ears, eyes, whiskers and a raised tail
+  const g = new THREE.Group(), c = 0xf57c00, d = 0xbf5a00;
+  const body = mesh(G.sph(.2, 16), c, 0, .32, 0); body.scale.set(1, .85, 1.75); g.add(body);
+  for (let i = 0; i < 3; i++) g.add(mesh(G.box(.3, .03, .05), d, 0, .48 - Math.abs(i - 1) * .01, -.12 + i * .12, false));
+  for (const lx of [-.1, .1]) for (const lz of [-.22, .22]) g.add(mesh(G.cyl(.045, .04, .26, 8), c, lx, .13, lz));
+  const head = mesh(G.sph(.16, 16), c, 0, .5, -.38); g.add(head);
+  for (const ex of [-.09, .09]) { const e = mesh(G.cyl(0, .065, .13, 4), c, ex, .66, -.38); e.rotation.y = Math.PI / 4; g.add(e); g.add(mesh(G.cyl(0, .035, .07, 4), 0xf8bbd0, ex, .65, -.41, false)); }
+  for (const ex of [-.06, .06]) { g.add(mesh(G.sph(.035, 8), 0x9ccc65, ex, .53, -.52, false)); g.add(mesh(G.sph(.016, 6), 0x111111, ex, .53, -.553, false)); }
+  g.add(mesh(G.sph(.022, 6), 0xec407a, 0, .48, -.54, false));
+  for (const s of [-1, 1]) for (const wy of [.47, .49]) { const w = mesh(G.box(.17, .006, .006), 0xffffff, s * .1, wy, -.5, false); w.rotation.z = s * (wy - .48) * 6; g.add(w); }
+  const t1 = mesh(G.cap(.035, .28), c, 0, .45, .38); t1.rotation.x = -.7; g.add(t1);
+  const t2 = mesh(G.cap(.033, .2), d, 0, .66, .5); t2.rotation.x = .2; g.add(t2);
+  g.scale.setScalar(1.25); return g;
 }
 function rugTex() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 160; const x = c.getContext('2d');
@@ -700,12 +737,29 @@ function makeObstacle(kind) {
     g.add(mesh(G.cyl(.45, .38, .55, 14), 0xd7b98e, 0, .28, 0));
     for (let i = 0; i < 4; i++) g.add(mesh(G.box(.45, .12, .35), CLOTH[i], (i - 1.5) * .15, .6 + i * .05, (i % 2) * .1));
   } else if (kind === 'cat') {
+    g.add(makeCat());
+  } else if (kind === 'hole') {
+    // a pothole the municipality is "working on": dark hole, broken asphalt, cones and a striped sawhorse
     g.userData.need = 'jump';
-    const c = [0xff9800, 0x9e9e9e, 0x212121][Math.random() * 3 | 0];
-    const b = mesh(G.cap(.17, .45), c, 0, .3, 0); b.rotation.x = Math.PI / 2; g.add(b);
-    g.add(mesh(G.sph(.17, 12), c, 0, .48, -.32));
-    for (const ex of [-.09, .09]) g.add(mesh(G.cyl(0, .06, .13, 4), c, ex, .64, -.32));
-    const tail = mesh(G.cap(.04, .45), c, 0, .55, .38); tail.rotation.x = -.6; g.add(tail);
+    const h = mesh(G.cyl(.62, .5, .04, 24), 0x141414, 0, .02, 0, false); h.scale.z = .8; g.add(h);
+    const in2 = mesh(G.cyl(.5, .5, .045, 24), 0x050505, 0, .025, 0, false); in2.scale.z = .7; g.add(in2);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = .66 + Math.random() * .06; const b = mesh(G.box(.2 + Math.random() * .1, .05 + Math.random() * .04, .13), 0x616161, Math.cos(a) * r, .03, Math.sin(a) * r * .82); b.rotation.set(Math.random() * .3, a + Math.random(), Math.random() * .3); g.add(b); }
+    g.add(cone(-.68, .45)); g.add(cone(.68, .45));
+    if (!STRIPE) STRIPE = stripeTex();
+    const sm = new THREE.MeshStandardMaterial({ map: STRIPE, roughness: .6 });
+    const bar = mesh(G.box(1.25, .16, .05), sm, 0, .62, -.62); g.add(bar);
+    for (const lx of [-.5, .5]) { const l = mesh(G.box(.05, .7, .05), 0x424242, lx, .35, -.62); l.rotation.z = lx > 0 ? -.15 : .15; g.add(l); }
+  } else if (kind === 'bump') {
+    // a yellow and black speed bump right across the lane, with a warning sign at the side
+    g.userData.need = 'jump';
+    if (!BUMPM) BUMPM = new THREE.MeshStandardMaterial({ map: bumpTex(), roughness: .7 });
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 1.7, 20, 1, false, 0, Math.PI), BUMPM);
+    b.rotation.z = Math.PI / 2; b.scale.set(.55, 1, 1); b.castShadow = b.receiveShadow = true; g.add(b);
+    g.add(mesh(G.box(1.7, .012, .08), 0xffffff, 0, .006, .75, false));
+    g.add(mesh(G.box(1.7, .012, .08), 0xffffff, 0, .006, 1.05, false));
+    if (!SIGNM) SIGNM = new THREE.MeshStandardMaterial({ map: signTex(), transparent: true, alphaTest: .5, side: THREE.DoubleSide });
+    g.add(mesh(G.cyl(.03, .03, 1.1, 8), 0x9e9e9e, .95, .55, .2));
+    g.add(mesh(new THREE.PlaneGeometry(.42, .42), SIGNM, .95, 1.22, .22, false));
   } else {
     const h = makeHuman({ dress: 0x2e7d32, hijab: 0xeeeeee, skin: 0xd9a676 }); h.rotation.y = Math.PI; g.add(h); g.userData.h = h;
   }
@@ -1526,7 +1580,7 @@ addEventListener('keydown', e => {
 });
 
 // ---------- spawn ----------
-const OB = ['cart', 'gas', 'basket', 'cat', 'neighbor', 'gas', 'basket', 'cat'];
+const OB = ['cart', 'gas', 'basket', 'hole', 'neighbor', 'gas', 'bump', 'hole', 'basket', 'bump'];
 const PK = ['kaak', 'kaak', 'shawarma', 'sandwich', 'juice', 'bottle', 'plate', 'phone'];
 function addObj(o, lane, z) { o.position.set(lane < 0 ? 0 : LX[lane], o.userData.k === 'p' ? (RIDES[o.userData.d] ? .9 : 1) : 0, z); o.userData.lane = lane; scene.add(o); objs.push(o); return o; }
 function spawnBarrier(type, wide, lane) {
@@ -1957,7 +2011,7 @@ reset(); applyLang(); applyQ(); setRecMode(recMode);
 requestAnimationFrame(loop);
 if (dayState().avail && (store.get('ihrab_day', null) || seen.tut)) setTimeout(() => { if (mode === 'menu') renderDay(); }, 600);
 window.__ihrab = { get S() { return S; }, get mode() { return mode; }, get EV() { return EV; }, get paused() { return paused; }, get Q() { return Q; }, start, startEvent, setLang(l) { lang = l; applyLang(); },
-  jump, slide, move, pauseGame, resumeGame, skipCap, missions: () => missions(), spawnBarrier, startRide, get wallet() { return wallet; }, ads, seen };
+  jump, slide, move, pauseGame, resumeGame, skipCap, missions: () => missions(), spawnBarrier, startRide, spawnOb(kind, lane, z) { const o = makeObstacle(kind); o.userData.k = 'o'; return addObj(o, lane, z || -30); }, get wallet() { return wallet; }, ads, seen };
 window.__kid = () => kid; window.__rideG = () => rideG; window.__objs = () => objs; window.__proj = () => proj; window.__throw = l => throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), l, 'slipper');
 })();
 </script>
@@ -1974,6 +2028,8 @@ window.__kid = () => kid; window.__rideG = () => rideG; window.__objs = () => ob
 }catch(e){}})();
 </script>
 </body>
+</html>
+
 </html>
 
 </html>
