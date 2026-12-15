@@ -11,7 +11,8 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '
   args: ['--no-sandbox', '--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const errors = [];
-const rich = { ihrab_wallet: 5200, ihrab_gems: 42, ihrab_best: 2400 };
+const rich = { ihrab_wallet: 5200, ihrab_gems: 42, ihrab_best: 2400, ihrab_stage: { cur: 0, un: 17, best: [] } };
+const st = n => ({ ihrab_stage: { cur: n, un: 17, best: [] } });
 async function open(lang, name, seed) {
   const p = await browser.newPage();
   p.on('pageerror', e => errors.push(lang + ' ' + name + ': ' + e.message));
@@ -20,7 +21,7 @@ async function open(lang, name, seed) {
     localStorage.setItem('ihrab_seen', JSON.stringify({ tut: 1, move: 1, jump: 1, slide: 1 })); localStorage.setItem('ihrab_q', '1'); localStorage.setItem('ihrab_capSeen', 'true');
     localStorage.setItem('ihrab_lang', JSON.stringify(lang)); localStorage.setItem('ihrab_gen', JSON.stringify({ d: new Date().toDateString(), n: 1 }));
     for (const [k, v] of Object.entries(seed || {})) localStorage.setItem(k, JSON.stringify(v));
-    window.Android = { vibrate() {}, showRewarded: tag => setTimeout(() => window.onRewardResult(tag, true, ''), 30), shareFile() {}, getPrice: s => ({ no_ads: '$2.99', coins_1000: '$0.99', coins_3000: '$2.49', coins_8000: '$4.99', season_pass: '$4.99' })[s] || '', buy() {} };
+    window.Android = { vibrate() {}, showRewarded: tag => setTimeout(() => window.onRewardResult(tag, true, ''), 30), shareFile() {}, buy() {} };
     window.RFM_IOS = true;
     window.requestAnimationFrame = () => 0;
     let T;
@@ -36,12 +37,12 @@ async function open(lang, name, seed) {
 }
 const run = "const G = __ihrab; G.start(); G.step(1 / 30, 120); G.S.gap = 60;";
 const scenes = [
-  ['01-run', {}, run + "G.step(1/30, 20); G.throwW(G.S.lane === 1 ? 0 : 1, 'slipper'); G.step(1/30, 9);", ["Mom's slipper is flying. RUN!", 'الشبشب طائر… اهرب!']],
-  ['02-jump', {}, run + "G.spawnBarrier('jump', false); G.step(1/30, 22); G.jump(); G.step(1/30, 8);", ['Jump, slide and drop fast', 'اقفز وانزلق وانزل بسرعة']],
-  ['03-ride', {}, run + "G.startRide('skate'); G.step(1/30, 30);", ['Skateboards, scooters and more', 'سكيت بورد وسكوتر وأكثر']],
-  ['04-ending', {}, run + "G.S.gap = 999; G.step(1/30, 8); G.setEnd(9); G.capture(); G.step(1/30, Math.round(1.35*30));", ['10 funny endings when Mom catches you', '10 نهايات مضحكة عندما تمسكك أمك']],
-  ['05-stage', { ihrab_stage: { cur: 4, un: 17, best: [] } }, run + "G.step(1/30, 30);", ['17 stages to unlock', '17 مرحلة تفتحها']],
-  ['06-menu', {}, '', ['Play as the boy or the girl', 'العب بالولد أو البنت']],
+  ['01-run', st(0), run + "G.step(1/30, 20); G.throwW(G.S.lane === 1 ? 0 : 1, 'slipper'); G.step(1/30, 9);", ["Mom's slipper is flying. RUN!", 'الشبشب طائر… اهرب!']],
+  ['02-jump', st(1), run + "G.spawnBarrier('jump', false); G.step(1/30, 22); G.jump(); G.step(1/30, 8);", ['Jump, slide and drop fast', 'اقفز وانزلق وانزل بسرعة']],
+  ['03-ride', st(2), run + "G.startRide('skate'); G.step(1/30, 30);", ['Skateboards, scooters and more', 'سكيت بورد وسكوتر وأكثر']],
+  ['04-ending', st(3), run + "G.S.gap = 999; G.step(1/30, 8); G.setEnd(9); G.capture(); G.step(1/30, Math.round(2.2*30));", ['10 funny endings when Mom catches you', '10 نهايات مضحكة عندما تمسكك أمك']],
+  ['05-stage', st(6), run + "G.step(1/30, 30);", ['17 stages to unlock', '17 مرحلة تفتحها']],
+  ['06-menu', st(4), '', ['Play as the boy or the girl', 'العب بالولد أو البنت']],
   ['07-shop', {}, "document.getElementById('shopB1').click();", ['Outfits, heroes and upgrades', 'أزياء وأبطال وتطويرات']],
 ];
 for (const lang of ['en', 'ar']) {
