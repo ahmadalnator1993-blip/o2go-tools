@@ -1,3 +1,3 @@
-BUILD OK Tue Dec 15 17:41:58 UTC 2026
--rw-r--r-- 1 runner runner 6741392 Dec 15 17:41 apk/RunFromYourMom-release-unsigned.aab
--rw-r--r-- 1 runner runner 9813794 Dec 15 17:41 apk/RunFromYourMom-test.apk
+BUILD OK Tue Dec 15 18:10:10 UTC 2026
+-rw-r--r-- 1 runner runner  7331019 Dec 15 18:10 apk/RunFromYourMom-release-unsigned.aab
+-rw-r--r-- 1 runner runner 10406227 Dec 15 18:10 apk/RunFromYourMom-test.apk
