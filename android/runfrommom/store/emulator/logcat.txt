@@ -1,3 +1,7 @@
-12-14 23:41:07.575  1454  4020 I NearbyDiscovery: FastPair: HeadsetPieceImage, grant permission files:0 [CONTEXT service_id=265 ]
-12-14 23:41:08.409  4592  4592 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-14 23:41:08.450  4592  4592 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-15 06:20:57.058   520   573 I AppsFilter: interaction: PackageSetting{af7324f com.techevo.runfromyourmom/10192} -> PackageSetting{8856288 com.google.android.youtube/10139} BLOCKED
+12-15 06:20:57.059   520   573 I AppsFilter: interaction: PackageSetting{af7324f com.techevo.runfromyourmom/10192} -> PackageSetting{3b729be com.google.android.apps.maps/10154} BLOCKED
+12-15 06:20:57.059   520   573 I AppsFilter: interaction: PackageSetting{af7324f com.techevo.runfromyourmom/10192} -> PackageSetting{2009421 com.google.android.contacts/10155} BLOCKED
+12-15 06:20:57.752  4452  4531 E IPCThreadState: Binder transaction failure: 318128/29202/0
+12-15 06:20:57.771   520  2284 E IPCThreadState: Binder transaction failure: 318137/29202/0
+12-15 06:20:57.893  5272  5272 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-15 06:20:57.898  5272  5272 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
