@@ -27,3 +27,6 @@ Taken from the facebookincubator/meta-open-sound repository (corpora/oculus-audi
 
 ## Music (audio/run-music.mp3)
 Original track ("Hijaz Chase", 160 BPM, loop 3.0–39.0 s) composed for the game in code (compose.py). Drums, darbuka, bass and pad are synthesized; the guitar uses Meta Nylon Guitar samples from the same repository, released under CC0 1.0 (public domain, no credit required).
+
+## Menu music (audio/menu-music.mp3)
+Original track ("Hara Stroll", 104 BPM, seamless 36.9 s loop) composed for the game in code (compose_menu.py). Percussion and bass synthesized; guitar = Meta Nylon Guitar samples and piano = Meta Piano samples, both CC0 1.0 from the same repository.

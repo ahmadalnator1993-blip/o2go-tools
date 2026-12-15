@@ -26,6 +26,7 @@ for (const lang of ['ar', 'en']) {
   await p.goto(url, { waitUntil: 'load', timeout: 60000 }); await wait(1200);
   await p.evaluate(() => { document.querySelectorAll('.md').forEach(m => { if (m.style.display === 'flex') m.style.display = 'none'; }); });
   await p.screenshot({ path: `${out}/${lang}-1-menu.png` });
+  await p.mouse.click(195, 600); await wait(2500); res['menu_' + lang] = await p.evaluate(() => window.__audio());
   await p.click('#setB'); await wait(2500);
   await p.screenshot({ path: `${out}/${lang}-2-settings.png` });
   await p.click('#setX'); await wait(200);

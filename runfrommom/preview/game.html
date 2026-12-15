@@ -1985,14 +1985,27 @@ function A() {
 }
 // recorded sound effects (Oculus Audio Pack 01, CC BY 4.0) + original music track; synth sounds stay as fallback
 const SFXN = ['slap', 'smack', 'kick', 'hit', 'thump', 'ring', 'jump', 'slide', 'swipe', 'warn', 'pick', 'yay', 'near', 'ride', 'dad', 'hide', 'crunch', 'lose'];
-const SFXB = {}, SFXV = { pick: .8, yay: .7, swipe: .7, warn: .8 }; let sfxAsked = false, musBuf = null, musSrc = null, musG = null, musPos = 0, musT0 = 0, musWant = false;
+const SFXB = {}, SFXV = { pick: .8, yay: .7, swipe: .7, warn: .8 }; let sfxAsked = false, menuBuf = null, menuSrc = null, menuG = null, menuPos = 0, menuT0 = 0, musBuf = null, musSrc = null, musG = null, musPos = 0, musT0 = 0, musWant = false;
 function loadAudio() {
   sfxAsked = true; if (typeof fetch !== 'function') return;
   const get = (u, cb) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && ac.decodeAudioData(b, cb, () => {})).catch(() => {});
   SFXN.forEach(k => get('audio/sfx/' + k + '.wav', b => { SFXB[k] = b; }));
   get('audio/run-music.mp3', b => { musBuf = b; if (musWant) { musWant = false; musicOn(); } });
+  get('audio/menu-music.mp3', b => { menuBuf = b; menuMusic(); });
 }
-window.__audio = () => ({ ctx: ac && ac.state, sfx: Object.keys(SFXB).sort(), mus: !!musBuf, musDur: musBuf ? musBuf.duration : 0, playing: !!musSrc, synthLoop: !!musicIv });
+window.__audio = () => ({ menu: !!menuSrc, menuDur: menuBuf ? menuBuf.duration : 0, ctx: ac && ac.state, sfx: Object.keys(SFXB).sort(), mus: !!musBuf, musDur: musBuf ? musBuf.duration : 0, playing: !!musSrc, synthLoop: !!musicIv });
+// menu music: plays while a menu screen is up (main menu, game-over), never during a run
+function menuMusic() {
+  const want = !!(ac && menuBuf && !muted && !document.hidden && (mode === 'menu' || $('over').style.display === 'flex') && !paused);
+  if (want && !menuSrc) {
+    menuG = ac.createGain(); menuG.gain.value = 0; menuG.gain.setTargetAtTime(.5, ac.currentTime, .4); menuG.connect(master);
+    menuSrc = ac.createBufferSource(); menuSrc.buffer = menuBuf; menuSrc.loop = true; menuSrc.connect(menuG);
+    menuSrc.start(0, menuPos % menuBuf.duration); menuT0 = ac.currentTime - menuPos;
+  } else if (!want && menuSrc) {
+    menuPos = (ac.currentTime - menuT0) % menuBuf.duration; const s = menuSrc, g = menuG; menuSrc = menuG = null;
+    try { g.gain.setTargetAtTime(0, ac.currentTime, .08); s.stop(ac.currentTime + .4); } catch (e) {}
+  }
+}
 function playBuf(b, vol, rate) {
   const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = vol;
   s.connect(g); g.connect(master); s.start();
@@ -2546,9 +2559,9 @@ function goHome() {
   $('menu').style.display = 'flex'; setMenuBtns(); showBest();
 }
 $('pauseB').onclick = $('recP').onclick = pauseGame; $('resB').onclick = resumeGame; $('homeB').onclick = goHome;
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); musicOff(); } });
-window.onAppPause = () => { pauseGame(); musicOff(); };
-window.onAppResume = () => {};
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); musicOff(); } menuMusic(); });
+window.onAppPause = () => { pauseGame(); musicOff(); menuMusic(); };
+window.onAppResume = () => { menuMusic(); };
 window.onBack = () => {
   for (const id of ['adS']) if ($(id).style.display === 'flex') return true;
   for (const id of ['genS', 'setS', 'shopS', 'clipS', 'lookS', 'mapS', 'pickS']) if ($(id).style.display === 'flex') { $(id).style.display = 'none'; return true; }
@@ -2593,7 +2606,7 @@ $('shopX').onclick = () => { $('shopS').style.display = 'none'; };
 $('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; store.set('ihrab_lang', lang); applyLang(); };
 $('mute').onclick = () => {
   muted = !muted; store.set('ihrab_mute', muted); if (master) master.gain.value = muted ? 0 : 1;
-  if (muted) { musicOff(); if (curV) curV.pause(); }
+  if (muted) { musicOff(); if (curV) curV.pause(); } menuMusic();
   $('mute').textContent = muted ? '🔇' : '🔊';
 };
 function useExcuse() {
@@ -2644,7 +2657,7 @@ Object.assign(TX.ar, {
   mapT: 'خريطة الهروب', mapSub: (n, t) => n + ' من ' + t + ' مراحل مفتوحة', playHere: 'العب هنا',
   shopT: 'المتجر', vipH: 'بدون إعلانات', secCoins: 'كوينز', secFree: 'مجاناً', secUp: 'تطويرات', popular: 'الأكثر طلباً',
   freeT: 'شاهد إعلاناً وخذ 40', freeLeft: n => 'باقٍ لك ' + n + ' اليوم', take: 'خذ', gp: 'Google Play', priceNote: 'السعر يظهر من Google Play بعملة بلدك',
-  setH: 'الإعدادات', sCred: 'المؤثرات الصوتية: «Oculus Audio Pack 01» من Oculus VR, LLC بترخيص CC BY 4.0، مع تعديل وتسمية جديدة. الموسيقى: تأليف خاص بعينات Meta Nylon Guitar (CC0).', sLang: 'اللغة', sSnd: 'الصوت', sVib: 'الاهتزاز', sRec: 'وضع التصوير', sRecD: 'يخفي الأزرار لتصوّر الفيديوهات', sPriv: 'الخصوصية',
+  setH: 'الإعدادات', sCred: 'المؤثرات الصوتية: «Oculus Audio Pack 01» من Oculus VR, LLC بترخيص CC BY 4.0، مع تعديل وتسمية جديدة. الموسيقى: تأليف خاص بعينات Meta Nylon Guitar وMeta Piano (CC0).', sLang: 'اللغة', sSnd: 'الصوت', sVib: 'الاهتزاز', sRec: 'وضع التصوير', sRecD: 'يخفي الأزرار لتصوّر الفيديوهات', sPriv: 'الخصوصية',
   ovT: 'أمسكتك أمك!', stCoins: 'كوينز', stDist: 'المسافة', stNear: 'نجاة', mU: 'م', againT: 'العب مجدداً', bestS: n => 'أعلى نتيجة ' + n, langName: 'العربي'
 });
 Object.assign(TX.en, {
@@ -2655,7 +2668,7 @@ Object.assign(TX.en, {
   mapT: 'Escape map', mapSub: (n, t) => n + ' of ' + t + ' stages open', playHere: 'Play here',
   shopT: 'Shop', vipH: 'No ads', secCoins: 'Coins', secFree: 'Free', secUp: 'Upgrades', popular: 'Most popular',
   freeT: 'Watch an ad, get 40', freeLeft: n => n + ' left today', take: 'Get', gp: 'Google Play', priceNote: 'Prices come from Google Play in your currency',
-  setH: 'Settings', sCred: 'Sound effects: "Oculus Audio Pack 01" by Oculus VR, LLC, licensed under CC BY 4.0, edited and renamed. Music: original, made with Meta Nylon Guitar samples (CC0).', sLang: 'Language', sSnd: 'Sound', sVib: 'Vibration', sRec: 'Recording mode', sRecD: 'Hides the buttons so you can film clips', sPriv: 'Privacy',
+  setH: 'Settings', sCred: 'Sound effects: "Oculus Audio Pack 01" by Oculus VR, LLC, licensed under CC BY 4.0, edited and renamed. Music: original, made with Meta Nylon Guitar and Meta Piano samples (CC0).', sLang: 'Language', sSnd: 'Sound', sVib: 'Vibration', sRec: 'Recording mode', sRecD: 'Hides the buttons so you can film clips', sPriv: 'Privacy',
   ovT: 'Mom caught you!', stCoins: 'Coins', stDist: 'Distance', stNear: 'Close calls', mU: 'm', againT: 'Play again', bestS: n => 'Best ' + n, langName: 'English'
 });
 const hexC = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
@@ -4294,8 +4307,10 @@ function loop(now) {
   if (slowT > 0) { slowT -= raw; d *= slowF; }
   if (tipT > 0 && !paused && (tipT -= raw) <= 0) hideTip();
   if (!paused) { update(d); if (mode === 'play' && S.t > 2.5 && slowT <= 0) qCheck(real); }
+  if ((++menuTick & 7) === 0) menuMusic();
   R.render(scene, cam); requestAnimationFrame(loop);
 }
+let menuTick = 0;
 applyCity(STG.cur); reset(); applyLang(); applyQ(); setRecMode(recMode);
 requestAnimationFrame(loop);
 if (dayState().avail && (store.get('ihrab_day', null) || seen.tut)) setTimeout(() => { if (mode === 'menu') renderDay(); }, 600);
