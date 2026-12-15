@@ -1,0 +1,57 @@
+{
+ "afterStart": {
+  "ctx": "running",
+  "sfx": [
+   "crunch",
+   "dad",
+   "hide",
+   "hit",
+   "jump",
+   "kick",
+   "lose",
+   "near",
+   "pick",
+   "ride",
+   "ring",
+   "slap",
+   "slide",
+   "smack",
+   "swipe",
+   "thump",
+   "warn",
+   "yay"
+  ],
+  "mus": true,
+  "musDur": 39,
+  "playing": false,
+  "synthLoop": false
+ },
+ "sounds": {
+  "ctx": "running",
+  "sfx": [
+   "crunch",
+   "dad",
+   "hide",
+   "hit",
+   "jump",
+   "kick",
+   "lose",
+   "near",
+   "pick",
+   "ride",
+   "ring",
+   "slap",
+   "slide",
+   "smack",
+   "swipe",
+   "thump",
+   "warn",
+   "yay"
+  ],
+  "mus": true,
+  "musDur": 39,
+  "playing": false,
+  "synthLoop": false
+ },
+ "errors": []
+}
