@@ -2914,7 +2914,7 @@ const ENDS = [
   { // 1 in the back, he falls on his face
     cap: 1.5, to: [1.1, .18], rest: 'down',
     fly(k, e, dt) { flyArc(e, .7); slowRun(dt);
-      cam.position.set(S.x + 4.4, 1.6, 1.5 - e * .4); cam.lookAt(S.x, 1.05, .9 - e * .5); },
+      cam.position.set(S.x + 4.6, 1.9, 1.5 - e * .4); cam.lookAt(S.x, 1.4, .9 - e * .5); },
     hit(h, dt) { kidFall(h, -1); kid.position.z = -.3 * clamp(h / .45, 0, 1);
       if (h < .9) { cam.position.set(S.x + 3.6 + h * .5 + (Math.random() - .5) * shake * .3, 1.0 + h * .3, -.3); cam.lookAt(S.x, .6, -.4); } }
   },
@@ -2935,7 +2935,7 @@ const ENDS = [
       u.legL.rotation.x = -.5 * smo(k * 1.7); u.legR.rotation.x = .3 * smo(k * 1.7);
       animRun(mom, S.slowT += dt * .12, 12, .9);
       u.head.getWorldPosition(capTo); flyArc(e, .6, 9);
-      const a = -.35 + e * 2.7; cam.position.set(S.x + Math.sin(a) * 3.3, 1.45, Math.cos(a) * 3.3); cam.lookAt(S.x, .9, .35); },
+      const a = -.35 + e * 2.7; cam.position.set(S.x + Math.sin(a) * 3.8, 1.5, Math.cos(a) * 3.8); cam.lookAt(S.x, .75, .4); },
     hit(h, dt) { const f = clamp(h / .3, 0, 1), u = kid.userData; kid.rotation.x = .95 + .55 * f;
       animIdle(kid, T, false); u.armL.rotation.set(0, 0, -1.5); u.armR.rotation.set(0, 0, 1.5); u.legL.rotation.x = -.3;
       if (f >= 1 && once('land')) { snd('thump'); shake = .3; }
@@ -2946,7 +2946,7 @@ const ENDS = [
     init() { capSl.visible = false; },
     fly(k, e, dt) { slowRun(dt, .3); kid.position.set(S.x, 0, 0);
       mom.position.lerp(endV.set(S.x + .62, 0, .25), Math.min(1, dt * 3.2)); faceTo(mom, S.x, 0); animRun(mom, T, 12, .95);
-      cam.position.set(S.x + 3.6, 1.8, 2.4 - e * .5); cam.lookAt(S.x + .2, 1.1, .6); },
+      cam.position.set(S.x - 2.6, 1.6, -1.6 - e * .3); cam.lookAt(S.x + .3, 1.1, .8); },
     hit(h, dt) { const u = kid.userData, m = mom.userData, w = Math.sin(T * 16);
       mom.position.lerp(endV.set(S.x + .6, 0, .22), Math.min(1, dt * 8)); faceTo(mom, S.x, 0); animIdle(mom, T, false);
       m.armL.rotation.set(-1.95, 0, -.25); m.armR.rotation.set(-2.7 + Math.sin(T * 14) * .35, 0, 0);
@@ -2955,7 +2955,7 @@ const ENDS = [
       u.head.rotation.z = -.35; u.armL.rotation.set(-.5 + w * .5, 0, -.5); u.armR.rotation.set(-.5 - w * .5, 0, .5);
       u.legL.rotation.x = w * .45; u.legR.rotation.x = -w * .45;
       if (h > .5 && once('shout')) snd('shout');
-      cam.position.set(S.x - 1.7 + h * .15, 1.6, -2.9 + h * .25); cam.lookAt(S.x + .3, 1.3, .15); }
+      cam.position.set(S.x - .5 + h * .1, 1.6, -3.4 + h * .25); cam.lookAt(S.x + .3, 1.15, .1); }
   },
   { // 5 right in the bum: he jumps a meter
     cap: 1.4, to: [.82, .2], rest: 'stand', hold: 1.3, snd: 'thump',
@@ -3115,10 +3115,11 @@ function update(dt) {
       if (E.rest === 'own' || h < hold) E.hit(h, dt);
       else if (E.rest === 'down') {
         E.hit(h, dt); const kp = kid.position, sl = .25 + Math.min(1, (h - hold) / 1.2) * .75;
-        mom.position.lerp(endV.set(kp.x + .75, 0, kp.z + 1.0), Math.min(1, dt * 3)); faceTo(mom, kp.x, kp.z); animIdle(mom, T, false);
+        kid.userData.head.getWorldPosition(endW); const cx = (kp.x + endW.x) / 2, cz = (kp.z + endW.z) / 2;
+        mom.position.lerp(endV.set(cx + .85, 0, cz + .45), Math.min(1, dt * 3)); faceTo(mom, cx, cz); animIdle(mom, T, false);
         mom.userData.armR.rotation.set(-2.7 + Math.sin(T * 12) * .35, 0, 0);
-        for (const [hh, ox] of [[aunt, -.9], [uncle, 1.9]]) if (hh.visible) { hh.rotation.x = 0; hh.position.lerp(tmp.set(kp.x + ox, 0, kp.z + 1.6), Math.min(1, dt * 2.5)); animRun(hh, T * sl, 6, .4); }
-        cam.position.lerp(endV.set(kp.x - 3.1, 1.75, kp.z - .9), Math.min(1, dt * 2)); cam.lookAt(kp.x + .3, .5, kp.z + .35);
+        for (const [hh, ox] of [[aunt, -.9], [uncle, 1.9]]) if (hh.visible) { hh.rotation.x = 0; hh.position.lerp(tmp.set(cx + ox, 0, cz + 1.6), Math.min(1, dt * 2.5)); animRun(hh, T * sl, 6, .4); }
+        cam.position.lerp(endV.set(cx - 3.6, 2.7, cz - 2.65), Math.min(1, dt * 2.5)); cam.lookAt(cx + .3, .6, cz + .15);
       } else {
         kid.rotation.z = lerp(kid.rotation.z, 0, Math.min(1, dt * 4)); kid.position.y = lerp(kid.position.y, 0, Math.min(1, dt * 6));
         if (S.kidS) kid.scale.setScalar(lerp(kid.scale.y, S.kidS, Math.min(1, dt * 6)));
