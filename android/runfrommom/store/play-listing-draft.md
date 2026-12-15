@@ -1,6 +1,6 @@
-# Run from your mom / اهرب من أمك — Google Play listing (DRAFT, not submitted)
+# Run from Mom: Flying Slipper / اهرب من أمك: الشبشب الطائر — Google Play listing (DRAFT, not submitted)
 
-**App name (30 max):** بالعربي: اهرب من أمك: الشبشب الطائر (26)  ·  English: Ahmad's title "Run from your mom: Flying slipper" is 33 characters, over Play's 30. Waiting on his pick, e.g. "Run from Mom: Flying Slipper" (28).
+**App name (30 max):** بالعربي: اهرب من أمك: الشبشب الطائر (26)  ·  English: Run from Mom: Flying Slipper (28), picked by Ahmad 15 Dec 2026. Phone home-screen label: "Run from Mom".
 **Package:** com.techevo.runfromyourmom
 **Category:** Game › Arcade (endless runner)
 **Tags:** Runner, Arcade, Funny, Casual, Offline, Arabic
@@ -104,7 +104,7 @@ Save the slow-motion clip of the moment Mom catches you and send it to your frie
 ---
 
 ## Notes for release (Ahmad's steps or yes needed)
-- AdMob: create an Android app "Run from your mom" and one Rewarded unit in Ahmad's AdMob account, then put the real IDs in app/build.gradle (release block). Until then every build uses Google's TEST ads (safe, never paid).
+- AdMob: create an Android app "Run from Mom: Flying Slipper" and one Rewarded unit in Ahmad's AdMob account, then put the real IDs in app/build.gradle (release block). Until then every build uses Google's TEST ads (safe, never paid).
 - Upload key: make a real upload key (like Tint Harbor's) and sign the release AAB. test-signing.jks is only for test APKs.
 - Play Console: create the app, fill Data safety (advertising ID via AdMob, nothing else), ads = Yes, content rating, target audience. Creating the app and sending it for review happen only with Ahmad's yes.
 - Store graphics: icon store/icon-512.png, screenshots store/screenshots (1080x1920), feature graphic still to make.
