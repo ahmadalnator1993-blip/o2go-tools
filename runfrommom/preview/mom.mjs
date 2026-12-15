@@ -29,7 +29,7 @@ for (const [name, ry, rt] of shots) {
             mom.visible = true; mom.position.set(0, 0, 0); mom.rotation.set(0, ry, 0);
             if (rt !== null) { mom.userData.ph = 0; mom.userData.raise = true; window.__animRun(mom, rt, 12, .9); }
             cam.fov = 22; cam.aspect = 600 / 900; cam.updateProjectionMatrix();
-            cam.position.set(0, 1.25, -7.4); cam.lookAt(0, 1.05, 0);
+            cam.position.set(0, 1.6, -10.5); cam.lookAt(0, 1.35, 0);
           }
           return render(scene, cam);
         };

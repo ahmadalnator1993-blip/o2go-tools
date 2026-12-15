@@ -729,7 +729,7 @@ function makeHuman(o) {
     skirt = new THREE.Group(); skirt.position.y = .35; torso.add(skirt);
     skirt.add(mesh(G.cyl(.3, .64, 1.36, 20), im, 0, -.64, 0));
     torso.add(mesh(G.cyl(.3, .33, .6, 16), im, 0, .62, 0));
-    torso.add(mesh(G.cyl(.21, .56, .52, 18), im, 0, 1.02, .01));
+    torso.add(mesh(G.cyl(.23, .5, .48, 18), im, 0, 1.0, .01));
   } else if (o.dress) {
     torso.add(mesh(G.cyl(.27, .46, 1.05, 16), o.dress, 0, -.05, 0));
     torso.add(mesh(G.cyl(.3, .32, .55, 16), o.dress, 0, .62, 0));
