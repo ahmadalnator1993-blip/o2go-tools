@@ -15,7 +15,6 @@ const shots = [
   ['boy-eid', 'b', 'b7', 'front'], ['girl-eid', 'g', 'g7', 'front'],
   ['boy-winter', 'b', 'b8', 'front'], ['girl-summer', 'g', 'g5', 'front'],
   ['boy-run', 'b', 'b0', 'run'], ['girl-run', 'g', 'g0', 'run'],
-  ['test-back', 'b', 'b0', 'back'],
 ];
 const errors = [];
 for (const [name, ch, outfit, pose] of shots) {
@@ -38,11 +37,10 @@ for (const [name, ch, outfit, pose] of shots) {
             scene.background = null; scene.fog = null; r.setClearColor(0x000000, 0);
             for (const c of scene.children) if (!c.isLight && c !== kid) c.visible = false;
             kid.visible = true; kid.position.set(0, 0, 0);
-            if (pose === 'front') { kid.rotation.set(0, Math.PI + .35, 0); }
-            else if (pose === 'back') { kid.rotation.set(0, .35, 0); }
-            else { kid.rotation.set(0, Math.PI + .6, 0); const u = kid.userData, t = 0.35; u.legL.rotation.x = -.9; u.legR.rotation.x = .7; u.armL.rotation.x = .9; u.armR.rotation.x = -1.0; u.torso && (u.torso.rotation.x = -.15); }
-            cam.fov = 30; cam.aspect = 600 / 900; cam.updateProjectionMatrix();
-            cam.position.set(0, 1.15, -6.2); cam.lookAt(0, .92, 0);
+            if (pose === 'front') { kid.rotation.set(0, .3, 0); }
+            else { kid.rotation.set(0, .55, 0); const u = kid.userData, t = 0.35; u.legL.rotation.x = -.9; u.legR.rotation.x = .7; u.armL.rotation.x = .9; u.armR.rotation.x = -1.0; u.torso && (u.torso.rotation.x = -.15); }
+            cam.fov = 22; cam.aspect = 600 / 900; cam.updateProjectionMatrix();
+            cam.position.set(0, 1.0, -6.2); cam.lookAt(0, .85, 0);
           }
           return render(scene, cam);
         };
