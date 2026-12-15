@@ -4,5 +4,6 @@ package com.ahmad.prompter;
 final class Ads {
     static final String BANNER = BuildConfig.AD_BANNER;
     static final String INTERSTITIAL = BuildConfig.AD_INTERSTITIAL;
+    static final String REWARDED = BuildConfig.AD_REWARDED;
     private Ads() { }
 }

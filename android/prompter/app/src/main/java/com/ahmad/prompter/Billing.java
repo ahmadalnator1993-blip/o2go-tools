@@ -20,22 +20,23 @@ import com.android.billingclient.api.QueryPurchasesParams;
 import java.util.Collections;
 import java.util.List;
 
-/** Google Play Billing 8 — one subscription "trusttalk_pro" with base plans "monthly" and "yearly" (each may carry a free-trial offer). */
+/** Google Play Billing 8 — subscription "trusttalk_pro" (base plans "monthly" and "yearly", each may carry a free-trial offer)
+ *  and the cheaper "trusttalk_noads" (base plan "monthly") that only removes the ads. */
 final class Billing {
-    static final String PRODUCT = "trusttalk_pro";
+    static final String PRODUCT = "trusttalk_pro", NOADS = "trusttalk_noads";
     interface Listener { void onState(); void onMessage(String what); }
 
     private final Context ctx;
     private final Listener l;
     private final BillingClient client;
     private final SharedPreferences prefs;
-    private ProductDetails details;
-    private volatile boolean pro;
+    private ProductDetails details, noAdsDetails;
+    private volatile boolean pro, noAds;
 
     Billing(Context c, Listener listener) {
         ctx = c.getApplicationContext(); l = listener;
         prefs = ctx.getSharedPreferences("billing", Context.MODE_PRIVATE);
-        pro = prefs.getBoolean("pro", false);
+        pro = prefs.getBoolean("pro", false); noAds = prefs.getBoolean("noads", false);
         client = BillingClient.newBuilder(ctx)
             .setListener((res, purchases) -> {
                 int code = res.getResponseCode();
@@ -49,6 +50,7 @@ final class Billing {
     }
 
     boolean isPro() { return pro; }
+    boolean isNoAds() { return noAds; }
 
     void connect() {
         if (client.isReady()) { refresh(); query(); return; }
@@ -67,30 +69,39 @@ final class Billing {
     }
 
     private void handle(List<Purchase> list) {
-        boolean p = false;
+        boolean p = false, na = false;
         for (Purchase pu : list) {
-            if (!pu.getProducts().contains(PRODUCT) || pu.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
-            p = true;
+            if (pu.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
+            boolean isPro = pu.getProducts().contains(PRODUCT), isNa = pu.getProducts().contains(NOADS);
+            if (!isPro && !isNa) continue;
+            if (isPro) p = true;
+            if (isNa) na = true;
             if (!pu.isAcknowledged())
                 client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(pu.getPurchaseToken()).build(), r -> { });
         }
-        pro = p;
-        prefs.edit().putBoolean("pro", p).apply();
+        pro = p; noAds = na;
+        prefs.edit().putBoolean("pro", p).putBoolean("noads", na).apply();
         l.onState();
     }
 
     private void query() {
-        QueryProductDetailsParams.Product prod = QueryProductDetailsParams.Product.newBuilder()
-            .setProductId(PRODUCT).setProductType(BillingClient.ProductType.SUBS).build();
-        client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(Collections.singletonList(prod)).build(), (r, res) -> {
-            if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res == null || res.getProductDetailsList() == null) return;
-            for (ProductDetails d : res.getProductDetailsList()) if (PRODUCT.equals(d.getProductId())) details = d;
-            l.onState();
-        });
+        for (String id : new String[]{PRODUCT, NOADS}) {
+            QueryProductDetailsParams.Product prod = QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build();
+            client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(Collections.singletonList(prod)).build(), (r, res) -> {
+                if (r.getResponseCode() != BillingClient.BillingResponseCode.OK || res == null || res.getProductDetailsList() == null) return;
+                for (ProductDetails d : res.getProductDetailsList()) {
+                    if (PRODUCT.equals(d.getProductId())) details = d;
+                    if (NOADS.equals(d.getProductId())) noAdsDetails = d;
+                }
+                l.onState();
+            });
+        }
     }
 
     /** Pick the offer for a base plan: prefer one with a free-trial phase, else the base plan itself. */
-    private ProductDetails.SubscriptionOfferDetails offer(String basePlan) {
+    private ProductDetails.SubscriptionOfferDetails offer(String basePlan) { return offer(details, basePlan); }
+    private static ProductDetails.SubscriptionOfferDetails offer(ProductDetails details, String basePlan) {
         if (details == null || details.getSubscriptionOfferDetails() == null) return null;
         ProductDetails.SubscriptionOfferDetails base = null, trial = null;
         for (ProductDetails.SubscriptionOfferDetails o : details.getSubscriptionOfferDetails()) {
@@ -117,13 +128,23 @@ final class Billing {
         return false;
     }
 
-    /** sku: "monthly" | "yearly" (from the page) */
+    /** monthly price of the "no ads" tier, "" when unknown */
+    String priceNoAds() {
+        ProductDetails.SubscriptionOfferDetails o = offer(noAdsDetails, "monthly");
+        if (o == null) return "";
+        List<ProductDetails.PricingPhase> ph = o.getPricingPhases().getPricingPhaseList();
+        return ph.isEmpty() ? "" : ph.get(ph.size() - 1).getFormattedPrice();
+    }
+
+    /** sku: "monthly" | "yearly" | "noads" (from the page) */
     void buy(Activity a, String sku) {
-        String plan = sku != null && sku.contains("year") ? "yearly" : "monthly";
-        ProductDetails.SubscriptionOfferDetails o = offer(plan);
+        boolean na = "noads".equals(sku);
+        String plan = !na && sku != null && sku.contains("year") ? "yearly" : "monthly";
+        ProductDetails d = na ? noAdsDetails : details;
+        ProductDetails.SubscriptionOfferDetails o = offer(d, plan);
         if (o == null) { l.onMessage("store_not_ready"); connect(); return; }
         BillingFlowParams.ProductDetailsParams p = BillingFlowParams.ProductDetailsParams.newBuilder()
-            .setProductDetails(details).setOfferToken(o.getOfferToken()).build();
+            .setProductDetails(d).setOfferToken(o.getOfferToken()).build();
         client.launchBillingFlow(a, BillingFlowParams.newBuilder().setProductDetailsParamsList(Collections.singletonList(p)).build());
     }
 }

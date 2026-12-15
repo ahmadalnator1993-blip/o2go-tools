@@ -160,7 +160,7 @@ final class NativeCam {
                 Integer lf = ch.get(CameraCharacteristics.LENS_FACING); front = lf == null || lf == CameraCharacteristics.LENS_FACING_FRONT;
                 StreamConfigurationMap map = ch.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
                 Range<Integer>[] rs = ch.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
-                int fps = wantFps >= 60 && rangeHas(rs, 60) ? 60 : 30;
+                int fps = wantFps >= 60 && Math.max(outW, outH) <= 1920 && rangeHas(rs, 60) ? 60 : 30;   // 4K is always 30 fps, like iOS
                 camSize = pickSize(map, Math.max(outW, outH), fps);
                 if (camSize == null) { fps = 30; camSize = pickSize(map, Math.max(outW, outH), 30); }
                 if (camSize == null) camSize = map.getOutputSizes(SurfaceTexture.class)[0];

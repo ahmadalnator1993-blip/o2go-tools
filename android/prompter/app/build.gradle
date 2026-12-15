@@ -6,8 +6,8 @@ android {
         applicationId "com.ahmad.trusttalk"
         minSdk 26
         targetSdk 36
-        versionCode 26
-        versionName "1.2.3"
+        versionCode 27
+        versionName "1.3.0"
     }
     signingConfigs {
         tt { storeFile file('trusttalk.jks'); storePassword 'trusttalk123'; keyAlias 'trusttalk'; keyPassword 'trusttalk123' }
@@ -19,6 +19,7 @@ android {
             manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
             buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-3940256099942544/9214589741"'
             buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-3940256099942544/1033173712"'
+            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
         }
         // Release (Play Store) uses the real TrustTalk AdMob IDs.
         release {
@@ -28,6 +29,7 @@ android {
             manifestPlaceholders = [admobAppId: 'ca-app-pub-4647899953334911~5693202303']
             buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-4647899953334911/9496715941"'
             buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-4647899953334911/7285485573"'
+            buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-4647899953334911/1496703351"'
         }
     }
     buildFeatures { buildConfig true }

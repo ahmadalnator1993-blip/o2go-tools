@@ -54,6 +54,8 @@ import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
@@ -79,6 +81,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private AdView banner;
     private InterstitialAd inter;
+    private RewardedAd rewarded; private boolean rewardedLoading = false;
     private PermissionRequest pending;
     private File tmp;
     private Uri lastUri;
@@ -202,7 +205,7 @@ public class MainActivity extends Activity {
 
     private void startAds() {
         if (!adsStarted.compareAndSet(false, true)) return;
-        MobileAds.initialize(this, st -> runOnUiThread(() -> { loadInterstitial(); updateBanner(); }));
+        MobileAds.initialize(this, st -> runOnUiThread(() -> { loadInterstitial(); loadRewarded(null); updateBanner(); }));
     }
 
     private void loadInterstitial() {
@@ -211,6 +214,33 @@ public class MainActivity extends Activity {
             @Override public void onAdLoaded(@NonNull InterstitialAd ad) { inter = ad; }
             @Override public void onAdFailedToLoad(@NonNull LoadAdError e) { inter = null; }
         });
+    }
+
+    /* Rewarded ad: opens one Pro feature for the current video (the page decides which). Offered to everyone who is not Pro. */
+    private void loadRewarded(Runnable then) {
+        if (pro || !adsStarted.get()) { if (then != null) then.run(); return; }
+        if (rewarded != null || rewardedLoading) { if (then != null) then.run(); return; }
+        rewardedLoading = true;
+        RewardedAd.load(this, Ads.REWARDED, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+            @Override public void onAdLoaded(@NonNull RewardedAd ad) { rewarded = ad; rewardedLoading = false; if (then != null) then.run(); }
+            @Override public void onAdFailedToLoad(@NonNull LoadAdError e) { rewarded = null; rewardedLoading = false; if (then != null) then.run(); }
+        });
+    }
+
+    private void showRewarded(String key) {
+        final String k = key == null ? "" : key.replace("'", "");
+        final boolean[] earned = {false};
+        Runnable show = () -> {
+            RewardedAd ad = rewarded;
+            if (ad == null) { js("window.onReward && onReward('" + k + "',false)"); return; }
+            rewarded = null;
+            ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                @Override public void onAdDismissedFullScreenContent() { js("window.onReward && onReward('" + k + "'," + earned[0] + ")"); loadRewarded(null); }
+                @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { js("window.onReward && onReward('" + k + "',false)"); loadRewarded(null); }
+            });
+            ad.show(this, item -> earned[0] = true);
+        };
+        if (rewarded != null) show.run(); else if (rewardedLoading) js("window.onReward && onReward('" + k + "',false)"); else loadRewarded(show);
     }
 
     private void maybeShowInterstitial() {
@@ -249,12 +279,12 @@ public class MainActivity extends Activity {
     static final int FREE_PRO_VIDEOS = 2;
     private void setupBilling() {
         bill = new Billing(this, new Billing.Listener() {
-            @Override public void onState() { pro = bill.isPro(); adFree = pro; runOnUiThread(() -> { updateBanner(); pushState(); }); }
+            @Override public void onState() { pro = bill.isPro(); adFree = pro || bill.isNoAds(); runOnUiThread(() -> { updateBanner(); pushState(); }); }
             @Override public void onMessage(String what) {
                 toast(getString("store_not_ready".equals(what) ? R.string.store_not_ready : R.string.buy_failed));
             }
         });
-        pro = bill.isPro(); adFree = pro;
+        pro = bill.isPro(); adFree = pro || bill.isNoAds();
     }
 
     private void refreshPurchases() { if (bill != null) bill.refresh(); }
@@ -274,7 +304,8 @@ public class MainActivity extends Activity {
     private void pushState() {
         try {
             JSONObject o = new JSONObject();
-            o.put("pro", pro); o.put("adFree", pro);
+            o.put("pro", pro); o.put("adFree", adFree);
+            o.put("noAds", true); o.put("priceNoAds", bill == null ? "" : bill.priceNoAds()); o.put("reward", !pro);
             o.put("priceMonthly", bill == null ? "" : bill.price("monthly"));
             o.put("priceYearly", bill == null ? "" : bill.price("yearly"));
             o.put("freeLeft", pro ? 0 : freeLeft());
@@ -427,6 +458,7 @@ public class MainActivity extends Activity {
             } catch (Exception e) { return "err:" + e.getMessage(); }
         }
         @JavascriptInterface public void buy(String sku) { runOnUiThread(() -> MainActivity.this.buy(sku)); }
+        @JavascriptInterface public void reward(String key) { runOnUiThread(() -> showRewarded(key)); }
         @JavascriptInterface public void restore() { runOnUiThread(MainActivity.this::refreshPurchases); }
         @JavascriptInterface public void manageSubs() {
             runOnUiThread(() -> {
