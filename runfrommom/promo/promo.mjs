@@ -43,24 +43,24 @@ async function open(lang, w, h, dsf, seed) {
 const GOD = 'if (__ihrab.mode === "play" && !window.__noGod && __ihrab.S.gap < 70) __ihrab.S.gap = 70;';
 const RUN = '__ihrab.start(); __ihrab.step(1 / 30, 120); __ihrab.S.gap = 80;';
 const SC = {
-  menu: { setup: '', frame: '' },
-  jump: { setup: RUN, frame: 'if (f === 8) __ihrab.spawnBarrier("jump", true); if (f === 47) __ihrab.jump(); if (f === 80) __ihrab.spawnBarrier("slide", true); if (f === 118) __ihrab.slide();' },
+  menu: { setup: 'document.querySelectorAll(".md").forEach(m => m.style.display = "none");', frame: '' },
+  jump: { setup: RUN, frame: 'if (f === 8) __ihrab.spawnBarrier("jump", true); if (f === 40) __ihrab.jump(); if (f === 80) __ihrab.spawnBarrier("slide", true); if (f === 118) __ihrab.slide();' },
   ride: { setup: RUN + '__ihrab.startRide("scooter");', frame: 'if (f === 40) __ihrab.pick("coin", __ihrab.S.lane, -20);' },
   fly: { setup: RUN + '__ihrab.pick("balloon", __ihrab.S.lane, -12);', frame: '' },
-  catch: { setup: RUN, frame: 'if (f === 4) __ihrab.throwW(__ihrab.S.lane, "slipper"); if (f === 22) __ihrab.move && __ihrab.move(1); if (f === 34) __ihrab.throwW((__ihrab.S.lane + 1) % 3, "slipper"); if (f === 66) { window.__noGod = 1; __ihrab.S.t = 3; __ihrab.S.gap = -50; }' },
+  catch: { setup: RUN, frame: 'if (f === 4) __ihrab.throwW(__ihrab.S.lane, "slipper"); if (f === 22) __ihrab.move && __ihrab.move(1); if (f === 34) __ihrab.throwW((__ihrab.S.lane + 1) % 3, "slipper"); if (f === 66) { window.__noGod = 1; __ihrab.setEnd(1); __ihrab.S.t = 3; __ihrab.S.gap = -50; }' },
   hub: { setup: '__ihrab16.passS().xp = 260; document.getElementById("evB").click();', frame: '' },
   map: { setup: 'document.getElementById("mapB").click();', frame: '' },
   pick: { setup: 'document.getElementById("go").click();', frame: '' },
 };
 const T = {
   ar: { menu: 'اهرب من أمك قبل ما يوصلك الشبشب!', jump: 'انط فوق الحواجز واتزحلق تحتها', ride: 'اركب السكوتر وابعد عنها', fly: 'طير بالبالون ولمّ الكوينز من فوق',
-    catch: 'إذا مسكتك… الله يعينك!', hub: 'تحديات كل يوم وكل أسبوع وباس الموسم', map: '17 مرحلة من الحارة لعمّان بالليل', pick: 'اختار بطلك ولبسته',
+    catch: 'انتبه، الشبشب طاير!', hub: 'تحديات كل يوم وكل أسبوع وباس الموسم', map: '17 مرحلة من الحارة لعمّان بالليل', pick: 'اختار بطلك ولبسته',
     title: 'اهرب من أمك', sub: 'الشبشب الطائر', free: 'نزّلها ببلاش على Google Play', dir: 'rtl' },
   en: { menu: "Run before Mom's slipper gets you!", jump: 'Jump over, slide under', ride: 'Grab a scooter and zoom away', fly: 'Fly with balloons, grab sky coins',
-    catch: 'If she catches you… good luck!', hub: 'Daily, weekly and season challenges', map: '17 stages to unlock', pick: 'Pick your hero and outfit',
+    catch: 'Watch out, flying slipper!', hub: 'Daily, weekly and season challenges', map: '17 stages to unlock', pick: 'Pick your hero and outfit',
     title: 'Run from Mom', sub: 'Flying Slipper', free: 'Free on Google Play', dir: 'ltr' },
 };
-const shotFrames = { menu: 30, jump: 51, ride: 40, fly: 54, catch: 100, hub: 2, map: 2, pick: 2 };
+const shotFrames = { menu: 30, jump: 44, ride: 40, fly: 54, catch: 40, hub: 2, map: 2, pick: 2 };
 
 async function runScene(p, sc, n, each) {
   await p.evaluate(s => eval(s), sc.setup || '');
@@ -103,7 +103,7 @@ for (const lang of ['ar', 'en']) {
   try {
     const ph = (k, x, r) => `<div style="position:absolute;top:${r ? 70 : 40}px;${x};width:225px;height:400px;border-radius:26px;overflow:hidden;border:6px solid #ffd54f;transform:rotate(${r}deg);box-shadow:0 18px 40px rgba(0,0,0,.5)"><img src="${img(`${out}/raw/${lang}-${k}.png`)}" style="width:100%;height:100%"></div>`;
     const side = lang === 'ar' ? 'left' : 'right', txt = lang === 'ar' ? 'right' : 'left';
-    await compose(`${ph('fly', side + ':60px', -6)}${ph('catch', side + ':290px', 5)}
+    await compose(`${ph('fly', side + ':60px', -6)}${ph('ride', side + ':290px', 5)}
       <div style="position:absolute;${txt}:56px;top:70px;width:470px;direction:${t.dir};text-align:center">
         <img src="${icon}" style="width:150px;height:150px;border-radius:34px;box-shadow:0 10px 30px rgba(0,0,0,.45)">
         <div style="font-family:Lalezar,'Baloo Bhaijaan 2';font-size:76px;line-height:1.05;margin-top:14px;text-shadow:0 5px 0 rgba(0,0,0,.35)">${t.title}</div>

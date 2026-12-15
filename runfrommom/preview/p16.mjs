@@ -70,5 +70,10 @@ await scene('over16', rich16, async p => {
   await p.evaluate(() => { const G = __ihrab; G.start(); G.step(1 / 30, 120); G.S.coins = 146; G.S.score = 1240; G.S.t = 3; G.S.gap = -50; G.step(1 / 30, 1); G.skipCap && G.skipCap(); G.step(1 / 30, 150); });
   await shot(p, '11-over-season-xp');
 });
+await play16('obst', {},
+  () => { const G = __ihrab; G.start(); G.step(1 / 30, 120); G.S.gap = 80; G.S.throwT = 99; },
+  [['12-car-stand-cart', 6, "__ihrab.spawnOb('car', 0, -16); __ihrab.spawnOb('balloon', 2, -18); __ihrab.spawnOb('termos', 1, -22);"],
+   ['13-bus-drum', 30, "__ihrab.spawnOb('bus', 0, -30); __ihrab.spawnOb('musah', 1, -34); __ihrab.spawnOb('pass', 2, -26);"],
+   ['14-bus-door', 14, null]]);
 await browser.close();
 console.log('p16 done', errors);
