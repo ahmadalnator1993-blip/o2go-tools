@@ -91,7 +91,7 @@ input[type=range]{flex:1}
 </style>
 </head>
 <body>
-<header><h1 id="ttl">TrustTalk Captions</h1><button id="langBtn" onclick="toggleUi()">EN</button></header>
+<header><h1 id="ttl">TrustTalk Captions</h1><span style="display:flex;gap:8px;align-items:center"><button id="proBtn" onclick="proTap()" style="background:#ffd84d;color:#111;font-weight:800;border-color:#ffd84d">PRO</button><button id="langBtn" onclick="toggleUi()">EN</button></span></header>
 
 <!-- start -->
 <section class="screen on" id="sStart">
@@ -225,7 +225,7 @@ function toggleUi(){UI=UI==='ar'?'en':'ar';try{localStorage.setItem('ui',UI)}cat
 
 /* ---------- state ---------- */
 const PRO=()=>!!(window.Android&&Android.isPro());
-window.onStore=st=>{window.__st=st;
+window.onStore=st=>{window.__st=st;try{document.getElementById('proBtn').textContent=st.pro?'PRO ✓':'PRO'}catch(e){}
   if(st.priceYearly)document.getElementById('pYear').textContent=st.priceYearly;
   if(st.priceMonthly)document.getElementById('pMonth').textContent=st.priceMonthly;
   if(st.priceYearly&&!st.trialYearly)document.getElementById('tYear').style.display='none';
@@ -334,6 +334,8 @@ function busy(on,txt,p){const b=document.getElementById('busy');b.classList.togg
 window.onBusy=on=>busy(on,'');
 async function redeemCode(){const v=(document.getElementById('rcIn').value||'').trim();let ok=false;try{ok=Android.redeem(v);if(ok&&ok.then)ok=await ok}catch(e){}
   if(ok){alert(tr('تم تفعيل Pro ✅'));closePay();try{buildStyles();buildFonts();draw()}catch(e){}}else alert(tr('الكود غلط'))}
+/* header PRO button: the plans for free users, subscription management for subscribers */
+function proTap(){if(PRO()){try{Android.manage()}catch(e){}}else openPay()}
 function openPay(){try{document.getElementById('rwBtn').style.display=(window.__st&&__st.reward&&!PRO()&&usesPremium()&&!window.__rw)?'':'none'}catch(e){}document.getElementById('pay').classList.add('on')}
 window.onReward=(k,ok)=>{if(!ok){toast(tr('ما في إعلان جاهز هلا، جرّب بعد شوي'));return}window.__rw=true;closePay();toast(tr('انفتح لهالفيديو ✓ صدّره هلا'))};
 function closePay(){document.getElementById('pay').classList.remove('on')}
