@@ -56,7 +56,7 @@
 .full{display:none;background:var(--n1);z-index:4}
 .full .solid{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,#4a2fb0 0%,#24185e 45%,#140f3a 100%)}
 .dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) calc(var(--u)*1.2),transparent calc(var(--u)*1.2));background-size:calc(var(--u)*18) calc(var(--u)*18);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%);pointer-events:none}
-.lay{position:absolute;inset:0;display:flex;flex-direction:column}
+.lay{position:absolute;inset:0;display:flex;flex-direction:column;z-index:1}
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--u)*24)}
 svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
 .cl{cursor:pointer;transition:transform .08s}.cl:active{transform:scale(.95)}
@@ -164,7 +164,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
 #mapS .solid{background:radial-gradient(130% 70% at 50% 0%,#2b6f9e 0%,#1d3d79 40%,#140f3a 100%)}
 #mapW{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 #mapIn{position:relative;width:100%}
-#mapIn svg{position:absolute;inset:0;width:100%;height:100%}
+#mapIn>svg{position:absolute;inset:0;width:100%;height:100%}
 .nd{position:absolute;width:calc(var(--u)*84);text-align:center;transform:translate(-50%,-50%)}
 .nd .c{width:calc(var(--u)*72);height:calc(var(--u)*72);margin:0 auto;border-radius:50%;border:calc(var(--u)*4) solid #fff;box-shadow:0 calc(var(--u)*5) 0 rgba(0,0,0,.35);display:grid;place-items:center;font-size:calc(var(--u)*32);position:relative;overflow:hidden}
 .nd .c:after{content:'';position:absolute;left:0;right:0;bottom:0;height:32%;background:var(--rd,#9e9e9e);opacity:.9}
@@ -2661,7 +2661,7 @@ $('lookS').addEventListener('click', e => {
 // stage map
 const MAP = { sel: 0 };
 function renderMap() {
-  const N = CITY.length, GAP = 118, H = N * GAP + 110, ys = i => H - 80 - i * GAP, xs = i => 50 + 25 * Math.sin(i * 1.15 + .4);
+  const N = CITY.length, GAP = 140, H = N * GAP + 110, ys = i => H - 80 - i * GAP, xs = i => 50 + 25 * Math.sin(i * 1.15 + .4);
   MAP.sel = CI;
   let d = `M ${xs(0)} ${ys(0)}`; for (let i = 1; i < N; i++) { const mx = (xs(i - 1) + xs(i)) / 2, my = (ys(i - 1) + ys(i)) / 2; d += ` Q ${xs(i - 1)} ${(ys(i - 1) + my) / 2} ${mx} ${my} T ${xs(i)} ${ys(i)}`; }
   const u = parseFloat(getComputedStyle(stage).getPropertyValue('--u')) || 1;
@@ -2903,9 +2903,9 @@ function update(dt) {
   if (popTimer > 0 && (popTimer -= dt) <= 0) $('pop').textContent = '';
 
   if (mode === 'menu') {
-    kid.position.set(-.4, 0, 0); kid.rotation.y = Math.PI * .85; animIdle(kid, T, false); kid.userData.armL.rotation.set(0, 0, 0);
+    kid.position.set(-.4, 0, 0); kid.rotation.y = Math.PI * .92; animIdle(kid, T, false); kid.userData.armL.rotation.set(0, 0, 0);
     mom.position.set(.9, 0, -2.2); mom.rotation.y = Math.PI + Math.sin(T) * .2; mom.userData.raise = true; animRun(mom, T * .6, 11, .25);
-    cam.position.set(Math.sin(T * .25) * 1.5 + 1.2, 2.2, 4.8); cam.lookAt(.3, 1.3, -1);
+    cam.position.set(Math.sin(T * .25) * .8 + .8, 2.6, 6.5); cam.lookAt(.2, .7, -1);
     return;
   }
 

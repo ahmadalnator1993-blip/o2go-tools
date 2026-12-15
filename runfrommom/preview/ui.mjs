@@ -19,7 +19,7 @@ for (const [name, act] of shots) {
   p.on('pageerror', e => errors.push(name + ': ' + e.message));
   await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
   await p.evaluateOnNewDocument(() => {
-    localStorage.setItem('ihrab_seen', JSON.stringify({ tut: 1, move: 1, jump: 1, slide: 1 })); localStorage.setItem('ihrab_q', '1');
+    localStorage.setItem('ihrab_seen', JSON.stringify({ tut: 1, move: 1, jump: 1, slide: 1 })); localStorage.setItem('ihrab_q', '1'); localStorage.setItem('ihrab_capSeen', 'true');
     localStorage.setItem('ihrab_wallet', '1250'); localStorage.setItem('ihrab_best', '3480'); localStorage.setItem('ihrab_lang', JSON.stringify('ar'));
     localStorage.setItem('ihrab_stage', JSON.stringify({ cur: 2, un: 4, best: [3480, 2100, 900] }));
   });
