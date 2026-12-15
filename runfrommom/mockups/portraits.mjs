@@ -29,8 +29,9 @@ for (const [name, ch, outfit, pose] of shots) {
     let T;
     Object.defineProperty(window, 'THREE', { configurable: true, get() { return T; }, set(v) {
       T = v;
-      const R = v.WebGLRenderer;
-      v.WebGLRenderer = function (o) { const r = new R(Object.assign({}, o, { alpha: true, preserveDrawingBuffer: true })); const render = r.render.bind(r);
+      // three.js fills its exports in after creating the object, so catch WebGLRenderer when it is assigned
+      let wrapped;
+      Object.defineProperty(v, 'WebGLRenderer', { configurable: true, enumerable: true, get() { return wrapped; }, set(R) { wrapped = function (o) { const r = new R(Object.assign({}, o, { alpha: true, preserveDrawingBuffer: true })); const render = r.render.bind(r);
         r.render = (scene, cam) => {
           const kid = window.__kid && window.__kid();
           if (window.__portrait && kid) {
@@ -45,7 +46,7 @@ for (const [name, ch, outfit, pose] of shots) {
           }
           return render(scene, cam);
         };
-        return r; };
+        return r; }; } });
     } });
   }, ch, outfit, own, pose);
   try {
