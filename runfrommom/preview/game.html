@@ -29,7 +29,8 @@
   #exc.off{opacity:.4}
   #pauseB{pointer-events:auto;cursor:pointer;font-size:clamp(16px,4.6vw,24px);padding:2px 4px}
   #recP{position:absolute;top:2%;left:3%;display:none;pointer-events:auto;cursor:pointer;opacity:.28;font-size:22px;padding:6px}
-  .recmode #hud,.recmode #exc,.recmode #tip{display:none!important}
+  .recmode #hud,.recmode #exc,.recmode #whB,.recmode #tip{display:none!important}
+  #whB{position:absolute;bottom:calc(3.5% + clamp(60px,17vw,80px));right:4%;width:clamp(50px,14vw,66px);height:clamp(50px,14vw,66px);display:none;pointer-events:auto;cursor:pointer;background:#e3f2fd;border-radius:50%;box-shadow:0 4px 0 #64b5f6;font-size:clamp(22px,7vw,32px);line-height:clamp(50px,14vw,66px);text-align:center}
   .recmode.playing #recP{display:block}
   #tip{position:absolute;bottom:17%;left:6%;right:6%;display:none;background:rgba(255,250,240,.95);color:#3e2723;border-radius:20px;padding:10px 12px;font-weight:900;font-size:clamp(15px,4.4vw,22px);box-shadow:0 6px 0 #ffb300;line-height:1.25}
   #tip .ic{font-size:clamp(28px,9vw,44px);display:block}
@@ -203,6 +204,36 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
 .upr .n{font-weight:800;font-size:calc(var(--u)*16)}.upr .d{font-size:calc(var(--u)*12);color:var(--mut);font-weight:600;line-height:1.25}
 .upr .lv{display:flex;gap:calc(var(--u)*3);margin-top:calc(var(--u)*4)}.upr .lv i{width:calc(var(--u)*16);height:calc(var(--u)*6);border-radius:calc(var(--u)*3);background:rgba(255,255,255,.18)}.upr .lv i.f{background:var(--y1)}
 .upr .bt{height:calc(var(--u)*40);font-size:calc(var(--u)*15);min-width:calc(var(--u)*84)}
+.upr .lv.m i{width:calc(var(--u)*11)}
+#ovAd{display:flex;gap:calc(var(--u)*8);margin-top:calc(var(--u)*10)}
+#ovAd .bt{flex:1;margin:0!important;height:calc(var(--u)*46);font-size:calc(var(--u)*14);padding:0 calc(var(--u)*8)}
+#revC{margin-top:calc(var(--u)*8)}
+.hero .x2i b{font-size:calc(var(--u)*19);font-weight:900;color:#ffd54f;font-family:system-ui,sans-serif}
+.hero .x2i.on{background:linear-gradient(180deg,#ffb300,#ff6f00)}.hero .x2i.on b{color:#fff}
+.free.x2r{margin-top:calc(var(--u)*10);background:linear-gradient(90deg,rgba(255,213,79,.25),rgba(255,213,79,.05))}
+.whl{position:relative;width:calc(var(--u)*240);height:calc(var(--u)*240);margin:calc(var(--u)*14) auto calc(var(--u)*4);flex:none}
+.whl .dsk{position:absolute;inset:0;border-radius:50%;border:calc(var(--u)*6) solid #fff;box-shadow:0 calc(var(--u)*6) calc(var(--u)*18) rgba(0,0,0,.4);box-sizing:border-box}
+.whl .dsk b{position:absolute;left:50%;top:50%;font-size:calc(var(--u)*17);font-weight:900;color:#1b1250;white-space:nowrap;direction:ltr}
+.whl .hub{position:absolute;left:50%;top:50%;width:calc(var(--u)*34);height:calc(var(--u)*34);margin:calc(var(--u)*-17) 0 0 calc(var(--u)*-17);border-radius:50%;background:#fff;box-shadow:0 0 0 calc(var(--u)*4) #ffd54f}
+.whl .ptr{position:absolute;left:50%;top:calc(var(--u)*-12);margin-left:calc(var(--u)*-14);width:0;height:0;border-left:calc(var(--u)*14) solid transparent;border-right:calc(var(--u)*14) solid transparent;border-top:calc(var(--u)*28) solid #ff5d6c;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.whr{text-align:center;font-weight:900;font-size:calc(var(--u)*19);min-height:calc(var(--u)*24);color:#ffd54f}
+.whb .bt{width:100%}
+.boxA{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*8);padding:calc(var(--u)*10) 0}
+.boxA .bx{font-size:calc(var(--u)*80);line-height:1.1;animation:bxs .12s infinite alternate}
+.boxA.open .bx{animation:bxo .5s ease-out}
+.boxA .rv{font-weight:900;font-size:calc(var(--u)*20);color:#ffd54f;text-align:center}
+@keyframes bxs{from{transform:rotate(-10deg)}to{transform:rotate(10deg) scale(1.08)}}
+@keyframes bxo{from{transform:scale(.2)}to{transform:scale(1)}}
+.x2big{font-size:calc(var(--u)*64);font-weight:900;color:#ffd54f;text-align:center;line-height:1.1}
+#boostR .bh{font-weight:800;margin:calc(var(--u)*16) calc(var(--u)*16) calc(var(--u)*8);font-size:calc(var(--u)*15)}
+#boostR .bs{display:flex;gap:calc(var(--u)*8);padding:0 calc(var(--u)*16) calc(var(--u)*4);overflow-x:auto}
+#boostR .bo{flex:none;width:calc(var(--u)*74);border-radius:calc(var(--u)*16);background:rgba(255,255,255,.08);border:calc(var(--u)*2) solid var(--line);display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*8) calc(var(--u)*4);gap:calc(var(--u)*2);box-sizing:border-box}
+#boostR .bo.on{border-color:#3ff0a6;background:rgba(63,240,166,.2)}
+#boostR .e{font-size:calc(var(--u)*26);line-height:1.1}#boostR .t{font-size:calc(var(--u)*11);font-weight:800;text-align:center;line-height:1.15;min-height:calc(var(--u)*26);display:flex;align-items:center}#boostR .s{font-size:calc(var(--u)*11);font-weight:800;color:#ffd54f;display:flex;align-items:center;gap:2px;white-space:nowrap}
+#boostR .s svg{width:calc(var(--u)*12);height:calc(var(--u)*12)}
+.oxr{display:flex;gap:calc(var(--u)*8);margin:calc(var(--u)*10) calc(var(--u)*16) 0}.oxr .bt{flex:1;height:calc(var(--u)*44);font-size:calc(var(--u)*15)}
+.mrow{width:100%;flex-wrap:wrap}.msw{display:flex;gap:calc(var(--u)*6);width:100%;justify-content:flex-end}.msw .sb{display:flex;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*12);background:rgba(255,255,255,.12);font-weight:800;font-size:calc(var(--u)*12)}.msw svg{width:calc(var(--u)*14);height:calc(var(--u)*14)}
+
 .lbl{font-size:calc(var(--u)*11);color:var(--dim);font-weight:700;text-align:center;margin-top:calc(var(--u)*10);padding:0 calc(var(--u)*16)}
 /* modals */
 .md{display:none;position:absolute;inset:0;z-index:6;background:rgba(10,8,30,.72);align-items:center;justify-content:center;pointer-events:auto;color:#fff}
@@ -283,7 +314,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
     <div id="toast" class="stroke"></div>
     <div id="pop" class="stroke"></div>
     <div id="introC"><div id="introQ"></div><div id="introR"></div></div>
-    <div class="ubtn" id="exc"></div>
+    <div class="ubtn" id="exc"></div><div class="ubtn" id="whB">📣</div>
   </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -293,6 +324,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
     <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="url(#gt)"/><path d="M7 5H3.5a3.5 3.5 0 0 0 4 4M17 5h3.5a3.5 3.5 0 0 1-4 4" fill="none" stroke="#ffb300" stroke-width="1.8"/><rect x="10.8" y="12.5" width="2.4" height="4" fill="#e09000"/><rect x="7.5" y="16.5" width="9" height="3.6" rx="1.2" fill="#c97a00"/></symbol>
     <symbol id="gear" viewBox="0 0 24 24"><path fill="#fff" d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.6 4.6-.1-2.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-1.9-1.1L15.8 3h-3.9l-.4 2.6c-.7.3-1.3.6-1.9 1.1l-2.4-.9-2 3.4 2 1.6-.1 1.1.1 1.1-2 1.6 2 3.4 2.4-.9c.6.5 1.2.8 1.9 1.1l.4 2.6h3.9l.4-2.6c.7-.3 1.3-.6 1.9-1.1l2.4.9 2-3.4z" opacity=".95"/></symbol>
     <symbol id="playi" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></symbol>
+    <symbol id="wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#fff"/><circle cx="12" cy="12" r="9" fill="#ffd54f"/><path d="M12 12V3a9 9 0 0 1 7.8 4.5zM12 12l7.8 4.5A9 9 0 0 1 12 21zM12 12l-7.8 4.5A9 9 0 0 1 4.2 7.5z" fill="#ff5d6c"/><circle cx="12" cy="12" r="2.4" fill="#fff"/><path d="M9.6 0h4.8L12 4z" fill="#3b1a00"/></symbol>
     <symbol id="gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1.2" fill="#ff5d6c"/><rect x="4.5" y="13" width="15" height="8" rx="1.5" fill="#e63d4d"/><rect x="10.8" y="9" width="2.4" height="12" fill="#ffd84d"/><path d="M12 9c-2-4-6-4-6-1.5S9.5 9 12 9zm0 0c2-4 6-4 6-1.5S14.5 9 12 9z" fill="#ffd84d"/></symbol>
     <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#ff5d6c"/><circle cx="12" cy="12" r="6.5" fill="#fff"/><circle cx="12" cy="12" r="3.5" fill="#ff5d6c"/><path d="M12 12l8-8M17 4h3v3" stroke="#3b1a00" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
     <symbol id="shirt" viewBox="0 0 24 24"><path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-.5 1.6-2 2.6-4 2.6S8.5 4.6 8 3z" fill="currentColor"/></symbol>
@@ -328,6 +360,8 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
       <div class="chip" id="outC" style="top:54px;inset-inline-start:16px"></div>
       <div class="ib cl" id="dayB" style="top:14px;inset-inline-end:16px"><svg class="i"><use href="#gift"/></svg><span class="bdg" id="dayBd"></span></div>
       <div class="ib cl" id="misB" style="top:76px;inset-inline-end:16px"><svg class="i"><use href="#target"/></svg><span class="bdg" id="misBd"></span></div>
+      <div class="ib cl" id="wheelB" style="top:138px;inset-inline-end:16px"><svg class="i"><use href="#wheel"/></svg><span class="bdg" id="wheelBd"></span></div>
+      <div class="ib cl x2i" id="x2B" style="top:200px;inset-inline-end:16px"><b>×2</b><span class="bdg" id="x2Bd"></span></div>
     </div>
     <div class="stc cl" id="mapB">
       <div class="thumb" id="stTh"><span></span></div>
@@ -355,6 +389,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
         </div>
         <div class="note" id="pickN"></div>
         <div class="swatch" id="pickSw"></div>
+        <div id="boostR"></div>
         <div style="padding:18px 0 0"><div class="play cl" id="pickGo" style="margin:0 16px"><svg><use href="#playi"/></svg><span id="pickGoT"></span></div></div>
       </div>
     </div>
@@ -395,7 +430,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
         <div><b id="ovN"></b><span id="ovNl"></span></div>
       </div>
       <div id="overP"><div class="h"><span id="ovPn"></span><span id="ovPs"></span></div><div class="bar"><i id="ovPb"></i></div><div id="overU"></div></div>
-      <div class="bt g cl" id="dblB"></div>
+      <div id="ovAd"><div class="bt g cl" id="dblB"></div><div class="bt b cl" id="boxB"></div></div>
       <div class="rw">
         <div class="bt gl cl" id="ovHome"><svg class="i"><use href="#home"/></svg></div>
         <div class="bt y cl" id="again"><svg class="i"><use href="#replay"/></svg><span id="againT"></span></div>
@@ -414,7 +449,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
     <div class="srow cl" id="privB" style="display:none"><span class="ic">🔒</span><span class="n" id="sPriv"></span></div>
     <div class="btn2 cl" id="setX"></div></div></div>
   <div id="pauseS" class="md"><div class="mc"><div class="ch" id="pauseH"></div><div class="bt y cl" id="resB"></div><div class="row2"><div class="btn2 cl" id="homeB"></div><div class="btn2 cl" id="vibB"></div></div><div class="btn2 cl" id="recB2"></div></div></div>
-  <div id="revS" class="md"><div class="mc"><div class="ch" id="revH"></div><div id="revBar"><div id="revFill"></div></div><div class="bt g cl" id="revY"></div><div class="btn2 cl" id="revN"></div></div></div>
+  <div id="revS" class="md"><div class="mc"><div class="ch" id="revH"></div><div id="revBar"><div id="revFill"></div></div><div class="bt g cl" id="revY"></div><div class="bt y cl" id="revC"></div><div class="btn2 cl" id="revN"></div></div></div>
   <div id="adS" class="md" style="z-index:9"><div class="mc"><div class="ch" id="adH"></div><div id="adN" style="color:var(--mut);font-weight:700"></div><div class="ch" id="adC"></div></div></div>
   <div id="clipS" class="md"><div class="mc"><div class="ch" id="clipH"></div><video id="clipV" playsinline loop muted controls></video><div id="clipN"></div><div class="row2"><div class="btn2 cl" id="copyB"></div><div class="btn2 cl" id="clipX"></div></div></div></div>
   <div id="stubs"><div id="boyB"></div><div id="girlB"></div></div>
@@ -456,11 +491,13 @@ const store = {
 };
 let best = +store.get('ihrab_best', 0) || 0;
 let wallet = +store.get('ihrab_wallet', 0) || 0;
-const UP = Object.assign({ shoes: 0, exc: 0, dad: 0, magnet: 0, ride: 0 }, store.get('ihrab_up', {}) || {});
+const UP = Object.assign({ shoes: 0, exc: 0, dad: 0, magnet: 0, ride: 0, pil: 0, cmul: 0, food: 0, air: 0, scout: 0 }, store.get('ihrab_up', {}) || {});
 const seen = Object.assign({}, store.get('ihrab_seen', {}) || {});
 let recMode = !!store.get('ihrab_recmode', false), vibOn = store.get('ihrab_vib', true) !== false;
 let capSeen = !!store.get('ihrab_capSeen', false);
 const OUTD = Object.assign({ own: [0], cur: 0 }, store.get('ihrab_out', {}) || {});
+let TRIAL = store.get('ihrab_trial', null);
+const COS = Object.assign({ pets: [], pet: '', sl: ['blue'], slc: 'blue', rd: ['def'], rdc: 'def' }, store.get('ihrab_cos', {}) || {});
 // graphics quality steps down by itself on slow phones (0 best .. 3 lightest)
 let Q = clamp(+store.get('ihrab_q', 0) || 0, 0, 3);
 function applyQ() {
@@ -715,7 +752,20 @@ function strapGeo() {
   g.rotateX(-Math.PI / 2); g.scale(1, .62, 1); return GC.strap = g;
 }
 // a real shibshib: two-tone rubber sole, one wide curved strap
+function slSkin(sk) {
+  const g = new THREE.Group();
+  if (sk === 'gold') { g.add(mesh(soleGeo(.014), 0xffe082, 0, 0, 0)); g.add(mesh(soleGeo(.018), 0xffc107, 0, .02, 0)); g.add(mesh(strapGeo(), DS(0xff8f00), 0, .045, -.045)); g.add(mesh(G.sph(.02, 6), 0xffffff, .05, .07, -.06, false)); }
+  else if (sk === 'crocs') {
+    g.add(mesh(soleGeo(.03), 0x1b5e20, 0, 0, 0)); const d = mesh(G.sph(.09, 14), 0x76ff03, 0, .045, -.07); d.scale.set(1, .6, 1.2); g.add(d);
+    for (const [x, z] of [[-.04, -.1], [0, -.13], [.04, -.1], [-.025, -.05], [.03, -.04]]) g.add(mesh(G.sph(.014, 6), 0x33691e, x, .095, z, false));
+    g.add(mesh(G.box(.18, .025, .025), 0x76ff03, 0, .07, .06));
+  }
+  else if (sk === 'qab') { g.add(mesh(soleGeo(.06), 0x8d6e63, 0, 0, 0)); g.add(mesh(G.box(.11, .06, .06), 0x5d4037, 0, -.04, -.09)); g.add(mesh(G.box(.11, .06, .06), 0x5d4037, 0, -.04, .1)); g.add(mesh(strapGeo(), DS(0x212121), 0, .08, -.045)); }
+  else { g.add(mesh(soleGeo(.016), 0x6d4c41, 0, 0, 0)); g.add(mesh(soleGeo(.012), 0xd7ccc8, 0, .016, 0)); g.add(mesh(G.box(.16, .016, .03), 0x795548, 0, .04, -.07)); g.add(mesh(G.box(.16, .016, .03), 0x795548, 0, .04, .02)); const x = mesh(G.box(.03, .016, .17), 0xa1887f, 0, .045, -.03); x.rotation.y = .6; g.add(x); }
+  return g;
+}
 function makeSlipper(kind = 'slipper') {
+  if (kind === 'slipper' && COS.slc && COS.slc !== 'blue') return slSkin(COS.slc);
   const sl = kind === 'slipper';
   const g = new THREE.Group();
   g.add(mesh(soleGeo(.014), sl ? 0xf5f5f5 : 0x4e342e, 0, 0, 0));
@@ -858,6 +908,27 @@ function rideModel(kind) {
     const hb = mesh(G.cyl(.02, .02, .5, 8), 0x37474f, 0, .95, -.55); hb.rotation.z = Math.PI / 2; g.add(hb);
     for (const x of [-.24, .24]) g.add(mesh(G.cyl(.03, .03, .08, 8), 0x212121, x, .95, -.55).rotateZ(Math.PI / 2));
     g.add(mesh(G.box(.08, .02, .1), 0x424242, .1, .33, .0)); g.add(mesh(G.box(.08, .02, .1), 0x424242, -.1, .33, .0));
+    return g;
+  }
+  if (kind === 'cart') {
+    const c = 0x90a4ae;
+    g.add(mesh(G.box(.5, .03, .62), c, 0, .2, 0));
+    for (const x of [-.25, .25]) g.add(mesh(G.box(.025, .34, .62), c, x, .36, 0));
+    for (const z of [-.31, .31]) g.add(mesh(G.box(.5, .34, .025), c, 0, .36, z));
+    for (const z of [-.16, 0, .16]) for (const x of [-.255, .255]) g.add(mesh(G.box(.012, .3, .01), 0x607d8b, x, .36, z, false));
+    const hb = mesh(G.cyl(.025, .025, .52, 8), 0xe53935, 0, .7, .42); hb.rotation.z = Math.PI / 2; g.add(hb);
+    for (const x of [-.24, .24]) { const r = mesh(G.box(.02, .24, .02), c, x, .6, .37); r.rotation.x = -.4; g.add(r); }
+    for (const x of [-.2, .2]) for (const z of [-.24, .24]) { const w = mesh(G.cyl(.055, .055, .04, 10), 0x212121, x, .055, z); w.rotation.z = Math.PI / 2; g.add(w); }
+    for (const x of [-.2, .2]) for (const z of [-.24, .24]) g.add(mesh(G.box(.02, .14, .02), 0x607d8b, x, .13, z, false));
+    return g;
+  }
+  if (kind === 'escoot') {
+    g.add(mesh(G.box(.18, .06, .66), 0x212121, 0, .07, 0)); g.add(mesh(G.box(.16, .02, .5), 0x00e676, 0, .105, .02));
+    for (const z of [-.32, .32]) { const w = mesh(G.cyl(.075, .075, .05, 12), 0x263238, 0, .075, z); w.rotation.z = Math.PI / 2; g.add(w); }
+    const st = mesh(G.cyl(.026, .026, .95, 8), 0x263238, 0, .52, -.31); st.rotation.x = -.12; g.add(st);
+    const hb = mesh(G.cyl(.02, .02, .44, 8), 0x263238, 0, .98, -.37); hb.rotation.z = Math.PI / 2; g.add(hb);
+    for (const x of [-.21, .21]) g.add(mesh(G.cyl(.03, .03, .08, 8), 0x00e676, x, .98, -.37));
+    g.add(mesh(G.sph(.045, 10), 0xfff59d, 0, .86, -.42, false)); g.add(mesh(G.box(.1, .12, .06), 0x00e676, 0, .62, -.33));
     return g;
   }
   if (kind === 'skate') {
@@ -1063,7 +1134,7 @@ function makeHuman(o) {
     Ar.add(mesh(G.sph(.08, 10), skin, 0, -.62, 0));
     torso.add(Ar);
   }
-  if (o.slipper) { const s = makeSlipper('slipper'); s.position.set(0, -.72, -.1); s.rotation.x = .4; armR.add(s); }
+  if (o.slipper) { const s = makeSlipper('slipper'); s.position.set(0, -.72, -.1); s.rotation.x = .4; s.userData.isSl = 1; armR.add(s); }
   if (o.isdal) {
     const hand = new THREE.Vector3(0, -.6, 0).applyEuler(new THREE.Euler(...HEM_POSE)).add(armL.position);
     const hem = new THREE.Vector3(-.5, -.92, -.18), d = hand.clone().sub(hem), len = d.length();
@@ -1730,7 +1801,7 @@ function outOwned(id) {
   const r = outRow(id); if (!r) return false; const u = r[1];
   return OUTD.own.includes(id) || (u.st != null && STG.un > u.st) || (u.win && inWinter());
 }
-function outOpts(c) { const id = OUTD.cur[c], r = outRow(id || c + '0'); return Object.assign({}, CBASE[c], (r && outOwned(r[0]) ? r : outRow(c + '0'))[2]); }
+function outOpts(c) { const tr = trialId(c), id = tr || OUTD.cur[c], r = outRow(id || c + '0'); return Object.assign({}, CBASE[c], (r && (tr || outOwned(r[0])) ? r : outRow(c + '0'))[2]); }
 const kid = makeHuman(outOpts(CHAR)); scene.add(kid);
 function dressKid() {
   const nh = makeHuman(outOpts(CHAR));
@@ -1738,7 +1809,7 @@ function dressKid() {
   const u = nh.userData; kid.add(u.body);
   Object.assign(kid.userData, { body: u.body, torso: u.torso, head: u.head, legL: u.legL, legR: u.legR, armL: u.armL, armR: u.armR, raise: false });
 }
-const rideG = { skate: rideModel('skate'), scooter: rideModel('scooter'), roller: rideModel('roller'), bike: rideModel('bike') };
+const rideG = { skate: rideModel('skate'), scooter: rideModel('scooter'), roller: rideModel('roller'), bike: rideModel('bike'), escoot: rideModel('escoot'), cart: rideModel('cart') };
 const pillowG = makePillow(); pillowG.scale.setScalar(.7); pillowG.visible = false; scene.add(pillowG);
 for (const k in rideG) { rideG[k].visible = false; scene.add(rideG[k]); }
 const chatN = makeHuman({ dress: 0xef6c00, hijab: 0x37474f, skin: 0xdcae80 }); chatN.visible = false; scene.add(chatN);
@@ -2057,7 +2128,7 @@ function reset() {
     down: { mom: 0, aunt: 0, uncle: 0 }, introT: 0, introRun: false, capHit: false, slowT: 0, newBest: false,
     jumpT: 0, slideT: 0, rideT: 0, ride: null, prevLane: 1, laneAt: -9, revived: false, revT: 0, momStop: 0, tut: !seen.tut, tutStep: 0,
     st: { food: 0, hide: 0, ball: 0, near: 0, jump: 0, slide: 0, ride: 0, excuse: 0, dad: 0 }, dbl: false,
-    shield: 0, unl: false, slipT: 0, terrCool: 4
+    shield: UP.pil >= 2 ? 2 : UP.pil ? 1 : 0, pilRe: UP.pil >= 3 ? 1 : 0, pilReT: 0, unl: false, slipT: 0, terrCool: 4, revN: 0, revC: 0, cfr: 0
   };
   pillowG.visible = false;
   for (const k in rideG) rideG[k].visible = false; kid.position.y = 0;
@@ -2236,10 +2307,11 @@ function startRec() {
 function stopRec() { try { rec.stop(); } catch (e) {} }
 
 // ---------- screens ----------
-const UPC = [['shoes', [60, 150, 300, 500, 800]], ['exc', [50, 120, 250, 450, 700]], ['dad', [80, 180, 350, 550, 850]], ['magnet', [100, 220, 400, 650, 950]], ['ride', [90, 200, 380, 600, 900]]];
-const upName = i => i < 3 ? L.ups[i] : L.ups2[i - 3];
+const UPC = [['shoes', [60, 150, 300, 500, 800, 1300, 2000, 3200]], ['ride', [90, 200, 380, 600, 900, 1500, 2400, 3800]], ['magnet', [100, 220, 400, 650, 950, 1600, 2500, 4000]], ['pil', [250, 900, 2500]], ['cmul', [300, 700, 1400, 2600, 4500]],
+  ['food', [120, 300, 600, 1100, 1800]], ['air', [200, 600, 1400]], ['scout', [1500]], ['exc', [50, 120, 250, 450, 700]], ['dad', [80, 180, 350, 550, 850]]];
 function adsLeft() { const a = store.get('ihrab_adc', {}) || {}; return a.day === dayKey() ? Math.max(0, 3 - (+a.n || 0)) : 3; }
 $('shopL').addEventListener('click', e => {
+  if (shopClick(e)) return;
   const b = e.target.closest('[data-buy],[data-k]'); if (!b || b.classList.contains('no') && !b.dataset.buy) return;
   if (b.dataset.buy) { if (!(b.dataset.buy === 'no_ads' && noAds)) buy(b.dataset.buy); return; }
   const k = b.dataset.k;
@@ -2299,7 +2371,7 @@ function misProg(k, val, isMax) {
 }
 function stat(k, n = 1) { if (S && S.st) S.st[k] = (S.st[k] || 0) + n; misProg(k, n, false); }
 function renderMissions() {
-  openGen(L.misH, L.misNote, missions().map(m => `<div class="up" style="width:100%;box-sizing:border-box"><div><div class="n">${m.done ? '✅ ' : '🎯 '}${L.mis[m.k](m.n)}</div><div class="d">${Math.min(m.p, m.n) | 0} / ${m.n}</div></div><div class="b${m.done ? ' no' : ''}">🪙 ${m.rw}</div></div>`).join(''));
+  openGen(L.misH, L.misNote, missions().map((m, i) => `<div class="up mrow"><div style="flex:1;min-width:0"><div class="n">${m.done ? '✅ ' : '🎯 '}${L.mis[m.k](m.n)}</div><div class="d">${Math.min(m.p, m.n) | 0} / ${m.n}</div></div><div class="b${m.done ? ' no' : ''}">🪙 ${m.rw}</div>${m.done ? '' : `<div class="msw">${capLeft('swap') ? `<div class="sb cl" data-sw="${i}">🔄 ${svgI('video')}</div>` : ''}<div class="sb cl" data-swc="${i}">🔄 ${svgI('coin')}100</div></div>`}</div>`).join(''));
 }
 function misBadge() { return missions().some(m => !m.done) ? '' : ' ✓'; }
 
@@ -2314,18 +2386,19 @@ function dayState() {
 }
 function renderDay() {
   const st = dayState(), amt = DAYG[Math.max(0, st.idx)];
-  const boxes = DAYG.map((c, i) => `<div class="${i < st.idx || (!st.avail && i === st.idx) ? 'got' : i === st.idx ? 'now' : ''}">${L.dayN(i + 1)}<br>🪙${c}</div>`).join('');
+  const boxes = DAYG.map((c, i) => `<div class="${i < st.idx || (!st.avail && i === st.idx) ? 'got' : i === st.idx ? 'now' : ''}">${L.dayN(i + 1)}<br>${i === 6 ? '👕 ' : ''}🪙${c}</div>`).join('');
   let btns;
   if (st.avail) btns = `<div class="row"><div class="btn2" id="dayTake">${L.dayTake(amt)}</div><div class="btn2" id="dayDbl">${L.dayDbl} (🪙${amt * 2})</div></div>`;
   else btns = `<div class="n" style="font-weight:900">${L.dayGot(amt)}</div>`;
-  openGen(L.dayH, L.dayNote, `<div class="day">${boxes}</div>` + btns);
-  const take = mult => { const s2 = dayState(); if (!s2.avail) return; store.set('ihrab_day', { last: dayKey(), streak: s2.streak }); addCoins(amt * mult); toast(L.got(amt * mult), '#ffd54f'); snd('yay'); renderDay(); setMenuBtns(); };
+  openGen(L.dayH, L.dayNote + ' ' + L.day7, `<div class="day">${boxes}</div>` + btns);
+  const take = mult => { const s2 = dayState(); if (!s2.avail) return; store.set('ihrab_day', { last: dayKey(), streak: s2.streak }); addCoins(amt * mult); if (s2.streak === 7) dayOutfit(); toast(L.got(amt * mult), '#ffd54f'); snd('yay'); renderDay(); setMenuBtns(); };
   if (st.avail) { $('dayTake').onclick = () => take(1); $('dayDbl').onclick = () => ads.show('daily', ok => take(ok ? 2 : 1)); }
 }
 
 // ---------- appearance (boy / girl and their outfits) ----------
 function setChar(c) { if (c !== 'b' && c !== 'g') return; CHAR = c; store.set('ihrab_char', c); dressKid(); setMenuBtns(); }
 $('genL').addEventListener('click', e => {
+  if (genClick(e)) return;
   const t = e.target.closest('[data-ch]'); if (t) { setChar(t.dataset.ch); renderOutfits(); return; }
   const st = e.target.closest('[data-st]'); if (st) { pickStage(+st.dataset.st); return; }
   const b = e.target.closest('[data-o]'); if (!b) return;
@@ -2357,7 +2430,7 @@ function checkUnlock() {
 // ---------- Google Play: leaderboard, cloud save, purchases (the app provides window.Android) ----------
 const AND = n => window.Android && typeof Android[n] === 'function';
 let noAds = !!store.get('ihrab_noads', false);
-function cloudSnap() { return JSON.stringify({ ts: Date.now(), best, wallet, up: UP, out: OUTD, stage: STG, char: CHAR, noAds }); }
+function cloudSnap() { return JSON.stringify({ ts: Date.now(), best, wallet, up: UP, out: OUTD, stage: STG, char: CHAR, noAds, inv: INV, cos: COS }); }
 function cloudSave() { store.set('ihrab_ts', Date.now()); if (AND('saveGame')) try { Android.saveGame(cloudSnap()); } catch (e) {} }
 window.onCloudLoad = json => {
   try {
@@ -2365,6 +2438,7 @@ window.onCloudLoad = json => {
     best = Math.max(best, +d.best || 0); wallet = +d.wallet || wallet; Object.assign(UP, d.up || {});
     if (d.out && d.out.cur) { OUTD.own = Array.from(new Set([...(OUTD.own || []), ...(d.out.own || [])])); OUTD.cur = d.out.cur; OUTD.ad = Object.assign(OUTD.ad || {}, d.out.ad || {}); }
     if (d.stage) { STG.un = Math.max(STG.un, d.stage.un | 0); STG.best = (d.stage.best || []).map((v, i) => Math.max(v || 0, STG.best[i] || 0)); }
+    if (d.inv) { Object.assign(INV, d.inv); saveInv(); } if (d.cos) { Object.assign(COS, d.cos); saveCos(); reskinMom(); }
     if (d.noAds) noAds = true; if (d.char) CHAR = d.char === 'g' ? 'g' : 'b';
     for (const [k, v] of [['ihrab_best', best], ['ihrab_wallet', wallet], ['ihrab_up', UP], ['ihrab_out', OUTD], ['ihrab_char', CHAR], ['ihrab_noads', noAds], ['ihrab_ts', d.ts]]) store.set(k, v);
     saveStg(); dressKid(); if (mode === 'menu') { showBest(); setMenuBtns(); }
@@ -2382,7 +2456,7 @@ window.onPurchase = (sku, ok, why) => {
   if (sku === 'no_ads') { noAds = true; store.set('ihrab_noads', true); } else addCoins(row[1]);
   toast(L.bought, '#c5e1a5'); snd('yay'); renderShop(); cloudSave();
 };
-function openGen(h, w, html) { $('genH').textContent = h; $('genW').textContent = w; $('genL').innerHTML = html; $('genX').textContent = L.close; $('genS').style.display = 'flex'; }
+function openGen(h, w, html) { $('genX').style.display = ''; $('genH').textContent = h; $('genW').textContent = w; $('genL').innerHTML = html; $('genX').textContent = L.close; $('genS').style.display = 'flex'; }
 $('genX').onclick = () => { $('genS').style.display = 'none'; };
 $('outB').onclick = () => { A(); renderOutfits(); };
 $('boyB').onclick = () => { A(); setChar('b'); };
@@ -2404,7 +2478,7 @@ function pauseGame() {
 }
 function resumeGame() { if (!paused) return; paused = false; $('pauseS').style.display = 'none'; last = performance.now(); A(); musicOn(); }
 function goHome() {
-  paused = false; $('pauseS').style.display = 'none'; reset(); mode = 'menu'; stage.classList.remove('playing');
+  extraOff(); trialTick(); paused = false; $('pauseS').style.display = 'none'; reset(); mode = 'menu'; stage.classList.remove('playing');
   for (const id of ['hud', 'exc', 'introC', 'over', 'revS', 'lbT', 'lbB', 'recTag', 'pickS', 'lookS', 'mapS', 'setS']) $(id).style.display = 'none';
   $('menu').style.display = 'flex'; setMenuBtns(); showBest();
 }
@@ -2423,29 +2497,10 @@ window.onBack = () => {
 };
 
 // ---------- second chance (rewarded) ----------
-function offerRevive() {
-  mode = 'revive'; S.revT = 4; musicOff(); clearProj();
-  $('revH').textContent = L.revH; $('revY').textContent = L.revY; $('revN').textContent = L.revN; $('revS').style.display = 'flex'; buzz(80);
-}
 function declineRevive() { $('revS').style.display = 'none'; mode = 'play'; capture(); }
 $('revN').onclick = () => { if (mode === 'revive') declineRevive(); };
-$('revY').onclick = () => {
-  if (mode !== 'revive' || ads.cb) return; S.revT = 99;
-  ads.show('revive', ok => {
-    if (mode !== 'revive') return;
-    $('revS').style.display = 'none';
-    if (!ok) { mode = 'play'; capture(); return; }
-    S.revived = true; S.gap = 60; S.stun = 0; S.jumpT = S.slideT = 0;
-    for (const o of objs) if (o.position.z > -14 && o.userData.k === 'o') { o.visible = false; o.userData.done = true; }
-    mode = 'play'; last = performance.now(); musicOn(); toast(L.revived, '#c5e1a5'); snd('yay'); line(19, 1.5, 2);
-  });
-};
 function updExc() { const n = S ? S.excuses : 0; $('exc').innerHTML = '🗣️<span class="bd">' + n + '</span>'; $('exc').classList.toggle('off', n <= 0); }
 $('nextB').onclick = () => { if (CI + 1 >= STG.un) return; STG.cur = CI + 1; saveStg(); applyCity(STG.cur); start(); };
-$('dblB').onclick = () => {
-  if (!S || S.dbl || S.coins <= 0) return;
-  ads.show('double', ok => { if (!ok || S.dbl) return; S.dbl = true; addCoins(S.coins); toast(L.dblDone(S.coins), '#ffd54f'); S.coins *= 2; snd('yay'); showOver(); });
-};
 function showClip(txt) {
   const v = $('clipV'); $('clipS').style.display = 'flex'; $('copyB').textContent = L.copy;
   $('copyB').onclick = () => { try { navigator.clipboard.writeText(txt).then(() => { $('copyB').textContent = L.copied; }, () => {}); } catch (e) {} };
@@ -2480,7 +2535,7 @@ $('mute').onclick = () => {
 };
 function useExcuse() {
   if (mode !== 'play' || S.excuses <= 0 || S.excuseT > 0 || S.hideT > 0) return;
-  S.excuses--; S.excuseT = 2.6; S.excReply = 1.1; S.gap = Math.min(100, S.gap + 15);
+  S.excuses--; S.excuseT = S.gex ? 5 : 2.6; S.excReply = 1.1; S.gap = Math.min(100, S.gap + 15);
   line(pick([18, 19]), 1.6, 2); toast(L.excUsed, '#fff3e0'); snd('pick'); updExc(); stat('excuse'); if (curTip === 'excuse') hideTip();
 }
 $('exc').onclick = useExcuse;
@@ -2502,7 +2557,7 @@ function slide() {
   S.slideT = SLIDE; S.jumpT = 0; snd('slide'); if (curTip === 'slide') hideTip();
 }
 function start() {
-  A(); reset(); reasonI = Math.random() * 6 | 0; mode = 'intro';
+  A(); trialTick(); reset(); reasonI = Math.random() * 6 | 0; mode = 'intro';
   for (const id of ['menu', 'over', 'shopS', 'clipS', 'genS', 'pauseS', 'revS', 'pickS', 'lookS', 'mapS', 'setS']) $(id).style.display = 'none';
   $('introQ').textContent = L.introQ; $('introR').textContent = reasons()[reasonI]; $('introC').style.display = 'block';
   const p = buildProp(reasonI); p.position.set(-1.15, 0, .55); scene.add(p); decor.push(p);
@@ -2512,7 +2567,7 @@ function start() {
 function beginPlay() {
   mode = 'play'; $('introC').style.display = 'none'; if (!EV) sister.visible = false;
   kid.userData.head.rotation.set(0, 0, 0);
-  $('hud').style.display = 'flex'; $('exc').style.display = 'block'; updExc(); snd('pick');
+  $('hud').style.display = 'flex'; $('exc').style.display = 'block'; updExc(); snd('pick'); applyBoosts();
   curLook.copy(camLook); stage.classList.add('playing'); musicVol(.45); musicOn();
   if (!seen.move) showTip('move', 999); else toast(L.stIn(stName(CI)), '#fff');
 }
@@ -2571,7 +2626,7 @@ function portrait(c, id, pose = 'front') {
   } catch (e) { url = ''; }
   return (PR.cache[key] = url);
 }
-const wornId = c => { const id = OUTD.cur[c] || c + '0'; return outOwned(id) ? id : c + '0'; };
+const wornId = c => { const tr = trialId(c); if (tr) return tr; const id = OUTD.cur[c] || c + '0'; return outOwned(id) ? id : c + '0'; };
 
 // main menu
 function showBest() { $('bestM').innerHTML = best ? svgI('trophy') + escH(L.bestS(best)) : ''; }
@@ -2596,6 +2651,7 @@ function setMenuBtns() {
   $('sSndT').classList.toggle('on', !muted); $('sVibT').classList.toggle('on', vibOn); $('sRecT').classList.toggle('on', recMode); $('sLangV').textContent = L.langName;
   $('recB2').textContent = recMode ? L.recOn : L.recOff; $('vibB').textContent = vibOn ? L.vibOn : L.vibOff;
   $('privB').style.display = AND('privacyOptions') ? 'flex' : 'none';
+  menuExtra();
 }
 
 // character select (before every run from the menu)
@@ -2604,7 +2660,7 @@ function openPick() {
   setImg($('pcBi'), portrait('b', wornId('b'), 'run')); setImg($('pcGi'), portrait('g', wornId('g'), 'run'));
   const own = OUTS[CHAR].filter(r => outOwned(r[0]));
   $('pickSw').innerHTML = own.slice(0, 4).map(r => `<i><img src="${portrait(CHAR, r[0], 'front')}" alt=""></i>`).join('') + (OUTS[CHAR].length > 4 ? `<i>+${OUTS[CHAR].length - Math.min(4, own.length)}</i>` : '');
-  showS('pickS', true);
+  renderBoosts(); showS('pickS', true);
 }
 
 // appearance
@@ -2635,7 +2691,7 @@ function renderOutfits() {
     const sb = u.sea ? `<span class="sea">${L.sea[u.sea]}</span>` : '';
     return `<div class="oc cl ${st}${rr === 1 ? ' r' : rr === 2 ? ' e' : ''}${id === sel ? ' sel' : ''}" data-sel="${id}">${st === 'lock' ? `<div class="lk">${svgI('lock')}</div>` : ''}${sb}<img src="${portrait(c, id, 'front')}" alt=""><div class="ft">${l2}</div></div>`;
   }).join('');
-  $('lookL').innerHTML = prev + `<div class="grid">${cards}</div>`;
+  $('lookL').innerHTML = prev + outExtra(sel) + `<div class="grid">${cards}</div>`;
   showS('lookS', true);
 }
 function outfitAct(id) {
@@ -2685,7 +2741,7 @@ function mapSheet() {
   $('mapSh').innerHTML = `<div class="grab"></div><div class="rw"><div class="thumb" style="${thumbStyle(i)}"><span>${L.stE[i]}</span></div>
     <div style="flex:1;min-width:0"><div class="stc-t">${L.stageN(i + 1)}</div><div class="stc-n">${escH(stName(i))}</div><div class="stc-s">${escH(L.stS[i])}</div></div></div>
     <div class="rw" style="margin-top:12px">${open ? `<div class="pill nop" style="background:rgba(255,255,255,.08)">${svgI('trophy')}${b}</div><div class="bt y cl" data-play="${i}" style="flex:1">${svgI('playi')}${L.playHere}</div>`
-    : `<div class="stc-s" style="flex:1">${escH(L.need(NEED[i - 1], stName(i - 1)))}</div>`}</div>`;
+    : `<div class="stc-s" style="flex:1">${escH(L.need(NEED[i - 1], stName(i - 1)))}</div>${i === STG.un ? `<div class="bt y cl" data-unl="${i}">🔓 ${svgI('coin')}${stPrice(i)}</div>` : ''}`}</div>`;
 }
 $('mapS').addEventListener('click', e => {
   const p = e.target.closest('[data-play]'); if (p) { pickStage(+p.dataset.play); start(); return; }
@@ -2703,10 +2759,7 @@ function renderShop() {
   let h = `<div class="vip"><div class="glow"></div>${svgI('noad', 'noad')}<h2>${L.vipH}</h2><p>${L.noAdsD}</p><div class="bt y cl${noAds ? ' no' : ''}" data-buy="no_ads">${noAds ? L.noAdsOn : pr('no_ads')}</div></div>`;
   h += `<div class="sec">${L.secCoins}</div><div class="packs">` + SKU.slice(1).map(([k, c], i) => `<div class="pk${i === 1 ? ' best' : ''}">${i === 1 ? `<span class="ribbon">${L.popular}</span>` : ''}${svgI('pile', 'pile p' + i)}<div class="amt">${c.toLocaleString('en')}</div><div class="bt g cl" data-buy="${k}">${pr(k)}</div></div>`).join('') + '</div>';
   h += `<div class="sec">${L.secFree}</div><div class="free"><div class="ic">${svgI('video')}</div><div style="flex:1"><div class="ft1">${L.freeT}</div><div class="ft2">${n ? L.freeLeft(n) : L.freeNone}</div></div><div class="bt g cl${n ? '' : ' no'}" data-k="ad">${L.take}</div></div>`;
-  h += `<div class="sec">${L.secUp}</div>` + UPC.map(([k, c], i) => {
-    const lv = UP[k], cost = c[lv];
-    return `<div class="upr"><div style="flex:1;min-width:0"><div class="n">${upName(i)[0]}</div><div class="d">${upName(i)[1]}</div><div class="lv">${[0, 1, 2, 3, 4].map(q => `<i${q < lv ? ' class="f"' : ''}></i>`).join('')}</div></div><div class="bt y cl${cost == null || wallet < cost ? ' no' : ''}" data-k="${k}">${cost == null ? L.max : svgI('coin') + cost}</div></div>`;
-  }).join('');
+  h += shopMore();
   h += `<div class="lbl">${L.priceNote}</div>`;
   $('shopL').innerHTML = h;
   if (mode === 'over' && S) $('overC').textContent = S.coins;
@@ -2737,7 +2790,7 @@ function showOver() {
   $('overC').textContent = S.coins; $('ovCl').textContent = L.stCoins;
   $('ovD').textContent = (S.dist | 0) + L.mU; $('ovDl').textContent = L.stDist; $('ovN').textContent = S.st.near | 0; $('ovNl').textContent = L.stNear;
   setImg($('overPk'), portrait(CHAR, wornId(CHAR), 'run'));
-  $('dblB').style.display = S.coins > 0 && !S.dbl ? 'flex' : 'none'; $('dblB').textContent = L.dbl(S.coins); setMenuBtns();
+  ovAds(); setMenuBtns();
   const nx = CI + 1; let u = '';
   if (S.unl && nx < CITY.length) u = L.unl(stName(nx));
   else if (nx < CITY.length && STG.un === nx && NEED[CI] > S.score) u = L.toNext(NEED[CI] - S.score, stName(nx));
@@ -2861,11 +2914,11 @@ function hopAt(z) {
   return h;
 }
 function nearMiss() {
-  S.score += 25; S.coins += 5; pop(L.near, '#ffab40'); snd('near'); buzz(20); slowmo(.45, .35); stat('near');
+  S.score += 25; gainC(5); pop(L.near, '#ffab40'); snd('near'); buzz(20); slowmo(.45, .35); stat('near');
 }
 function startRide(kind) {
   const first = !S.st.ride;
-  S.ride = kind; S.rideT = RIDES[kind] + UP.ride; S.jumpT = S.slideT = 0;
+  S.ride = kind; S.rideT = RIDES[kind] + UP.ride; S.rideHP = (UP.ride >= 3 ? 1 : 0) + (UP.ride >= 6 ? 1 : 0); S.jumpT = S.slideT = 0;
   toast(L.rideOn((L.pk2[kind] || L.pk3[kind]).replace(/!.*$/, '')), '#80deea'); snd('ride'); buzz(30); stat('ride'); fx(['💨', '✨'], kid);
   if (first) line(18, 1.2, 0);
 }
@@ -3027,7 +3080,7 @@ function pickEnd() {
 function capture() {
   mode = 'over'; S.over = 0; S.score = Math.floor(S.score); S.capHit = false; S.slowT = T; S.skip = false;
   S.newBest = S.score > best; if (S.newBest) { best = S.score; store.set('ihrab_best', best); }
-  wallet += S.coins; store.set('ihrab_wallet', wallet);
+  wallet += S.coins; store.set('ihrab_wallet', wallet); trialRun(); extraOff();
   misProg('run', S.dist | 0, true); misProg('score', S.score, true);
   STG.best[CI] = Math.max(STG.best[CI] || 0, S.score); saveStg(); submitScore(S.score); cloudSave(); pillowG.visible = false;
   $('hud').style.display = 'none'; $('exc').style.display = 'none'; showBest(); hideTip(); stage.classList.remove('playing');
@@ -3150,7 +3203,7 @@ function update(dt) {
   let v = S.speed * (S.stun > 0 ? .45 : 1) * (dadOn ? 1.5 : 1) * (riding ? (S.ride === 'bike' ? 1.4 : 1.3) : 1);
   if (hiding) v = 0; else if (S.danceT > 0) v *= .22; else if (S.kissT > 0) v *= .3;
   S.stun = Math.max(0, S.stun - dt); S.danceT = Math.max(0, S.danceT - dt); S.kissT = Math.max(0, S.kissT - dt); S.noisyT = Math.max(0, S.noisyT - dt);
-  S.jumpT = Math.max(0, S.jumpT - dt); S.slideT = Math.max(0, S.slideT - dt); S.momStop = Math.max(0, S.momStop - dt);
+  S.jumpT = Math.max(0, S.jumpT - dt / airF()); S.slideT = Math.max(0, S.slideT - dt / airF()); S.momStop = Math.max(0, S.momStop - dt);
   S.slipT = Math.max(0, S.slipT - dt); S.terrCool -= dt;
   if (S.rideT > 0 && !hiding) { S.rideT -= dt; if (S.rideT <= 0) endRide(false); }
   // first-run tutorial: a jump barrier, then a rug to slide under
@@ -3180,8 +3233,8 @@ function update(dt) {
   else if (S.danceT > 0) dg = -8;
   else if (S.kissT > 0) dg = -9;
   else if (S.momStop > 0) dg = 10;
-  else if (riding) dg = S.ride === 'bike' ? 14 : 12;
-  else dg = 2.4 + .45 * UP.shoes - (chasers - 1) * .6 - Math.min(1.4, late * .015);
+  else if (riding) dg = (S.ride === 'bike' ? 14 : 12) + .5 * UP.ride;
+  else dg = 2.4 + SHO[UP.shoes] - (chasers - 1) * .6 - Math.min(1.4, late * .015);
   if (!dadOn && !hiding) { if (S.noisyT > 0) dg -= 4; if (EV && EV.type === 'sister' && EV.phase === 'on') dg -= 3.5; }
   if (S.gap < 35 && S.excuses > 0 && S.excuseT <= 0 && !hiding && !dadOn) hint('excuse');
   S.gap = Math.min(100, S.gap + dg * dt);
@@ -3192,8 +3245,8 @@ function update(dt) {
   if (hiding) { kid.visible = false; pillowG.visible = false; for (const k in rideG) rideG[k].visible = false; }
   else {
     kid.visible = true;
-    S.x += (LX[S.lane] - S.x) * Math.min(1, dt * (12 + 3 * UP.shoes));
-    const base = riding ? ({ scooter: .13, skate: .16, roller: .1, bike: .22 })[S.ride] || 0 : 0, gk = groundAt(0);
+    S.x += (LX[S.lane] - S.x) * Math.min(1, dt * (12 + 3 * Math.min(5, UP.shoes)));
+    const base = riding ? ({ scooter: .13, escoot: .13, skate: .16, roller: .1, bike: .22, cart: .27 })[rideShow()] || 0 : 0, gk = groundAt(0);
     kid.position.set(S.x, base + jy + gk, 0); kid.rotation.set(0, (LX[S.lane] - S.x) * -.25 + (S.slipT > 0 ? (1 - S.slipT / .6) * Math.PI * 2 : 0), 0);
     if (S.danceT > 0) { animDance(kid, T); kid.rotation.y = Math.sin(T * 4) * .7; }
     else if (S.kissT > 0) { animIdle(kid, T, false); ku.armL.rotation.set(-.4, 0, -.7); ku.armR.rotation.set(-.4, 0, .7); kid.rotation.y = Math.sin(T * 12) * .4; }
@@ -3205,19 +3258,22 @@ function update(dt) {
       ku.armL.rotation.set(-2.9, 0, -.4); ku.armR.rotation.set(-2.9, 0, .4); ku.head.rotation.x = -.5 * e;
     }
     else if (riding) {
+      const rk = rideShow();
       ku.body.position.y = Math.abs(Math.sin(T * 6)) * .03; ku.torso.rotation.x = -.12; ku.head.rotation.x = 0;
       ku.legL.rotation.x = -.2; ku.legR.rotation.x = .35;
-      if (S.ride === 'scooter') { ku.armL.rotation.set(-1.25, 0, .15); ku.armR.rotation.set(-1.25, 0, -.15); }
-      else if (S.ride === 'bike') { const pd = Math.sin(T * 9); ku.torso.rotation.x = -.35; ku.legL.rotation.x = -1.25 + pd * .45; ku.legR.rotation.x = -1.25 - pd * .45; ku.armL.rotation.set(-1.35, 0, .12); ku.armR.rotation.set(-1.35, 0, -.12); }
-      else if (S.ride === 'roller') { const s2 = Math.sin(T * 5); ku.torso.rotation.x = -.25; ku.legL.rotation.x = s2 * .45; ku.legR.rotation.x = -s2 * .45; ku.armL.rotation.set(s2 * .6, 0, -.3); ku.armR.rotation.set(-s2 * .6, 0, .3); }
+      if (rk === 'scooter' || rk === 'escoot') { ku.armL.rotation.set(-1.25, 0, .15); ku.armR.rotation.set(-1.25, 0, -.15); }
+      else if (rk === 'bike') { const pd = Math.sin(T * 9); ku.torso.rotation.x = -.35; ku.legL.rotation.x = -1.25 + pd * .45; ku.legR.rotation.x = -1.25 - pd * .45; ku.armL.rotation.set(-1.35, 0, .12); ku.armR.rotation.set(-1.35, 0, -.12); }
+      else if (rk === 'cart') { ku.legL.rotation.x = ku.legR.rotation.x = 0; ku.torso.rotation.x = -.05; ku.armL.rotation.set(-.6, 0, -.45); ku.armR.rotation.set(-.6, 0, .45); }
+      else if (rk === 'roller') { const s2 = Math.sin(T * 5); ku.torso.rotation.x = -.25; ku.legL.rotation.x = s2 * .45; ku.legR.rotation.x = -s2 * .45; ku.armL.rotation.set(s2 * .6, 0, -.3); ku.armR.rotation.set(-s2 * .6, 0, .3); }
       else { kid.rotation.y += -.5; ku.armL.rotation.set(-.3, 0, -1.1); ku.armR.rotation.set(-.3, 0, 1.1); }
     }
     else if (jy > 0) { ku.legL.rotation.x = -.9; ku.legR.rotation.x = .5; ku.armL.rotation.set(-2.5, 0, -.3); ku.armR.rotation.set(-2.5, 0, .3); ku.torso.rotation.x = -.1; ku.body.position.y = 0; ku.head.rotation.x = 0; }
     else { ku.head.rotation.x = 0; animRun(kid, T, S.stun > 0 ? 7 : 13 + v * .1, 1); }
     for (const k in rideG) {
-      const rg = rideG[k]; rg.visible = riding && S.ride === k;
+      const rg = rideG[k]; rg.visible = riding && rideShow() === k;
       if (rg.visible) { rg.position.set(S.x, jy + gk, 0); rg.rotation.set(0, k === 'skate' ? -.5 + (LX[S.lane] - S.x) * -.25 : (LX[S.lane] - S.x) * -.25, 0); }
     }
+    playExtra(dt, hiding);
     pillowG.visible = S.shield > 0; if (pillowG.visible) { pillowG.position.set(S.x, kid.position.y + .78, .26); pillowG.rotation.set(-1.25, 0, Math.sin(T * 13) * .08); }
   }
 
@@ -3298,15 +3354,16 @@ function update(dt) {
     }
     // close call: you left this lane a moment before it got you
     if (u.k === 'o' && !u.done && !u.nm && !u.wide && !u.cross && u.lane === S.prevLane && u.lane !== S.lane && Math.abs(o.position.z) < .8 && S.t - S.laneAt < .3) { u.nm = true; nearMiss(); }
+    if (petGrab(o, u)) continue;
     if (u.done || hiding || Math.abs(o.position.z) > .8 + (u.half || 0) || !(u.wide || u.lane === S.lane)) continue;
     if (u.cross && (Math.abs(o.position.x - S.x) > .85 || Math.abs(o.position.x) > 3)) continue;
     u.done = true;
     if (u.k === 'p') {
       o.visible = false;
       if (RIDES[u.d]) { startRide(u.d); continue; }
-      if (u.d === 'pillow') { S.shield = 1; S.score += 10; pop(L.pk3.pillow, '#f8bbd0'); snd('yay'); continue; }
+      if (u.d === 'pillow') { S.shield = Math.max(S.shield, 1); S.score += 10; pop(L.pk3.pillow, '#f8bbd0'); snd('yay'); continue; }
       if (EV && EV.type === 'sister' && EV.phase === 'on') { EV.phase = 'out'; toast(L.bribe(L.it[u.d] || L.it2[u.d]), '#f48fb1'); snd('pick'); continue; }
-      const pts = PKP[u.d]; S.score += pts; S.coins += pts; S.gap = Math.min(100, S.gap + 4); pop('+' + pts + ' ' + (L.pk[u.d] || L.pk2[u.d] || L.pk3[u.d]), '#c5e1a5'); snd('pick');
+      const pts = Math.round(PKP[u.d] * (FOOD[u.d] ? 1 + .2 * UP.food : 1)); S.score += pts; gainC(pts); S.gap = Math.min(100, S.gap + 4); pop('+' + pts + ' ' + (L.pk[u.d] || L.pk2[u.d] || L.pk3[u.d]), '#c5e1a5'); snd('pick');
       if (FOOD[u.d]) stat('food');
       if (u.d === 'chips') { S.noisyT = 6; S.crunchT = 0; toast(L.noisy, '#ffcc80'); S.mom9 = 1; }
     }
@@ -3314,7 +3371,7 @@ function update(dt) {
     else if (u.need === 'jump' && airborne) { if (u.kind === 'bar') { stat('jump'); S.score += 10; pop('+10 ⬆️', '#c5e1a5'); } }
     else if (u.need === 'slide' && low) { stat('slide'); S.score += 10; pop('+10 ⬇️', '#c5e1a5'); }
     else if (S.dadT > 0) { u.fly = new THREE.Vector3((Math.random() - .5) * 8, 9, -6); pop(L.dadKnock, '#90caf9'); snd('hit'); if (u.piv) u.sw = 1.35; }
-    else if (riding) { endRide(true); u.fly = new THREE.Vector3((Math.random() - .5) * 6, 7, -5); snd('hit'); buzz(40); }
+    else if (riding) { if (S.rideHP > 0) { S.rideHP--; pop(L.boardHold, '#80deea'); } else endRide(true); u.fly = new THREE.Vector3((Math.random() - .5) * 6, 7, -5); snd('hit'); buzz(40); }
     else { S.gap -= 22; S.stun = .7; shake = .35; pop(L.ouch(L.ob[u.kind] || L.ob2[u.kind] || L[u.kind]), '#ef9a9a'); snd('hit'); buzz(45); }
   }
   for (let i = objs.length - 1; i >= 0; i--) if (objs[i].position.z > 9 + (objs[i].userData.half || 0) + (objs[i].userData.terr ? objs[i].userData.terr.L / 2 : 0) || objs[i].position.y < -5) { scene.remove(objs[i]); objs.splice(i, 1); }
@@ -3392,9 +3449,9 @@ function update(dt) {
     u.warn.material.opacity = .25 + .25 * Math.sin(T * 30);
     if (k >= 1) {
       if (S.lane === u.lane && S.hideT <= 0) {
-        if (u.hard && S.dadT <= 0 && S.shield > 0) { S.shield = 0; pop(L.shield, '#f8bbd0'); snd('thump'); fx(['🛡️', '✨'], kid); buzz(25); }
-        else if (u.hard && S.dadT <= 0 && S.rideT > 0) { endRide(true); snd('slap'); buzz(40); }
-        else if (u.hard && S.dadT <= 0) { S.gap -= 30; S.stun = .9; shake = .5; pop(WEAP[u.kind] ? L.wHit[u.kind] : L.smack, '#ef5350'); snd(u.kind === 'pot' ? 'thump' : 'slap'); if (u.kind === 'pot') snd('ring'); line(20, 1.2, 1); buzz(70); }
+        if (u.hard && S.dadT <= 0 && S.shield > 0) { S.shield--; if (!S.shield && S.pilRe) { S.pilRe = 0; S.pilReT = 40; } pop(L.shield, '#f8bbd0'); snd('thump'); fx(['🛡️', '✨'], kid); buzz(25); }
+        else if (u.hard && S.dadT <= 0 && S.rideT > 0) { if (S.rideHP > 0) { S.rideHP--; pop(L.boardHold, '#80deea'); snd('thump'); buzz(25); } else { endRide(true); snd('slap'); buzz(40); } }
+        else if (u.hard && S.dadT <= 0) { S.gap -= 30; S.stun = .9; shake = .5; pop(WEAP[u.kind] ? L.wHit[u.kind] : L.smack, '#ef5350'); snd(u.kind === 'pot' ? 'thump' : u.kind === 'slipper' ? slSnd() : 'slap'); if (u.kind === 'pot') snd('ring'); line(20, 1.2, 1); buzz(70); }
         else if (u.kind === 'sandal') { S.gap -= 12; S.kissT = 1.6; S.stun = 0; toast(L.kiss, '#f8bbd0'); snd('kiss'); fx(['😘', '💋', '❤️', '💋', '😘'], kid); buzz(30); S.jumpT = S.slideT = 0; }
       } else if (u.hard && S.hideT <= 0 && u.lane === S.prevLane && S.t - S.laneAt < .35) nearMiss();
       scene.remove(s); scene.remove(u.warn); u.warn.material.dispose(); proj.splice(i, 1);
@@ -3422,14 +3479,456 @@ function update(dt) {
   for (const l of lines) { l.position.z += v * dt; if (l.position.z > 12) l.position.z -= 100; }
   for (const l of lamps) { l.position.z += v * dt; if (l.position.z > 12) l.position.z -= 112; }
 
-  $('score').textContent = Math.floor(S.score); $('coins').textContent = '🪙 ' + S.coins;
+  $('score').textContent = Math.floor(S.score); $('coins').textContent = '🪙 ' + S.coins + hudMul();
   const gp = Math.max(0, S.gap) / 100, f = $('fill');
   f.style.width = gp * 100 + '%';
   f.style.background = hiding ? '#a5d6a7' : S.dadT > 0 ? '#42a5f5' : gp > .5 ? '#66bb6a' : gp > .25 ? '#ffa726' : '#ef5350';
   updBubbles(dt);
 
-  if (S.gap <= 0) { if (!S.revived && S.t > 8) offerRevive(); else capture(); }
+  if (S.gap <= 0) { if (canRevive()) offerRevive(); else capture(); }
 }
+
+// ---------- coin store, run items, cosmetics and rewarded extras ----------
+Object.assign(TX.ar, {
+  needC: n => 'ناقصك 🪙 ' + n,
+  upn: {
+    shoes: ['👟 بوط أسرع', 'بتبعد عن أمك أسرع وبتنقّل بين المسارات أخفّ'],
+    ride: ['🛹 سكيت أقوى', 'بيضل معك أطول، ومن المستوى 3 بيتحمّل ضربة، ومن 6 ضربتين'],
+    magnet: ['🧲 مغناطيس الأكل', 'الأكل اللي جنبك بيجي لعندك من أبعد'],
+    pil: ['🛡️ مخدة من البيت', 'بتبلّش الجولة بمخدة بتصد ضربة، بعدين ضربتين، وبالآخر بترجعلك'],
+    cmul: ['🪙 جيبة أوسع', 'كل كوين بتلمّه بيزيد 10% بكل مستوى'],
+    food: ['🥪 ساندويش أدسم', 'الأكل والعصير بيعطوا 20% أكثر بكل مستوى'],
+    air: ['🦘 قفزة وزحليقة أطول', 'بتضل بالهوا وتحت العوائق أطول'],
+    scout: ['🔭 كاشف الطريق', 'أسهم بتورجيك العائق الجاي من بعيد'],
+    exc: TX.ar.ups[1], dad: TX.ar.ups[2]
+  },
+  secRun: 'أغراض للجولة', have: n => 'عندك ' + n, boughtI: x => 'اشتريت ' + x,
+  itm: {
+    rev: ['🎟️ تذكرة رجعة', 'لما أمك تمسكك بتكمّل من مكانك بدون إعلان'],
+    hs: ['🛹 انطلاقة سكيت', 'بتبلّش الجولة راكب سكيت'],
+    ex: ['🗣️ عذرين زيادة', 'بتبلّش الجولة ومعك عذرين زيادة'],
+    gex: ['✨ عذر ذهبي', 'كل عذر بيوقّف أمك 5 ثواني بدل ثانيتين'],
+    wh: ['📣 صفارة أبوك', 'بتنادي أبوك وقت ما بدك، مرة بالجولة'],
+    x2: ['💰 كوينز ×2', 'كل كوينز الجولة الجاية مضاعفة']
+  },
+  itmS: { rev: 'تذكرة', hs: 'سكيت', ex: 'عذرين', gex: 'عذر ذهبي', wh: 'صفارة', x2: 'كوينز ×2' },
+  boxS: ['🎁 صندوق مفاجأة', 'بيطلع منه زي نادر أو أغراض أو كوينز أكثر من سعره'],
+  secPet: 'رفيق بيركض معك', pets: { cat: ['🐱 قطة', 'بتركض جنبك وبتلمّ الأكل من المسار اللي جنبك'], dog: ['🐶 جرو', 'بيركض جنبك وبيلمّ الأكل من المسار اللي جنبك'] },
+  secSl: 'شباشب أمك', sls: { blue: ['🩴 الشبشب الأزرق', 'الأصلي'], gold: ['✨ شبشب ذهبي', 'بيلمع وبيرنّ لما يضرب'], crocs: ['🟢 كروكس', 'أخضر وصوته غريب'], qab: ['🪵 قبقاب خشب', 'تقيل وصوته طقّة'], teta: ['👵 صندل ستّك', 'عتيق بس بيوجع'] },
+  secRd: 'شكل السكيت', rds: { def: ['🛹 الأصلي', 'كل ركبة بشكلها'], escoot: ['🛴 سكوتر كهربا', 'أي ركبة بتصير سكوتر كهربا'], bike: ['🚲 بسكليت', 'أي ركبة بتصير بسكليت'], cart: ['🛒 عربية سوبرماركت', 'أي ركبة بتصير عربية سوبرماركت'] },
+  petOff: 'وقّفه', worn2: 'مستعمل ✓', use: 'استعمله',
+  boardHold: 'السكيت تحمّل الضربة! 🛹💪', pilBack: 'رجعتلك المخدة! 🛡️',
+  revT: n => '🎟️ كمّل بتذكرة (عندك ' + n + ')', revC: c => 'كمّل بـ 🪙 ' + c,
+  wheelB: n => '🎡 ضاعف 🪙' + n, wheelH: '🎡 عجلة المضاعفة', wheelW: 'العجلة بتوقف على ×2 أو ×3 أو ×5', wheelGot: (m, n) => '×' + m + '! صار معك 🪙 ' + n,
+  boxB: '🎁 صندوق الشبشب', boxH: '🎁 صندوق الشبشب الذهبي',
+  boxGot: { coins: n => '🪙 ' + n + ' كوين!', rev: '🎟️ تذكرة رجعة!', outP: (nm, a, b) => 'خطوة لـ ' + nm + ' (' + a + ' / ' + b + ')', out: nm => 'زي جديد: ' + nm + '!' },
+  luckH: '🎡 عجلة الحظ', luckW: 'لفّة ببلاش كل يوم، ولفّتين زيادة بإعلان', spinFree: '🎡 لفّ ببلاش', spinAd: n => '📺 لفّ كمان (باقي ' + n + ')', spinNone: 'خلصت لفّات اليوم، ارجع بكرة',
+  x2H: '💰 كوينز ×2 لربع ساعة', x2W: 'كل الكوينز اللي بتلمّها بتصير مضاعفة 15 دقيقة', x2Go: '📺 شغّلها', x2More: '📺 زيد ربع ساعة', x2On: m => 'شغّالة: باقي ' + m + ' دقيقة', x2Start: 'الكوينز صارت ×2 لربع ساعة! 🔥', minS: m => m + 'د',
+  tryB: '📺 جرّبه 3 جولات', tryOn: n => 'بتجرّبه: باقي ' + n, tryStart: 'لبسته تجربة 3 جولات 👕', tryEnd: 'خلصت تجربة الزي 👕',
+  swapDone: 'تبدّلت المهمة 🔄', day7: 'اليوم السابع فيه زي نادر 👕', dayOut: nm => '👕 زي نادر إلك: ' + nm + '!',
+  boostH: 'قوّي جولتك', boostFree: '📺 ببلاش', armed: 'جاهز ✓', whUsed: 'صفّرت لأبوك! 📣 روح عنده'
+});
+Object.assign(TX.en, {
+  needC: n => 'You need 🪙 ' + n + ' more',
+  upn: {
+    shoes: ['👟 Faster sneakers', 'Pull away from Mom faster and switch lanes quicker'],
+    ride: ['🛹 Stronger board', 'Rides last longer, take a hit from level 3 and two from level 6'],
+    magnet: ['🧲 Snack magnet', 'Food in the next lane flies to you from farther away'],
+    pil: ['🛡️ Pillow from home', 'Start with a pillow that blocks a hit, then two, then it comes back'],
+    cmul: ['🪙 Bigger pockets', 'Every coin you grab is worth 10% more per level'],
+    food: ['🥪 Tastier snacks', 'Food and juice give 20% more per level'],
+    air: ['🦘 Longer jumps and slides', 'Stay in the air and under things longer'],
+    scout: ['🔭 Path scout', 'Arrows show the next obstacle from far away'],
+    exc: TX.en.ups[1], dad: TX.en.ups[2]
+  },
+  secRun: 'Run items', have: n => 'You have ' + n, boughtI: x => 'Bought ' + x,
+  itm: {
+    rev: ['🎟️ Second chance ticket', 'When Mom catches you, keep going without an ad'],
+    hs: ['🛹 Skate head start', 'Start the run on a skateboard'],
+    ex: ['🗣️ Two more excuses', 'Start the run with two extra excuses'],
+    gex: ['✨ Golden excuse', 'Every excuse stops Mom for 5 seconds instead of 2'],
+    wh: ['📣 Dad whistle', 'Call Dad whenever you want, once a run'],
+    x2: ['💰 Coins ×2', 'Every coin in your next run counts double']
+  },
+  itmS: { rev: 'Ticket', hs: 'Skate', ex: '+2 excuses', gex: 'Golden excuse', wh: 'Whistle', x2: 'Coins ×2' },
+  boxS: ['🎁 Surprise box', 'A rare outfit, items or more coins than it costs'],
+  secPet: 'A buddy who runs with you', pets: { cat: ['🐱 Cat', 'Runs beside you and grabs food in the next lane'], dog: ['🐶 Puppy', 'Runs beside you and grabs food in the next lane'] },
+  secSl: "Mom's slippers", sls: { blue: ['🩴 Blue slipper', 'The classic'], gold: ['✨ Golden slipper', 'Shines and rings when it hits'], crocs: ['🟢 Crocs', 'Green with a funny sound'], qab: ['🪵 Wooden clog', 'Heavy, goes clack'], teta: ["👵 Grandma's sandal", 'Old but it hurts'] },
+  secRd: 'Ride look', rds: { def: ['🛹 Classic', 'Each ride keeps its look'], escoot: ['🛴 E-scooter', 'Every ride becomes an e-scooter'], bike: ['🚲 Bike', 'Every ride becomes a bike'], cart: ['🛒 Shopping cart', 'Every ride becomes a shopping cart'] },
+  petOff: 'Put away', worn2: 'In use ✓', use: 'Use',
+  boardHold: 'The board took the hit! 🛹💪', pilBack: 'Your pillow is back! 🛡️',
+  revT: n => '🎟️ Use a ticket (' + n + ')', revC: c => 'Keep going for 🪙 ' + c,
+  wheelB: n => '🎡 Multiply 🪙' + n, wheelH: '🎡 Multiplier wheel', wheelW: 'The wheel lands on ×2, ×3 or ×5', wheelGot: (m, n) => '×' + m + '! You now have 🪙 ' + n,
+  boxB: '🎁 Slipper box', boxH: '🎁 Golden slipper box',
+  boxGot: { coins: n => '🪙 ' + n + ' coins!', rev: '🎟️ Second chance ticket!', outP: (nm, a, b) => 'A step toward ' + nm + ' (' + a + ' / ' + b + ')', out: nm => 'New outfit: ' + nm + '!' },
+  luckH: '🎡 Lucky wheel', luckW: 'One free spin a day, and two more with an ad', spinFree: '🎡 Free spin', spinAd: n => '📺 Spin again (' + n + ' left)', spinNone: 'No spins left today, come back tomorrow',
+  x2H: '💰 Coins ×2 for 15 minutes', x2W: 'Every coin you grab counts double for 15 minutes', x2Go: '📺 Turn it on', x2More: '📺 Add 15 minutes', x2On: m => 'On: ' + m + ' min left', x2Start: 'Coins are ×2 for 15 minutes! 🔥', minS: m => m + 'm',
+  tryB: '📺 Try it for 3 runs', tryOn: n => 'Trying it: ' + n + ' left', tryStart: 'Wearing it for 3 runs 👕', tryEnd: 'Your outfit trial is over 👕',
+  swapDone: 'Mission swapped 🔄', day7: 'Day 7 has a rare outfit 👕', dayOut: nm => '👕 A rare outfit for you: ' + nm + '!',
+  boostH: 'Boost your run', boostFree: '📺 Free', armed: 'Ready ✓', whUsed: 'You whistled for Dad! 📣 Run to him'
+});
+
+const INV = Object.assign({ rev: 0, hs: 0, ex: 0, gex: 0, wh: 0, x2: 0 }, store.get('ihrab_inv', {}) || {});
+const ARM = {};
+const ITM = [['rev', 250], ['hs', 120], ['ex', 80], ['gex', 100], ['wh', 150], ['x2', 200]];
+const SHO = [0, .45, .9, 1.35, 1.8, 2.25, 2.6, 2.9, 3.15];
+const PETS = [['cat', 1800], ['dog', 2200]];
+const SLS = [['blue', 0], ['teta', 700], ['crocs', 900], ['qab', 1200], ['gold', 1500]];
+const RDS = [['def', 0], ['escoot', 1200], ['bike', 1600], ['cart', 2000]];
+const CAPS = { box: 6, spin: 2, hs: 3, trial: 4, swap: 3, x2: 3 };
+function saveInv() { store.set('ihrab_inv', INV); }
+function saveCos() { store.set('ihrab_cos', COS); }
+function airF() { return 1 + .15 * (UP.air || 0); }
+function dayCnt(k) { const a = store.get('ihrab_cap', {}) || {}; return a.day === dayKey() ? (+a[k] || 0) : 0; }
+function dayInc(k) { const a = store.get('ihrab_cap', {}) || {}, d = dayKey(), b = a.day === d ? a : { day: d }; b[k] = (+b[k] || 0) + 1; store.set('ihrab_cap', b); }
+function capLeft(k) { return Math.max(0, CAPS[k] - dayCnt(k)); }
+function spend(c) { if (wallet < c) { toast(L.needC(c - wallet), '#fff'); return false; } wallet -= c; store.set('ihrab_wallet', wallet); return true; }
+function itmPrice(k) { return ITM.find(r => r[0] === k)[1]; }
+
+// coins: upgrades, timed ×2 and per-run ×2 all multiply what you grab
+function x2Until() { return +store.get('ihrab_x2u', 0) || 0; }
+function x2On() { return Date.now() < x2Until(); }
+function x2Min() { return Math.max(0, Math.ceil((x2Until() - Date.now()) / 60000)); }
+function x2Add() { store.set('ihrab_x2u', Math.max(Date.now(), x2Until()) + 15 * 60000); }
+function cMul() { return (1 + .1 * (UP.cmul || 0)) * (x2On() ? 2 : 1) * (S && S.x2r ? 2 : 1); }
+function gainC(n) { S.cfr = (S.cfr || 0) + n * cMul(); const w = Math.floor(S.cfr); S.cfr -= w; S.coins += w; }
+function hudMul() { const m = cMul(); return m > 1.04 ? ' ×' + Math.round(m * 10) / 10 : ''; }
+
+// ---- shop ----
+function rowH(t, d, right) { return `<div class="upr"><div style="flex:1;min-width:0"><div class="n">${t}</div><div class="d">${d}</div></div>${right}</div>`; }
+function shopUps() {
+  return `<div class="sec">${L.secUp}</div>` + UPC.map(([k, c]) => {
+    const lv = UP[k] || 0, cost = c[lv], nm = L.upn[k];
+    return `<div class="upr"><div style="flex:1;min-width:0"><div class="n">${nm[0]}</div><div class="d">${nm[1]}</div><div class="lv${c.length > 5 ? ' m' : ''}">${c.map((_, q) => `<i${q < lv ? ' class="f"' : ''}></i>`).join('')}</div></div><div class="bt y cl${cost == null || wallet < cost ? ' no' : ''}" data-k="${k}">${cost == null ? L.max : svgI('coin') + cost}</div></div>`;
+  }).join('');
+}
+function cosOwn(t, k) { return (t === 'pet' ? COS.pets : t === 'sl' ? COS.sl : COS.rd).includes(k); }
+function cosCur(t) { return t === 'pet' ? COS.pet : t === 'sl' ? COS.slc : COS.rdc; }
+function cosRow(t, k, c, nm) {
+  const own = cosOwn(t, k), on = cosCur(t) === k;
+  const b = on ? `<div class="bt gl cl${t === 'pet' ? '' : ' no'}" data-cs="${t}:${k}">${t === 'pet' ? L.petOff : L.worn2}</div>`
+    : own ? `<div class="bt g cl" data-cs="${t}:${k}">${L.use}</div>` : `<div class="bt y cl${wallet < c ? ' no' : ''}" data-cs="${t}:${k}">${svgI('coin')}${c}</div>`;
+  return rowH(nm[0], nm[1], b);
+}
+function shopMore() {
+  const xl = capLeft('x2');
+  let h = `<div class="free x2r"><div class="ic">${svgI('video')}</div><div style="flex:1"><div class="ft1">${L.x2H}</div><div class="ft2">${x2On() ? L.x2On(x2Min()) : xl ? L.freeLeft(xl) : L.freeNone}</div></div><div class="bt g cl${xl ? '' : ' no'}" data-x2="1">${x2On() ? L.x2More : L.x2Go}</div></div>`;
+  h += `<div class="sec">${L.secRun}</div>` + ITM.map(([k, c]) => rowH(L.itm[k][0], L.itm[k][1] + ' • ' + L.have(INV[k] || 0), `<div class="bt y cl${wallet < c ? ' no' : ''}" data-bi="${k}">${svgI('coin')}${c}</div>`)).join('');
+  h += rowH(L.boxS[0], L.boxS[1], `<div class="bt y cl${wallet < 300 ? ' no' : ''}" data-bx="1">${svgI('coin')}300</div>`);
+  h += shopUps();
+  h += `<div class="sec">${L.secPet}</div>` + PETS.map(([k, c]) => cosRow('pet', k, c, L.pets[k])).join('');
+  h += `<div class="sec">${L.secSl}</div>` + SLS.map(([k, c]) => cosRow('sl', k, c, L.sls[k])).join('');
+  h += `<div class="sec">${L.secRd}</div>` + RDS.map(([k, c]) => cosRow('rd', k, c, L.rds[k])).join('');
+  return h;
+}
+function shopClick(e) {
+  const t = e.target.closest('[data-bi],[data-bx],[data-cs],[data-x2]'); if (!t) return false;
+  A();
+  if (t.dataset.x2) { x2Ad(renderShop); return true; }
+  if (t.dataset.bi) { const k = t.dataset.bi; if (spend(itmPrice(k))) { INV[k] = (INV[k] || 0) + 1; saveInv(); snd('yay'); toast(L.boughtI(L.itm[k][0]), '#ffd54f'); } renderShop(); return true; }
+  if (t.dataset.bx) { if (spend(300)) openBox(true); renderShop(); return true; }
+  const [ty, k] = t.dataset.cs.split(':'), list = ty === 'pet' ? PETS : ty === 'sl' ? SLS : RDS, c = list.find(r => r[0] === k)[1];
+  if (!cosOwn(ty, k)) { if (!spend(c)) return true; (ty === 'pet' ? COS.pets : ty === 'sl' ? COS.sl : COS.rd).push(k); snd('yay'); }
+  if (ty === 'pet') COS.pet = COS.pet === k ? '' : k;
+  else if (ty === 'sl') { COS.slc = k; reskinMom(); }
+  else COS.rdc = k;
+  saveCos(); renderShop(); return true;
+}
+
+// ---- golden slipper box (ad after a run, or bought with coins) ----
+function outNm(id) { const i = OUTS[id[0]].findIndex(r => r[0] === id); return (id[0] === 'b' ? L.outsB : L.outsG)[i]; }
+function boxRoll(paid) {
+  const r = Math.random(), mine = OUTS[CHAR].filter(x => !outOwned(x[0]) && !x[0].endsWith('0')), adOut = mine.filter(x => x[1].ad);
+  if (r < (paid ? .1 : .04) && mine.length) { const o = pick(mine); OUTD.own.push(o[0]); store.set('ihrab_out', OUTD); return ['👕', L.boxGot.out(outNm(o[0]))]; }
+  if (r < .2 && adOut.length) {
+    const o = pick(adOut), id = o[0]; OUTD.ad[id] = (OUTD.ad[id] || 0) + 1; if (OUTD.ad[id] >= o[1].ad) OUTD.own.push(id); store.set('ihrab_out', OUTD);
+    return ['👕', L.boxGot.outP(outNm(id), Math.min(OUTD.ad[id], o[1].ad), o[1].ad)];
+  }
+  if (r < .33) { INV.rev++; saveInv(); return ['🎟️', L.boxGot.rev]; }
+  if (r < .5) { const k = pick(['hs', 'ex', 'gex', 'wh', 'x2']); INV[k]++; saveInv(); return ['🎒', L.itm[k][0]]; }
+  const n = paid ? pick([200, 250, 300, 400, 500, 700]) : pick([60, 80, 100, 120, 150, 250]); addCoins(n); return ['🪙', L.boxGot.coins(n)];
+}
+function openBox(paid) {
+  const res = boxRoll(paid);
+  openGen(L.boxH, '', `<div class="boxA"><div class="bx">🎁</div></div>`); $('genX').style.display = 'none'; snd('warn');
+  setTimeout(() => {
+    $('genL').innerHTML = `<div class="boxA open"><div class="bx">${res[0]}</div><div class="rv">${escH(res[1])}</div></div>`; $('genX').style.display = '';
+    snd('yay'); buzz(40); if (mode === 'menu') setMenuBtns(); if ($('shopS').style.display === 'flex') renderShop(); if (mode === 'over' && S) $('overC').textContent = S.coins;
+  }, 1100);
+}
+
+// ---- wheels: the coin multiplier after a run and the daily lucky wheel ----
+function wheelHTML(segs) {
+  const n = segs.length, a = 360 / n, cols = ['#ff5d6c', '#ffd54f', '#3ff0a6', '#5cc8ff', '#b388ff', '#ff9e40', '#f48fb1', '#80deea'];
+  const bg = 'conic-gradient(' + segs.map((s, i) => `${cols[i % cols.length]} ${i * a}deg ${(i + 1) * a}deg`).join(',') + ')';
+  return `<div class="whl"><div class="ptr"></div><div class="dsk" id="whD" style="background:${bg}">${segs.map((s, i) => `<b style="transform:translate(-50%,-50%) rotate(${(i + .5) * a}deg) translateY(calc(var(--u)*-84))">${s.t}</b>`).join('')}</div><div class="hub"></div></div><div id="whR" class="whr"></div><div id="whBt" class="whb"></div>`;
+}
+function spinTo(segs, idx, done) {
+  const d = $('whD'), a = 360 / segs.length, rot = +(d.dataset.r || 0);
+  const target = rot - (rot % 360) + 360 * 5 + (360 - (idx + .5) * a) + (Math.random() - .5) * a * .6;
+  d.dataset.r = target; d.style.transition = 'transform 3.4s cubic-bezier(.15,.85,.2,1)'; d.style.transform = `rotate(${target}deg)`;
+  snd('warn'); setTimeout(() => { snd('yay'); buzz(40); done(); }, 3500);
+}
+const MW = [{ t: '×2', m: 2 }, { t: '×3', m: 3 }, { t: '×2', m: 2 }, { t: '×5', m: 5 }, { t: '×2', m: 2 }, { t: '×3', m: 3 }];
+$('dblB').onclick = () => {
+  if (!S || S.dbl || S.coins <= 0 || ads.cb) return;
+  ads.show('double', ok => {
+    if (!ok || S.dbl) return; S.dbl = true;
+    const r = Math.random(), m = r < .1 ? 5 : r < .4 ? 3 : 2, idx = pick(MW.map((s, i) => s.m === m ? i : -1).filter(i => i >= 0)), base = S.coins;
+    openGen(L.wheelH, L.wheelW, wheelHTML(MW)); $('genX').style.display = 'none'; ovAds();
+    setTimeout(() => spinTo(MW, idx, () => {
+      const add = base * (m - 1); addCoins(add); S.coins = base * m;
+      $('whR').textContent = L.wheelGot(m, S.coins); $('genX').style.display = ''; toast(L.got(add), '#ffd54f'); $('overC').textContent = S.coins; ovAds();
+    }), 250);
+  });
+};
+const LW = [{ t: '🪙50', w: 20, g: ['c', 50] }, { t: '🎟️', w: 7, g: ['i', 'rev'] }, { t: '🪙100', w: 14, g: ['c', 100] }, { t: '🛹', w: 12, g: ['i', 'hs'] },
+  { t: '🪙30', w: 20, g: ['c', 30] }, { t: '×2', w: 7, g: ['x'] }, { t: '🪙250', w: 6, g: ['c', 250] }, { t: '🗣️', w: 14, g: ['i', 'ex'] }];
+function spinFree() { return store.get('ihrab_spin', '') !== dayKey(); }
+function renderLuck() { openGen(L.luckH, L.luckW, wheelHTML(LW)); luckBtns(); }
+function luckBtns() {
+  const n = capLeft('spin');
+  $('whBt').innerHTML = spinFree() ? `<div class="bt y cl" data-lk="f">${L.spinFree}</div>` : n ? `<div class="bt g cl" data-lk="a">${L.spinAd(n)}</div>` : `<div class="mw" style="text-align:center">${L.spinNone}</div>`;
+}
+function luckSpin(viaAd) {
+  const go = () => {
+    let r = Math.random() * LW.reduce((s, x) => s + x.w, 0), idx = 0;
+    for (; idx < LW.length - 1; idx++) { r -= LW[idx].w; if (r < 0) break; }
+    $('whBt').innerHTML = ''; $('whR').textContent = ''; $('genX').style.display = 'none';
+    spinTo(LW, idx, () => {
+      const g = LW[idx].g; let txt;
+      if (g[0] === 'c') { addCoins(g[1]); txt = L.got(g[1]); }
+      else if (g[0] === 'i') { INV[g[1]]++; saveInv(); txt = L.itm[g[1]][0]; }
+      else { x2Add(); txt = L.x2Start; }
+      $('whR').textContent = txt; $('genX').style.display = ''; luckBtns(); setMenuBtns();
+    });
+  };
+  if (!viaAd) { if (!spinFree()) return; store.set('ihrab_spin', dayKey()); go(); }
+  else { if (!capLeft('spin') || ads.cb) return; ads.show('spin', ok => { if (!ok) return; dayInc('spin'); go(); }); }
+}
+
+// ---- coins ×2 for 15 minutes ----
+function x2Ad(after) {
+  if (!capLeft('x2') || ads.cb) return;
+  ads.show('x2', ok => { if (!ok) return; dayInc('x2'); x2Add(); toast(L.x2Start, '#ffd54f'); snd('yay'); setMenuBtns(); if (after) after(); });
+}
+function renderX2() {
+  const l = capLeft('x2');
+  openGen(L.x2H, L.x2W, `<div class="x2big">×2</div>` + (x2On() ? `<div class="whr">${L.x2On(x2Min())}</div>` : '') +
+    (l ? `<div class="bt g cl" data-x2g="1">${x2On() ? L.x2More : L.x2Go}</div><div class="mw" style="text-align:center">${L.freeLeft(l)}</div>` : `<div class="mw" style="text-align:center">${L.freeNone}</div>`));
+}
+$('wheelB').onclick = () => { A(); renderLuck(); };
+$('x2B').onclick = () => { A(); renderX2(); };
+function menuExtra() {
+  $('wheelBd').textContent = spinFree() ? '1' : '';
+  $('x2Bd').textContent = x2On() ? L.minS(x2Min()) : ''; $('x2B').classList.toggle('on', x2On());
+}
+setInterval(() => { if (mode === 'menu') menuExtra(); }, 20000);
+
+// ---- missions: swap a hard one ----
+function swapMis(i) {
+  const list = missions(), have = list.map(m => m.k), pool = MPOOL.filter(p => !have.includes(p[0])), [k, ns] = pick(pool);
+  list[i] = { k, n: ns[i], p: 0, done: false, rw: list[i].rw }; store.set('ihrab_mis', MIS); toast(L.swapDone, '#c5e1a5'); snd('pick'); renderMissions(); setMenuBtns();
+}
+function genClick(e) {
+  const sw = e.target.closest('[data-sw]'), sc = e.target.closest('[data-swc]'), lk = e.target.closest('[data-lk]'), xg = e.target.closest('[data-x2g]');
+  if (sw) { A(); const i = +sw.dataset.sw; if (!capLeft('swap') || ads.cb) return true; ads.show('mission', ok => { if (!ok) return; dayInc('swap'); swapMis(i); }); return true; }
+  if (sc) { A(); if (spend(100)) swapMis(+sc.dataset.swc); return true; }
+  if (lk) { A(); luckSpin(lk.dataset.lk === 'a'); return true; }
+  if (xg) { A(); x2Ad(renderX2); return true; }
+  return false;
+}
+
+// ---- day 7 of the streak gives a rare outfit ----
+function dayOutfit() {
+  const cand = OUTS[CHAR].filter(r => !outOwned(r[0]) && !r[0].endsWith('0')).sort((a, b) => rarity(b[0]) - rarity(a[0]));
+  if (cand.length) { const id = cand[0][0]; OUTD.own.push(id); OUTD.cur[CHAR] = id; store.set('ihrab_out', OUTD); dressKid(); setTimeout(() => toast(L.dayOut(outNm(id)), '#c5e1a5'), 1200); }
+  else addCoins(500);
+}
+
+// ---- outfits: buy any locked one with coins, or try it for 3 runs ----
+function outAlt(id) { const u = outRow(id)[1]; if (u.c) return 0; return u.ad ? 400 : u.win ? 900 : u.st != null ? 500 + 120 * u.st : 0; }
+function trialId(c) { return TRIAL && TRIAL.n > 0 && TRIAL.id && TRIAL.id[0] === c && !outOwned(TRIAL.id) ? TRIAL.id : null; }
+function trialRun() { if (TRIAL && TRIAL.n > 0) { TRIAL.n--; store.set('ihrab_trial', TRIAL); } }
+function trialTick() {
+  if (!TRIAL) return;
+  if (TRIAL.n <= 0 || outOwned(TRIAL.id)) { const ended = TRIAL.n <= 0 && !outOwned(TRIAL.id); TRIAL = null; store.set('ihrab_trial', null); dressKid(); if (ended) toast(L.tryEnd, '#fff'); }
+}
+function outExtra(id) {
+  if (outOwned(id)) return '';
+  const p = outAlt(id), tr = TRIAL && TRIAL.id === id && TRIAL.n > 0, l = capLeft('trial');
+  let h = '';
+  if (p) h += `<div class="bt y cl" data-oc="${id}">${svgI('coin')}${p}</div>`;
+  h += tr ? `<div class="bt gl">${L.tryOn(TRIAL.n)}</div>` : l ? `<div class="bt g cl" data-tr="${id}">${L.tryB}</div>` : '';
+  return h ? `<div class="oxr">${h}</div>` : '';
+}
+$('lookS').addEventListener('click', e => {
+  const oc = e.target.closest('[data-oc]'), tr = e.target.closest('[data-tr]'); if (!oc && !tr) return; A();
+  if (oc) {
+    const id = oc.dataset.oc; if (outOwned(id) || !spend(outAlt(id))) return;
+    OUTD.own.push(id); OUTD.cur[id[0]] = id; store.set('ihrab_out', OUTD); snd('yay'); toast(L.newOut, '#c5e1a5'); trialTick(); dressKid(); setMenuBtns(); renderOutfits(); return;
+  }
+  const id = tr.dataset.tr; if (!capLeft('trial') || ads.cb) return;
+  ads.show('trial', ok => { if (!ok) return; dayInc('trial'); TRIAL = { id, n: 3 }; store.set('ihrab_trial', TRIAL); if (CHAR !== id[0]) setChar(id[0]); dressKid(); setMenuBtns(); toast(L.tryStart, '#c5e1a5'); renderOutfits(); });
+});
+
+// ---- stages: open the next one early with coins ----
+function stPrice(i) { return Math.round((600 + 300 * i) / 50) * 50; }
+function buyStage(i) {
+  if (i !== STG.un || i >= CITY.length || !spend(stPrice(i))) return;
+  STG.un++; saveStg(); snd('yay'); buzz(40); toast(L.unl(stName(i)), '#b9f6ca'); renderMap(); MAP.sel = i; mapSheet(); setMenuBtns();
+}
+$('mapS').addEventListener('click', e => { const u = e.target.closest('[data-unl]'); if (u) { A(); buyStage(+u.dataset.unl); } });
+
+// ---- run items: picked before the run on the character screen ----
+function renderBoosts() {
+  const el = $('boostR'); if (!el) return;
+  el.innerHTML = `<div class="bh">${L.boostH}</div><div class="bs">` + ['hs', 'ex', 'gex', 'wh', 'x2', 'rev'].map(k => {
+    const n = INV[k] || 0, on = !!ARM[k] && n > 0;
+    const sub = k === 'rev' ? L.have(n) : n ? (on ? L.armed : L.have(n)) : k === 'hs' && capLeft('hs') ? L.boostFree : svgI('coin') + itmPrice(k);
+    return `<div class="bo cl${on ? ' on' : ''}${k === 'rev' ? ' rv' : ''}" data-bo="${k}"><span class="e">${L.itm[k][0].split(' ')[0]}</span><span class="t">${L.itmS[k]}</span><span class="s">${sub}</span></div>`;
+  }).join('') + '</div>';
+}
+$('boostR').addEventListener('click', e => {
+  const b = e.target.closest('[data-bo]'); if (!b) return; A(); const k = b.dataset.bo;
+  if (k === 'rev') { if (spend(itmPrice('rev'))) { INV.rev++; saveInv(); snd('yay'); } renderBoosts(); return; }
+  if (INV[k] > 0) { ARM[k] = !ARM[k]; snd('pick'); renderBoosts(); return; }
+  if (k === 'hs' && capLeft('hs')) { if (ads.cb) return; ads.show('start', ok => { if (!ok) return; dayInc('hs'); INV.hs++; saveInv(); ARM.hs = true; renderBoosts(); }); return; }
+  if (spend(itmPrice(k))) { INV[k]++; saveInv(); ARM[k] = true; snd('yay'); setMenuBtns(); }
+  renderBoosts();
+});
+function applyBoosts() {
+  const use = k => { const u = !!ARM[k] && INV[k] > 0; if (u) INV[k]--; ARM[k] = false; return u; };
+  if (use('ex')) { S.excuses += 2; updExc(); }
+  if (use('gex')) S.gex = true;
+  if (use('x2')) S.x2r = true;
+  S.whistle = use('wh'); $('whB').style.display = S.whistle ? 'block' : 'none';
+  const hs = use('hs'); saveInv();
+  if (hs) { startRide('skate'); S.rideT += 4; }
+}
+$('whB').onclick = () => {
+  if (mode !== 'play' || paused || !S.whistle || S.dadState || S.dadT > 0 || S.hideT > 0) return;
+  S.whistle = false; $('whB').style.display = 'none'; S.dadLeave = false;
+  S.dadState = { lane: S.lane, z: -34 }; dad.visible = true; dad.rotation.set(0, Math.PI, 0);
+  toast(L.whUsed, '#90caf9'); snd('dad'); buzz(30);
+};
+
+// ---- second chance with a ticket or coins ----
+function revCost() { return 250 * Math.pow(2, S.revC || 0); }
+function canRevive() { return S.t > 8 && (S.revN || 0) < 3 && (!S.revived || INV.rev > 0 || wallet >= revCost()); }
+function offerRevive() {
+  mode = 'revive'; S.revT = 4; musicOff(); clearProj();
+  $('revH').textContent = L.revH; $('revY').textContent = L.revY; $('revN').textContent = L.revN;
+  $('revY').style.display = S.revived ? 'none' : 'flex';
+  const t = INV.rev > 0, c = revCost();
+  $('revC').style.display = t || wallet >= c ? 'flex' : 'none'; $('revC').innerHTML = t ? L.revT(INV.rev) : L.revC(c);
+  $('revS').style.display = 'flex'; buzz(80);
+}
+function doRevive() {
+  $('revS').style.display = 'none'; S.revN = (S.revN || 0) + 1;
+  S.gap = 60; S.stun = 0; S.jumpT = S.slideT = 0;
+  for (const o of objs) if (o.position.z > -14 && o.userData.k === 'o') { o.visible = false; o.userData.done = true; }
+  mode = 'play'; last = performance.now(); musicOn(); toast(L.revived, '#c5e1a5'); snd('yay'); line(19, 1.5, 2);
+}
+$('revY').onclick = () => {
+  if (mode !== 'revive' || ads.cb || S.revived) return; S.revT = 99;
+  ads.show('revive', ok => { if (mode !== 'revive') return; if (!ok) { $('revS').style.display = 'none'; mode = 'play'; capture(); return; } S.revived = true; doRevive(); });
+};
+$('revC').onclick = () => {
+  if (mode !== 'revive' || ads.cb) return;
+  if (INV.rev > 0) { INV.rev--; saveInv(); }
+  else { if (!spend(revCost())) return; S.revC = (S.revC || 0) + 1; }
+  doRevive();
+};
+
+// ---- over screen: the multiplier wheel and the slipper box ----
+function ovAds() {
+  $('dblB').style.display = S.coins > 0 && !S.dbl ? 'flex' : 'none'; $('dblB').innerHTML = L.wheelB(S.coins);
+  $('boxB').style.display = !S.boxed && capLeft('box') ? 'flex' : 'none'; $('boxB').textContent = L.boxB;
+  $('ovAd').style.display = $('dblB').style.display === 'flex' || $('boxB').style.display === 'flex' ? 'flex' : 'none';
+}
+$('boxB').onclick = () => {
+  if (!S || S.boxed || !capLeft('box') || ads.cb) return;
+  ads.show('box', ok => { if (!ok) return; S.boxed = true; dayInc('box'); openBox(false); ovAds(); });
+};
+
+// ---- mom's slippers ----
+function slSnd() { return ({ gold: 'ring', crocs: 'kick', qab: 'thump', teta: 'smack' })[COS.slc] || 'slap'; }
+function reskinMom() {
+  const a = mom.userData.armR, old = a.children.find(c => c.userData && c.userData.isSl); if (!old) return;
+  const s = makeSlipper('slipper'); s.position.copy(old.position); s.rotation.copy(old.rotation); s.userData.isSl = 1; a.remove(old); a.add(s);
+}
+reskinMom();
+
+// ---- ride look ----
+function rideShow() { if (!S || !S.ride) return null; return COS.rdc && COS.rdc !== 'def' && rideG[COS.rdc] ? COS.rdc : S.ride; }
+
+// ---- path scout arrows ----
+const scoutS = [0, 1, 2].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); sp.scale.set(.95, .95, 1); sp.visible = false; sp.renderOrder = 5; scene.add(sp); return sp; });
+const scoutT = {};
+function scoutTex(k) {
+  if (scoutT[k]) return scoutT[k];
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); if (!x) return null;
+  x.fillStyle = k === 'jump' ? '#20c77f' : k === 'slide' ? '#1e88e5' : '#e53935'; x.strokeStyle = '#fff'; x.lineWidth = 9;
+  x.beginPath(); x.arc(64, 64, 54, 0, Math.PI * 2); x.fill(); x.stroke(); x.fillStyle = '#fff';
+  const poly = p => { x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.closePath(); x.fill(); };
+  if (k === 'jump') poly([64, 22, 100, 64, 76, 64, 76, 104, 52, 104, 52, 64, 28, 64]);
+  else if (k === 'slide') poly([64, 106, 100, 64, 76, 64, 76, 24, 52, 24, 52, 64, 28, 64]);
+  else { x.lineWidth = 18; x.lineCap = 'round'; x.beginPath(); x.moveTo(40, 40); x.lineTo(88, 88); x.moveTo(88, 40); x.lineTo(40, 88); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return scoutT[k] = t;
+}
+
+// ---- the pet ----
+function petModel(k) {
+  const g = new THREE.Group(), cat = k === 'cat', c = cat ? 0xffa726 : 0xa1887f, d = cat ? 0xe65100 : 0x5d4037;
+  g.add(mesh(G.box(.24, .2, .46), c, 0, .3, 0));
+  const head = new THREE.Group(); head.position.set(0, .46, -.28); g.add(head);
+  head.add(mesh(G.box(.24, .21, .21), c, 0, 0, 0));
+  if (cat) { for (const x of [-.07, .07]) head.add(mesh(new THREE.ConeGeometry(.05, .11, 4), d, x, .14, 0)); head.add(mesh(G.box(.06, .04, .02), 0xf8bbd0, 0, -.04, -.11, false)); }
+  else { for (const x of [-.13, .13]) head.add(mesh(G.box(.05, .14, .09), d, x, -.02, .01)); head.add(mesh(G.box(.12, .09, .1), 0xd7ccc8, 0, -.05, -.13)); head.add(mesh(G.box(.05, .04, .03), 0x212121, 0, -.01, -.19, false)); }
+  for (const x of [-.06, .06]) head.add(mesh(G.box(.035, .045, .02), 0x212121, x, .03, -.11, false));
+  const legs = [];
+  for (const [x, z] of [[-.08, -.17], [.08, -.17], [-.08, .17], [.08, .17]]) { const p = new THREE.Group(); p.position.set(x, .22, z); p.add(mesh(G.box(.06, .22, .06), c, 0, -.11, 0)); g.add(p); legs.push(p); }
+  const tail = mesh(G.cyl(.025, .02, cat ? .34 : .2, 6), cat ? d : c, 0, cat ? .52 : .42, .3); tail.rotation.x = cat ? -.5 : -.9; g.add(tail);
+  g.userData.legs = legs; g.scale.setScalar(.85); return g;
+}
+let petG = null, petK = '';
+function petLane() { return S.lane < 2 ? S.lane + 1 : 1; }
+function petGrab(o, u) {
+  if (!petG || !COS.pet || u.k !== 'p' || u.done || !FOOD[u.d] || u.lane !== petLane() || Math.abs(o.position.z) > .8 || S.hideT > 0) return false;
+  u.done = true; o.visible = false;
+  const pts = Math.round(PKP[u.d] * (1 + .2 * (UP.food || 0))); S.score += pts; gainC(pts); stat('food');
+  pop((COS.pet === 'cat' ? '🐱' : '🐶') + ' +' + pts, '#ffe0b2'); snd('pick'); return true;
+}
+function petUpd(dt, hiding) {
+  if (petK !== COS.pet) { if (petG) scene.remove(petG); petG = COS.pet ? petModel(COS.pet) : null; if (petG) { petG.position.set(LX[petLane()], 0, .45); scene.add(petG); } petK = COS.pet; }
+  if (!petG) return;
+  petG.visible = !hiding;
+  petG.position.x += (LX[petLane()] - petG.position.x) * Math.min(1, dt * 8); petG.position.z = .45; petG.position.y = groundAt(.45) + Math.abs(Math.sin(T * 14)) * .05;
+  petG.rotation.y = 0; petG.userData.legs.forEach((l, i) => { l.rotation.x = Math.sin(T * 16 + (i % 2 ? 0 : Math.PI) + (i > 1 ? Math.PI / 2 : 0)) * .7; });
+}
+
+// ---- hooks the game loop calls ----
+function playExtra(dt, hiding) {
+  if (S.pilReT > 0 && (S.pilReT -= dt) <= 0) { S.shield = Math.max(S.shield, 1); pop(L.pilBack, '#f8bbd0'); snd('yay'); }
+  for (const sp of scoutS) sp.visible = false;
+  if (UP.scout && !hiding) {
+    const best = [null, null, null];
+    for (const o of objs) {
+      const u = o.userData; if (u.k !== 'o' || u.done || u.fly || !o.visible || u.cross || u.walkX) continue;
+      const z = o.position.z; if (z > -10 || z < -62) continue;
+      for (const l of u.wide ? [0, 1, 2] : [u.lane]) if (l >= 0 && l <= 2 && (!best[l] || z > best[l].position.z)) best[l] = o;
+    }
+    best.forEach((o, l) => {
+      if (!o) return; const sp = scoutS[l], u = o.userData, tx = scoutTex(u.need === 'jump' ? 'jump' : u.need === 'slide' ? 'slide' : 'block'); if (!tx) return;
+      if (sp.material.map !== tx) { sp.material.map = tx; sp.material.needsUpdate = true; }
+      sp.visible = true; sp.position.set(LX[l], 2.5 + Math.sin(T * 6 + l) * .12, o.position.z);
+    });
+  }
+  petUpd(dt, hiding);
+}
+function extraOff() { for (const sp of scoutS) sp.visible = false; if (petG) petG.visible = false; $('whB').style.display = 'none'; }
+window.__ihrab15 = { INV, ARM, COS, get TRIAL() { return TRIAL; }, UP, openBox, renderLuck, luckSpin, renderX2, swapMis, buyStage, renderBoosts, applyBoosts, ovAds, cMul, rideShow, petLane, get petG() { return petG; }, scoutS, stPrice, outAlt, x2Add, spinTo, MW, LW, dayOutfit };
 
 function loop(now) {
   const real = (now - last) / 1000, raw = Math.min(.05, real); last = now;
