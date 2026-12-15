@@ -406,6 +406,7 @@ final class NativeCam {
         int rot = p.optInt("rot", 0) % 360; boolean rs = rot == 90 || rot == 270;
         float fw = rs ? vh : vw, fh = rs ? vw : vh;
         float scale = (float) (Math.max(W / fw, H / fh) * p.optDouble("zoom", 1));
+        if (neutral && W == FW && H == FH) faceScale = scale;
         GLES20.glViewport(0, 0, W, H);
         GLES20.glUseProgram(prog);
         int loc = GLES20.glGetAttribLocation(prog, "p");
@@ -426,14 +427,18 @@ final class NativeCam {
         GLES20.glUniform1f(u("uSm"), (float) p.optDouble("sm", 0)); GLES20.glUniform1f(u("uGlow"), (float) p.optDouble("glow", 0));
         float[] F = faceF; float fa = neutral ? 0 : faceAmt;
         if (F != null && fa > 0 && p.optBoolean("face", false)) {
-            float k = (float) W / FW;
+            // The landmarks are in the detector frame (FW x FH, cover-fitted around the picture centre). The output can have
+            // another aspect (a tall preview vs. the 9:16 detector frame), so map through the centre with the ratio of the two
+            // cover scales - a plain W/FW stretch puts every feature too high on tall screens.
+            float fs = faceScale > 0 ? faceScale : scale * FW / W;
+            float k = scale / fs, ox = W * .5f - FW * .5f * k, oy = H * .5f - FH * .5f * k;
             GLES20.glUniform1f(u("uFace"), fa); GLES20.glUniform1f(u("uSm"), 0);
-            GLES20.glUniform2f(u("uFC"), F[0] * k, F[1] * k); GLES20.glUniform2f(u("uDown"), F[2], F[3]);
+            GLES20.glUniform2f(u("uFC"), F[0] * k + ox, F[1] * k + oy); GLES20.glUniform2f(u("uDown"), F[2], F[3]);
             GLES20.glUniform3f(u("uJaw"), F[4] * k, F[5] * k, F[6] * k); GLES20.glUniform1f(u("uJawK"), (float) p.optDouble("jaw", 0));
             float ey = (float) p.optDouble("eyes", 0);
-            GLES20.glUniform4f(u("uEyeL"), F[7] * k, F[8] * k, F[9] * k, ey); GLES20.glUniform4f(u("uEyeR"), F[10] * k, F[11] * k, F[12] * k, ey);
-            GLES20.glUniform4f(u("uMouth"), F[13] * k, F[14] * k, F[15] * k, F[16] * k); GLES20.glUniform1f(u("uTeeth"), (float) p.optDouble("teeth", 0));
-            GLES20.glUniform4f(u("uFaceE"), F[17] * k, F[18] * k, F[19] * k, F[20] * k);
+            GLES20.glUniform4f(u("uEyeL"), F[7] * k + ox, F[8] * k + oy, F[9] * k, ey); GLES20.glUniform4f(u("uEyeR"), F[10] * k + ox, F[11] * k + oy, F[12] * k, ey);
+            GLES20.glUniform4f(u("uMouth"), F[13] * k + ox, F[14] * k + oy, F[15] * k, F[16] * k); GLES20.glUniform1f(u("uTeeth"), (float) p.optDouble("teeth", 0));
+            GLES20.glUniform4f(u("uFaceE"), F[17] * k + ox, F[18] * k + oy, F[19] * k, F[20] * k);
             GLES20.glUniform1f(u("uFound"), (float) p.optDouble("found", 0)); GLES20.glUniform1f(u("uUnder"), (float) p.optDouble("under", 0));
         } else {
             GLES20.glUniform1f(u("uFace"), 0); GLES20.glUniform1f(u("uTeeth"), 0); GLES20.glUniform1f(u("uJawK"), 0);
@@ -482,6 +487,7 @@ final class NativeCam {
     private FaceDetector faceDet; private boolean faceFailed = false;
     private volatile boolean faceBusy = false; private long lastFace = 0; private int faceState = 0;
     private volatile float[] faceF = null; private volatile float faceAmt = 0;
+    private volatile float faceScale = 0;   // video-px → detector-px scale of the frame the landmarks came from
     private EGLSurface facePb = EGL14.EGL_NO_SURFACE; private ByteBuffer facePx;
 
     private void faceState(int st) { if (st != faceState) { faceState = st; host.js("window.onFace && onFace(" + st + ")"); } }
