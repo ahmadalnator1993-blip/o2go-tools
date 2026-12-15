@@ -1038,6 +1038,14 @@ function makeHuman(o) {
   } else {
     head.add(mesh(G.sph(.235, 14), o.hair || 0x2b1d14, 0, .07, .04));
   }
+  { // a simple face: eyes, and for Mom angry brows and a tight mouth
+    const fz = o.isdal ? -.268 : o.hijab ? -.272 : -.205, em = M(0x2b1d14);
+    for (const ex of [-.075, .075]) {
+      const e = mesh(G.sph(.03, 8), em, ex, .025, fz, false); e.scale.z = .6; head.add(e);
+      if (o.slipper) { const b = mesh(G.box(.085, .022, .02), em, ex * 1.05, .088, fz + .01, false); b.rotation.z = ex > 0 ? .42 : -.42; head.add(b); }
+    }
+    head.add(mesh(G.box(o.slipper ? .085 : .06, .02, .02), o.slipper ? 0x8e2430 : 0xa1453a, 0, -.088, fz + .012, false));
+  }
   if (o.pony) head.add(mesh(G.sph(.12, 10), o.hair || 0x3e2723, 0, .02, .27));
   if (o.long) { const lh = mesh(G.box(.42, .46, .16), o.hair || 0x3e2723, 0, -.14, .17); head.add(lh); }
   if (o.bow) { head.add(mesh(G.box(.2, .1, .07), o.bow, 0, .25, .14)); head.add(mesh(G.sph(.04, 6), o.bow, 0, .25, .14, false)); }
