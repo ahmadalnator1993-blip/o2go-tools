@@ -1,11 +1,11 @@
-run 1 at 2026-12-15T22:38:49Z commit d6bae5d
+run 2 at 2026-12-15T22:52:15Z commit e0d4597
 xcode: Xcode 26.3
 job: success
 app record: none yet
 ad ids: test
-upload: skipped (build 101)
+upload: skipped (build 102)
 --- bundle
-register bundle id com.techevo.runfromyourmom 201 
+bundle id already registered com.techevo.runfromyourmom
 --- ios-runfrommom/sim.log (errors)
 --- ios-runfrommom/sim.log (end)
     builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/RunFromMom-gnftsftttmqrhwgnldifzuicyzqs/Build/Products/Debug-iphonesimulator/Run\ from\ Mom.app -shallow-bundle -infoplist-subpath Info.plist
