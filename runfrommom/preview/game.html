@@ -754,7 +754,7 @@ function strapGeo() {
 // a real shibshib: two-tone rubber sole, one wide curved strap
 function slSkin(sk) {
   const g = new THREE.Group();
-  if (sk === 'gold') { g.add(mesh(soleGeo(.014), 0xffe082, 0, 0, 0)); g.add(mesh(soleGeo(.018), 0xffc107, 0, .02, 0)); g.add(mesh(strapGeo(), DS(0xff8f00), 0, .045, -.045)); g.add(mesh(G.sph(.02, 6), 0xffffff, .05, .07, -.06, false)); }
+  if (sk === 'gold') { g.add(mesh(soleGeo(.014), 0xc67c00, 0, 0, 0)); g.add(mesh(soleGeo(.018), 0xffb300, 0, .02, 0)); g.add(mesh(strapGeo(), DS(0xe65100), 0, .045, -.045)); g.add(mesh(G.sph(.02, 6), 0xffffff, .05, .07, -.06, false)); }
   else if (sk === 'crocs') {
     g.add(mesh(soleGeo(.03), 0x1b5e20, 0, 0, 0)); const d = mesh(G.sph(.09, 14), 0x76ff03, 0, .045, -.07); d.scale.set(1, .6, 1.2); g.add(d);
     for (const [x, z] of [[-.04, -.1], [0, -.13], [.04, -.1], [-.025, -.05], [.03, -.04]]) g.add(mesh(G.sph(.014, 6), 0x33691e, x, .095, z, false));
@@ -2919,7 +2919,7 @@ function nearMiss() {
 function startRide(kind) {
   const first = !S.st.ride;
   S.ride = kind; S.rideT = RIDES[kind] + UP.ride; S.rideHP = (UP.ride >= 3 ? 1 : 0) + (UP.ride >= 6 ? 1 : 0); S.jumpT = S.slideT = 0;
-  toast(L.rideOn((L.pk2[kind] || L.pk3[kind]).replace(/!.*$/, '')), '#80deea'); snd('ride'); buzz(30); stat('ride'); fx(['💨', '✨'], kid);
+  toast(L.rideOn(COS.rdc && COS.rdc !== 'def' && L.rds[COS.rdc] ? L.rds[COS.rdc][0].replace(/^\S+\s/, '') : (L.pk2[kind] || L.pk3[kind]).replace(/!.*$/, '')), '#80deea'); snd('ride'); buzz(30); stat('ride'); fx(['💨', '✨'], kid);
   if (first) line(18, 1.2, 0);
 }
 function endRide(fell) {
@@ -3479,7 +3479,7 @@ function update(dt) {
   for (const l of lines) { l.position.z += v * dt; if (l.position.z > 12) l.position.z -= 100; }
   for (const l of lamps) { l.position.z += v * dt; if (l.position.z > 12) l.position.z -= 112; }
 
-  $('score').textContent = Math.floor(S.score); $('coins').textContent = '🪙 ' + S.coins + hudMul();
+  $('score').textContent = Math.floor(S.score); $('coins').textContent = '\u2066🪙 ' + S.coins + hudMul() + '\u2069';
   const gp = Math.max(0, S.gap) / 100, f = $('fill');
   f.style.width = gp * 100 + '%';
   f.style.background = hiding ? '#a5d6a7' : S.dadT > 0 ? '#42a5f5' : gp > .5 ? '#66bb6a' : gp > .25 ? '#ffa726' : '#ef5350';
@@ -3864,7 +3864,7 @@ reskinMom();
 function rideShow() { if (!S || !S.ride) return null; return COS.rdc && COS.rdc !== 'def' && rideG[COS.rdc] ? COS.rdc : S.ride; }
 
 // ---- path scout arrows ----
-const scoutS = [0, 1, 2].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); sp.scale.set(.95, .95, 1); sp.visible = false; sp.renderOrder = 5; scene.add(sp); return sp; });
+const scoutS = [0, 1, 2].map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false })); sp.scale.set(1.5, 1.5, 1); sp.visible = false; sp.renderOrder = 5; scene.add(sp); return sp; });
 const scoutT = {};
 function scoutTex(k) {
   if (scoutT[k]) return scoutT[k];
@@ -3890,7 +3890,7 @@ function petModel(k) {
   const legs = [];
   for (const [x, z] of [[-.08, -.17], [.08, -.17], [-.08, .17], [.08, .17]]) { const p = new THREE.Group(); p.position.set(x, .22, z); p.add(mesh(G.box(.06, .22, .06), c, 0, -.11, 0)); g.add(p); legs.push(p); }
   const tail = mesh(G.cyl(.025, .02, cat ? .34 : .2, 6), cat ? d : c, 0, cat ? .52 : .42, .3); tail.rotation.x = cat ? -.5 : -.9; g.add(tail);
-  g.userData.legs = legs; g.scale.setScalar(.85); return g;
+  g.userData.legs = legs; g.scale.setScalar(1.3); return g;
 }
 let petG = null, petK = '';
 function petLane() { return S.lane < 2 ? S.lane + 1 : 1; }
