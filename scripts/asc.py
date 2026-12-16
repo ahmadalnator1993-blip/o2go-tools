@@ -311,6 +311,14 @@ def cmd_st():
             vs = get(f"/v1/apps/{r[0]['id']}/appStoreVersions")["data"]
             print(b, r[0]["attributes"]["name"], [(v["attributes"]["versionString"], v["attributes"].get("appStoreState")) for v in vs[:2]])
         except Exception as e: print(b, "err", e)
+def cmd_mkt():
+    url = "https://ahmadalnator1993-blip.github.io"
+    for b in ("com.ahmad.trusttalk", "com.techevo.tintharbor"):
+        app = get("/v1/apps", **{"filter[bundleId]": b})["data"][0]
+        ver = get(f"/v1/apps/{app['id']}/appStoreVersions")["data"][0]
+        for x in get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]:
+            r = call("PATCH", f"/v1/appStoreVersionLocalizations/{x['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": x["id"], "attributes": {"marketingUrl": url}}})
+            print(b, ver["attributes"].get("appStoreState"), x["attributes"]["locale"], "was", x["attributes"].get("marketingUrl"), "ok", bool(r))
 def cmd_th():
     a = {"bundle": "com.techevo.tintharbor"}
     app, info, ver = app_ids(a)
