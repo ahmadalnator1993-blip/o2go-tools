@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace MomNext.Core
+{
+    public enum Lang { Ar, En }
+
+    /// Arabic and English UI strings for the endless mode and the menu (shown through ArabicLabel, which joins Arabic
+    /// and leaves English lines as they are). Original neighbourhood comedy wording; no real place names.
+    public static class UiText
+    {
+        static readonly Dictionary<string, string[]> T = new Dictionary<string, string[]>
+        {
+            // menu and result
+            { "title", new[] { "اهرب من أمك\nالحارة", "Run From Your Mom\nThe Neighbourhood" } },
+            { "start_story", new[] { "يلا اهرب!", "Run!" } },
+            { "start_skip", new[] { "ابدأ من الثانية 20", "Start at second 20" } },
+            { "start_endless", new[] { "جري بلا نهاية", "Endless run" } },
+            { "lang_toggle", new[] { "English", "عربي" } },
+            { "retry", new[] { "مرة كمان", "Again" } },
+            { "caught", new[] { "مسكتك!", "Gotcha!" } },
+            { "new_best", new[] { "رقم جديد!", "New best!" } },
+            { "story_done", new[] { "وصلت لدار ستّك... بس أمك لسّا وراك!", "Made it to Grandma's... but Mom is still coming!" } },
+            { "countdown", new[] { "٣  ٢  ١  يلا!", "3  2  1  Go!" } },
+            // HUD (one number each)
+            { "score", new[] { "النقاط {0}", "Score {0}" } },
+            { "coins", new[] { "القطع {0}", "Coins {0}" } },
+            { "distance", new[] { "المسافة {0} م", "Distance {0} m" } },
+            { "best_distance", new[] { "أبعد مسافة {0} م", "Best {0} m" } },
+            { "banked", new[] { "قطعك كلها {0}", "All coins {0}" } },
+            { "last_hit", new[] { "آخر خبطة: {0}", "Last hit: {0}" } },
+            { "mood", new[] { "مزاج الأم: {0}", "Mom's mood: {0}" } },
+            // sections
+            { "section_rooftop", new[] { "عالسطوح! شوف وين بتنزل", "Rooftops! Watch the landing" } },
+            { "section_restaurant", new[] { "اختصر من المطعم؟", "Shortcut through the restaurant?" } },
+            { "section_clothesline", new[] { "حبال الغسيل! انزل لتحت", "Washing lines! Slide under" } },
+            { "section_courtyard", new[] { "استراحة بالحوش", "A breather in the courtyard" } },
+            { "landing", new[] { "انزل هون", "Land here" } },
+            { "shortcut_bonus", new[] { "اختصار نظيف +30", "Clean shortcut +30" } },
+            // events
+            { "event_wedding", new[] { "عرس بالحارة! دبكة وزحمة", "A wedding in the street! Dabke and crowds" } },
+            { "event_cat", new[] { "بسّة قطعت الطريق!", "Cat crossing!" } },
+            { "event_aunt", new[] { "خالتك انضمّت للمطاردة!", "Your aunt joined the chase!" } },
+            { "event_uncle", new[] { "وعمّك كمان!", "Your uncle too!" } },
+            { "event_dad_helper", new[] { "أبوك مسك أمك شوي", "Dad is holding Mom back" } },
+            { "event_dad_betrayal", new[] { "أبوك دلّها عليك!", "Dad gave you away!" } },
+            { "event_school", new[] { "طلعة المدارس!", "School's out!" } },
+            { "event_rain", new[] { "شتا! الأرض بتلمع", "Rain! The street is shining" } },
+            { "event_blackout", new[] { "قطعت الكهربا!", "Power cut!" } },
+            { "event_fruit", new[] { "البطيخ هرب من البسطة!", "Runaway fruit!" } },
+            // hazards, for the result screen
+            { "haz_Box", new[] { "صندوق", "box" } },
+            { "haz_Rug", new[] { "سجادة", "rug" } },
+            { "haz_Wall", new[] { "عربة", "cart" } },
+            { "haz_Throw", new[] { "الشبشب", "the slipper" } },
+            { "haz_Melon", new[] { "بطيخة", "melon" } },
+            { "haz_RoofGap", new[] { "فتحة بين السطوح", "gap between roofs" } },
+            { "haz_Laundry", new[] { "حبل غسيل", "washing line" } },
+            { "haz_Cat", new[] { "بسّة", "cat" } },
+            { "haz_Stall", new[] { "بسطة العرس", "wedding stall" } },
+            { "haz_Crowd", new[] { "طلاب المدرسة", "school crowd" } },
+            // Mom's mood bands
+            { "mood_0", new[] { "رايقة", "calm" } },
+            { "mood_1", new[] { "شاكّة", "suspicious" } },
+            { "mood_2", new[] { "معصّبة", "annoyed" } },
+            { "mood_3", new[] { "غضبانة", "angry" } },
+            { "mood_4", new[] { "فاضت", "boiling over" } },
+        };
+
+        public static IEnumerable<string> Keys => T.Keys;
+
+        public static string Get(string key, Lang lang)
+        {
+            if (!T.TryGetValue(key, out var v)) return key;
+            return v[lang == Lang.En ? 1 : 0];
+        }
+
+        public static string Format(string key, Lang lang, object arg) => string.Format(CultureInfo.InvariantCulture, Get(key, lang), arg);
+
+        /// Banner key for an event fired by EndlessDirector ("event:wedding", "event:dad:helper"), or null.
+        public static string ForEvent(string firedEvent)
+        {
+            if (firedEvent == null || !firedEvent.StartsWith("event:")) return null;
+            var k = "event_" + firedEvent.Substring(6).Replace(':', '_');
+            return T.ContainsKey(k) ? k : null;
+        }
+
+        /// Banner key when a section starts ("section:rooftop:intense"), or null for plain streets.
+        public static string ForSection(string firedEvent)
+        {
+            if (firedEvent == null || !firedEvent.StartsWith("section:")) return null;
+            var rest = firedEvent.Substring(8); int c = rest.IndexOf(':');
+            var k = "section_" + (c < 0 ? rest : rest.Substring(0, c));
+            return T.ContainsKey(k) ? k : null;
+        }
+    }
+}

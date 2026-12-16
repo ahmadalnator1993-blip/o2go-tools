@@ -81,6 +81,86 @@ namespace MomNext.Tests
             return from;
         }
 
+        // ---------------- endless: same reading of the street, plus a two-lane escape and a careful drift ----------------
+
+        /// One decision for the endless director: jump boxes and roof gaps, slide rugs and washing lines,
+        /// step out of the lane of anything that only a lane change avoids.
+        public void Drive(EndlessDirector d)
+        {
+            var r = d.Runner; float v = d.Speed;
+            Hazard next = null; float bestT = 9;
+            foreach (var h in d.Hazards)
+            {
+                if (h.Resolved || Moves.Harmless(h.Type)) continue;
+                if (!(h.AllLanes || h.Lane == r.Lane)) continue;
+                float t = h.Dist / v;
+                if (t < bestT) { bestT = t; next = h; }
+            }
+            if (next != null)
+            {
+                if (Moves.Jump(next.Type)) { if (bestT < 0.30f && !r.Airborne) d.Input(Act.Jump); return; }
+                if (Moves.Slide(next.Type)) { if (bestT < 0.25f && !r.Sliding) d.Input(Act.Slide); return; }
+                if (bestT < 0.6f)
+                {
+                    int to = Escape(d, r.Lane);
+                    if (to != r.Lane) d.Input(to > r.Lane ? Act.Right : Act.Left);
+                    return;
+                }
+            }
+            if (r.Lane != WantLane && !r.Airborne && !r.Sliding)
+            {
+                int to = r.Lane + Math.Sign(WantLane - r.Lane);
+                if (Quiet(d, to, 1.0f) && Quiet(d, r.Lane, 0.35f)) d.Input(to > r.Lane ? Act.Right : Act.Left);
+            }
+        }
+
+        static bool NoBlocker(EndlessDirector d, int lane, float within)
+        {
+            foreach (var h in d.Hazards)
+            {
+                if (h.Resolved || !Moves.Blocks(h.Type) || !(h.AllLanes || h.Lane == lane)) continue;
+                float t = h.Dist / d.Speed;
+                if (t > -0.05f && t < within) return false;
+            }
+            return true;
+        }
+
+        static bool Quiet(EndlessDirector d, int lane, float within)
+        {
+            foreach (var h in d.Hazards)
+            {
+                if (h.Resolved || Moves.Harmless(h.Type) || !(h.AllLanes || h.Lane == lane)) continue;
+                float t = h.Dist / d.Speed;
+                if (t > -0.05f && t < within) return false;
+            }
+            return true;
+        }
+
+        static int Escape(EndlessDirector d, int from)
+        {
+            foreach (int to in new[] { from - 1, from + 1, from - 2, from + 2 })
+            {
+                if (to < 0 || to > 2 || !NoBlocker(d, to, 0.9f)) continue;
+                if (Math.Abs(to - from) == 2 && !NoBlocker(d, 1, 0.3f)) continue;   // the middle lane is crossed quickly
+                return to;
+            }
+            return from;
+        }
+
+        /// Plays endless until `seconds` on its clock or until caught. decideEveryTicks > 0 makes decisions only on those
+        /// fixed ticks, so 30, 60 and 120 Hz frames see the same states (the frame-rate test).
+        public EndlessDirector PlayEndless(EndlessDirector d, double seconds, float frame = 1f / 60f, int decideEveryTicks = 0)
+        {
+            while (!d.Finished && d.Clock < seconds - 1e-9)
+            {
+                if (decideEveryTicks <= 0 || d.Ticks % decideEveryTicks == 0) Drive(d);
+                d.Update(frame);
+                d.Events.Clear();
+            }
+            Hits = d.Hits;
+            return d;
+        }
+
         /// Runs a whole demo with frames of `frame` seconds; returns the director.
         public HaraDirector Play(uint seed, float frame = 1f / 60f, bool skip = false, Func<HaraDirector, int> laneAt = null, float maxSeconds = 400)
         {

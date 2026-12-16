@@ -1,0 +1,289 @@
+// Classic endless play (Design/04-Roadmap.md step 1, Design/02-Play.md): continues after the 90-second Hara demo with its own clock
+// and no permanent protection, or starts from the menu. One director owns every source of damage, timer and event, stepped at
+// the same fixed 120 Hz tick as HaraDirector so 30/60/120 Hz frames give the same run.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace MomNext.Core
+{
+    public sealed class EndlessDirector
+    {
+        public const float Tick = 1f / 120f;
+        public const double ViewAhead = 95;      // metres: the street is in view (and readable) this far ahead
+        public const double PlanAhead = 20;      // seconds planned ahead of the clock
+        public const int ShortcutBonus = 30;
+
+        public readonly EndlessPlanner Plan;
+        public readonly RunnerSim Runner = new RunnerSim();
+        public readonly InputBuffer Buffer = new InputBuffer();
+        public readonly List<Hazard> Hazards = new List<Hazard>();
+        public readonly List<string> Events = new List<string>();      // drained by presentation (voice, UI, camera)
+        public readonly List<string> Log = new List<string>();         // seed + inputs + results, for repro
+        public readonly bool AfterStory;
+
+        public int Ticks;
+        public double Clock => Ticks / 120.0;
+        public float Real => (float)(Ticks / 120.0);
+        public double Distance;                  // metres run in this endless segment
+        public float Speed => (float)Plan.Kin.Speed(Clock);
+        public float Difficulty => Plan.Difficulty(Clock);
+        public float Gap = RunRules.StartGap, Anger;
+        public int AngerBand => Math.Min(4, (int)(Anger / 20f));
+        public int Score, Coins, Combo, BestCombo, Hits;
+        public int StartScore, StartCoins;       // carried in from the story
+        public float ComboIdle;
+        public bool Caught, Girl;
+        public bool Invulnerable;                // tests only: hits are counted but never close the gap
+        public string LossCause = "";
+        public Section Current;
+        public PlannedEvent ActiveEvent;
+        public bool Rain, Blackout;
+        public bool Finished => Caught;
+        public float Multiplier => 1f + Math.Min(4, Combo / 5);
+        public int DistanceMetres => (int)Math.Floor(Distance);
+
+        // what actually happened, for tests and failure replays
+        public readonly List<double> MandatoryAt = new List<double>();      // clock when a mandatory row reached the runner
+        public readonly List<double[]> EventWindows = new List<double[]>(); // clock [start, end] of each event as it ran
+        public int ShortcutBonuses, SectionsEntered, ResolvedHazards;
+
+        double _accum, _evStart;
+        int _rowCur, _pickCur, _evCur, _secCur, _nextId = 1, _distPoints, _shortcutCleared;
+        Section _shortcutSection;
+        readonly HashSet<int> _warned = new HashSet<int>();
+        readonly Queue<double> _mandatory = new Queue<double>();
+
+        /// Endless from the menu. hold keeps the start speed and density (used to measure the start difficulty).
+        public EndlessDirector(uint seed, bool hold = false) : this(new EndlessPlanner(seed, 0, 1, hold), false) { }
+
+        EndlessDirector(EndlessPlanner plan, bool afterStory)
+        {
+            Plan = plan; AfterStory = afterStory;
+            Log.Add("endless seed " + plan.Seed + " carry " + plan.Kin.V0.ToString("0.###", CultureInfo.InvariantCulture) + (plan.Hold ? " hold" : ""));
+            Plan.PlanUntil(PlanAhead);
+            Fire("endless_start:" + (afterStory ? "story" : "menu"));
+        }
+
+        /// Endless after the Hara finale: same street, speed curve, gap, anger, score and coins; a new clock and plan.
+        public static EndlessDirector ContinueFrom(HaraDirector h)
+        {
+            uint seed = h.Gen.Seed * 747796405u + 2891336453u;
+            var plan = new EndlessPlanner(seed, h.SpeedCurveTime, h.Runner.Lane, false, true);
+            var e = new EndlessDirector(plan, true)
+            {
+                Gap = h.Gap, Anger = h.Anger, Score = h.Score, Coins = h.Coins, Girl = h.Girl,
+                Combo = h.Combo, BestCombo = h.BestCombo, StartScore = h.Score, StartCoins = h.Coins,
+            };
+            e.Runner.Lane = h.Runner.Lane; e.Runner.X = RunRules.LaneX(h.Runner.Lane);
+            e.Log.Add("from story seed " + h.Gen.Seed + " score " + h.Score + " gap " + h.Gap.ToString("0.0", CultureInfo.InvariantCulture));
+            return e;
+        }
+
+        public void Input(Act a)
+        {
+            if (a == Act.None || Finished) return;
+            Buffer.Push(a, Real);
+            Log.Add(string.Format(CultureInfo.InvariantCulture, "in {0:0.000} {1}", Real, a));
+        }
+
+        /// Advance by real frame time; runs as many fixed ticks as fit.
+        public void Update(float dt)
+        {
+            _accum += Math.Min(dt, 0.25);
+            while (_accum >= 1.0 / 120.0 - 1e-9 && !Finished) { _accum -= 1.0 / 120.0; Tick1(); }
+        }
+
+        void Tick1()
+        {
+            Ticks++;
+            double now = Clock;
+            var a = Buffer.Take(Real, Runner.CanDo);
+            if (a != Act.None) Runner.Do(a);
+            Runner.Step(Tick);
+            Distance = Plan.Kin.Dist(now);
+            Plan.PlanUntil(now + PlanAhead);
+
+            while (_secCur < Plan.Sections.Count && Plan.Sections[_secCur].T0 <= now) EnterSection(Plan.Sections[_secCur++]);
+            if (ActiveEvent != null && now >= ActiveEvent.T1) EndEvent(now);
+            while (_evCur < Plan.Events.Count && Plan.Events[_evCur].T0 <= now) StartEvent(Plan.Events[_evCur++], now);
+
+            while (_rowCur < Plan.Rows.Count && Plan.Rows[_rowCur].M - Distance <= ViewAhead) Spawn(Plan.Rows[_rowCur++]);
+            while (_pickCur < Plan.Pickups.Count && Plan.Pickups[_pickCur].M - Distance <= ViewAhead)
+            {
+                var p = Plan.Pickups[_pickCur++];
+                Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout });
+            }
+
+            for (int i = Hazards.Count - 1; i >= 0; i--)
+            {
+                var h = Hazards[i];
+                h.Dist = (float)(h.At - Distance);
+                if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
+                if (!h.Resolved && now >= h.T - 1e-9) Resolve(h);
+                if (h.Dist < -12) { Hazards.RemoveAt(i); _warned.Remove(h.Id); }
+            }
+            while (_mandatory.Count > 0 && _mandatory.Peek() <= now + 1e-9) { _mandatory.Dequeue(); MandatoryAt.Add(now); }
+
+            ComboIdle += Tick;
+            if (ComboIdle >= RunRules.ComboIdle && Combo > 0) { Combo = 0; Fire("combo_reset"); }
+            bool relatives = ActiveEvent != null && (ActiveEvent.Kind == EventKind.Aunt || ActiveEvent.Kind == EventKind.Uncle);
+            Gap = Math.Min(RunRules.MaxGap, Gap + (relatives ? 0.3f : 0.6f) * Tick);   // more chasers close the gap back slower
+            int dp = (int)(Distance / 10);
+            if (dp > _distPoints) { Score += dp - _distPoints; _distPoints = dp; }
+        }
+
+        // ---------- sections and events ----------
+        void EnterSection(Section s)
+        {
+            PayShortcut();
+            Current = s; SectionsEntered++;
+            Fire("section:" + s.Kind.ToString().ToLowerInvariant() + ":" + (s.Intensity == Intensity.Intense ? "intense" : "breathing"));
+            if (s.Kind == SectionKind.Restaurant) { _shortcutSection = s; _shortcutCleared = 0; }
+        }
+
+        void PayShortcut()
+        {
+            if (_shortcutSection == null) return;
+            if (_shortcutSection.ShortcutRows > 0 && _shortcutCleared >= _shortcutSection.ShortcutRows)
+            {
+                Score += ShortcutBonus; ShortcutBonuses++; Fire("shortcut_bonus");
+            }
+            _shortcutSection = null;
+        }
+
+        void StartEvent(PlannedEvent e, double now)
+        {
+            ActiveEvent = e; _evStart = now;
+            switch (e.Kind)
+            {
+                case EventKind.Dad:
+                    if (e.DadHelps) { Gap = Math.Min(RunRules.MaxGap, Gap + 12); Anger = Math.Max(0, Anger - 10); Fire("event:dad:helper"); }
+                    else { Anger = Math.Min(100, Anger + 10); Fire("event:dad:betrayal"); }
+                    return;
+                case EventKind.Rain: Rain = true; break;
+                case EventKind.Blackout: Blackout = true; foreach (var h in Hazards) h.Lit = true; break;
+            }
+            Fire("event:" + e.Id);
+        }
+
+        void EndEvent(double now)
+        {
+            var e = ActiveEvent; ActiveEvent = null;
+            if (e.Kind == EventKind.Rain) Rain = false;
+            if (e.Kind == EventKind.Blackout) { Blackout = false; foreach (var h in Hazards) h.Lit = false; }
+            EventWindows.Add(new[] { _evStart, now });
+            Fire("event_end:" + e.Id);
+        }
+
+        // ---------- hazards ----------
+        Hazard Add(HazType t, int lane, PlannedRow r)
+        {
+            var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
+            Hazards.Add(h); return h;
+        }
+
+        void Spawn(PlannedRow r)
+        {
+            if (r.AllLanes)
+            {
+                var h = Add(r.Row.Lanes[1].Value, 1, r); h.AllLanes = true; h.Tag = r.Tag;
+                if (h.Type == HazType.RoofGap) Fire("landing_preview:" + h.Id);
+            }
+            else
+            {
+                for (int l = 0; l < 3; l++)
+                {
+                    if (!r.Row.Lanes[l].HasValue) continue;
+                    var h = Add(r.Row.Lanes[l].Value, l, r);
+                    h.Tag = r.TagLane < 0 || r.TagLane == l ? r.Tag : "street";
+                }
+            }
+            if (r.Mandatory) _mandatory.Enqueue(r.T);
+        }
+
+        bool InLane(Hazard h) => h.AllLanes || Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f;
+
+        void Resolve(Hazard h)
+        {
+            h.Resolved = true;
+            bool inLane = InLane(h);
+            if (h.Type == HazType.Pickup) { if (inLane) { Coins++; Fire("coin"); } return; }
+            if (h.Type == HazType.Bell) return;
+            ResolvedHazards++;
+            bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
+                       : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
+                       : !inLane;
+            h.Cleared = clear;
+            if (clear)
+            {
+                Combo++; BestCombo = Math.Max(BestCombo, Combo); ComboIdle = 0;
+                Score += (int)(10 * Multiplier);   // reward once per resolved hazard
+                if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); Fire("perfect_dodge"); }
+                else if ((Moves.Jump(h.Type) || Moves.Slide(h.Type)) && inLane) { Anger = Math.Max(0, Anger - 5); Fire("skill"); }
+                if (h.Tag == "shortcut" && inLane) _shortcutCleared++;
+            }
+            else
+            {
+                Combo = 0; ComboIdle = 0; Hits++;
+                LossCause = h.Type.ToString(); Anger = Math.Min(100, Anger + 5);
+                Fire("hit:" + h.Type);
+                if (Invulnerable) return;
+                Gap -= RunRules.HitGapLoss;
+                if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }
+            }
+        }
+
+        void Fire(string e)
+        {
+            Events.Add(e);
+            Log.Add(string.Format(CultureInfo.InvariantCulture, "ev {0:0.000} {1:0.0}m {2}", Real, Distance, e));
+        }
+
+        /// One line that captures the run, for frame-rate and replay comparisons.
+        public string Digest()
+        {
+            int h = 17;
+            foreach (var l in Log) if (l.StartsWith("ev ", StringComparison.Ordinal)) foreach (char c in l) h = unchecked(h * 31 + c);
+            return string.Format(CultureInfo.InvariantCulture, "t{0} s{1} c{2} hits{3} gap{4:0.000} d{5:0.000} lane{6} log{7:x8}", Ticks, Score, Coins, Hits, Gap, Distance, Runner.Lane, h);
+        }
+    }
+
+    /// Persistent endless progress (best distance, banked coins), versioned so a later save format can read it.
+    /// The runtime stores the string in PlayerPrefs; nothing here touches the device.
+    public sealed class EndlessProgress
+    {
+        public const int Version = 1;
+        public int BestDistance, BankedCoins, Runs;
+
+        /// Adds a finished run. Returns true when it is a new best distance.
+        public bool Record(int distanceMetres, int coins)
+        {
+            Runs++;
+            BankedCoins += Math.Max(0, coins);
+            if (distanceMetres > BestDistance) { BestDistance = distanceMetres; return true; }
+            return false;
+        }
+
+        public string Serialize() => string.Format(CultureInfo.InvariantCulture, "v{0};best={1};coins={2};runs={3}", Version, BestDistance, BankedCoins, Runs);
+
+        public static EndlessProgress Parse(string s)
+        {
+            var p = new EndlessProgress();
+            if (string.IsNullOrEmpty(s)) return p;
+            foreach (var part in s.Split(';'))
+            {
+                int eq = part.IndexOf('=');
+                if (eq <= 0) continue;
+                if (!int.TryParse(part.Substring(eq + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) || v < 0) continue;
+                switch (part.Substring(0, eq))
+                {
+                    case "best": p.BestDistance = v; break;
+                    case "coins": p.BankedCoins = v; break;
+                    case "runs": p.Runs = v; break;
+                }
+            }
+            return p;
+        }
+    }
+}

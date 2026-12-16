@@ -23,7 +23,7 @@ namespace MomNext
         {
             if (t == null) return;
             if (t.font == null || t.font.name == "LegacyRuntime") t.font = Font;
-            t.text = ArabicText.Visual(logical ?? "");
+            t.text = ArabicText.Display(logical ?? "");
         }
     }
 }

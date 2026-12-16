@@ -3,7 +3,21 @@ using System.Collections.Generic;
 
 namespace MomNext.Core
 {
-    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell }
+    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd }
+
+    /// What each hazard asks of the runner. New endless types map onto the same three answers as the Hara ones,
+    /// so the fairness model and the bot read them the same way.
+    public static class Moves
+    {
+        /// Cleared by having the feet above RunRules.BoxClear: amber box, gap between roofs.
+        public static bool Jump(HazType t) => t == HazType.Box || t == HazType.RoofGap;
+        /// Cleared by having the head below RunRules.RugClear: plum rug, low laundry.
+        public static bool Slide(HazType t) => t == HazType.Rug || t == HazType.Laundry;
+        /// Harmless markers (pickups, the optional doorbell).
+        public static bool Harmless(HazType t) => t == HazType.Pickup || t == HazType.Bell;
+        /// Only a lane change avoids it: cart, slipper, melon, cat, wedding stall, school crowd.
+        public static bool Blocks(HazType t) => !Jump(t) && !Slide(t) && !Harmless(t);
+    }
 
     /// Deterministic random numbers (xorshift32) so a seed always gives the same course on every device.
     public sealed class Rng
@@ -67,6 +81,40 @@ namespace MomNext.Core
 
         static bool Any(bool[] a) => a[0] || a[1] || a[2];
 
+        /// Lanes the runner can be alive in at the last accepted row (copy).
+        public bool[] Reach => (bool[])_reach.Clone();
+
+        /// Accepts an authored row (section set piece or event) only if some lane still survives; nothing changes otherwise.
+        public bool TryAccept(Row r, float rowGap)
+        {
+            var reach = Survivors(_reach, r, rowGap);
+            if (!Any(reach)) return false;
+            _reach = reach; return true;
+        }
+
+        /// A breathing-room row: one hazard in one lane, never a mandatory move. Same retry and recovery rule as NextRow.
+        public Row NextSparseRow(float rowGap)
+        {
+            for (int attempt = 0; attempt <= 8; attempt++)
+            {
+                var r = new Row();
+                int lane = _rng.Range(0, 3);
+                float p = _rng.Value();
+                r.Lanes[lane] = p < 0.4f ? HazType.Box : p < 0.75f ? HazType.Rug : HazType.Wall;
+                var reach = Survivors(_reach, r, rowGap);
+                if (Any(reach)) { _reach = reach; return r; }
+                Retries++;
+            }
+            Fallbacks++;
+            var empty = new Row { Recovery = true };
+            _reach = Survivors(_reach, empty, rowGap);
+            return empty;
+        }
+
+        /// No lane is free: the runner has to jump, slide or reach a particular lane.
+        public static bool Mandatory(Row r) => r.Lanes[0].HasValue && r.Lanes[1].HasValue && r.Lanes[2].HasValue;
+        public static bool Empty(Row r) => !r.Lanes[0].HasValue && !r.Lanes[1].HasValue && !r.Lanes[2].HasValue;
+
         /// Lanes in which the runner can be standing alive when the row passes, given where it could be at the previous row.
         public static bool[] Survivors(bool[] from, Row row, float rowGap)
         {
@@ -76,7 +124,7 @@ namespace MomNext.Core
             for (int to = 0; to < 3; to++)
             {
                 var h = row.Lanes[to];
-                bool passable = !h.HasValue || ((h.Value == HazType.Box || h.Value == HazType.Rug) && canAct);
+                bool passable = !h.HasValue || ((Moves.Jump(h.Value) || Moves.Slide(h.Value)) && canAct);
                 if (!passable) continue;
                 for (int f = 0; f < 3; f++)
                 {

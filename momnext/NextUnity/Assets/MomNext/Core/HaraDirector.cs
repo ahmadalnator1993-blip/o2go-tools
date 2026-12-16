@@ -8,6 +8,8 @@ namespace MomNext.Core
         public int Id; public HazType Type; public int Lane; public float Dist; public bool AllLanes;
         public bool Resolved, Cleared, Training; public string Tag = "";
         public float Warn;   // seconds of visible warning before arrival (throws)
+        // endless only: planned arrival on the endless clock and along the run, and blackout lighting
+        public double T, At; public bool Lit;
     }
 
     public enum Phase { Training, Story, Grandma, Result }
@@ -58,6 +60,8 @@ namespace MomNext.Core
         }
 
         public float Speed => Phase == Phase.Training || Clock < 20 ? RunRules.StartSpeed : RunRules.Speed(Clock - 20);
+        /// Where the demo is on the RunRules speed curve; endless after the story carries on from here.
+        public float SpeedCurveTime => Phase == Phase.Training || Clock < 20 ? 0f : Clock - 20f;
         public bool Finished => Phase == Phase.Result;
         public float Multiplier => 1f + Math.Min(4, Combo / 5);
 

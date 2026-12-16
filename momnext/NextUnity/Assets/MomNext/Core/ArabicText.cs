@@ -71,6 +71,14 @@ namespace MomNext.Core
             return o.ToString();
         }
 
+        /// Text for a left-to-right renderer: Arabic lines are joined and reordered, lines with no right-to-left letters stay as they are (English UI).
+        public static string Display(string logical)
+        {
+            if (string.IsNullOrEmpty(logical)) return logical ?? "";
+            foreach (char c in logical) if (IsRtl(c)) return Visual(logical);
+            return logical;
+        }
+
         /// Joined letters in visual (left to right) order for a right-to-left line.
         public static string Visual(string logical)
         {
