@@ -2013,9 +2013,9 @@ const SFXB = {}, SFXV = { pick: .8, yay: .7, swipe: .7, warn: .8 }; let sfxAsked
 function loadAudio() {
   sfxAsked = true; if (typeof fetch !== 'function') return;
   const get = (u, cb) => fetch(u).then(r => r.ok ? r.arrayBuffer() : null).then(b => b && ac.decodeAudioData(b, cb, () => {})).catch(() => {});
-  SFXN.forEach(k => get('audio/sfx/' + k + '.wav', b => { SFXB[k] = b; }));
-  get('audio/run-music.mp3', b => { musBuf = b; if (musWant) { musWant = false; musicOn(); } });
-  get('audio/menu-music.mp3', b => { menuBuf = b; menuMusic(); });
+  SFXN.forEach(k => get('audio/sfx/' + k + '.m4a', b => { SFXB[k] = b; }));
+  get('audio/run-music.m4a', b => { musBuf = b; if (musWant) { musWant = false; musicOn(); } });
+  get('audio/menu-music.m4a', b => { menuBuf = b; menuMusic(); });
 }
 window.__audio = () => ({ menu: !!menuSrc, menuDur: menuBuf ? menuBuf.duration : 0, ctx: ac && ac.state, sfx: Object.keys(SFXB).sort(), mus: !!musBuf, musDur: musBuf ? musBuf.duration : 0, playing: !!musSrc, synthLoop: !!musicIv });
 // menu music: plays while a menu screen is up (main menu, game-over), never during a run
