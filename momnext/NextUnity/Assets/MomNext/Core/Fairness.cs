@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+
+namespace MomNext.Core
+{
+    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell }
+
+    /// Deterministic random numbers (xorshift32) so a seed always gives the same course on every device.
+    public sealed class Rng
+    {
+        uint _s;
+        public Rng(uint seed) { _s = seed == 0 ? 0x9E3779B9u : seed; }
+        public uint Next() { _s ^= _s << 13; _s ^= _s >> 17; _s ^= _s << 5; return _s; }
+        public float Value() => (Next() >> 8) / 16777216f;
+        public int Range(int min, int maxExclusive) => min + (int)(Next() % (uint)(maxExclusive - min));
+    }
+
+    /// One row across the three lanes. null = empty lane.
+    public sealed class Row
+    {
+        public readonly HazType?[] Lanes = new HazType?[3];
+        public bool Recovery;
+        public override string ToString() => string.Join("|", Array.ConvertAll(Lanes, l => l.HasValue ? l.Value.ToString() : "-")) + (Recovery ? " (recovery)" : "");
+    }
+
+    /// Procedural rows that are always survivable within the modeled move set (lane change, jump, slide, recovery time).
+    public sealed class FairGenerator
+    {
+        public readonly uint Seed;
+        public int Fallbacks, Retries;
+        readonly Rng _rng;
+        bool[] _reach = { false, true, false };   // lanes the runner can be in at the previous row
+        public float Difficulty;                    // 0..1
+
+        public FairGenerator(uint seed, float difficulty) { Seed = seed; _rng = new Rng(seed); Difficulty = difficulty; _reach = new[] { false, true, false }; }
+
+        public void Reset(int lane) { _reach = new bool[3]; _reach[lane] = true; }
+
+        /// rowGap: seconds between this row and the previous one at the current speed.
+        public Row NextRow(float rowGap)
+        {
+            for (int attempt = 0; attempt <= 8; attempt++)
+            {
+                var r = Random();
+                var reach = Survivors(_reach, r, rowGap);
+                if (Any(reach)) { _reach = reach; return r; }
+                Retries++;
+            }
+            Fallbacks++;
+            var empty = new Row { Recovery = true };
+            _reach = Survivors(_reach, empty, rowGap);
+            return empty;
+        }
+
+        Row Random()
+        {
+            var r = new Row();
+            int filled = 1 + (_rng.Value() < 0.35f + 0.45f * Difficulty ? 1 : 0) + (_rng.Value() < 0.25f * Difficulty ? 1 : 0);
+            for (int i = 0; i < filled; i++)
+            {
+                int lane = _rng.Range(0, 3);
+                float p = _rng.Value();
+                r.Lanes[lane] = p < 0.38f ? HazType.Box : p < 0.7f ? HazType.Rug : HazType.Wall;
+            }
+            return r;
+        }
+
+        static bool Any(bool[] a) => a[0] || a[1] || a[2];
+
+        /// Lanes in which the runner can be standing alive when the row passes, given where it could be at the previous row.
+        public static bool[] Survivors(bool[] from, Row row, float rowGap)
+        {
+            var o = new bool[3];
+            // The runner must also have finished a jump or slide begun at the previous row before acting again.
+            bool canAct = rowGap >= Math.Max(RunRules.JumpTime, RunRules.SlideTime) + 0.05f;
+            for (int to = 0; to < 3; to++)
+            {
+                var h = row.Lanes[to];
+                bool passable = !h.HasValue || ((h.Value == HazType.Box || h.Value == HazType.Rug) && canAct);
+                if (!passable) continue;
+                for (int f = 0; f < 3; f++)
+                {
+                    if (!from[f]) continue;
+                    int steps = Math.Abs(to - f);
+                    // reaction 0.35 s + lane change time per lane, plus time to jump or slide if the lane holds one
+                    float need = 0.35f + steps * RunRules.LaneChangeTime * 1.6f + (h.HasValue ? 0.25f : 0f);
+                    // walls between lanes block the sideways path at this row only, not before it
+                    if (need <= rowGap) { o[to] = true; break; }
+                }
+            }
+            return o;
+        }
+    }
+}

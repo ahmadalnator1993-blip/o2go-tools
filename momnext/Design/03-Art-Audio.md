@@ -1,0 +1,9 @@
+# Original art direction
+
+Silhouette test at phone size first. Warm limestone terraces, petrol blue shop awnings and golden light. Keep the center of the road quiet. Use saturated cyan for pickups, amber striped low boxes, plum overhead rugs with downward chevrons. Never communicate danger by color alone. Make the shortcut visible from the prior bend.
+
+Blender deliverables: editable .blend, packed textures, reproducible export, rigged boy and girl with distinct silhouettes, and mother in loose white isdal and matching white headscarf covering all hair. Connected shoulders and neck, articulated hands, expressive brows and eyes, rounded shoes, no hard seams at joints. Inspect front/side/back and extreme poses. Keep garment movement readable without exposing legs or clipping. Create quick poses for suspicious glance, mock outrage, cheeky look back and relieved grin. Use original designs throughout.
+
+Animate run loops matched to speed, jump anticipation with instant input response, landing compression, fast drop into slide, stumble, lane lean, throw windup, comic catch, grandma ending. Add foot contacts, restrained secondary cloth motion, contact shadows, subtle rim light and dust. Camera tracks a damped fraction of lateral motion. Test occlusion from lens to head, torso and feet. Fade only decorative blockers, restoring them after passage. Keep low gameplay rugs visible. Offer reduced motion, no-shake and stable FOV.
+
+Use Reference/assets/audio as source. Mix footfalls and short percussion accents on clean dodges. Layer original oud, tabla and mijwiz as anger rises, duck under speech, pause for the punchline. Keep separate music, voice and effect sliders. Record lines from Voices.csv with consent. Use subtitles if audio is absent. A personal voice pack is opt-in, local, deletable and excluded from exports by default.

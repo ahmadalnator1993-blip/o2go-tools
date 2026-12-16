@@ -1,0 +1,9 @@
+id,speaker,event,delivery,ar,en
+m01,Mom,first_throw,playfully suspicious,ولك تعال والله ما أضربك,Come here! I promise I won't smack you!
+m02,Mom,stairs,out of breath,كل هالدرج عشانك؟,All these stairs for you?
+m03,Mom,market,calling across the street,يا خالتي سكّري عليه الطريق!,Block the way for me!
+k01,Kid,merge,astonished,يمّا كيف سبقتيني؟,Mom how did you get here first?
+m04,Mom,merge,deadpan,أنا اللي علّمتك هالطريق!,I taught you that shortcut!
+m05,Mom,bell,exasperated,ناقصنا كمان الجيران؟,Now the neighbors too?
+g01,Grandma,finish,protective,خلّيه بحاله لسه ما تغدّى!,Leave him alone! He hasn't had lunch!
+g02,Grandma,finish_girl,protective,خلّيها بحالها لسه ما تغدّت!,Leave her alone! She hasn't had lunch!

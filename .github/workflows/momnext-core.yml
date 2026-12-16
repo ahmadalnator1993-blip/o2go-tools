@@ -1,0 +1,30 @@
+name: MomNext core tests
+on:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['momnext/NextUnity/Assets/MomNext/Core/**', 'momnext/NextUnity/Assets/MomNext/Tests/**', 'momnext/NextUnity/Assets/MomNext/Data/**', 'momnext/Tools/coretests/**', '.github/workflows/momnext-core.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: momnext-core, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: Build and test the engine-free core (Unity compilation is separate)
+        run: |
+          cd momnext/Tools/coretests
+          mkdir -p ../../STATUS-evidence
+          dotnet test --logger "console;verbosity=detailed" --logger "trx;LogFileName=core.trx" --results-directory ../../STATUS-evidence 2>&1 | tee ../../STATUS-evidence/core-tests.txt
+          exit ${PIPESTATUS[0]}
+      - name: Keep the evidence
+        if: always()
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add momnext/STATUS-evidence/core-tests.txt || true
+          git commit -m "MomNext core test evidence [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

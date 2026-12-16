@@ -1,0 +1,20 @@
+{
+ "duration":90,
+ "beats":[
+ {"start":0,"end":5,"id":"move","cue":"المس يمين أو شمال","safe":true},
+ {"start":5,"end":10,"id":"jump","cue":"اسحب لفوق ونطّ فوق الصندوق","safe":true},
+ {"start":10,"end":15,"id":"slide","cue":"اسحب لتحت ومرّ من تحت السجادة","safe":true},
+ {"start":15,"end":20,"id":"dodge","cue":"شفت ظل الشبشب؟ غيّر مسربك","safe":true},
+ {"start":20,"end":30,"id":"bakery","cue":"ريحة الخبز وصلت لآخر الحارة","safe":false},
+ {"start":30,"end":35,"id":"fork","cue":"الدرج ولا السوق؟","safe":false},
+ {"start":35,"end":55,"id":"routes","cue":"","safe":false},
+ {"start":55,"end":62,"id":"merge","cue":"يمّا كيف سبقتيني؟","safe":false},
+ {"start":62,"end":74,"id":"prank","cue":"ترنّ الجرس وتهرب؟","safe":false},
+ {"start":74,"end":85,"id":"chase","cue":"ولك تعال والله ما أضربك","safe":false},
+ {"start":85,"end":90,"id":"grandma","cue":"وصلت لدار ستّك!","safe":true}
+ ],
+ "routes":[
+ {"id":"stairs","entry":0,"actions":["jump","slide","jump"],"bonus":50},
+ {"id":"market","entry":2,"actions":["move","slide","move"],"bonus":20}
+ ]
+}

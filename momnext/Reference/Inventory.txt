@@ -1,0 +1,325 @@
+index.html SHA256 3fb716ea53a74df9c719fcab354b9bd81c053f3362864b5364d17aa2a918d7a6
+
+Storage identifiers (literal matches only)
+ihrab_adc
+ihrab_best
+ihrab_cap
+ihrab_capSeen
+ihrab_char
+ihrab_cos
+ihrab_day
+ihrab_endBag
+ihrab_endLast
+ihrab_gems
+ihrab_hero
+ihrab_inv
+ihrab_lang
+ihrab_lt
+ihrab_mis
+ihrab_mute
+ihrab_nask
+ihrab_noads
+ihrab_out
+ihrab_pass
+ihrab_q
+ihrab_rate
+ihrab_recmode
+ihrab_runs
+ihrab_seen
+ihrab_spin
+ihrab_stage
+ihrab_trial
+ihrab_ts
+ihrab_up
+ihrab_vib
+ihrab_wallet
+ihrab_wk
+ihrab_x2u
+
+Native calls
+Android.askNotifications
+Android.askReview
+Android.buy
+Android.getPrice
+Android.logEvent
+Android.privacyOptions
+Android.restore
+Android.saveGame
+Android.scheduleReminders
+Android.shareFile
+Android.showLeaderboard
+Android.showRewarded
+Android.submitScore
+Android.vibrate
+
+Function locations in index.html
+518  resize
+542  applyQ
+547  qCheck
+552  buzz
+744  mesh
+754  textTex
+765  signMat
+770  refreshSigns
+776  soleGeo
+788  strapGeo
+794  slSkin
+807  makeSlipper
+819  labelTex
+852  labelMat
+856  refreshLabels
+857  chipsBag
+873  makeFood
+916  makeWeapon
+931  rideModel
+987  stripeTex
+993  bumpTex
+1000  signTex
+1007  cone
+1015  makeCat
+1030  rugTex
+1043  makeBarrier
+1077  makeTerrain
+1097  isdalMat
+1111  makeHuman
+1189  hemHold
+1190  animRun
+1210  animIdle
+1219  animDabke
+1225  animDance
+1238  saveStg
+1287  paverTex
+1298  asphTex
+1306  sandTex
+1313  roofTex
+1321  stoneTex
+1328  tileTex
+1335  duneTex
+1342  snowTex
+1361  mergeGroup
+1386  haraBlock
+1407  makeBuilding
+1509  makeLine
+1531  applyCity
+1549  makePillow
+1551  makeObstacle
+1801  makePickup
+1853  outOwned
+1857  outOpts
+1859  dressKid
+1902  makeHide
+1959  toast
+1960  pop
+1966  line
+1974  shown
+1975  updBubbles
+1991  fx
+2004  A
+2013  loadAudio
+2022  menuMusic
+2033  playBuf
+2037  tone
+2044  noise
+2052  snd
+2083  musicOn
+2102  musicOff
+2111  musicVol
+2125  playVoice
+2136  scribTex
+2143  buildProp
+2185  slowmo
+2186  showTip
+2190  hideTip
+2192  hint
+2198  throwAt
+2206  clearProj
+2207  hideEventProps
+2213  reset
+2242  nextEv
+2243  endEv
+2244  place
+2245  startEvent
+2270  updEvent
+2389  startRec
+2406  stopRec
+2411  adsLeft
+2427  addCoins
+2453  seedRnd
+2455  missions
+2464  misProg
+2473  stat
+2474  renderMissions
+2477  misBadge
+2481  dayState
+2488  renderDay
+2500  setChar
+2524  checkUnlock
+2534  cloudSnap
+2535  cloudSave
+2548  submitScore
+2549  showBoard
+2551  price
+2552  buy
+2560  openGen
+2569  setRecMode
+2574  pauseGame
+2580  resumeGame
+2581  goHome
+2601  declineRevive
+2603  updExc
+2605  showClip
+2637  useExcuse
+2645  move
+2651  jump
+2655  slide
+2667  start
+2675  beginPlay
+2709  setImg
+2710  thumbStyle
+2711  stars
+2716  portrait
+2740  showBest
+2741  setMenuBtns
+2766  openPick
+2776  rarity
+2777  outLabel
+2786  renderOutfits
+2805  outfitAct
+2829  renderMap
+2846  mapSheet
+2858  pickStage
+2864  renderShop
+2897  askReview
+2905  showOver
+2923  applyLang
+2973  groundAt
+2978  addObj
+2979  spawnBarrier
+2983  spawnOb
+2989  spawnPick
+2997  laneShut
+3006  safeOb
+3011  spawnRow
+3042  slipLane
+3048  hopAt
+3053  nearMiss
+3056  startRide
+3062  endRide
+3079  slowRun
+3080  flyArc
+3084  bez
+3086  faceTo
+3087  once
+3089  kidFall
+3209  pickEnd
+3217  capture
+3236  skipCap
+3244  update
+3722  saveInv
+3723  saveCos
+3724  airF
+3725  dayCnt
+3726  dayInc
+3727  capLeft
+3728  spend
+3729  itmPrice
+3732  x2Until
+3733  x2On
+3734  x2Min
+3735  x2Add
+3736  cMul
+3737  gainC
+3738  hudMul
+3741  rowH
+3742  shopUps
+3748  cosOwn
+3749  cosCur
+3750  cosRow
+3756  shopMore
+3768  shopClick
+3783  outNm
+3784  boxRoll
+3795  openBox
+3810  mbRoll
+3816  openMB
+3831  wheelHTML
+3836  spinTo
+3857  spinFree
+3858  renderLuck
+3859  luckBtns
+3863  luckSpin
+3881  x2Ad
+3885  renderX2
+3892  menuExtra
+3900  swapMis
+3904  genClick
+3914  dayOutfit
+3921  outAlt
+3922  trialId
+3923  trialRun
+3924  trialTick
+3928  outExtra
+3947  stPrice
+3948  buyStage
+3955  renderBoosts
+3971  applyBoosts
+3988  revCost
+3989  canRevive
+3990  offerRevive
+3998  doRevive
+4016  ovAds
+4028  slSnd
+4029  reskinMom
+4036  rideShow
+4041  scoutTex
+4054  petModel
+4068  petLane
+4069  petGrab
+4075  petUpd
+4084  playExtra
+4103  extraOff
+4145  saveGems
+4146  addGems
+4147  spendGems
+4154  hashS
+4155  ltWord
+4157  ltState
+4158  ltSave
+4160  letterTex
+4167  letterMesh
+4170  wkKey
+4171  wkCity
+4174  wkState
+4175  wkGive
+4181  monKey
+4182  daysLeft
+4184  passS
+4185  passSave
+4186  passLv
+4188  psRw
+4193  rwTxt
+4194  giveRw
+4199  psClaim
+4204  passRun
+4209  evCount
+4216  renderEv
+4233  evClick
+4254  heroOn
+4255  heroOpts
+4262  magLv
+4263  renderHeroes
+4286  extraPick
+4295  mboxMesh
+4305  extraSpawn
+4313  airRow
+4317  extraGrab
+4333  flyUpd
+4348  runExtras
+4358  ovXp
+4362  evMenu
+4368  remind
+4375  askNotif
+4378  gemShop
+4381  gemClick
+4388  track
+4391  loop
