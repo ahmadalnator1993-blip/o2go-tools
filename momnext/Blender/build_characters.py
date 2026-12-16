@@ -201,10 +201,7 @@ def build_mom(J, arm, palette):
     bpy.ops.object.modifier_apply(modifier='fuse')
     sm = skin.modifiers.new('soft', 'CORRECTIVE_SMOOTH'); sm.iterations = 6; sm.smooth_type = 'LENGTH_WEIGHTED'
     bpy.ops.object.modifier_apply(modifier='soft')
-    keep = skin.vertex_groups.new(name='keep')   # keep the head dense so the face opening stays a clean oval
-    for v in skin.data.vertices: keep.add([v.index], smooth(J['neck'][2] - .06, J['neck'][2] + .04, v.co.z), 'REPLACE')
-    dc = skin.modifiers.new('lod', 'DECIMATE'); dc.ratio = min(1., 4200 / max(1, len(skin.data.polygons)))
-    dc.vertex_group = 'keep'; dc.vertex_group_factor = 12
+    dc = skin.modifiers.new('lod', 'DECIMATE'); dc.ratio = min(1., 5000 / max(1, len(skin.data.polygons)))
     bpy.ops.object.modifier_apply(modifier='lod')
     bpy.ops.object.shade_smooth()
     names = ['skin', 'isdal', 'isdal_in']
@@ -215,7 +212,6 @@ def build_mom(J, arm, palette):
             d, on_end = part_dist(poly.center, c)
             if d < bd: bd, best, be = d, c, on_end
         poly.material_index = names.index(best.get('end', best['reg']) if be else best['reg'])
-    if skin.vertex_groups.get('keep'): skin.vertex_groups.remove(skin.vertex_groups['keep'])
     # tidy the face edge: a head triangle takes the colour most of its neighbours have
     nb = {}
     for e in skin.data.edges: nb.setdefault(e.key, [])
