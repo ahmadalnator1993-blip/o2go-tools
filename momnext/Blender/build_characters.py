@@ -156,18 +156,18 @@ def mom_parts(J):
     head = lambda p: {'head': 1.}
     P = []
     # face: the same skull and jaw as before (eyes and mouth sit on them); the hood sits behind and around it
-    P.append(dict(k='ell', c=(0, -.005, hz + hr * .95), s=(hr, hr * .97, hr * 1.04), reg='skin', W=head))
-    P.append(dict(k='ell', c=(0, -.03, hz + hr * .55), s=(hr * .86, hr * .82, hr * .78), reg='skin', W=head))
-    P.append(dict(k='ell', c=(0, .05, hz + .13), s=(.165, .16, .168), reg='isdal', W=sw))                                  # hood
-    P.append(dict(k='cap', a=(0, -.005, J['neck'][2] - .03), b=(0, -.005, hz + .03), r=.07, reg='isdal', W=sw))           # wrap under the chin
-    P.append(dict(k='ell', c=(0, .09, J['neck'][2] + .01), s=(.13, .1, .09), reg='isdal', W=sw))                           # nape
-    P.append(dict(k='ell', c=(0, .03, J['neck'][2] - .03), s=(.175, .15, .1), reg='isdal', W=sw))                          # scarf falling from the hood to the shoulders
+    P.append(dict(k='ell', c=(0, -.005, hz + hr * .95), s=(hr, hr * .97, hr * 1.04), reg='skin', W=head, hd=1))
+    P.append(dict(k='ell', c=(0, -.03, hz + hr * .55), s=(hr * .86, hr * .82, hr * .78), reg='skin', W=head, hd=1))
+    P.append(dict(k='ell', c=(0, .05, hz + .13), s=(.165, .16, .168), reg='isdal', W=sw, hd=1))                                  # hood
+    P.append(dict(k='cap', a=(0, -.005, J['neck'][2] - .03), b=(0, -.005, hz + .03), r=.07, reg='isdal', W=sw, hd=1))           # wrap under the chin
+    P.append(dict(k='ell', c=(0, .09, J['neck'][2] + .01), s=(.13, .1, .09), reg='isdal', W=sw, hd=1))                           # nape
+    P.append(dict(k='ell', c=(0, .03, J['neck'][2] - .03), s=(.175, .15, .1), reg='isdal', W=sw, hd=1))                          # scarf falling from the hood to the shoulders
     # the gown: one flared shape from the hood down to the ankles
     z0, z1 = .11, hz - .01
     # (it stays a hand's width inside the hanging arms, so arms and gown only fuse at the shoulders and never pull a web)
     prof = [(.11, .33), (.135, .36), (.2, .365), (.45, .32), (.65, .262), (.8, .205), (.92, .172), (1.05, .165), (1.2, .17), (1.3, .18), (1.38, .2), (1.44, .18), (1.5, .13), (z1, .07)]
     P.append(dict(k='loft', a=(0, .01, z0), b=(0, .01, z1), prof=[((z - z0) / (z1 - z0), r) for z, r in prof], sy=.78, reg='isdal', end='isdal_in', W=gown_w))
-    P.append(dict(k='ell', c=(0, .01, J['shoulder'][2] - .03), s=(.27, .16, .085), reg='isdal', W=sw))                     # sloped shoulders
+    P.append(dict(k='ell', c=(0, .01, J['shoulder'][2] - .03), s=(.27, .16, .085), reg='isdal', W=sw, hd=1))                     # sloped shoulders
     for s, sfx in ((1, '.L'), (-1, '.R')):
         f = (lambda k: Vector(J[k])) if s > 0 else (lambda k: Vector(mirror(J[k])))
         sh, el, wr, hd = f('shoulder'), f('elbow'), f('wrist'), f('hand')
@@ -203,15 +203,25 @@ def build_mom(J, arm, palette):
     bpy.ops.object.modifier_apply(modifier='soft')
     dc = skin.modifiers.new('lod', 'DECIMATE'); dc.ratio = min(1., 5000 / max(1, len(skin.data.polygons)))
     bpy.ops.object.modifier_apply(modifier='lod')
+    # twice the density on the head, so the edge of the face opening is fine-grained
+    bm = bmesh.new(); bm.from_mesh(skin.data); nz = J['neck'][2]
+    bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if min(v.co.z for v in e.verts) > nz], cuts=1, use_grid_fill=True)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bm.to_mesh(skin.data); bm.free()
     bpy.ops.object.shade_smooth()
     names = ['skin', 'isdal', 'isdal_in']
+    hz = J['head'][2]
+    def face_open(c):   # the oval left open by the headscarf: brow to chin, cheek to cheek, front only
+        return c.y < -.05 and (c.x / .105) ** 2 + ((c.z - hz - .095) / .13) ** 2 < 1
     for r in names: skin.data.materials.append(palette[r])
     for poly in skin.data.polygons:
         best, bd, be = None, 1e9, False
         for c in parts:
             d, on_end = part_dist(poly.center, c)
             if d < bd: bd, best, be = d, c, on_end
-        poly.material_index = names.index(best.get('end', best['reg']) if be else best['reg'])
+        reg = best.get('end', best['reg']) if be else best['reg']
+        if best.get('hd'): reg = 'skin' if face_open(poly.center) else 'isdal'
+        poly.material_index = names.index(reg)
     # tidy the face edge: a head triangle takes the colour most of its neighbours have
     nb = {}
     for e in skin.data.edges: nb.setdefault(e.key, [])
