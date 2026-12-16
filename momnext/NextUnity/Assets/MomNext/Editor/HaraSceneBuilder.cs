@@ -1,0 +1,335 @@
+using System.IO;
+using System.Linq;
+using MomNext.Core;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace MomNext.EditorTools
+{
+    /// Builds Assets/MomNext/Scenes/Hara.unity from code, so the scene can be rebuilt the same way on any machine.
+    /// Menu: MomNext > Build Hara Scene.   Batch: -executeMethod MomNext.EditorTools.HaraSceneBuilder.Build
+    public static class HaraSceneBuilder
+    {
+        public const string Root = "Assets/MomNext";
+        public const string ScenePath = Root + "/Scenes/Hara.unity";
+        const string Mats = Root + "/Materials", Chars = Root + "/Characters", Gen = Root + "/Generated";
+
+        [MenuItem("MomNext/Build Hara Scene")]
+        public static void Build()
+        {
+            foreach (var d in new[] { Mats, Chars, Gen, Root + "/Scenes" }) Directory.CreateDirectory(d);
+            EnsureUrp();
+            SetInputBoth();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // ---- materials (Design/03-Art-Audio.md) ----
+            var pal = new GameObject("Palette").AddComponent<HaraPalette>();
+            pal.Limestone = Mat("Limestone", new Color32(0xE6, 0xDA, 0xC2, 255), .85f, Tex("limestone", Pavers));
+            pal.Asphalt = Mat("Asphalt", new Color32(0x6B, 0x66, 0x60, 255), .9f);
+            pal.Awning = Mat("PetrolAwning", new Color32(0x1F, 0x5C, 0x6E, 255), .6f, Tex("awning", Stripes(new Color32(0x1F, 0x5C, 0x6E, 255), new Color32(0xF4, 0xF1, 0xE8, 255), 8, false)));
+            pal.Pickup = Mat("CyanPickup", new Color32(0x22, 0xD3, 0xEE, 255), .25f, null, new Color(.1f, .7f, .8f));
+            pal.AmberBox = Mat("AmberBox", new Color32(0xF5, 0xA6, 0x23, 255), .5f, Tex("amber", Stripes(new Color32(0xF5, 0xA6, 0x23, 255), new Color32(0x3A, 0x2A, 0x14, 255), 6, true)));
+            pal.PlumRug = Mat("PlumRug", new Color32(0x7B, 0x2D, 0x6B, 255), .8f, Tex("plum", Chevrons(new Color32(0x7B, 0x2D, 0x6B, 255), new Color32(0xF2, 0xC1, 0x4E, 255))));
+            pal.Wall = Mat("Wood", new Color32(0x8A, 0x5A, 0x34, 255), .7f);
+            pal.Melon = Mat("Melon", new Color32(0x2E, 0x8B, 0x3A, 255), .4f, Tex("melon", Stripes(new Color32(0x2E, 0x8B, 0x3A, 255), new Color32(0x1B, 0x5E, 0x20, 255), 5, false)));
+            pal.Slipper = Mat("Slipper", new Color32(0x1E, 0x40, 0xAF, 255), .5f);
+            pal.Warning = Mat("ShadowWarn", new Color(.85f, .1f, .1f, .55f), .5f, null, default, true);
+            pal.Door = Mat("Door", new Color32(0x2F, 0x6B, 0x4F, 255), .6f);
+            pal.Glass = Mat("Glass", new Color32(0x7F, 0xA6, 0xB8, 255), .15f);
+            pal.Fade = Mat("DecorFaded", new Color(1, 1, 1, .22f), .8f, null, default, true);
+            var white = Mat("White", new Color32(0xF8, 0xF6, 0xF0, 255), .7f);
+            var shopCols = new[] { new Color32(0xC6, 0x28, 0x28, 255), new Color32(0x2E, 0x7D, 0x32, 255), new Color32(0x1F, 0x5C, 0x6E, 255), new Color32(0xEF, 0x6C, 0x00, 255) }
+                .Select((c, i) => Mat("Shop" + i, c, .6f)).ToArray();
+            var laundry = new[] { new Color32(0xE5, 0x39, 0x35, 255), new Color32(0x1E, 0x88, 0xE5, 255), new Color32(0xFD, 0xD8, 0x35, 255), new Color32(0xF8, 0xF6, 0xF0, 255) }
+                .Select((c, i) => Mat("Laundry" + i, c, .9f)).ToArray();
+
+            // ---- light and sky ----
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional; sun.color = new Color(1f, .93f, .82f); sun.intensity = 1.35f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(48, -32, 0);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.72f, .82f, .95f); RenderSettings.ambientEquatorColor = new Color(.86f, .8f, .7f); RenderSettings.ambientGroundColor = new Color(.45f, .4f, .34f);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.84f, .88f, .92f); RenderSettings.fogStartDistance = 45; RenderSettings.fogEndDistance = 150;
+
+            // ---- camera ----
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            var cam = camGo.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.62f, .8f, .93f); cam.fieldOfView = 60; cam.farClipPlane = 160;
+            camGo.AddComponent<UniversalAdditionalCameraData>();
+            camGo.AddComponent<AudioListener>();
+            var rig = camGo.AddComponent<CameraRig>();
+            camGo.transform.position = new Vector3(0, 6.2f, -9.5f);
+
+            // ---- street: 8 chunks of 30 m that leapfrog ----
+            var street = new GameObject("Street").AddComponent<StreetLoop>();
+            var rnd = new System.Random(7);
+            var font = Resources.Load<Font>("MomNextArabic");
+            string[] shopNames = { "مخبز", "فلافل", "خضار وفواكه", "بقالة", "حلويات", "عصير طازج", "حلّاق", "صيدلية" };
+            for (int i = 0; i < 8; i++)
+            {
+                var chunk = new GameObject("Chunk" + i).transform; chunk.SetParent(street.transform); chunk.position = new Vector3(0, 0, i * 30f);
+                Box(chunk, "Road", new Vector3(0, -.05f, 15), new Vector3(6.4f, .1f, 30), pal.Limestone);
+                Box(chunk, "Gutter", new Vector3(0, -.04f, 15), new Vector3(.25f, .1f, 30), pal.Asphalt);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    Box(chunk, "Walk", new Vector3(side * 4.3f, .08f, 15), new Vector3(2.2f, .16f, 30), pal.Limestone);
+                    float z = 0;
+                    while (z < 30)
+                    {
+                        float w = 6 + (float)rnd.NextDouble() * 5, h = 7 + (float)rnd.NextDouble() * 9;
+                        var b = Box(chunk, "Block", new Vector3(side * 8.6f, h / 2, z + w / 2), new Vector3(6, h, w - .3f), pal.Limestone).transform;
+                        for (float fy = 3.4f; fy < h - 1; fy += 3)
+                            for (float fz = -w / 2 + 1.2f; fz < w / 2 - .8f; fz += 2.2f)
+                            {
+                                Box(b, "Window", new Vector3(-side * .5f + 0, 0, 0), Vector3.one, pal.Glass).transform.localPosition = new Vector3(-side * .505f, (fy - h / 2) / h, fz / w);
+                                var win = b.GetChild(b.childCount - 1); win.localScale = new Vector3(.02f, 1.3f / h, 1f / w);
+                            }
+                        // ground floor shop with petrol awning and Arabic sign
+                        var shop = new GameObject("Shop").transform; shop.SetParent(chunk); shop.localPosition = new Vector3(side * 5.55f, 0, z + w / 2);
+                        Box(shop, "Shutter", new Vector3(0, 1.4f, 0), new Vector3(.08f, 2.4f, w * .7f), shopCols[rnd.Next(shopCols.Length)]);
+                        var aw = Box(shop, "Awning", new Vector3(-side * .55f, 2.9f, 0), new Vector3(1.2f, .08f, w * .75f), pal.Awning); aw.transform.localRotation = Quaternion.Euler(0, 0, side * 14);
+                        var sign = Box(shop, "SignBoard", new Vector3(0, 3.45f, 0), new Vector3(.1f, .6f, w * .6f), white);
+                        if (font != null)
+                        {
+                            var tg = new GameObject("SignText"); tg.transform.SetParent(shop, false);
+                            tg.transform.localPosition = new Vector3(-side * .07f, 3.45f, 0); tg.transform.localRotation = Quaternion.Euler(0, side > 0 ? -90 : 90, 0);
+                            var tm = tg.AddComponent<TextMesh>(); tm.font = font; tm.text = ArabicText.Visual(shopNames[rnd.Next(shopNames.Length)]);
+                            tm.characterSize = .09f; tm.fontSize = 64; tm.anchor = TextAnchor.MiddleCenter; tm.color = new Color(.12f, .15f, .2f);
+                            tg.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                        }
+                        // balcony with rail, decorative: fades when it blocks the view
+                        if (h > 9 && rnd.NextDouble() < .6)
+                        {
+                            var bal = new GameObject("Balcony").transform; bal.SetParent(chunk); bal.localPosition = new Vector3(side * 5.35f, 6.4f, z + w / 2);
+                            Box(bal, "Slab", Vector3.zero, new Vector3(1.1f, .14f, 2.6f), pal.Limestone);
+                            Box(bal, "Rail", new Vector3(-side * .5f, .45f, 0), new Vector3(.05f, .8f, 2.6f), pal.Asphalt);
+                            bal.gameObject.AddComponent<DecorFade>().Faded = pal.Fade;
+                        }
+                        z += w;
+                    }
+                }
+                // laundry line across the street, decorative only (interactive rugs are separate hazards)
+                if (i % 2 == 1)
+                {
+                    var line = new GameObject("Laundry").transform; line.SetParent(chunk); line.localPosition = new Vector3(0, 7.2f, 12);
+                    Box(line, "Rope", Vector3.zero, new Vector3(11, .03f, .03f), pal.Asphalt);
+                    for (int k = -4; k <= 4; k++) Box(line, "Cloth", new Vector3(k * 1.15f, -.45f, 0), new Vector3(.8f, .8f, .03f), laundry[(k + 8 + i) % laundry.Length]);
+                    line.gameObject.AddComponent<DecorFade>().Faded = pal.Fade;
+                }
+            }
+
+            // ---- characters ----
+            var kid = Character("Kid", "boy", new Color(.9f, .22f, .21f));
+            var mom = Character("Mom", "mom", new Color(.97f, .97f, .95f)); mom.position = new Vector3(0, 0, -12);
+            var grandma = Character("Grandma", "mom", new Color(.35f, .3f, .45f)); grandma.position = new Vector3(0, 0, 999);
+            rig.Target = kid; street.Runner = kid;
+
+            // ---- game + UI ----
+            var game = new GameObject("HaraGame").AddComponent<HaraGame>();
+            game.HaraJson = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Data/Hara.json");
+            game.VoicesCsv = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Data/Voices.csv");
+            game.Kid = kid; game.Mom = mom; game.Grandma = grandma;
+            game.KidRig = kid.GetComponent<CharacterRig>(); game.MomRig = mom.GetComponent<CharacterRig>();
+            game.CamRig = rig; game.Art = pal; game.Hud = BuildUi();
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            AssetDatabase.SaveAssets();
+            Debug.Log("[MomNext] Hara scene built at " + ScenePath + (font == null ? " (no Arabic font asset: signs skipped, UI uses the phone's Arabic font)" : ""));
+        }
+
+        // ---------- characters ----------
+        static Transform Character(string name, string model, Color placeholder)
+        {
+            var root = new GameObject(name).transform;
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>($"{Chars}/{model}.fbx");
+            Animator anim = null;
+            if (fbx != null)
+            {
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(fbx); inst.transform.SetParent(root, false);
+                anim = inst.GetComponent<Animator>() ?? inst.AddComponent<Animator>();
+                anim.runtimeAnimatorController = Controller(model, $"{Chars}/{model}.fbx");
+                anim.applyRootMotion = false;
+            }
+            else
+            {
+                // honest placeholder until Tools/sync_characters.sh copies the Blender exports in
+                var body = GameObject.CreatePrimitive(PrimitiveType.Capsule); Object.DestroyImmediate(body.GetComponent<Collider>());
+                body.name = "Placeholder"; body.transform.SetParent(root, false); body.transform.localPosition = new Vector3(0, .9f, 0); body.transform.localScale = new Vector3(.6f, .9f, .6f);
+                body.GetComponent<Renderer>().sharedMaterial = Mat(name + "Placeholder", placeholder, .6f);
+            }
+            var cr = root.gameObject.AddComponent<CharacterRig>(); cr.Anim = anim;
+            return root;
+        }
+
+        static RuntimeAnimatorController Controller(string model, string fbxPath)
+        {
+            var path = $"{Gen}/{model}.controller";
+            AssetDatabase.DeleteAsset(path);
+            var ac = AnimatorController.CreateAnimatorControllerAtPath(path);
+            var sm = ac.layers[0].stateMachine;
+            foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(fbxPath).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")))
+            {
+                var s = sm.AddState(CharacterImport.Short(clip.name)); s.motion = clip;
+                if (s.name == "Idle") sm.defaultState = s;
+            }
+            return ac;
+        }
+
+        // ---------- UI (inside the safe area; start and retry anchored to the bottom) ----------
+        static HaraHud BuildUi()
+        {
+            var es = new GameObject("EventSystem"); es.AddComponent<EventSystem>(); es.AddComponent<StandaloneInputModule>();
+            var cv = new GameObject("Canvas").AddComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay;
+            var sc = cv.gameObject.AddComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1080, 1920); sc.matchWidthOrHeight = .5f;
+            cv.gameObject.AddComponent<GraphicRaycaster>();
+            var safe = Rect("Safe", cv.transform, Vector2.zero, Vector2.one); safe.gameObject.AddComponent<SafeArea>();
+            var hud = cv.gameObject.AddComponent<HaraHud>();
+            hud.Score = Txt(safe, "Score", new Vector2(.55f, .93f), new Vector2(.97f, .99f), 46, TextAnchor.MiddleRight);
+            hud.Coins = Txt(safe, "Coins", new Vector2(.03f, .93f), new Vector2(.45f, .99f), 46, TextAnchor.MiddleLeft);
+            hud.Clock = Txt(safe, "Clock", new Vector2(.4f, .93f), new Vector2(.6f, .99f), 40, TextAnchor.MiddleCenter);
+            hud.Band = Txt(safe, "Band", new Vector2(.03f, .86f), new Vector2(.97f, .9f), 36, TextAnchor.MiddleRight);
+            hud.GapFill = Bar(safe, "Gap", .835f, new Color(.13f, .83f, .93f));
+            hud.AngerFill = Bar(safe, "Anger", .81f, new Color(.9f, .25f, .2f));
+            hud.Cue = Txt(safe, "Cue", new Vector2(.05f, .66f), new Vector2(.95f, .76f), 62, TextAnchor.MiddleCenter);
+            hud.Cue.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3, -3);
+            hud.Bubble = Txt(safe, "Bubble", new Vector2(.08f, .55f), new Vector2(.92f, .64f), 48, TextAnchor.MiddleCenter);
+            hud.Bubble.color = new Color(.1f, .1f, .12f);
+            var bubbleBg = hud.Bubble.gameObject.AddComponent<Outline>(); bubbleBg.effectColor = Color.white; bubbleBg.effectDistance = new Vector2(4, -4);
+
+            hud.StartPanel = Panel(safe, "StartPanel", new Color(0, 0, 0, .35f)).gameObject;
+            var title = Txt(hud.StartPanel.transform, "Title", new Vector2(.05f, .62f), new Vector2(.95f, .78f), 84, TextAnchor.MiddleCenter);
+            title.gameObject.AddComponent<ArabicStatic>().Logical = "اهرب من أمك\nالحارة";
+            hud.Start = Btn(hud.StartPanel.transform, "Start", "يلا اهرب!", new Vector2(.15f, .1f), new Vector2(.85f, .19f), new Color(.98f, .75f, .15f));
+            hud.Skip = Btn(hud.StartPanel.transform, "Skip", "ابدأ من الثانية 20", new Vector2(.2f, .21f), new Vector2(.8f, .28f), new Color(.85f, .9f, .95f));
+            hud.SkipButton = hud.Skip.gameObject;
+
+            hud.ResultPanel = Panel(safe, "ResultPanel", new Color(0, 0, 0, .55f)).gameObject;
+            hud.ResultTitle = Txt(hud.ResultPanel.transform, "ResultTitle", new Vector2(.05f, .62f), new Vector2(.95f, .74f), 80, TextAnchor.MiddleCenter);
+            hud.ResultBody = Txt(hud.ResultPanel.transform, "ResultBody", new Vector2(.05f, .36f), new Vector2(.95f, .6f), 50, TextAnchor.UpperCenter);
+            hud.Retry = Btn(hud.ResultPanel.transform, "Retry", "مرة كمان", new Vector2(.15f, .1f), new Vector2(.85f, .19f), new Color(.98f, .75f, .15f));
+            return hud;
+        }
+
+        static RectTransform Rect(string name, Transform parent, Vector2 min, Vector2 max)
+        {
+            var rt = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(parent, false); rt.anchorMin = min; rt.anchorMax = max; rt.offsetMin = rt.offsetMax = Vector2.zero; return rt;
+        }
+        static Text Txt(Transform p, string name, Vector2 min, Vector2 max, int size, TextAnchor a)
+        {
+            var t = Rect(name, p, min, max).gameObject.AddComponent<Text>();
+            t.font = Resources.Load<Font>("MomNextArabic") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.fontSize = size; t.alignment = a; t.color = Color.white; t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false;
+            return t;
+        }
+        static Image Panel(Transform p, string name, Color c) { var i = Rect(name, p, Vector2.zero, Vector2.one).gameObject.AddComponent<Image>(); i.color = c; return i; }
+        static Image Bar(Transform p, string name, float y, Color c)
+        {
+            var bg = Rect(name + "Bar", p, new Vector2(.05f, y), new Vector2(.95f, y + .018f)).gameObject.AddComponent<Image>(); bg.color = new Color(0, 0, 0, .35f); bg.raycastTarget = false;
+            var f = Rect(name + "Fill", bg.transform, Vector2.zero, new Vector2(.7f, 1)).gameObject.AddComponent<Image>(); f.color = c; f.raycastTarget = false; return f;
+        }
+        static Button Btn(Transform p, string name, string label, Vector2 min, Vector2 max, Color c)
+        {
+            var img = Rect(name, p, min, max).gameObject.AddComponent<Image>(); img.color = c;
+            var b = img.gameObject.AddComponent<Button>();
+            var t = Txt(img.transform, "Label", Vector2.zero, Vector2.one, 60, TextAnchor.MiddleCenter); t.color = new Color(.12f, .1f, .08f);
+            t.gameObject.AddComponent<ArabicStatic>().Logical = label;
+            return b;
+        }
+
+        // ---------- geometry and materials ----------
+        static GameObject Box(Transform parent, string name, Vector3 pos, Vector3 scale, Material m)
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(g.GetComponent<Collider>());
+            g.name = name; g.transform.SetParent(parent, false); g.transform.localPosition = pos; g.transform.localScale = scale;
+            g.GetComponent<Renderer>().sharedMaterial = m; g.isStatic = true; return g;
+        }
+
+        static Material Mat(string name, Color c, float rough, Texture2D tex = null, Color emission = default, bool transparent = false)
+        {
+            var path = $"{Mats}/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 1 - rough);
+            if (tex != null) m.SetTexture("_BaseMap", tex);
+            if (emission != default) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", emission); }
+            if (transparent)
+            {
+                m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_ZWrite", 0);
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent;
+            }
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m); return m;
+        }
+
+        static Texture2D Tex(string name, Color32[] px)
+        {
+            int n = (int)Mathf.Sqrt(px.Length);
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true); t.SetPixels32(px); t.Apply();
+            var path = $"{Gen}/{name}.png"; File.WriteAllBytes(path, t.EncodeToPNG()); Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(path);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path); imp.wrapMode = TextureWrapMode.Repeat; imp.anisoLevel = 4; imp.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static Color32[] Stripes(Color32 a, Color32 b, int bands, bool diagonal)
+        {
+            const int N = 64; var p = new Color32[N * N];
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) p[y * N + x] = (((diagonal ? x + y : x) * bands / N) & 1) == 0 ? a : b;
+            return p;
+        }
+        static Color32[] Chevrons(Color32 a, Color32 b)
+        {
+            const int N = 64; var p = new Color32[N * N];
+            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) p[y * N + x] = ((y + Mathf.Abs(x - N / 2)) / 8 % 3 == 0) ? b : a;
+            return p;
+        }
+        static Color32[] Pavers
+        {
+            get
+            {
+                const int N = 64; var p = new Color32[N * N]; var r = new System.Random(3);
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    bool joint = y % 16 == 0 || (x + (y / 16 % 2) * 16) % 32 == 0;
+                    byte v = (byte)(joint ? 170 : 222 + r.Next(-10, 10));
+                    p[y * N + x] = new Color32(v, (byte)(v - 10), (byte)(v - 30), 255);
+                }
+                return p;
+            }
+        }
+
+        static void EnsureUrp()
+        {
+            var path = Root + "/Settings/MomNextURP.asset";
+            Directory.CreateDirectory(Root + "/Settings");
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (asset == null)
+            {
+                var rd = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(rd, Root + "/Settings/MomNextRenderer.asset");
+                asset = UniversalRenderPipelineAsset.Create(rd);
+                asset.shadowDistance = 45; asset.msaaSampleCount = 2; asset.renderScale = 1f;
+                AssetDatabase.CreateAsset(asset, path);
+            }
+            GraphicsSettings.defaultRenderPipeline = asset;
+            for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = asset; }
+        }
+
+        static void SetInputBoth()
+        {
+            var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").FirstOrDefault();
+            if (ps == null) return;
+            var so = new SerializedObject(ps); var p = so.FindProperty("activeInputHandler");
+            if (p != null && p.intValue == 1) { p.intValue = 2; so.ApplyModifiedProperties(); }
+        }
+    }
+}

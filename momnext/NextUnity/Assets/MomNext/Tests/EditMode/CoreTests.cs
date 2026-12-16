@@ -63,7 +63,7 @@ namespace MomNext.Tests
 
         [Test] public void Early_Jump_Before_Landing_Happens_On_Landing()
         {
-            var d = new HaraDirector(TestData.Hara, 7, skip: true);
+            var d = new HaraDirector(TestData.Hara, 7, skipTraining: true);
             d.Input(Act.Jump); d.Update(0.6f);
             Assert.IsTrue(d.Runner.Airborne);
             d.Input(Act.Jump);              // 60 ms before landing
@@ -141,7 +141,7 @@ namespace MomNext.Tests
         [Test] public void Bell_Adds_20_Anger_Once_And_Skills_Calm_Her()
         {
             var bot = new Bot { TakeBell = true };
-            var d = new HaraDirector(TestData.Hara, 13, skip: true);
+            var d = new HaraDirector(TestData.Hara, 13, skipTraining: true);
             float angerAfterBell = -1;
             while (!d.Finished && d.Clock < 62)
             {
@@ -152,7 +152,7 @@ namespace MomNext.Tests
             Assert.IsTrue(d.BellTaken);
             Assert.AreEqual(1, d.Events.Count(e => e == "bell"), "one prank, one payout");
             Assert.GreaterOrEqual(angerAfterBell, 20f);
-            var calm = new HaraDirector(TestData.Hara, 1, skip: true) { Anger = 20 };
+            var calm = new HaraDirector(TestData.Hara, 1, skipTraining: true) { Anger = 20 };
             // four clean skill clears lower it to zero
             for (int i = 0; i < 4; i++) calm.Anger = Math.Max(0, calm.Anger - 5);
             Assert.AreEqual(0f, calm.Anger);
@@ -163,7 +163,7 @@ namespace MomNext.Tests
             var results = new List<string>();
             foreach (int hz in new[] { 30, 60, 90, 120 })
             {
-                var d = new HaraDirector(TestData.Hara, 21, skip: true);
+                var d = new HaraDirector(TestData.Hara, 21, skipTraining: true);
                 var plan = new SortedDictionary<int, Act> { { 30, Act.Left }, { 60, Act.Jump }, { 90, Act.Right }, { 120, Act.Right }, { 180, Act.Slide }, { 240, Act.Left } };
                 int frames = hz * 30;
                 for (int f = 0; f < frames; f++)

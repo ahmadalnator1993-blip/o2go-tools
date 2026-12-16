@@ -1,0 +1,51 @@
+name: MomNext Unity Android build
+on:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['momnext/NextUnity/**', 'momnext/Blender/out/*.fbx', '.github/workflows/momnext-unity.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: momnext-unity, cancel-in-progress: true }
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs: { ok: '${{ steps.c.outputs.ok }}' }
+    steps:
+      - id: c
+        env: { L: '${{ secrets.UNITY_LICENSE }}', E: '${{ secrets.UNITY_EMAIL }}', P: '${{ secrets.UNITY_PASSWORD }}' }
+        run: |
+          if [ -n "$L" ] && [ -n "$E" ] && [ -n "$P" ]; then echo ok=true >> $GITHUB_OUTPUT; else echo "Unity secrets are not set yet, so the Unity build is skipped."; echo ok=false >> $GITHUB_OUTPUT; fi
+  build:
+    needs: gate
+    if: needs.gate.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { UNITY_LICENSE: '${{ secrets.UNITY_LICENSE }}', UNITY_EMAIL: '${{ secrets.UNITY_EMAIL }}', UNITY_PASSWORD: '${{ secrets.UNITY_PASSWORD }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - name: Characters and font
+        run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
+      - uses: actions/cache@v4
+        with: { path: momnext/NextUnity/Library, key: 'momnext-lib-${{ hashFiles(''momnext/NextUnity/Packages/manifest.json'') }}' }
+      - name: EditMode tests in Unity
+        uses: game-ci/unity-test-runner@v4
+        with: { projectPath: momnext/NextUnity, testMode: editmode, artifactsPath: momnext/STATUS-evidence/unity-tests }
+      - name: Build debug APK
+        uses: game-ci/unity-builder@v4
+        with:
+          projectPath: momnext/NextUnity
+          targetPlatform: Android
+          buildMethod: MomNext.EditorTools.AndroidBuild.BuildDebugApk
+          customParameters: -apkPath Builds/Android/MomNext-debug.apk
+      - name: Keep the APK and evidence
+        if: always()
+        run: |
+          sudo chown -R $(id -u) momnext || true
+          mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add apk/MomNext-debug.apk momnext/STATUS-evidence 2>/dev/null || true
+          git commit -m "MomNext Unity debug APK [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

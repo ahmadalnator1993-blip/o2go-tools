@@ -1,0 +1,37 @@
+using UnityEngine;
+
+namespace MomNext
+{
+    /// Behind-and-above follow camera: speed-based field of view, small controlled shake, eases back when Mom is close.
+    /// Reduced motion keeps the field of view stable and turns shake off.
+    public sealed class CameraRig : MonoBehaviour
+    {
+        public Transform Target;
+        public Vector3 Offset = new Vector3(0, 6.2f, -9.5f);
+        public float LookAhead = 5f;
+        public bool ReducedMotion, NoShake;
+        Camera _cam; float _shake, _near; Vector3 _vel;
+
+        void Awake() { _cam = GetComponent<Camera>(); }
+        public void Shake(float amount) { if (!NoShake && !ReducedMotion) _shake = Mathf.Max(_shake, amount); }
+
+        public void Follow(float speed, float gap, float dt, bool calm)
+        {
+            if (Target == null) return;
+            _near = Mathf.MoveTowards(_near, gap < 42 ? 1 : 0, dt * 1.5f);
+            var off = Offset + new Vector3(0, _near * .7f, -_near * 1.8f);
+            var want = new Vector3(Target.position.x * .45f, 0, Target.position.z) + off;
+            transform.position = Vector3.SmoothDamp(transform.position, want, ref _vel, .12f);
+            var look = new Vector3(Target.position.x * .6f, 1.2f, Target.position.z + LookAhead - _near * .8f);
+            transform.rotation = Quaternion.LookRotation(look - transform.position);
+            float fov = calm || ReducedMotion ? 60f : 60f + Mathf.Clamp((speed - 9.5f) * .55f, 0, 9);
+            _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, fov, dt * 3f);
+            if (_shake > 0)
+            {
+                float t = Time.time * 31f;
+                transform.position += new Vector3(Mathf.Sin(t) * _shake * .3f, Mathf.Sin(t * 1.3f) * _shake * .2f, 0);
+                _shake = Mathf.MoveTowards(_shake, 0, dt * 1.6f);
+            }
+        }
+    }
+}

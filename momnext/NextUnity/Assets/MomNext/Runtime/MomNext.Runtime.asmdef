@@ -1,0 +1,10 @@
+{
+  "name": "MomNext.Runtime",
+  "rootNamespace": "MomNext",
+  "references": ["MomNext.Core", "UnityEngine.UI"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "noEngineReferences": false
+}
