@@ -42,7 +42,8 @@ Unity version pinned: 6000.0.32f1, URP 17.0.3.
 | Check | Result | Evidence |
 |---|---|---|
 | Blender build, three characters | PASS (run 49833180807) | `CHAR boy tris~21514 bones=21`, `girl ~22618/22`, `mom ~21034/23`, `BLENDER BUILD OK` |
-| Core tests (.NET 8) | 21/22 PASS on run 49835261369; the failing one found a real bug (re-prompt replaced a prop still on its way), fixed in 17c1a4a, rerun pending | `STATUS-evidence/core-tests.txt` |
+| Core tests (.NET 8) | 22/22 PASS on run 49836066438 (commit 17c1a4a). Run 49835261369 had 21/22; the failure was a real bug (re-prompt replaced a prop still on its way), fixed in 17c1a4a | `STATUS-evidence/core-tests.txt` |
+| Blender v2 (hair weighting, muted NLA for stills) | PASS (run 49835261408); renders reviewed: skin showed through the hair top, isdal drape too bulky | fixed in 647bddc, run 49837321005 in progress |
 | Full demo by test bot | reaches grandma and result, 0 hits, score 620, coins 3, 90.0 s | test log |
 | 1000 seeded courses × 3 difficulties | 0 unavoidable rows, 0 fallback rows in 60 000 per difficulty | test log |
 | Frame rate 30/60/90/120 Hz | identical outcome | test log |
