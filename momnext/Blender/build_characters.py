@@ -211,16 +211,33 @@ def face(J, kind, arm, palette, angry):
         rigid(o, arm, bone); out.append(o)
     return out
 
+def hair_cap(hz, hr, front, back, thick=.018):
+    """hair that hugs the skull: the skull ellipsoid grown a little, cut along a hairline that is high at the
+    forehead (front) and low at the nape (back), then given thickness so no skin shows through the top"""
+    c = Vector((0, -.005, hz + hr * .95))
+    o = ellipsoid(tuple(c), (hr * 1.06, hr * 1.04, hr * 1.1), segs=40)
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.transform_apply(location=False, scale=True)
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    kill = []
+    for v in bm.verts:
+        w = o.matrix_world @ v.co; t = max(-1, min(1, (w.y - c.y) / hr))   # -1 front .. +1 back
+        zc = hz + hr * ((front + back) / 2 - t * (front - back) / 2)
+        if w.z < zc: kill.append(v)
+    bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(o.data); bm.free()
+    sd = o.modifiers.new('thick', 'SOLIDIFY'); sd.thickness = thick; sd.offset = 1
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='thick')
+    return o
+
 def hair_and_cloth(J, kind, arm, palette):
     hz = J['head'][2]; kid = kind != 'mom'; hr = .175 if kid else .13
     objs = []
     if kind == 'boy':
-        cap = ellipsoid((0, .02, hz + hr * 1.12), (hr * 1.06, hr * 1.06, hr * .86))
-        fringe = ellipsoid((0, -hr * .74, hz + hr * 1.5), (hr * .82, hr * .3, hr * .26)); fringe.rotation_euler = (-.35, 0, 0)
+        cap = hair_cap(hz, hr, front=1.42, back=.5)
+        fringe = ellipsoid((0, -hr * .8, hz + hr * 1.52), (hr * .84, hr * .28, hr * .22)); fringe.rotation_euler = (-.45, 0, 0)
         crown = capsule((.01, .02, hz + hr * 1.9), (.04, .05, hz + hr * 2.08), hr * .09)
         h = join_into([cap, fringe, crown], 'boy_hair'); h.data.materials.append(palette['hair']); rigid(h, arm, 'head'); objs.append(h)
     if kind == 'girl':
-        cap = ellipsoid((0, .02, hz + hr * 1.08), (hr * 1.07, hr * 1.08, hr * .86))
+        cap = hair_cap(hz, hr, front=1.38, back=.35)
         back = ellipsoid((0, .06, hz + hr * .55), (hr * .98, hr * .7, hr * .9))
         fr = capsule((-.09, -hr * .86, hz + hr * 1.45), (.07, -hr * .95, hz + hr * 1.3), hr * .2)
         h = join_into([cap, back, fr], 'girl_hair'); h.data.materials.append(palette['hair']); rigid(h, arm, 'head'); objs.append(h)
@@ -235,12 +252,12 @@ def hair_and_cloth(J, kind, arm, palette):
         cut = ellipsoid((0, -hr * 1.05, hz + hr * .92), (hr * .82, hr * .8, hr * 1.02))
         bo = hood.modifiers.new('open', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut
         bpy.context.view_layer.objects.active = hood; bpy.ops.object.modifier_apply(modifier='open'); bpy.data.objects.remove(cut)
-        bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=.42, radius2=.12, depth=.42, location=(0, .01, J['neck'][2] - .12))
-        drape = bpy.context.object; drape.scale = (1, .82, 1)
+        bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=.33, radius2=.11, depth=.34, location=(0, .01, J['neck'][2] - .09))
+        drape = bpy.context.object; drape.scale = (1, .86, 1)
         h = join_into([hood, drape], 'mom_scarf'); h.data.materials.append(palette['isdal'])
         weight(h, arm, ['head', 'neck', 'chest'], .06, only=lambda p: 'head' if p.z > J['head'][2] + .02 else None); objs.append(h)
         # the loose white isdal: one flowing gown from the shoulders to the ground, with soft vertical folds
-        bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=.47, radius2=.2, depth=J['shoulder'][2] + .02, location=(0, 0, (J['shoulder'][2] + .02) / 2), end_fill_type='NOTHING')
+        bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=.45, radius2=.27, depth=J['shoulder'][2] + .02, location=(0, 0, (J['shoulder'][2] + .02) / 2), end_fill_type='NOTHING')
         gown = bpy.context.object; gown.scale = (1, .8, 1)
         bpy.ops.object.transform_apply(scale=True)
         bm = bmesh.new(); bm.from_mesh(gown.data)
