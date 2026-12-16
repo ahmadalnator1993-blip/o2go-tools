@@ -132,6 +132,8 @@ def axis_t(p, a, b):
     a, b = Vector(a), Vector(b); ab = b - a
     return (p - a).dot(ab) / ab.length_squared
 
+FACE_OVAL = (.098, .124, .097)   # Mom's face opening: half width, half height, centre above the head joint
+
 def mom_parts(J):
     """Mom's body as primitives, each with its material region and its own smooth bone weights.
     The gown, the sleeves and the hood are part of the same fused skin as the face and hands, so they bend with the body."""
@@ -155,6 +157,19 @@ def mom_parts(J):
     sw = lambda p: spine_w(p.z)
     head = lambda p: {'head': 1.}
     P = []
+    # the scarf's rolled edge round the face: a thin tube on the oval where skin meets cloth, so that edge reads clean
+    def front_y(x, z):
+        ys = []
+        for c, sc in (((0, -.005, hz + hr * .95), (hr, hr * .97, hr * 1.04)), ((0, -.03, hz + hr * .55), (hr * .86, hr * .82, hr * .78)), ((0, .05, hz + .13), (.165, .16, .168))):
+            k = 1 - (x / sc[0]) ** 2 - ((z - c[2]) / sc[2]) ** 2
+            if k > 0: ys.append(c[1] - sc[1] * math.sqrt(k))
+        if J['neck'][2] - .03 < z < hz + .03 and abs(x) < .07: ys.append(-.005 - math.sqrt(.07 ** 2 - x ** 2))
+        return min(ys) if ys else -.07
+    ax, az, zc = FACE_OVAL[0] + .017, FACE_OVAL[1] + .017, hz + FACE_OVAL[2]
+    ring = [(ax * math.sin(a), 0, zc + az * math.cos(a)) for a in (2 * math.pi * i / 30 for i in range(30))]
+    ring = [Vector((x, front_y(x, z) + .006, z)) for x, _, z in ring]
+    for i in range(30):
+        P.append(dict(k='cap', a=tuple(ring[i]), b=tuple(ring[(i + 1) % 30]), r=.015, reg='isdal', W=head, hd=1))
     # face: the same skull and jaw as before (eyes and mouth sit on them); the hood sits behind and around it
     P.append(dict(k='ell', c=(0, -.005, hz + hr * .95), s=(hr, hr * .97, hr * 1.04), reg='skin', W=head, hd=1))
     P.append(dict(k='ell', c=(0, -.03, hz + hr * .55), s=(hr * .86, hr * .82, hr * .78), reg='skin', W=head, hd=1))
@@ -203,16 +218,11 @@ def build_mom(J, arm, palette):
     bpy.ops.object.modifier_apply(modifier='soft')
     dc = skin.modifiers.new('lod', 'DECIMATE'); dc.ratio = min(1., 5000 / max(1, len(skin.data.polygons)))
     bpy.ops.object.modifier_apply(modifier='lod')
-    # twice the density on the head, so the edge of the face opening is fine-grained
-    bm = bmesh.new(); bm.from_mesh(skin.data); nz = J['neck'][2]
-    bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if min(v.co.z for v in e.verts) > nz], cuts=1, use_grid_fill=True)
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
-    bm.to_mesh(skin.data); bm.free()
     bpy.ops.object.shade_smooth()
     names = ['skin', 'isdal', 'isdal_in']
     hz = J['head'][2]
     def face_open(c):   # the oval left open by the headscarf: brow to chin, cheek to cheek, front only
-        return c.y < -.05 and (c.x / .105) ** 2 + ((c.z - hz - .095) / .13) ** 2 < 1
+        return c.y < -.05 and (c.x / FACE_OVAL[0]) ** 2 + ((c.z - hz - FACE_OVAL[2]) / FACE_OVAL[1]) ** 2 < 1
     for r in names: skin.data.materials.append(palette[r])
     for poly in skin.data.polygons:
         best, bd, be = None, 1e9, False
