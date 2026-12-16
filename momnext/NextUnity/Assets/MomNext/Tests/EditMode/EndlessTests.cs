@@ -258,6 +258,29 @@ namespace MomNext.Tests
             Assert.Greater(rate, 0.5, "the bot should survive three minutes at the start difficulty on most seeds");
         }
 
+        [Test] public void Doing_Nothing_Gets_Caught_And_Hits_Are_Real()
+        {
+            double total = 0; int n = 100;
+            for (uint seed = 1; seed <= n; seed++)
+            {
+                var d = new EndlessDirector(seed);
+                while (!d.Finished && d.Clock < 300) { d.Update(1f / 60f); d.Events.Clear(); }
+                Assert.IsTrue(d.Caught, $"seed {seed}: a runner who never moves must be caught");
+                Assert.GreaterOrEqual(d.Hits, 4, "start gap 70, 18 per hit");
+                total += d.Clock;
+            }
+            TestContext.WriteLine($"no input: caught after {total / n:0.0} s on average");
+            int caughtWithoutJumps = 0;
+            for (uint seed = 1; seed <= 20; seed++)
+            {
+                // the same bot, but it never jumps or slides: boxes, rugs, roof gaps and washing lines must catch it
+                var d = new Bot { NeverJumpOrSlide = true }.PlayEndless(new EndlessDirector(seed), 300);
+                Assert.AreEqual(0, d.Runner.Jumps + d.Runner.Slides);
+                if (d.Caught) caughtWithoutJumps++;
+            }
+            Assert.AreEqual(20, caughtWithoutJumps, "boxes, rugs, roof gaps and washing lines really need the move");
+        }
+
         [Test] public void Endless_Continues_After_The_Story_With_Its_Own_Clock()
         {
             var story = new Bot().Play(12);
@@ -349,6 +372,9 @@ namespace MomNext.Tests
             }
             Assert.AreEqual("Distance 120 m", ArabicText.Display(UiText.Format("distance", Lang.En, 120)));
             Assert.IsTrue(ArabicText.Display(UiText.Format("distance", Lang.Ar, 120)).Contains("120"));
+            var two = ArabicText.Display("مسكتك!\nالنقاط 5");
+            Assert.AreEqual(ArabicText.Visual("مسكتك!"), two.Split('\n')[0], "first line stays on top");
+            Assert.AreEqual("Gotcha!\nScore 5", ArabicText.Display("Gotcha!\nScore 5"));
             Assert.AreEqual("event_dad_helper", UiText.ForEvent("event:dad:helper"));
             Assert.AreEqual("event_wedding", UiText.ForEvent("event:wedding"));
             Assert.AreEqual("section_rooftop", UiText.ForSection("section:rooftop:intense"));

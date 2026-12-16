@@ -33,6 +33,7 @@ namespace MomNext.Tests
         public int WantLane = 1;          // lane to drift to when nothing is coming
         public bool TakeBell;
         public bool Lazy;                 // does nothing at all
+        public bool NeverJumpOrSlide;     // endless only: changes lanes but never jumps or slides
         public int Hits;
 
         public void Drive(HaraDirector d)
@@ -98,8 +99,8 @@ namespace MomNext.Tests
             }
             if (next != null)
             {
-                if (Moves.Jump(next.Type)) { if (bestT < 0.30f && !r.Airborne) d.Input(Act.Jump); return; }
-                if (Moves.Slide(next.Type)) { if (bestT < 0.25f && !r.Sliding) d.Input(Act.Slide); return; }
+                if (Moves.Jump(next.Type)) { if (bestT < 0.30f && !r.Airborne && !NeverJumpOrSlide) d.Input(Act.Jump); return; }
+                if (Moves.Slide(next.Type)) { if (bestT < 0.25f && !r.Sliding && !NeverJumpOrSlide) d.Input(Act.Slide); return; }
                 if (bestT < 0.6f)
                 {
                     int to = Escape(d, r.Lane);

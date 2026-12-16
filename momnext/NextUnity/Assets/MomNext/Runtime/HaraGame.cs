@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 
 namespace MomNext
 {
-    /// Runs the Hara demo: one HaraDirector owns the rules; this class only shows them and feeds it input.
+    /// Runs the Hara demo and the endless run: one director owns the rules (HaraDirector, then EndlessDirector);
+    /// this class only shows them and feeds them input.
     public sealed class HaraGame : MonoBehaviour
     {
         public TextAsset HaraJson, VoicesCsv;
@@ -14,33 +15,54 @@ namespace MomNext
         public CameraRig CamRig;
         public HaraHud Hud;
         public HaraPalette Art;
+        public EndlessStreet Street;
+        public Weather Weather;
         public bool Girl;
         public uint Seed = 2026;
+        [Tooltip("After the 90-second story, keep running in endless (its own clock, no permanent protection) instead of ending.")]
+        public bool ContinueEndless = true;
 
-        HaraDirector _d; VoiceTable _voices; readonly SwipeInput _input = new SwipeInput();
+        HaraDirector _d; EndlessDirector _e; EndlessProgress _progress = new EndlessProgress();
+        VoiceTable _voices; readonly SwipeInput _input = new SwipeInput();
         readonly Dictionary<int, GameObject> _views = new Dictionary<int, GameObject>();
         AudioSource _sfx, _music, _voice;
-        float _z; bool _running, _shown;
+        float _z, _zBase; bool _running, _shown;
+        Lang _lang;
+        static bool _retryEndless;   // one-tap retry goes straight back into endless
 
-        const string BestKey = "momnext_best", TutorialKey = "momnext_tutorial";
+        const string BestKey = "momnext_best", TutorialKey = "momnext_tutorial", LangKey = "momnext_lang", EndlessKey = "momnext_endless_v1";
 
         void Start()
         {
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.Portrait;
             _voices = VoiceTable.FromCsv(VoicesCsv.text);
+            _progress = EndlessProgress.Parse(PlayerPrefs.GetString(EndlessKey, ""));
             _sfx = gameObject.AddComponent<AudioSource>();
             _voice = gameObject.AddComponent<AudioSource>();
             _music = gameObject.AddComponent<AudioSource>(); _music.loop = true; _music.volume = .45f;
             _music.clip = Resources.Load<AudioClip>("Audio/menu-music"); _music.Play();
             DecorFade.Runner = Kid; DecorFade.Cam = CamRig.GetComponent<Camera>();
+            if (Weather) Weather.Runner = Kid;
+            _lang = PlayerPrefs.GetInt(LangKey, 0) == 1 ? Lang.En : Lang.Ar;
+            Hud.SetLang(_lang);
             Hud.ResultPanel.SetActive(false);
             Hud.StartPanel.SetActive(true);
             Hud.SkipButton.SetActive(PlayerPrefs.GetInt(TutorialKey, 0) == 1);
             Hud.Start.onClick.AddListener(() => Begin(false));
             Hud.Skip.onClick.AddListener(() => Begin(true));
-            Hud.Retry.onClick.AddListener(() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+            if (Hud.Endless) Hud.Endless.onClick.AddListener(BeginEndless);
+            if (Hud.LangToggle) Hud.LangToggle.onClick.AddListener(ToggleLang);
+            Hud.Retry.onClick.AddListener(() => { _retryEndless = _e != null; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
             KidRig.Play("Idle"); MomRig.Play("Idle");
+            if (_retryEndless) { _retryEndless = false; BeginEndless(); }
+        }
+
+        void ToggleLang()
+        {
+            _lang = _lang == Lang.Ar ? Lang.En : Lang.Ar;
+            PlayerPrefs.SetInt(LangKey, _lang == Lang.En ? 1 : 0); PlayerPrefs.Save();
+            Hud.SetLang(_lang);
         }
 
         void Begin(bool skip)
@@ -50,13 +72,40 @@ namespace MomNext
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             _running = true; _input.Reset();
             KidRig.Play("Run"); MomRig.Play("Run");
-            if (skip) Hud.SetCue("٣  ٢  ١  يلا!", 1.5f);
+            if (skip) Hud.CueKey("countdown", 1.5f);
+        }
+
+        /// Endless straight from the menu.
+        void BeginEndless()
+        {
+            _e = new EndlessDirector(Seed + (uint)Random.Range(0, 100000)) { Girl = Girl };
+            StartEndless();
+            _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
+            Hud.CueKey("countdown", 1.5f);
+        }
+
+        /// Endless after the story finale: same speed, gap, score and coins; a new clock and street plan.
+        void ContinueAfterStory()
+        {
+            _e = EndlessDirector.ContinueFrom(_d);
+            StartEndless();
+        }
+
+        void StartEndless()
+        {
+            Hud.StartPanel.SetActive(false);
+            _running = true; _shown = false; _input.Reset();
+            _zBase = _z;
+            ReleaseAllViews();
+            if (Street) Street.Clear();
+            KidRig.Play("Run"); MomRig.Play("Run");
         }
 
         void Update()
         {
             float dt = Time.deltaTime;
             if (!_running) { CamRig.Follow(0, 100, dt, true); return; }
+            if (_e != null) { UpdateEndless(dt); return; }
 
             var a = _input.Poll();
             if (a != Act.None) { _d.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
@@ -70,48 +119,116 @@ namespace MomNext
             float momBack = 4f + _d.Gap * .12f;
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), 0, _z - momBack);
 
-            if (r.Airborne) KidRig.Play("Jump");
-            else if (r.Sliding) KidRig.Play("Slide");
-            else if (!_d.Finished) KidRig.Play("Run");
-            KidRig.Tick(dt, v, r.Y, r.Sliding);
-            MomRig.Tick(dt, v, 0, false);
-
-            SyncHazards();
+            Animate(r, v, _d.Finished, dt);
+            SyncHazards(_d.Hazards, v, null);
             foreach (var e in _d.Events) OnEvent(e);
             _d.Events.Clear();
 
             Hud.Tick(dt, _d.Score, _d.Coins, _d.Gap, _d.Anger, _d.AngerBand, _d.Clock);
+            CamRig.BaseY = 0;
             CamRig.Follow(v, _d.Gap, dt, _d.Phase == Phase.Training);
 
-            if (_d.Finished && !_shown) Finish();
+            if (_d.Finished && !_shown)
+            {
+                if (!_d.Caught && ContinueEndless) ContinueAfterStory();
+                else Finish();
+            }
         }
 
-        void SyncHazards()
+        void UpdateEndless(float dt)
+        {
+            var a = _input.Poll();
+            if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
+            _e.Update(dt);
+
+            var plan = _e.Plan;
+            float v = _e.Speed;
+            _z = _zBase + (float)_e.Distance;                       // world z follows the director exactly
+            float baseY = plan.VisualHeightAt(_e.Distance);          // rooftops lift the picture, never the rules
+            var r = _e.Runner;
+            Kid.position = new Vector3(r.X, r.Y + baseY, _z);
+            Kid.localScale = r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;
+            float momBack = 4f + _e.Gap * .12f;
+            Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
+
+            Animate(r, v, _e.Finished, dt);
+            if (Street) Street.Sync(plan, _e.Distance, _zBase);
+            if (Weather) Weather.Tick(dt, _e.Rain, _e.Blackout);
+            SyncHazards(_e.Hazards, v, h => plan.VisualHeightAt(h.At));
+            foreach (var e in _e.Events) OnEndlessEvent(e);
+            _e.Events.Clear();
+
+            Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
+            CamRig.BaseY = baseY;
+            CamRig.Follow(v, _e.Gap, dt, false);
+
+            if (_e.Finished && !_shown) FinishEndless();
+        }
+
+        void Animate(RunnerSim r, float v, bool finished, float dt)
+        {
+            if (r.Airborne) KidRig.Play("Jump");
+            else if (r.Sliding) KidRig.Play("Slide");
+            else if (!finished) KidRig.Play("Run");
+            KidRig.Tick(dt, v, r.Y, r.Sliding);
+            MomRig.Tick(dt, v, 0, false);
+        }
+
+        void SyncHazards(List<Hazard> list, float speed, System.Func<Hazard, float> baseY)
         {
             var live = new HashSet<int>();
-            foreach (var h in _d.Hazards)
+            foreach (var h in list)
             {
                 live.Add(h.Id);
                 if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type); _views[h.Id] = g; }
                 float x = h.AllLanes ? 0 : RunRules.LaneX(h.Lane);
-                g.transform.position = new Vector3(x, 0, _z + h.Dist);
-                g.transform.localScale = h.AllLanes ? new Vector3(3.2f, 1, 1) : Vector3.one;
+                float y = baseY == null ? 0 : baseY(h);
+                g.transform.position = new Vector3(x, y, _z + h.Dist);
+                bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
+                g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
                 if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 0, 360 * Time.deltaTime, Space.Self); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
                 if (h.Type == HazType.Melon) { var m = g.transform.Find("melon"); if (m) m.Rotate(-400 * Time.deltaTime, 0, 0, Space.World); }
                 if (h.Type == HazType.Throw)
                 {
                     var sl = g.transform.Find("slipper");
-                    if (sl) { float k = Mathf.Clamp01(1 - h.Dist / Mathf.Max(1, h.Warn * _d.Speed)); sl.localPosition = new Vector3(0, .6f + Mathf.Sin(k * Mathf.PI) * 2.5f, -Mathf.Lerp(-8, 0, k) ); sl.Rotate(0, 720 * Time.deltaTime, 0, Space.World); }
+                    if (sl) { float k = Mathf.Clamp01(1 - h.Dist / Mathf.Max(1, h.Warn * speed)); sl.localPosition = new Vector3(0, .6f + Mathf.Sin(k * Mathf.PI) * 2.5f, -Mathf.Lerp(-8, 0, k)); sl.Rotate(0, 720 * Time.deltaTime, 0, Space.World); }
                 }
+                if (h.Type == HazType.Cat)
+                {   // the lane mark is there from the start; the cat itself dashes in over the last 1.2 s
+                    var c = g.transform.Find("cat");
+                    if (c)
+                    {
+                        float from = h.Lane == 0 ? -3.6f : 3.6f;
+                        float k = Mathf.Clamp01(1 - h.Dist / Mathf.Max(1f, 1.2f * speed));
+                        c.localPosition = new Vector3(Mathf.Lerp(from, 0, k), 0, 0);
+                        c.localRotation = Quaternion.Euler(0, from < 0 ? 0 : 180, 0);
+                    }
+                }
+                var gl = g.transform.Find("glow");
+                if (gl && gl.gameObject.activeSelf != h.Lit) gl.gameObject.SetActive(h.Lit);
             }
             var dead = new List<int>();
             foreach (var kv in _views) if (!live.Contains(kv.Key)) dead.Add(kv.Key);
-            foreach (var id in dead)
-            {
-                var g = _views[id]; _views.Remove(id);
-                var t = (HazType)System.Enum.Parse(typeof(HazType), g.name);
-                Art.Release(t, g);
-            }
+            foreach (var id in dead) Drop(id);
+        }
+
+        void Drop(int id)
+        {
+            var g = _views[id]; _views.Remove(id);
+            var t = (HazType)System.Enum.Parse(typeof(HazType), g.name);
+            Art.Release(t, g);
+        }
+
+        void ReleaseAllViews()
+        {
+            foreach (var id in new List<int>(_views.Keys)) Drop(id);
+        }
+
+        string CueText(string arabic)
+        {
+            if (_lang == Lang.Ar || _d == null) return arabic;
+            foreach (var b in _d.Data.Beats) if (b.Cue == arabic) return UiText.Get("cue_" + b.Id, _lang);
+            return arabic;
         }
 
         void OnEvent(string e)
@@ -119,18 +236,18 @@ namespace MomNext
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             switch (k)
             {
-                case "prompt": Hud.SetCue(_d.Data.Get(arg).Cue, 2.2f); Sfx("warn", .4f); break;
+                case "prompt": Hud.SetCue(CueText(_d.Data.Get(arg).Cue), 2.2f); Sfx("warn", .4f); break;
                 case "success": Sfx("yay", .7f); break;
                 case "retry": Sfx("thump", .6f); break;
                 case "tutorial_complete": PlayerPrefs.SetInt(TutorialKey, 1); PlayerPrefs.Save(); break;
-                case "cue": if (arg.Length > 0) Hud.SetCue(arg, 2.5f); break;
+                case "cue": if (arg.Length > 0) Hud.SetCue(CueText(arg), 2.5f); break;
                 case "coin": Sfx("pick", .5f); break;
                 case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); break;
                 case "bell": Sfx("ring", .9f); break;
                 case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
                 case "voice": Voice(arg); break;
-                case "route": Hud.SetCue(arg == "stairs" ? "طلعت عالدرج!" : "دخلت السوق!", 1.6f); break;
+                case "route": Hud.CueKey(arg == "stairs" ? "route_stairs" : "route_market", 1.6f); break;
                 case "route_bonus": Sfx("yay", .8f); break;
                 case "beat":
                     if (arg == "merge") { Mom.position = new Vector3(2.2f, 0, _z + 6); }
@@ -140,18 +257,51 @@ namespace MomNext
             }
         }
 
+        void OnEndlessEvent(string e)
+        {
+            int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
+            switch (k)
+            {
+                case "coin": Sfx("pick", .5f); break;
+                case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); break;
+                case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
+                case "perfect_dodge": Sfx("near", .7f); break;
+                case "section": { var key = UiText.ForSection(e); if (key != null) Hud.CueKey(key, 2.2f); break; }
+                case "event": { var key = UiText.ForEvent(e); if (key != null) Hud.CueKey(key, 2.6f); Sfx(EventSfx(arg), .7f); break; }
+                case "shortcut_bonus": Hud.CueKey("shortcut_bonus", 1.6f); Sfx("yay", .8f); break;
+                case "endless_start": if (arg == "story") Hud.CueKey("story_done", 3f); break;
+                case "caught": Sfx("lose", 1f); break;
+            }
+        }
+
+        static string EventSfx(string arg)
+        {
+            if (arg.StartsWith("dad")) return "dad";
+            switch (arg)
+            {
+                case "wedding": return "yay";
+                case "school": return "ring";
+                case "cat": return "near";
+                case "blackout": return "thump";
+                case "fruit": return "crunch";
+                case "aunt": case "uncle": return "warn";
+            }
+            return "";
+        }
+
         void Voice(string ev)
         {
             var line = _voices.ForEvent(ev);
             if (line == null) return;
-            var who = line.Speaker == "Mom" ? "الأم" : line.Speaker == "Grandma" ? "الستّ" : Girl ? "البنت" : "الولد";
-            Hud.Say(who, line.Ar);
+            var who = UiText.Get(line.Speaker == "Mom" ? "who_mom" : line.Speaker == "Grandma" ? "who_grandma" : Girl ? "who_girl" : "who_boy", _lang);
+            Hud.Say(who, _lang == Lang.En && !string.IsNullOrEmpty(line.En) ? line.En : line.Ar);
             var clip = Resources.Load<AudioClip>("Voices/" + line.Id);   // recorded with consent; until then the bubble alone
             if (clip) _voice.PlayOneShot(clip);
         }
 
         void Sfx(string name, float vol)
         {
+            if (string.IsNullOrEmpty(name)) return;
             var c = Resources.Load<AudioClip>("Audio/sfx/" + name);
             if (c) _sfx.PlayOneShot(c, vol);
         }
@@ -166,8 +316,24 @@ namespace MomNext
             Debug.Log("[MomNext] result " + string.Join("\n", _d.Log));
         }
 
-        /// For automated captures: the director and position, read-only.
+        void FinishEndless()
+        {
+            _shown = true; _running = false;
+            bool newBest = _progress.Record(_e.DistanceMetres, _e.Coins);
+            PlayerPrefs.SetString(EndlessKey, _progress.Serialize());
+            PlayerPrefs.SetInt(BestKey, Mathf.Max(PlayerPrefs.GetInt(BestKey, 0), _e.Score));
+            PlayerPrefs.Save();
+            if (Weather) Weather.Tick(10f, false, false);   // full light for the result screen
+            KidRig.Play("Stumble"); MomRig.Play("Idle");
+            Hud.ShowEndlessResult(_e.Score, _e.DistanceMetres, _progress.BestDistance, newBest, _e.Coins, _progress.BankedCoins, _e.LossCause);
+            int from = Mathf.Max(0, _e.Log.Count - 200);
+            Debug.Log("[MomNext] endless result " + _e.Digest() + "\n" + string.Join("\n", _e.Log.GetRange(from, _e.Log.Count - from)));
+        }
+
+        /// For automated captures: the directors, read-only.
         public HaraDirector Director => _d;
+        public EndlessDirector Endless => _e;
         public void BeginForCapture(bool skip) => Begin(skip);
+        public void BeginEndlessForCapture() => BeginEndless();
     }
 }

@@ -18,12 +18,13 @@ namespace MomNext.EditorTools
     {
         public const string Root = "Assets/MomNext";
         public const string ScenePath = Root + "/Scenes/Hara.unity";
-        const string Mats = Root + "/Materials", Chars = Root + "/Characters", Gen = Root + "/Generated";
+        const string Mats = Root + "/Materials", Chars = Root + "/Characters", Gen = Root + "/Generated", Prefabs = Root + "/Prefabs/Sections";
 
         [MenuItem("MomNext/Build Hara Scene")]
         public static void Build()
         {
-            foreach (var d in new[] { Mats, Chars, Gen, Root + "/Scenes" }) Directory.CreateDirectory(d);
+            foreach (var d in new[] { Mats, Chars, Gen, Root + "/Scenes", Prefabs }) Directory.CreateDirectory(d);
+            AssetDatabase.Refresh();
             EnsureUrp();
             SetInputBoth();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -43,6 +44,12 @@ namespace MomNext.EditorTools
             pal.Door = Mat("Door", new Color32(0x2F, 0x6B, 0x4F, 255), .6f);
             pal.Glass = Mat("Glass", new Color32(0x7F, 0xA6, 0xB8, 255), .15f);
             pal.Fade = Mat("DecorFaded", new Color(1, 1, 1, .22f), .8f, null, default, true);
+            // endless hazards (Design/03-Art-Audio.md: danger is never told by colour alone; shapes and chevrons carry it too)
+            pal.Void = Mat("RoofVoid", new Color32(0x1A, 0x16, 0x14, 255), .95f);
+            pal.CatFur = Mat("CatFur", new Color32(0xE0, 0x8A, 0x3C, 255), .8f, Tex("catfur", Stripes(new Color32(0xE0, 0x8A, 0x3C, 255), new Color32(0xB5, 0x62, 0x22, 255), 7, true)));
+            pal.Festive = Mat("Festive", new Color32(0xD8, 0x3A, 0x6E, 255), .6f, Tex("festive", Stripes(new Color32(0xD8, 0x3A, 0x6E, 255), new Color32(0xF2, 0xC1, 0x4E, 255), 8, false)));
+            pal.Uniform = Mat("Uniform", new Color32(0x3B, 0x5B, 0x9A, 255), .7f);
+            pal.Glow = Mat("BlackoutGlow", new Color32(0xFF, 0xF3, 0xB0, 255), .3f, null, new Color(2.2f, 1.9f, .9f));
             var white = Mat("White", new Color32(0xF8, 0xF6, 0xF0, 255), .7f);
             var shopCols = new[] { new Color32(0xC6, 0x28, 0x28, 255), new Color32(0x2E, 0x7D, 0x32, 255), new Color32(0x1F, 0x5C, 0x6E, 255), new Color32(0xEF, 0x6C, 0x00, 255) }
                 .Select((c, i) => Mat("Shop" + i, c, .6f)).ToArray();
@@ -137,11 +144,156 @@ namespace MomNext.EditorTools
             game.KidRig = kid.GetComponent<CharacterRig>(); game.MomRig = mom.GetComponent<CharacterRig>();
             game.CamRig = rig; game.Art = pal; game.Hud = BuildUi();
 
+            // ---- endless: section set pieces (prefabs from primitives), rain and blackout ----
+            var endless = new GameObject("EndlessStreet").AddComponent<EndlessStreet>();
+            BuildSectionPrefabs(endless, pal, white, font);
+            var weather = new GameObject("Weather").AddComponent<Weather>();
+            weather.Sun = sun;
+            var head = new GameObject("Headlight").AddComponent<Light>();
+            head.type = LightType.Spot; head.range = 45; head.spotAngle = 58; head.color = new Color(1f, .92f, .75f); head.shadows = LightShadows.None; head.enabled = false;
+            weather.Headlight = head;
+            weather.RainMat = Mat("RainStreak", new Color(.8f, .88f, 1f, .45f), .1f, null, default, true);
+            var wet = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(wet.GetComponent<Collider>());
+            wet.name = "WetSheen"; wet.transform.SetParent(weather.transform, false); wet.transform.localScale = new Vector3(6.4f, .01f, 60f);
+            wet.GetComponent<Renderer>().sharedMaterial = Mat("WetSheen", new Color(.55f, .62f, .72f, .25f), .02f, null, default, true);
+            weather.WetSheen = wet; weather.Runner = kid;
+            game.Street = endless; game.Weather = weather;
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             AssetDatabase.SaveAssets();
             Debug.Log("[MomNext] Hara scene built at " + ScenePath + (font == null ? " (no Arabic font asset: signs skipped, UI uses the phone's Arabic font)" : ""));
+        }
+
+        // ---------- endless section set pieces ----------
+        static void BuildSectionPrefabs(EndlessStreet st, HaraPalette pal, Material white, Font font)
+        {
+            var leaves = Mat("Leaves", new Color32(0x4E, 0x7D, 0x3A, 255), .85f);
+            var lamp = Mat("LampGlow", new Color32(0xFF, 0xE0, 0x9A, 255), .3f, null, new Color(1.6f, 1.2f, .5f));
+            var tiles = Mat("CourtyardTiles", new Color32(0xE8, 0xDE, 0xC8, 255), .7f, Tex("tiles", Tiles));
+            float H = Section.RoofHeight;
+
+            // bend (built turning right; EndlessStreet mirrors it): corner houses across the far end, turn chevrons on the outside
+            var bend = new GameObject("SecBend").transform;
+            P(bend, "Corner", PrimitiveType.Cube, new Vector3(9f, 6f, 8f), new Vector3(10f, 12f, 9f), pal.Limestone, new Vector3(0, -35, 0));
+            P(bend, "CornerAwning", PrimitiveType.Cube, new Vector3(5.2f, 2.9f, 4.6f), new Vector3(1.2f, .08f, 6f), pal.Awning, new Vector3(0, -35, 14));
+            P(bend, "FarSide", PrimitiveType.Cube, new Vector3(-9.5f, 7f, 12f), new Vector3(8f, 14f, 10f), pal.Limestone, new Vector3(0, -35, 0));
+            for (int i = 0; i < 4; i++)
+            {
+                float z = -12f + i * 4f;
+                P(bend, "ChevronPole", PrimitiveType.Cylinder, new Vector3(-4.4f, .9f, z), new Vector3(.08f, .9f, .08f), pal.Asphalt);
+                P(bend, "Chevron", PrimitiveType.Cube, new Vector3(-4.4f, 2.0f, z), new Vector3(1.1f, .7f, .06f), pal.AmberBox, new Vector3(0, 20, 0));
+            }
+            st.Bend = SavePrefab(bend.gameObject);
+
+            // courtyard module, 30 m: tiled square, arch over the entrance (decorative, fades), trees, benches, lanterns
+            var yard = new GameObject("SecCourtyard").transform;
+            P(yard, "Tiles", PrimitiveType.Cube, new Vector3(0, .006f, 15f), new Vector3(6.4f, .012f, 30f), tiles);
+            var arch = new GameObject("Arch").transform; arch.SetParent(yard, false);
+            P(arch, "PillarL", PrimitiveType.Cube, new Vector3(-3.7f, 3f, 0), new Vector3(.6f, 6f, .6f), pal.Limestone);
+            P(arch, "PillarR", PrimitiveType.Cube, new Vector3(3.7f, 3f, 0), new Vector3(.6f, 6f, .6f), pal.Limestone);
+            P(arch, "Lintel", PrimitiveType.Cube, new Vector3(0, 6.3f, 0), new Vector3(8.2f, .7f, .6f), pal.Limestone);
+            arch.gameObject.AddComponent<DecorFade>().Faded = pal.Fade;
+            foreach (int side in new[] { -1, 1 })
+            {
+                foreach (float z in new[] { 8f, 22f })
+                {
+                    P(yard, "Trunk", PrimitiveType.Cylinder, new Vector3(side * 4.7f, 1.1f, z), new Vector3(.25f, 1.1f, .25f), pal.Wall);
+                    P(yard, "Canopy", PrimitiveType.Sphere, new Vector3(side * 4.7f, 2.9f, z), new Vector3(2.2f, 1.6f, 2.2f), leaves);
+                }
+                P(yard, "Bench", PrimitiveType.Cube, new Vector3(side * 4.9f, .45f, 15f), new Vector3(.5f, .12f, 2f), pal.Wall);
+                foreach (float z in new[] { 4f, 26f })
+                {
+                    P(yard, "LampPost", PrimitiveType.Cylinder, new Vector3(side * 3.6f, 1.6f, z), new Vector3(.08f, 1.6f, .08f), pal.Asphalt);
+                    P(yard, "Lamp", PrimitiveType.Sphere, new Vector3(side * 3.6f, 3.3f, z), Vector3.one * .35f, lamp);
+                }
+            }
+            P(yard, "WallFountain", PrimitiveType.Cube, new Vector3(-5.3f, 1f, 15f), new Vector3(.3f, 2f, 1.6f), white);
+            P(yard, "Basin", PrimitiveType.Cylinder, new Vector3(-4.9f, .25f, 15f), new Vector3(1.1f, .25f, 1.1f), pal.Glass);
+            st.Courtyard = SavePrefab(yard.gameObject);
+
+            // rooftops: stairs up (1 m long, scaled to the ramp), a 1 m roof deck with parapets and the house wall under it
+            var ramp = new GameObject("SecRoofRamp").transform;
+            for (int i = 0; i < 10; i++)
+            {
+                float top = H * (i + 1) / 10f;
+                P(ramp, "Step", PrimitiveType.Cube, new Vector3(0, top / 2f, (i + .5f) / 10f), new Vector3(6.4f, top, .1f), pal.Limestone);
+            }
+            P(ramp, "RailL", PrimitiveType.Cube, new Vector3(-3.35f, H / 2f + .4f, .5f), new Vector3(.12f, .12f, 1f), pal.Asphalt);
+            P(ramp, "RailR", PrimitiveType.Cube, new Vector3(3.35f, H / 2f + .4f, .5f), new Vector3(.12f, .12f, 1f), pal.Asphalt);
+            st.RoofRamp = SavePrefab(ramp.gameObject);
+
+            var deck = new GameObject("SecRoofDeck").transform;
+            P(deck, "Slab", PrimitiveType.Cube, new Vector3(0, H - .15f, .5f), new Vector3(6.6f, .3f, 1f), pal.Limestone);
+            P(deck, "House", PrimitiveType.Cube, new Vector3(0, (H - .3f) / 2f, .5f), new Vector3(6.6f, H - .3f, 1f), white);
+            P(deck, "ParapetL", PrimitiveType.Cube, new Vector3(-3.4f, H + .3f, .5f), new Vector3(.2f, .6f, 1f), pal.Limestone);
+            P(deck, "ParapetR", PrimitiveType.Cube, new Vector3(3.4f, H + .3f, .5f), new Vector3(.2f, .6f, 1f), pal.Limestone);
+            st.RoofDeck = SavePrefab(deck.gameObject);
+
+            // restaurant (built for the right-hand lane; mirrored for the left): lit sign seen from the bend, open terrace front
+            float lane = RunRules.LaneX(2);
+            var front = new GameObject("SecRestaurantFront").transform;
+            P(front, "Sign", PrimitiveType.Cube, new Vector3(lane, 3.7f, 0), new Vector3(2.6f, 1.1f, .15f), pal.Awning);
+            P(front, "SignFrame", PrimitiveType.Cube, new Vector3(lane, 3.7f, .02f), new Vector3(2.8f, 1.3f, .1f), lamp);
+            P(front, "Post", PrimitiveType.Cylinder, new Vector3(lane + 1.25f, 2.1f, 0), new Vector3(.12f, 2.1f, .12f), pal.Asphalt);
+            if (font != null)
+            {
+                var tg = new GameObject("SignText"); tg.transform.SetParent(front, false);
+                tg.transform.localPosition = new Vector3(lane, 3.7f, -.1f);
+                var tm = tg.AddComponent<TextMesh>(); tm.font = font; tm.text = ArabicText.Visual("مطعم");
+                tm.characterSize = .12f; tm.fontSize = 64; tm.anchor = TextAnchor.MiddleCenter; tm.color = Color.white;
+                tg.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
+            st.RestaurantFront = SavePrefab(front.gameObject);
+
+            var canopy = new GameObject("SecRestaurantCanopy").transform;
+            P(canopy, "Awning", PrimitiveType.Cube, new Vector3(lane, 3.0f, .5f), new Vector3(2.4f, .08f, 1f), pal.Awning);
+            P(canopy, "Floor", PrimitiveType.Cube, new Vector3(lane, .006f, .5f), new Vector3(2.2f, .012f, 1f), tiles);
+            P(canopy, "Glass", PrimitiveType.Cube, new Vector3(3.5f, 1.3f, .5f), new Vector3(.08f, 2.6f, 1f), pal.Glass);
+            P(canopy, "Counter", PrimitiveType.Cube, new Vector3(4.4f, .5f, .5f), new Vector3(.8f, 1f, 1f), pal.Wall);
+            st.RestaurantCanopy = SavePrefab(canopy.gameObject);
+
+            // washing-line poles; the high line and its cloths are decorative and fade, the low line is the hazard
+            var poles = new GameObject("SecClothesPoles").transform;
+            foreach (int side in new[] { -1, 1 }) P(poles, "Pole", PrimitiveType.Cylinder, new Vector3(side * 3.5f, 1.85f, 0), new Vector3(.09f, 1.85f, .09f), pal.Wall);
+            var high = new GameObject("HighLine").transform; high.SetParent(poles, false);
+            P(high, "Rope", PrimitiveType.Cylinder, new Vector3(0, 3.6f, 0), new Vector3(.025f, 3.5f, .025f), pal.Asphalt, new Vector3(0, 0, 90));
+            for (int k = -2; k <= 2; k++) P(high, "Cloth", PrimitiveType.Cube, new Vector3(k * 1.3f, 3.3f, 0), new Vector3(.8f, .55f, .03f), k % 2 == 0 ? white : pal.Awning);
+            high.gameObject.AddComponent<DecorFade>().Faded = pal.Fade;
+            st.ClothesPoles = SavePrefab(poles.gameObject);
+        }
+
+        static GameObject P(Transform parent, string name, PrimitiveType t, Vector3 pos, Vector3 scale, Material m, Vector3 euler = default)
+        {
+            var g = GameObject.CreatePrimitive(t); Object.DestroyImmediate(g.GetComponent<Collider>());
+            g.name = name; g.transform.SetParent(parent, false); g.transform.localPosition = pos; g.transform.localScale = scale; g.transform.localEulerAngles = euler;
+            g.GetComponent<Renderer>().sharedMaterial = m;   // not static: these pieces are pooled and moved at runtime
+            return g;
+        }
+
+        static GameObject SavePrefab(GameObject go)
+        {
+            var path = $"{Prefabs}/{go.name}.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+            Object.DestroyImmediate(go);
+            return prefab;
+        }
+
+        static Color32[] Tiles
+        {
+            get
+            {
+                const int N = 64; var p = new Color32[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    int cx = x % 16 - 8, cy = y % 16 - 8;
+                    bool star = System.Math.Abs(cx) + System.Math.Abs(cy) < 5;
+                    bool joint = x % 16 == 0 || y % 16 == 0;
+                    p[y * N + x] = joint ? new Color32(150, 140, 120, 255) : star ? new Color32(0x1F, 0x5C, 0x6E, 255) : new Color32(232, 222, 200, 255);
+                }
+                return p;
+            }
         }
 
         // ---------- characters ----------
@@ -205,10 +357,15 @@ namespace MomNext.EditorTools
 
             hud.StartPanel = Panel(safe, "StartPanel", new Color(0, 0, 0, .35f)).gameObject;
             var title = Txt(hud.StartPanel.transform, "Title", new Vector2(.05f, .62f), new Vector2(.95f, .78f), 84, TextAnchor.MiddleCenter);
+            hud.Title = title;
             title.gameObject.AddComponent<ArabicStatic>().Logical = "اهرب من أمك\nالحارة";
             hud.Start = Btn(hud.StartPanel.transform, "Start", "يلا اهرب!", new Vector2(.15f, .1f), new Vector2(.85f, .19f), new Color(.98f, .75f, .15f));
             hud.Skip = Btn(hud.StartPanel.transform, "Skip", "ابدأ من الثانية 20", new Vector2(.2f, .21f), new Vector2(.8f, .28f), new Color(.85f, .9f, .95f));
             hud.SkipButton = hud.Skip.gameObject;
+            hud.Endless = Btn(hud.StartPanel.transform, "Endless", "جري بلا نهاية", new Vector2(.15f, .30f), new Vector2(.85f, .37f), new Color(.13f, .83f, .93f));
+            hud.LangToggle = Btn(hud.StartPanel.transform, "Lang", "English", new Vector2(.68f, .86f), new Vector2(.95f, .91f), new Color(.95f, .95f, .95f));
+            hud.Distance = Txt(safe, "Distance", new Vector2(.25f, .93f), new Vector2(.75f, .99f), 40, TextAnchor.MiddleCenter);
+            hud.Best = Txt(safe, "Best", new Vector2(.03f, .765f), new Vector2(.97f, .805f), 32, TextAnchor.MiddleLeft);
 
             hud.ResultPanel = Panel(safe, "ResultPanel", new Color(0, 0, 0, .55f)).gameObject;
             hud.ResultTitle = Txt(hud.ResultPanel.transform, "ResultTitle", new Vector2(.05f, .62f), new Vector2(.95f, .74f), 80, TextAnchor.MiddleCenter);

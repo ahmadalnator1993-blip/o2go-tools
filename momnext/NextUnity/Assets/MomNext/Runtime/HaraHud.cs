@@ -1,28 +1,64 @@
+using MomNext.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MomNext
 {
-    /// Screen text and meters. Everything sits inside the SafeArea panel; only the result panel's buttons take touches.
+    /// Screen text and meters. Everything sits inside the SafeArea panel; only the start and result panels' buttons take touches.
+    /// Strings come from UiText in Arabic or English; ArabicLabel joins Arabic and leaves English lines as they are.
     public sealed class HaraHud : MonoBehaviour
     {
         public Text Cue, Score, Coins, Bubble, Band, ResultTitle, ResultBody, Clock;
+        public Text Distance, Best, Title;                 // endless
         public Image GapFill, AngerFill;
         public GameObject ResultPanel, StartPanel, SkipButton;
-        public Button Retry, Start, Skip;
+        public Button Retry, Start, Skip, Endless, LangToggle;
+        public Lang Lang;
         float _bubbleT, _cueT;
 
-        static readonly string[] Bands = { "رايقة", "شاكّة", "معصّبة", "غضبانة", "فاضت" };
-
         public void SetCue(string s, float hold = 2.5f) { ArabicLabel.Set(Cue, s); _cueT = hold; }
+        public void CueKey(string key, float hold = 2.5f) => SetCue(UiText.Get(key, Lang), hold);
         public void Say(string who, string s) { ArabicLabel.Set(Bubble, who + ": " + s); _bubbleT = 2.8f; }
+
+        /// Relabels the start and result panels in the chosen language.
+        public void SetLang(Lang lang)
+        {
+            Lang = lang;
+            ArabicLabel.Set(Title, UiText.Get("title", lang));
+            Label(Start, "start_story"); Label(Skip, "start_skip"); Label(Endless, "start_endless");
+            Label(Retry, "retry"); Label(LangToggle, "lang_toggle");
+        }
+
+        void Label(Button b, string key)
+        {
+            if (b == null) return;
+            var t = b.GetComponentInChildren<Text>(true);
+            if (t == null) return;
+            var st = t.GetComponent<ArabicStatic>(); if (st) st.Logical = UiText.Get(key, Lang);
+            ArabicLabel.Set(t, UiText.Get(key, Lang));
+        }
 
         public void Tick(float dt, int score, int coins, float gap, float anger, int band, float clock)
         {
-            ArabicLabel.Set(Score, "النقاط " + score);
-            ArabicLabel.Set(Coins, "القطع " + coins);
-            ArabicLabel.Set(Band, "مزاج الأم: " + Bands[Mathf.Clamp(band, 0, 4)]);
+            Common(dt, score, coins, gap, anger, band);
             if (Clock) Clock.text = Mathf.FloorToInt(clock) + "s";
+            if (Distance) Distance.enabled = false;
+            if (Best) Best.enabled = false;
+        }
+
+        public void TickEndless(float dt, int score, int coins, int metres, int best, float gap, float anger, int band)
+        {
+            Common(dt, score, coins, gap, anger, band);
+            if (Clock) Clock.text = "";
+            if (Distance) { Distance.enabled = true; ArabicLabel.Set(Distance, UiText.Format("distance", Lang, metres)); }
+            if (Best) { Best.enabled = true; ArabicLabel.Set(Best, UiText.Format("best_distance", Lang, Mathf.Max(best, metres))); }
+        }
+
+        void Common(float dt, int score, int coins, float gap, float anger, int band)
+        {
+            ArabicLabel.Set(Score, UiText.Format("score", Lang, score));
+            ArabicLabel.Set(Coins, UiText.Format("coins", Lang, coins));
+            ArabicLabel.Set(Band, UiText.Format("mood", Lang, UiText.Get("mood_" + Mathf.Clamp(band, 0, 4), Lang)));
             Fill(GapFill, gap / 100f);
             Fill(AngerFill, anger / 100f);
             _bubbleT -= dt; _cueT -= dt;
@@ -39,17 +75,21 @@ namespace MomNext
         public void ShowResult(bool caught, int score, int best, string cause, string prank)
         {
             ResultPanel.SetActive(true);
-            ArabicLabel.Set(ResultTitle, caught ? "مسكتك!" : "وصلت لدار ستّك!");
-            var body = "النقاط " + score + "\nأفضل نتيجة " + best;
-            if (caught && cause.Length > 0) body += "\nآخر خبطة: " + CauseAr(cause);
-            if (prank.Length > 0) body += "\nالمقلب: رنّيت الجرس";
+            ArabicLabel.Set(ResultTitle, UiText.Get(caught ? "caught" : "story_result", Lang));
+            var body = UiText.Format("score", Lang, score) + "\n" + UiText.Format("best_score", Lang, best);
+            if (caught && cause.Length > 0) body += "\n" + UiText.Format("last_hit", Lang, UiText.Get("haz_" + cause, Lang));
+            if (prank.Length > 0) body += "\n" + UiText.Get("prank_bell", Lang);
             ArabicLabel.Set(ResultBody, body);
         }
 
-        static string CauseAr(string c)
+        public void ShowEndlessResult(int score, int metres, int best, bool newBest, int coins, int banked, string cause)
         {
-            switch (c) { case "Box": return "صندوق"; case "Rug": return "سجادة"; case "Wall": return "عربة"; case "Throw": return "الشبشب"; case "Melon": return "بطيخة"; }
-            return c;
+            ResultPanel.SetActive(true);
+            ArabicLabel.Set(ResultTitle, UiText.Get(newBest ? "new_best" : "caught", Lang));
+            var body = UiText.Format("distance", Lang, metres) + "\n" + UiText.Format("best_distance", Lang, best)
+                     + "\n" + UiText.Format("score", Lang, score) + "\n" + UiText.Format("coins", Lang, coins) + "   " + UiText.Format("banked", Lang, banked);
+            if (cause.Length > 0) body += "\n" + UiText.Format("last_hit", Lang, UiText.Get("haz_" + cause, Lang));
+            ArabicLabel.Set(ResultBody, body);
         }
     }
 }

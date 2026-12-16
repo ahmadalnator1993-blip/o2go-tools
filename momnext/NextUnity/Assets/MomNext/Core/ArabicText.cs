@@ -72,11 +72,18 @@ namespace MomNext.Core
         }
 
         /// Text for a left-to-right renderer: Arabic lines are joined and reordered, lines with no right-to-left letters stay as they are (English UI).
+        /// Each line is ordered on its own, so a two-line Arabic label keeps its first line on top.
         public static string Display(string logical)
         {
             if (string.IsNullOrEmpty(logical)) return logical ?? "";
-            foreach (char c in logical) if (IsRtl(c)) return Visual(logical);
-            return logical;
+            var lines = logical.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                bool rtl = false;
+                foreach (char c in lines[i]) if (IsRtl(c)) { rtl = true; break; }
+                if (rtl) lines[i] = Visual(lines[i]);
+            }
+            return string.Join("\n", lines);
         }
 
         /// Joined letters in visual (left to right) order for a right-to-left line.
