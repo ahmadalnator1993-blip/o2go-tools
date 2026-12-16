@@ -1,9 +1,9 @@
-run 2 at 2026-12-15T22:52:15Z commit e0d4597
+run 3 at 2026-12-16T04:47:39Z commit 20b5819
 xcode: Xcode 26.3
 job: success
 app record: none yet
-ad ids: test
-upload: skipped (build 102)
+ad ids: real
+upload: skipped (build 103)
 --- bundle
 bundle id already registered com.techevo.runfromyourmom
 --- ios-runfrommom/sim.log (errors)
