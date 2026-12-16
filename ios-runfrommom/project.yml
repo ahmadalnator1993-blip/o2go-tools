@@ -9,10 +9,9 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1"
-    # AdMob ids for iOS. These are Google's public TEST ids until the "Run from Mom iOS" app exists in AdMob.
-    # ci/check-ids.sh stops an App Store upload while test ids are here.
-    RFM_ADMOB_APP_ID: "ca-app-pub-3940256099942544~1458002511"
-    RFM_REWARDED_UNIT: "ca-app-pub-3940256099942544/1712485313"
+    # Real AdMob ids (app "Run from Mom iOS"). ci/check-ids.sh stops an upload if Google sample ids come back.
+    RFM_ADMOB_APP_ID: "ca-app-pub-4647899953334911~6503200602"
+    RFM_REWARDED_UNIT: "ca-app-pub-4647899953334911/1193219512"
 packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
