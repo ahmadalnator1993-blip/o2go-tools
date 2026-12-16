@@ -215,7 +215,7 @@ def build_mom(J, arm, palette):
             d, on_end = part_dist(poly.center, c)
             if d < bd: bd, best, be = d, c, on_end
         poly.material_index = names.index(best.get('end', best['reg']) if be else best['reg'])
-    skin.vertex_groups.remove(keep)
+    if skin.vertex_groups.get('keep'): skin.vertex_groups.remove(skin.vertex_groups['keep'])
     # tidy the face edge: a head triangle takes the colour most of its neighbours have
     nb = {}
     for e in skin.data.edges: nb.setdefault(e.key, [])
