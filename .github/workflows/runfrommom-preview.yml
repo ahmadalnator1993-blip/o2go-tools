@@ -17,7 +17,8 @@ jobs:
           mkdir -p /tmp/mk && cd /tmp/mk && npm init -y >/dev/null && npm i puppeteer-core@23 >/dev/null
           cp $GITHUB_WORKSPACE/runfrommom/preview/*.mjs /tmp/mk/
           mkdir -p $GITHUB_WORKSPACE/runfrommom/preview/out
-          for f in /tmp/mk/*.mjs; do timeout 400 node $f $GITHUB_WORKSPACE/runfrommom/preview/game.html $GITHUB_WORKSPACE/runfrommom/preview/out 2>&1 | tee -a $GITHUB_WORKSPACE/runfrommom/preview/out/log.txt; done
+          LIST=$(ls /tmp/mk/*.mjs); if [ -f $GITHUB_WORKSPACE/runfrommom/preview/only.txt ]; then LIST=$(sed 's#^#/tmp/mk/#' $GITHUB_WORKSPACE/runfrommom/preview/only.txt); fi
+          for f in $LIST; do timeout 900 node $f $GITHUB_WORKSPACE/runfrommom/preview/game.html $GITHUB_WORKSPACE/runfrommom/preview/out 2>&1 | tee -a $GITHUB_WORKSPACE/runfrommom/preview/out/log.txt; done
       - name: Commit images
         run: |
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
