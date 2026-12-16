@@ -303,6 +303,14 @@ def cmd_undraft():
             for it in get(f"/v1/reviewSubmissions/{r['id']}/items")["data"]:
                 print("  remove item", call("DELETE", f"/v1/reviewSubmissionItems/{it['id']}") is not None)
 
+def cmd_st():
+    for b in ("com.ahmad.trusttalk", "com.ahmad.ttcaptions", "com.techevo.tintharbor", "com.techevo.runfromyourmom"):
+        try:
+            r = get("/v1/apps", **{"filter[bundleId]": b})["data"]
+            if not r: print(b, "not found"); continue
+            vs = get(f"/v1/apps/{r[0]['id']}/appStoreVersions")["data"]
+            print(b, r[0]["attributes"]["name"], [(v["attributes"]["versionString"], v["attributes"].get("appStoreState")) for v in vs[:2]])
+        except Exception as e: print(b, "err", e)
 def cmd_th():
     a = {"bundle": "com.techevo.tintharbor"}
     app, info, ver = app_ids(a)
