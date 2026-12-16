@@ -146,7 +146,7 @@ def mom_parts(J):
         w = spine_w(p.z)
         t = smooth(0, 1, (hipz - p.z) / (hipz - .15)) if p.z < hipz else 0.
         if t <= 0: return w
-        leg, sk = .62 * t, .22 * t
+        leg, sk = .5 * t, .2 * t
         w = {k: v * (1 - leg - sk) for k, v in w.items()}
         side = smooth(-.12, .12, p.x); front = smooth(.1, -.1, p.y)
         w['thigh.L'] = leg * side; w['thigh.R'] = leg * (1 - side)
@@ -163,8 +163,10 @@ def mom_parts(J):
     P.append(dict(k='ell', c=(0, .09, J['neck'][2] + .01), s=(.13, .1, .09), reg='isdal', W=sw))                           # nape
     # the gown: one flared shape from the hood down to the ankles
     z0, z1 = .11, hz - .01
-    prof = [(.11, .33), (.135, .36), (.2, .365), (.45, .325), (.75, .275), (1.0, .228), (1.15, .222), (1.3, .2), (1.38, .21), (1.44, .19), (1.5, .13), (z1, .07)]
+    # (it stays a hand's width inside the hanging arms, so arms and gown only fuse at the shoulders and never pull a web)
+    prof = [(.11, .33), (.135, .36), (.2, .365), (.45, .32), (.65, .262), (.8, .205), (.92, .172), (1.05, .165), (1.2, .17), (1.3, .18), (1.38, .2), (1.44, .18), (1.5, .13), (z1, .07)]
     P.append(dict(k='loft', a=(0, .01, z0), b=(0, .01, z1), prof=[((z - z0) / (z1 - z0), r) for z, r in prof], sy=.78, reg='isdal', end='isdal_in', W=gown_w))
+    P.append(dict(k='ell', c=(0, .01, J['shoulder'][2] - .03), s=(.27, .16, .085), reg='isdal', W=sw))                     # sloped shoulders
     for s, sfx in ((1, '.L'), (-1, '.R')):
         f = (lambda k: Vector(J[k])) if s > 0 else (lambda k: Vector(mirror(J[k])))
         sh, el, wr, hd = f('shoulder'), f('elbow'), f('wrist'), f('hand')
@@ -174,11 +176,11 @@ def mom_parts(J):
             u = .5 * (1 - smooth(0, .4, axis_t(p, el, wr))); return {'upper_arm' + sfx: u, 'forearm' + sfx: 1 - u}
         def hand_w(p, wr=wr, hd=hd, sfx=sfx):
             u = smooth(-.4, .4, axis_t(p, wr, hd)); return {'forearm' + sfx: 1 - u, 'hand' + sfx: u}
-        P.append(dict(k='cap', a=tuple(sh), b=tuple(el), r=.07, reg='isdal', W=up_w))                                     # upper sleeve
+        P.append(dict(k='cap', a=tuple(sh + (el - sh) * .1), b=tuple(el), r=.064, reg='isdal', W=up_w, arm=sh))          # upper sleeve
         we = wr + (wr - el).normalized() * .025
-        P.append(dict(k='loft', a=tuple(el), b=tuple(we), prof=[(0, .062), (.12, .076), (.6, .088), (1, .108)], reg='isdal', end='isdal_in', W=lo_w))  # wide cuff
-        P.append(dict(k='cap', a=tuple(wr - (hd - wr).normalized() * .04), b=tuple(hd), r=.026, reg='skin', W=hand_w))
-        P.append(dict(k='ell', c=tuple(hd + Vector((0, -.003, -.008))), s=(.04, .025, .052), reg='skin', W=hand_w))
+        P.append(dict(k='loft', a=tuple(el), b=tuple(we), prof=[(0, .058), (.12, .07), (.6, .08), (1, .098)], reg='isdal', end='isdal_in', W=lo_w, arm=sh))  # wide cuff
+        P.append(dict(k='cap', a=tuple(wr - (hd - wr).normalized() * .04), b=tuple(hd), r=.026, reg='skin', W=hand_w, arm=sh))
+        P.append(dict(k='ell', c=tuple(hd + Vector((0, -.003, -.008))), s=(.04, .025, .052), reg='skin', W=hand_w, arm=sh))
     return P
 
 def build_mom(J, arm, palette):
@@ -198,7 +200,7 @@ def build_mom(J, arm, palette):
     bpy.ops.object.modifier_apply(modifier='fuse')
     sm = skin.modifiers.new('soft', 'CORRECTIVE_SMOOTH'); sm.iterations = 6; sm.smooth_type = 'LENGTH_WEIGHTED'
     bpy.ops.object.modifier_apply(modifier='soft')
-    dc = skin.modifiers.new('lod', 'DECIMATE'); dc.ratio = min(1., 9000 / max(1, len(skin.data.polygons)))
+    dc = skin.modifiers.new('lod', 'DECIMATE'); dc.ratio = min(1., 4200 / max(1, len(skin.data.polygons)))
     bpy.ops.object.modifier_apply(modifier='lod')
     bpy.ops.object.shade_smooth()
     names = ['skin', 'isdal', 'isdal_in']
@@ -214,8 +216,11 @@ def build_mom(J, arm, palette):
     for v in skin.data.vertices:
         p = v.co; ds = [part_dist(p, c)[0] for c in parts]; dm = min(ds)
         acc = {}
+        own = parts[ds.index(dm)].get('arm')
         for c, d in zip(parts, ds):
             a = math.exp(-((d - dm) / .03) ** 2)
+            if c.get('arm') is not own:   # arm and body only share weights around the shoulder joint
+                sh = c.get('arm') or own; a *= 1 - smooth(.08, .15, (p - sh).length)
             if a < .01: continue
             for k, w in c['W'](p).items(): acc[k] = acc.get(k, 0) + a * w
         tot = sum(acc.values())
@@ -387,7 +392,7 @@ def hair_and_cloth(J, kind, arm, palette):
         for s in (1, -1):
             sfx = '.L' if s > 0 else '.R'
             f = (lambda k: Vector(J[k])) if s > 0 else (lambda k: Vector(mirror(J[k])))
-            for bone, o in (('thigh' + sfx, capsule(f('hip'), f('knee'), .06, 16)), ('shin' + sfx, capsule(f('knee'), f('ankle'), .048, 16))):
+            for bone, o in (('thigh' + sfx, capsule(f('hip'), f('knee'), .052, 16)), ('shin' + sfx, capsule(f('knee'), f('ankle'), .042, 16))):
                 o = join_into([o], 'mom_' + bone); o.data.materials.append(palette['shin']); rigid(o, arm, bone); objs.append(o)
             a = f('ankle'); t = f('toe')
             sh = ellipsoid(tuple((a + t) / 2 + Vector((0, -.01, -.01))), (.06, (a - t).length * .62, .045), segs=16)
@@ -527,9 +532,10 @@ def build(kind):
     for nm, ang in (('front', .35), ('side', 1.57), ('back', math.pi + .4)):
         shoot(cam, H, f'{kind}-{nm}', ang)
     shoot(cam, H, f'{kind}-face', .2, zoom=.32, look_z=J['head'][2] + .12)
-    for act, fr in (('Run', 4), ('Jump', 8), ('LookBackLaugh', 13)):
+    for act, fr in (('Run', 4), ('Jump', 8), ('LookBackLaugh', 13), ('Throw', 5)):
         a = bpy.data.actions.get(act)
         if not a: continue
+        for pb in arm.pose.bones: pb.rotation_euler = (0, 0, 0); pb.location = (0, 0, 0); pb.scale = (1, 1, 1)   # no pose left over from the last clip
         arm.animation_data.action = a; bpy.context.scene.frame_set(fr)
         shoot(cam, H, f'{kind}-{act.lower()}', .6)
     arm.animation_data.action = None
