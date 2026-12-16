@@ -491,6 +491,7 @@ final class NativeCam {
     private FaceDetector faceDet; private boolean faceFailed = false;
     private volatile boolean faceBusy = false; private long lastFace = 0; private int faceState = 0;
     private volatile float[] faceF = null; private volatile float faceAmt = 0;
+    private volatile boolean faceNoFlip = false; private int faceUpsideN = 0;   // set when the read-back turns out to be already upright on this GPU
     private volatile float faceScale = 0;   // video-px → detector-px scale of the frame the landmarks came from
     private EGLSurface facePb = EGL14.EGL_NO_SURFACE; private ByteBuffer facePx;
 
@@ -516,7 +517,7 @@ final class NativeCam {
             GLES20.glReadPixels(0, 0, FW, FH, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, facePx);
             EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
             Bitmap b = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888); facePx.rewind(); b.copyPixelsFromBuffer(facePx);
-            android.graphics.Matrix m = new android.graphics.Matrix(); m.preScale(1, -1);
+            android.graphics.Matrix m = new android.graphics.Matrix(); m.preScale(1, faceNoFlip ? 1 : -1);
             Bitmap up = Bitmap.createBitmap(b, 0, 0, FW, FH, m, false); b.recycle();
             faceBusy = true;
             faceDet.process(InputImage.fromBitmap(up, 0))
@@ -545,6 +546,9 @@ final class NativeCam {
         if (o.size() < 36 || lp.size() < 9 || rp.size() < 9 || up.size() < 2 || lo.size() < 2) { faceMiss(); return; }
         PointF top = o.get(0), chin = o.get(18), rc = o.get(9), lc = o.get(27), jR = o.get(13), jL = o.get(23);
         float dx = chin.x - top.x, dy = chin.y - top.y, fh = (float) Math.hypot(dx, dy); if (fh < 10) { faceMiss(); return; }
+        // a selfie is never chin-up: if the detector keeps seeing the face upside down, the frame it gets is flipped - feed it the other way round
+        if (dy < -fh * .5f) { if (++faceUpsideN >= 3) { faceUpsideN = 0; faceNoFlip = !faceNoFlip; faceF = null; } faceMiss(); return; }
+        faceUpsideN = 0;
         float dnx = dx / fh, dny = dy / fh, rtx = -dny, rty = dnx;
         float fcx = (lc.x + rc.x) / 2, fcy = (lc.y + rc.y) / 2;
         float jaw0 = (((jL.x - fcx) * dnx + (jL.y - fcy) * dny) + ((jR.x - fcx) * dnx + (jR.y - fcy) * dny)) / 2;
