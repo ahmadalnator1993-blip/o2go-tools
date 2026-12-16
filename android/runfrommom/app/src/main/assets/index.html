@@ -1100,7 +1100,7 @@ function isdalMat() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, 128, 128);
   // a very soft woven stripe and tiny embroidered dots so the white cloth doesn't read as flat plastic
-  for (let y = 0; y < 128; y += 8) { x.fillStyle = 'rgba(200,205,215,.18)'; x.fillRect(0, y, 128, 2); }
+  for (let y = 0; y < 128; y += 8) { x.fillStyle = 'rgba(200,205,215,.07)'; x.fillRect(0, y, 128, 2); }
   for (let i = 0; i < 18; i++) { const px = (i * 37) % 128, py = (i * 53 + (i % 3) * 11) % 128; x.fillStyle = 'rgba(190,196,210,.45)'; x.beginPath(); x.arc(px, py, 1.6, 0, 7); x.fill(); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.encoding = THREE.sRGBEncoding;
   return (ISDAL = new THREE.MeshLambertMaterial({ map: t, color: 0xffffff, side: THREE.DoubleSide }));
@@ -1236,7 +1236,7 @@ function makeHuman(o) {
     skirt.add(mesh(latheG('isdalSkirt', [[.001, -1.25], [.7, -1.25], [.62, -.95], [.5, -.55], [.38, -.15], [.31, .2], [.29, .32], [.001, .32]], 36, 11, .07, .1), im, 0, 0, 0));
     mergeRigid(skirt);
     const ch = mesh(latheG('isdalTop', [[.001, .5], [.31, .5], [.32, .75], [.3, .95], [.22, 1.08], [.001, 1.1]], 30), im, 0, 0, 0); ch.scale.z = .85; torso.add(ch);
-    const cape = mesh(latheG('isdalCape', [[.5, .72], [.47, .82], [.38, .98], [.27, 1.12], [.2, 1.24], [.17, 1.3]], 34, 9, .06, 1.15), im, 0, 0, .02); cape.scale.z = .82; torso.add(cape);
+    const cape = mesh(latheG('isdalCape', [[.44, .7], [.445, .76], [.41, .9], [.33, 1.03], [.25, 1.15], [.19, 1.25], [.17, 1.3]], 40, 7, .04, 1.15), im, 0, 0, .02); cape.scale.z = .82; torso.add(cape);
   } else {
     const pel = mesh(sphG(.21, 20), o.dress ? top : pants, 0, .05, 0); pel.scale.set(1.12, .75, .85); torso.add(pel);
     const belt = mesh(hg('belt', () => new THREE.TorusGeometry(.205, .02, 6, 26)), dkC(o.dress ? top : pants, .6), 0, .06, 0, false); belt.rotation.x = Math.PI / 2; belt.scale.y = .82; if (!o.dress) torso.add(belt);
@@ -1302,10 +1302,10 @@ function makeHuman(o) {
   // ---- arms: shoulder -> elbow -> hand with fingers ----
   const arms = [];
   for (const sx of [-1, 1]) {
-    const Ar = new THREE.Group(); Ar.position.set(sx * .31, 1.07, 0); torso.add(Ar);
+    const Ar = new THREE.Group(); Ar.position.set(sx * .29, 1.0, 0); torso.add(Ar);
     const sl = gown ? im : M(top), longSl = gown || !!o.dress || !!o.cape || !!o.scarf || (o.scale || 1) >= .8 && !o.slipper;
-    Ar.add(mesh(sphG(.098, 18), sl, 0, 0, 0));
-    if (gown) Ar.add(mesh(hg('isdSl', () => new THREE.CylinderGeometry(.09, .17, .5, 16)), im, 0, -.3, 0));
+    Ar.add(mesh(sphG(.086, 18), sl, 0, 0, 0));
+    if (gown) Ar.add(mesh(hg('isdSl', () => new THREE.CylinderGeometry(.085, .125, .46, 16)), im, 0, -.26, 0));
     else { Ar.add(mesh(capG(.078, .18), sl, 0, -.16, 0)); if (!longSl) { const r = mesh(hg('slR', () => new THREE.TorusGeometry(.078, .016, 6, 16)), dkC(top), 0, -.27, 0, false); r.rotation.x = Math.PI / 2; Ar.add(r); } }
     const El = new THREE.Group(); El.position.y = -.32; Ar.add(El);
     El.add(mesh(capG(.066, .16), gown ? im : longSl ? sl : M(skin), 0, -.13, 0));
@@ -1539,8 +1539,15 @@ let roadTex = RT.paver = paverTex();
 const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 160), new THREE.MeshLambertMaterial({ map: roadTex }));
 road.rotation.x = -Math.PI / 2; road.position.z = -60; road.receiveShadow = true; scene.add(road);
 const walks = [], curbs = [];
+function walkTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(0, 0, 64, 2); x.fillRect(0, 0, 2, 64); x.fillRect(0, 32, 64, 1.5);
+  for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * .05})`; x.fillRect(Math.random() * 64, Math.random() * 64, 3, 3); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 80); t.encoding = THREE.sRGBEncoding; return t;
+}
+const WALKT = walkTex();
 for (const sx of [-1, 1]) {
-  const w = mesh(G.box(2, .25, 160), new THREE.MeshLambertMaterial({ color: 0xd8ccb4 }), sx * 5.5, .12, -60, false); scene.add(w); walks.push(w);
+  const w = mesh(G.box(2, .25, 160), new THREE.MeshLambertMaterial({ color: 0xd8ccb4, map: WALKT }), sx * 5.5, .12, -60, false); scene.add(w); walks.push(w);
   const c = mesh(G.box(.15, .27, 160), new THREE.MeshLambertMaterial({ color: 0x9e9e9e }), sx * 4.5, .13, -60, false); scene.add(c); curbs.push(c);
 }
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(60, 170), new THREE.MeshStandardMaterial({ color: 0x1e88e5, roughness: .25, metalness: .1 }));
@@ -1558,12 +1565,12 @@ function mergeGroup(g) {
   }
   for (const [mat, geos] of by) {
     let n = 0; for (const q of geos) n += q.attributes.position.count;
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0;
-    for (const q of geos) { pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3); o += q.attributes.position.count; q.dispose(); }
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = mat.map ? new Float32Array(n * 2) : null; let o = 0;
+    for (const q of geos) { pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3); if (uv && q.attributes.uv) uv.set(q.attributes.uv.array, o * 2); o += q.attributes.position.count; q.dispose(); }
     const bg = new THREE.BufferGeometry();
-    bg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    bg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (uv) bg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     bg.computeBoundingSphere();
-    const mm = new THREE.Mesh(bg, mat); mm.receiveShadow = true; g.add(mm);
+    const mm = new THREE.Mesh(bg, mat); mm.receiveShadow = true; if (mat.transparent) mm.renderOrder = 1; g.add(mm);
   }
 }
 const BM = c => matCache['b' + c] || (matCache['b' + c] = new THREE.MeshBasicMaterial({ color: c }));
@@ -1571,25 +1578,97 @@ const STONE = [0xeadfc6, 0xe3d3b0, 0xd9c9a6, 0xf0e6d0, 0xdccfb7];
 const NSTONE = [0xa89c86, 0x9c9180, 0xb3a68e, 0x8f8676];
 const AWN = [0xe53935, 0x43a047, 0x1e88e5, 0xfb8c00, 0x8e24aa, 0xfdd835];
 const buildings = [];
-function haraBlock(g, side, h, w, col, night) {
+const SWY = .245; // pavement top
+// ----- street dressing: shop signs, parked cars, neighbours on balconies -----
+const SHOPS = [['فلافل', '#2e7d32'], ['خضار وفواكه', '#558b2f'], ['بقالة', '#1565c0'], ['حلويات', '#ad1457'], ['مخبز', '#e65100'], ['عصير طازج', '#f9a825'], ['حلّاق', '#37474f'], ['صيدلية', '#00897b'], ['شاورما', '#c62828'], ['قهوة', '#5d4037']];
+const SHOPM = {};
+function shopSignM(i) { if (SHOPM[i]) return SHOPM[i]; const [t, bg] = SHOPS[i]; const m = new THREE.MeshBasicMaterial({ map: textTex(t, 512, 128, bg, '#fffde7', 86) }); return (SHOPM[i] = m); }
+let TAXIM = null;
+function taxiSign() { return TAXIM || (TAXIM = new THREE.MeshBasicMaterial({ map: textTex('تاكسي', 256, 96, '#212121', '#ffeb3b', 70) })); }
+let AOM = null;
+function aoMat() { // soft dark band where a wall meets the pavement
+  if (AOM) return AOM;
+  const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(0,0,0,.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 64);
+  return (AOM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+}
+function signPlane(g, mat, x, y, z, side, w, h) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); p.position.set(x, y, z); p.rotation.y = -side * Math.PI / 2; g.add(p); }
+// the pavement in front of a block gets a soft contact shadow
+function wallAO(g, face, side, w) { const gm = new THREE.PlaneGeometry(w, 1.1); gm.rotateX(-Math.PI / 2); gm.rotateY(side > 0 ? -Math.PI / 2 : Math.PI / 2); const p = new THREE.Mesh(gm, aoMat()); p.position.set(face - side * .55, SWY + .012, 0); g.add(p); }
+// a parked car or a yellow taxi against the kerb (local x of the kerb lane)
+function parkedCar(g, side, z, taxi) {
+  const x = -side * 4.85, body = taxi ? 0xfdd835 : pick([0xeceff1, 0x90a4ae, 0xc62828, 0x1565c0, 0x263238, 0xd7ccc8]);
+  g.add(mesh(G.box(1.55, .5, 3.7), body, x, .55, z, false));
+  g.add(mesh(G.box(1.38, .46, 1.9), body, x, 1.03, z + .15, false));
+  g.add(mesh(G.box(1.4, .36, 1.7), 0x263238, x, 1.04, z + .15, false));
+  g.add(mesh(G.box(1.57, .08, 3.72), dkC(body, .6), x, .33, z, false));
+  for (const wz of [-1.2, 1.2]) for (const sx of [-1, 1]) { const wh = mesh(G.cyl(.3, .3, .22, 12), 0x212121, x + sx * .72, .3, z + wz, false); wh.rotation.z = Math.PI / 2; g.add(wh); }
+  for (const sx of [-1, 1]) { g.add(mesh(G.box(.28, .14, .04), BM(0xfff9c4), x + sx * .5, .62, z - 1.86, false)); g.add(mesh(G.box(.28, .12, .04), BM(0xe53935), x + sx * .5, .62, z + 1.86, false)); }
+  if (taxi) { g.add(mesh(G.box(.62, .22, .3), 0x212121, x, 1.37, z + .15, false)); for (const k of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.6, .2), taxiSign()); p.position.set(x, 1.37, z + .15 + k * .155); p.rotation.y = k > 0 ? 0 : Math.PI; g.add(p); } }
+}
+// a neighbour leaning on a balcony rail (scarf or hair, a coloured top)
+function neighbour(g, x, y, z) {
+  const top = pick([0xef5350, 0x42a5f5, 0x66bb6a, 0xffca28, 0xab47bc, 0xffffff]), hj = Math.random() < .55;
+  g.add(mesh(G.cap(.2, .35), top, x, y + .55, z, false));
+  g.add(mesh(G.sph(.17, 12), pick([0xe0ac7e, 0xc68642, 0xf1c27d]), x, y + 1.05, z, false));
+  g.add(mesh(G.sph(.185, 12), hj ? pick([0xffffff, 0x5c6bc0, 0x8d6e63, 0xec407a]) : 0x3e2723, x + .04 * Math.sign(-x || 1), y + 1.1, z, false));
+}
+function haraBlock(g, side, h, w, col, night, shops = true) {
   g.add(mesh(G.box(4, h, w), col, 0, h / 2, 0, false));
-  const face = -side * 2.01;
-  for (let fy = 1.6; fy < h - 1; fy += 2.4) {
+  const face = -side * 2.01, frame = dkC(col, 1.08 > 1 ? .86 : .86), out = -side;
+  g.add(mesh(G.box(.08, .25, w), dkC(col, .72), face + out * .02, .12, 0, false)); // plinth
+  for (let fy = 4.4 - (shops ? 0 : 2.8); fy < h - .8; fy += 2.4) g.add(mesh(G.box(.07, .1, w), dkC(col, .9), face + out * .03, fy - 1.05, 0, false)); // floor bands
+  for (let fy = shops ? 4.0 : 1.6; fy < h - 1; fy += 2.4) {
     for (let fz = -w / 2 + 1.1; fz < w / 2 - .6; fz += 1.7) {
-      g.add(mesh(G.box(.06, 1.1, .8), night && Math.random() < .6 ? BM(pick([0xffe082, 0xffd180, 0xfff59d])) : 0x3f5566, face, fy, fz, false));
-      if (Math.random() < .35) g.add(mesh(G.box(.5, .45, .7), 0xf5f5f5, face - side * .25, fy - .75, fz, false));
+      g.add(mesh(G.box(.05, 1.3, 1), frame, face + out * .01, fy, fz, false));
+      g.add(mesh(G.box(.06, 1.1, .8), night && Math.random() < .6 ? BM(pick([0xffe082, 0xffd180, 0xfff59d])) : 0x3f5566, face + out * .02, fy, fz, false));
+      g.add(mesh(G.box(.05, 1.1, .04), 0xf5f5f5, face + out * .035, fy, fz, false));
+      g.add(mesh(G.box(.18, .07, 1.05), frame, face + out * .09, fy - .6, fz, false));
+      if (Math.random() < .3) for (const k of [-1, 1]) g.add(mesh(G.box(.04, 1.15, .38), pick([0x2e7d32, 0x1565c0, 0x6d4c41]), face + out * .03, fy, fz + k * .62, false));
+      if (Math.random() < .3) g.add(mesh(G.box(.5, .45, .7), 0xf5f5f5, face + out * .25, fy - .75, fz, false));
     }
     if (Math.random() < .5) {
-      const bz = (Math.random() - .5) * (w - 2);
-      g.add(mesh(G.box(.9, .12, 2), col, face - side * .45, fy - .62, bz, false));
-      g.add(mesh(G.box(.06, .55, 2), 0x37474f, face - side * .88, fy - .3, bz, false));
+      const bz = (Math.random() - .5) * (w - 2.4);
+      g.add(mesh(G.box(.9, .12, 2), col, face + out * .45, fy - .62, bz, false));
+      g.add(mesh(G.box(.06, .06, 2), 0x37474f, face + out * .88, fy + .02, bz, false));
+      for (let k = -1; k <= 1; k += .25) g.add(mesh(G.box(.035, .6, .035), 0x37474f, face + out * .88, fy - .28, bz + k * .95, false));
+      for (const k of [-1, 1]) g.add(mesh(G.box(.8, .06, .06), 0x37474f, face + out * .48, fy + .02, bz + k * 1, false));
+      if (Math.random() < .45) neighbour(g, face + out * .45, fy - .56, bz + rnd(-.5, .5));
+      else if (Math.random() < .4) for (let k = 0; k < 3; k++) g.add(mesh(G.cyl(.12, .09, .2, 8), 0xbf6b3a, face + out * .75, fy - .46, bz - .6 + k * .6, false)), g.add(mesh(G.sph(.15, 8), 0x43a047, face + out * .75, fy - .28, bz - .6 + k * .6, false));
     }
   }
   for (let i = 0; i < 1 + Math.random() * 2; i++) {
-    const tank = mesh(G.cyl(.45, .45, .9, 12), Math.random() < .5 ? 0xfafafa : 0x263238, (Math.random() - .5) * 2, h + .45, (Math.random() - .5) * (w - 1.5), false);
+    const tz = (Math.random() - .5) * (w - 1.5), tx = (Math.random() - .5) * 2;
+    const tank = mesh(G.cyl(.45, .45, .9, 14), Math.random() < .5 ? 0xfafafa : 0x263238, tx, h + .62, tz, false);
     tank.rotation.z = Math.PI / 2; g.add(tank);
+    for (const k of [-.3, .3]) g.add(mesh(G.box(.1, .2, .9), 0x757575, tx + k, h + .1, tz, false));
   }
-  if (Math.random() < .4) g.add(mesh(G.box(.05, .9, 1.4), 0x6d4c41, face, .45, (Math.random() - .5) * (w - 2), false));
+  g.add(mesh(G.box(4.1, .16, w + .1), dkC(col, .8), 0, h + .08, 0, false)); // roof edge
+  if (shops) {
+    // ground floor: one or two little shops with Arabic signs
+    const n = w > 6.2 ? 2 : 1;
+    for (let k = 0; k < n; k++) {
+      const sw = (w - .8) / n - .3, sz = -w / 2 + .4 + (k + .5) * (w - .8) / n, si = Math.random() * SHOPS.length | 0;
+      g.add(mesh(G.box(.06, 2.3, sw), night ? BM(0xffcc80) : 0x2b3a42, face + out * .02, 1.2, sz, false));
+      g.add(mesh(G.box(.08, 2.45, .12), frame, face + out * .04, 1.25, sz - sw / 2, false));
+      g.add(mesh(G.box(.08, 2.45, .12), frame, face + out * .04, 1.25, sz + sw / 2, false));
+      const up = rnd(.35, .9); // the rolling shutter, pulled part way up
+      g.add(mesh(G.box(.07, 2.3 * (1 - up), sw), 0x9ea7ad, face + out * .05, 2.35 - 2.3 * (1 - up) / 2, sz, false));
+      g.add(mesh(G.box(.16, .7, sw + .2), SHOPS[si][1] === '#f9a825' ? 0xf57f17 : 0x263238, face + out * .1, 2.85, sz, false));
+      signPlane(g, shopSignM(si), face + out * .185, 2.85, sz, side, sw, .58);
+      const aw = mesh(G.box(1.0, .06, sw + .1), pick(AWN), face + out * .55, 2.42, sz, false); aw.rotation.z = side * .28; g.add(aw);
+      if (si === 0 || si === 8) { // falafel / shawarma counter on the pavement
+        g.add(mesh(G.box(.6, .9, 1.2), 0xd7ccc8, face + out * .55, .45, sz, false));
+        g.add(mesh(G.box(.62, .05, 1.22), 0x9e9e9e, face + out * .55, .92, sz, false));
+        g.add(mesh(G.cyl(.25, .22, .12, 14), 0x424242, face + out * .55, 1.0, sz - .25, false));
+        for (let q = 0; q < 5; q++) g.add(mesh(G.sph(.045, 6), 0x8d6e3f, face + out * (.48 + (q % 2) * .1), 1.08, sz - .32 + q * .035, false));
+      } else if (si === 1) { // vegetable crates
+        for (let q = 0; q < 3; q++) { const cz = sz - sw / 2 + .5 + q * (sw - 1) / 2, fc = [0xe53935, 0xff9800, 0x7cb342][q];
+          g.add(mesh(G.box(.55, .32, .5), 0xa1887f, face + out * .5, .3, cz, false)); g.add(mesh(G.box(.5, .12, .46), fc, face + out * .5, .5, cz, false)); }
+      } else if (si === 5 || si === 3) { g.add(mesh(G.box(.5, 1.1, .7), 0xeceff1, face + out * .45, .55, sz + sw / 3, false)); g.add(mesh(G.box(.04, .8, .6), BM(0xfff8e1), face + out * .7, .65, sz + sw / 3, false)); }
+    }
+  } else if (Math.random() < .4) g.add(mesh(G.box(.05, .9, 1.4), 0x6d4c41, face, .45, (Math.random() - .5) * (w - 2), false));
+  wallAO(g, face, side, w);
   return face;
 }
 function makeBuilding(side) {
@@ -1597,7 +1676,8 @@ function makeBuilding(side) {
   let w = 5 + Math.random() * 3;
   if (st === 'hara' || st === 'night') {
     const h = 6 + Math.random() * 7;
-    const face = haraBlock(g, side, h, w, st === 'night' ? pick(NSTONE) : pick(STONE), st === 'night');
+    const face = haraBlock(g, side, h, w, st === 'night' ? pick(NSTONE) : pick(STONE), st === 'night', Math.random() < .75);
+    if (Math.random() < .45) parkedCar(g, side, rnd(-w / 2 + 1.9, w / 2 - 1.9), Math.random() < .5);
     if (CUR.snow) { g.add(mesh(G.box(4.15, .3, w + .1), 0xffffff, 0, h + .15, 0, false)); g.add(mesh(G.box(.5, .08, w), 0xffffff, face - side * .3, 2.6, 0, false)); }
     if (CI === 5 && Math.random() < .5) { // Ramadan: a crescent on the roof and a lantern by the door
       const cr = new THREE.Mesh(new THREE.TorusGeometry(.45, .09, 8, 20, Math.PI * 1.3), BM(0xffd54f)); cr.position.set(0, h + 1.1, 0); cr.rotation.set(0, Math.PI / 2, -.6); g.add(cr);
@@ -1610,7 +1690,8 @@ function makeBuilding(side) {
     g.add(mesh(G.box(.06, 2.2, w - 1), 0x3e2723, face, 1.1, 0, false));
     g.add(mesh(G.box(.05, .9, w - 1), 0x9e9e9e, face - side * .01, 2.0, 0, false));
     const aw = mesh(G.box(1.4, .08, w - .5), pick(AWN), face - side * .62, 2.6, 0, false); aw.rotation.z = side * .32; g.add(aw);
-    g.add(mesh(G.box(.08, .55, w - 1.4), pick([0x1565c0, 0xc62828, 0x2e7d32, 0x6a1b9a]), face - side * .03, 3.2, 0, false));
+    const si = Math.random() * SHOPS.length | 0; g.add(mesh(G.box(.08, .62, w - 1.2), 0x263238, face - side * .03, 3.2, 0, false)); signPlane(g, shopSignM(si), face - side * .08, 3.2, 0, side, w - 1.4, .52);
+    wallAO(g, face, side, w);
     for (let k = 0; k < 3; k++) {
       const cz = -w / 2 + .9 + k * (w - 1.8) / 2, cx = face - side * (1.1 + Math.random() * .3);
       g.add(mesh(G.box(.6, .4, .6), 0xa1887f, cx, .45, cz, false));

@@ -51,18 +51,26 @@ for (const [ver, file] of versions) {
     await p.close();
   }
   // the street during a run
-  for (const [name, ch, secs] of [['play', 'b', 3], ['play-girl', 'g', 6]]) {
+  for (const [name, ch, secs, street] of [['play', 'b', 3], ['play-girl', 'g', 6], ['street', 'b', 4, [1.6, 2.3, 2, 6.4, 2.4, -12]], ['street-left', 'g', 5, [-1.6, 2.3, 2, -6.4, 2.4, -12]]]) {
     const p = await browser.newPage(); p.on('pageerror', e => errors.push(ver + ' ' + name + ': ' + e.message));
     await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2 });
-    await p.evaluateOnNewDocument(ch => {
+    await p.evaluateOnNewDocument((ch, street) => {
       localStorage.setItem('ihrab_seen', JSON.stringify({ tut: 1, move: 1, jump: 1, slide: 1 })); localStorage.setItem('ihrab_q', '1'); localStorage.setItem('ihrab_capSeen', 'true');
       localStorage.setItem('ihrab_char', JSON.stringify(ch));
       window.Android = { vibrate() {}, showRewarded: tag => setTimeout(() => window.onRewardResult(tag, true, ''), 30), shareFile() {} };
-    }, ch);
+      let T;
+      if (street) Object.defineProperty(window, 'THREE', { configurable: true, get() { return T; }, set(v) {
+        T = v; let wrapped;
+        Object.defineProperty(v, 'WebGLRenderer', { configurable: true, enumerable: true, get() { return wrapped; }, set(R) { wrapped = function (o) { const r = new R(Object.assign({}, o, { preserveDrawingBuffer: true })); const render = r.render.bind(r);
+          r.render = (scene, cam) => { if (window.__street) { cam.position.set(street[0], street[1], street[2]); cam.lookAt(street[3], street[4], street[5]); cam.fov = 60; cam.updateProjectionMatrix(); } return render(scene, cam); };
+          return r; }; } });
+      } });
+    }, ch, street || null);
     try {
       await p.goto('file://' + file, { waitUntil: 'load', timeout: 60000 }); await wait(1500);
       await p.evaluate(() => { document.querySelectorAll('.md').forEach(m => { if (m.style.display === 'flex') m.style.display = 'none'; }); window.__ihrab.start(); });
       for (let i = 0; i < secs * 30; i++) await p.evaluate(() => { const S = window.__ihrab.S; if (S) S.gap = 90; window.__ihrab.step(1 / 30); });
+      if (street) { await p.evaluate(() => { window.__street = true; document.querySelectorAll('#ui > *, .md, #tip, #hud').forEach(e => e.style.visibility = 'hidden'); }); await wait(400); }
       await wait(300); await p.screenshot({ path: `${out}/${ver}-${name}.png` });
     } catch (e) { errors.push(ver + ' ' + name + ': ' + e.message); }
     await p.close();
