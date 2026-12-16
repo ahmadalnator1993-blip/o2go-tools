@@ -2461,8 +2461,8 @@ try {
     if (!m) return;
     for (const lg of ['ar', 'en']) {
       const e = m[lg];
-      if (Array.isArray(e)) e.forEach(n => { if (+n >= 1 && +n <= 20) VF[lg][+n] = String(+n).padStart(2, '0') + '.mp3'; });
-      else if (e && typeof e === 'object') for (const k in e) if (+k >= 1 && +k <= 20) VF[lg][+k] = String(e[k]);
+      if (Array.isArray(e)) e.forEach(n => { if (+n >= 1 && +n <= 25) VF[lg][+n] = String(+n).padStart(2, '0') + '.mp3'; });
+      else if (e && typeof e === 'object') for (const k in e) if (+k >= 1 && +k <= 25) VF[lg][+k] = String(e[k]);
     }
   }).catch(() => {});
 } catch (e) {}
