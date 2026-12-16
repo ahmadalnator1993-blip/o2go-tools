@@ -1,0 +1,7 @@
+  Determining projects to restore...
+  Restored /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj (in 1.15 sec).
+/home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/CoreTests.cs(66,56): error CS1739: The best overload for 'HaraDirector' does not have a parameter named 'skip' [/home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj]
+/home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/CoreTests.cs(144,57): error CS1739: The best overload for 'HaraDirector' does not have a parameter named 'skip' [/home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj]
+/home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/CoreTests.cs(155,59): error CS1739: The best overload for 'HaraDirector' does not have a parameter named 'skip' [/home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj]
+/home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/CoreTests.cs(166,61): error CS1739: The best overload for 'HaraDirector' does not have a parameter named 'skip' [/home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj]
+/home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/TestData.cs(35,21): warning CS0649: Field 'Bot.Lazy' is never assigned to, and will always have its default value false [/home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj]
