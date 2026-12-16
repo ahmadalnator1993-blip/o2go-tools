@@ -279,7 +279,7 @@ final class NativeCam {
         + "precision highp float;varying vec2 uv;uniform samplerExternalOES T;uniform mat4 uST;\n"
         + "uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uWarm,uVig,uGrain,uTime,uSm,uGlow,uInt;\n"
         + "uniform sampler2D uLut,uMark;uniform float uLutOn,uSharp,uMarkOn;uniform vec4 uMarkR;\n"
-        + "uniform float uFace,uJawK,uTeeth,uFound,uUnder;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;\n"
+        + "uniform float uFace,uJawK,uTeeth,uFound,uUnder,uDbg;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;\n"
         + "vec2 eye(vec2 P,vec4 e){vec2 d=P-e.xy;float r=length(d);if(r<e.z){float f=1.-r/e.z;P=e.xy+d*(1.-e.w*f*f*(3.-2.*f));}return P;}\n"
         + "float ell(vec2 P,vec2 c,vec2 rr,vec2 dn){vec2 d=P-c;vec2 rt=vec2(-dn.y,dn.x);vec2 q=vec2(dot(d,rt)/rr.x,dot(d,dn)/rr.y);return 1.-smoothstep(.75,1.,length(q));}\n"
         + "float L(vec3 c){return dot(c,vec3(.299,.587,.114));}\n"
@@ -314,6 +314,8 @@ final class NativeCam {
         + " if(uGrain>0.) c+=(h(uv*uOut+uTime)-.5)*uGrain*1.6;\n"
         + " c=mix(c0*uBri,c,uInt);\n"
         + " if(uMarkOn>0.){vec2 mq=(uv-uMarkR.xy)/uMarkR.zw; if(mq.x>=0.&&mq.y>=0.&&mq.x<=1.&&mq.y<=1.){vec4 mk=texture2D(uMark,mq); c=mix(c,mk.rgb,mk.a);}}\n"
+        + " if(uDbg>0.&&uFace>0.){float e1=length(O-uEyeL.xy),e2=length(O-uEyeR.xy),mm=length(O-uMouth.xy),fc=length(O-uFC);float r=uEyeL.z*.18;\n"
+        + "  if(e1<r||e2<r)c=vec3(0.,1.,0.);if(mm<r)c=vec3(1.,0.,0.);if(fc<r)c=vec3(0.,.4,1.);float fe=ell(O,uFaceE.xy,uFaceE.zw,uDown);if(fe>.02&&fe<.2)c=mix(c,vec3(1.,1.,0.),.7);}\n"
         + " gl_FragColor=vec4(clamp(c,0.,1.),1.);}";
 
     private void setupEgl() {
@@ -440,7 +442,9 @@ final class NativeCam {
             GLES20.glUniform4f(u("uMouth"), F[13] * k + ox, F[14] * k + oy, F[15] * k, F[16] * k); GLES20.glUniform1f(u("uTeeth"), (float) p.optDouble("teeth", 0));
             GLES20.glUniform4f(u("uFaceE"), F[17] * k + ox, F[18] * k + oy, F[19] * k, F[20] * k);
             GLES20.glUniform1f(u("uFound"), (float) p.optDouble("found", 0)); GLES20.glUniform1f(u("uUnder"), (float) p.optDouble("under", 0));
+            GLES20.glUniform1f(u("uDbg"), p.optBoolean("dbg", false) ? 1 : 0);
         } else {
+            GLES20.glUniform1f(u("uDbg"), 0);
             GLES20.glUniform1f(u("uFace"), 0); GLES20.glUniform1f(u("uTeeth"), 0); GLES20.glUniform1f(u("uJawK"), 0);
             GLES20.glUniform1f(u("uFound"), 0); GLES20.glUniform1f(u("uUnder"), 0);
         }
@@ -483,7 +487,7 @@ final class NativeCam {
     }
 
     /* ------------------------------------------------------------ face tracking (ML Kit contours on a small neutral render) */
-    private static final int FW = 270, FH = 480;
+    private static final int FW = 540, FH = 960;   // ML Kit needs a face of ~200 px or more for accurate contours; 270x480 was too small
     private FaceDetector faceDet; private boolean faceFailed = false;
     private volatile boolean faceBusy = false; private long lastFace = 0; private int faceState = 0;
     private volatile float[] faceF = null; private volatile float faceAmt = 0;

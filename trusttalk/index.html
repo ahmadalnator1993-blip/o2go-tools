@@ -639,6 +639,10 @@ function track(){
   paintBeautyStatSoon();
 }
 let statT = 0; const paintBeautyStatSoon = () => { if (!statT) statT = setTimeout(() => { statT = 0; paintBeautyStat(); }, 500); };
+/* 5 quick taps on the face status line show the tracking marks (eyes green, mouth red, face outline yellow) for a support screenshot */
+let dbgTaps = 0, dbgT = 0;
+document.addEventListener('click', e => { if (!e.target || e.target.id !== 'tStat') return; const n = Date.now(); dbgTaps = n - dbgT < 600 ? dbgTaps + 1 : 1; dbgT = n;
+  if (dbgTaps >= 5){ dbgTaps = 0; window.__dbgFace = !window.__dbgFace; toast(window.__dbgFace ? 'علامات الوجه: شغّالة' : 'علامات الوجه: طافية'); try{ natSend(); }catch(x){} } });
 function paintBeautyStat(){
   const el = $('tStat'); if (!el) return; if (tuneMode !== 'beauty'){ el.textContent = ''; return; }
   el.textContent = !needFace() ? ''
@@ -811,7 +815,7 @@ let natOn = false, natT = 0, natLast = '', natRec = null, natIdx = 0, webOnce = 
 function natParams(){ const g = lookOf(S.look).g, a = adjOf(S.look);
   return { lut:g.lut || '', sharp:g.sharp || 0, glow:g.glow || 0, bri:1 + S.br / 100, con:a.con / 100, sat:a.sat / 100,
     warm:(S.wm + a.warm) / 100, vig:a.vig / 100, grain:a.grain / 100, int:a.int / 100, sm:S.found / 100 * .45, face:needFace(), found:S.found / 100 * .85, jaw:S.jaw / 100 * .14, eyes:S.eyes / 100 * .28, teeth:S.teeth / 100 * .9, under:S.under / 100 * .9,
-    zoom:S.zm / 100, rot:S.rot % 360, mirror:!!S.mirror, mark:!!S.mark, fx:S.fx, wet:S.wet, gn:S.gn }; }
+    zoom:S.zm / 100, rot:S.rot % 360, mirror:!!S.mirror, mark:!!S.mark, fx:S.fx, wet:S.wet, gn:S.gn, dbg:!!window.__dbgFace }; }
 function natSend(){ const P = natParams(), j = JSON.stringify(P); if (j === natLast) return; natLast = j;
   try{ Android.camParams(j); Android.camAudio(P.fx, P.wet, P.gn); }catch(e){} }
 let natOpening = false, camShownT = 0;
