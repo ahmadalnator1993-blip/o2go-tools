@@ -394,6 +394,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean camAvailable() { return Build.VERSION.SDK_INT >= 26; }
         @JavascriptInterface public String camCaps() { return nc.caps(); }
+        @JavascriptInterface public boolean hasMakeup() { return true; }
         @JavascriptInterface public void camOpen(String json) {
             runOnUiThread(() -> {
                 try {
