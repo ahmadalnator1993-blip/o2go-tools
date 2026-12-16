@@ -1,0 +1,27 @@
+name: Run from your mom gameplay video
+on:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['runfrommom/video/*.mjs', '.github/workflows/runfrommom-video.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: runfrommom-video, cancel-in-progress: true }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record gameplay video from the real game
+        run: |
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji >/dev/null
+          mkdir -p /tmp/pr && cd /tmp/pr && npm init -y >/dev/null && npm i puppeteer-core@23 >/dev/null
+          cp $GITHUB_WORKSPACE/runfrommom/video/video.mjs /tmp/pr/
+          timeout 3000 node /tmp/pr/video.mjs $GITHUB_WORKSPACE/runfrommom/preview/game.html $GITHUB_WORKSPACE/android/runfrommom/store/icon-512.png $GITHUB_WORKSPACE/runfrommom/video/out $GITHUB_WORKSPACE/runfrommom/preview/audio
+      - name: Commit video
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add runfrommom/video/out
+          git commit -m "Run from your mom gameplay video [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
