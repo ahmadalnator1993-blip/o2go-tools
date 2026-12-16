@@ -319,6 +319,38 @@ def cmd_mkt():
         for x in get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]:
             r = call("PATCH", f"/v1/appStoreVersionLocalizations/{x['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": x["id"], "attributes": {"marketingUrl": url}}})
             print(b, ver["attributes"].get("appStoreState"), x["attributes"]["locale"], "was", x["attributes"].get("marketingUrl"), "ok", bool(r))
+MKT = "https://ahmadalnator1993-blip.github.io"
+def _mkt(ver, tag, extra=None):
+    for x in get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]:
+        at = {"marketingUrl": MKT}
+        if extra: at["whatsNew"] = extra.get(x["attributes"]["locale"], extra["en-US"])
+        r = call("PATCH", f"/v1/appStoreVersionLocalizations/{x['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": x["id"], "attributes": at}})
+        print(tag, ver["attributes"]["versionString"], ver["attributes"].get("appStoreState"), x["attributes"]["locale"], "ok", bool(r))
+def cmd_mkt2():
+    for b in ("com.ahmad.ttcaptions", "com.techevo.runfromyourmom"):
+        app = get("/v1/apps", **{"filter[bundleId]": b})["data"][0]
+        _mkt(get(f"/v1/apps/{app['id']}/appStoreVersions")["data"][0], b)
+def cmd_tt12():
+    app = get("/v1/apps", **{"filter[bundleId]": "com.ahmad.trusttalk"})["data"][0]
+    vs = get(f"/v1/apps/{app['id']}/appStoreVersions")["data"]
+    ver = [v for v in vs if v["attributes"]["versionString"] == "1.2.0"]
+    if ver: ver = ver[0]
+    else:
+        ver = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": "1.2.0", "releaseType": "AFTER_APPROVAL"}, "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})
+        if not ver: return
+        ver = ver["data"]
+    print("version", ver["attributes"]["versionString"], ver["attributes"].get("appStoreState"))
+    b = [x for x in get("/v1/builds", **{"filter[app]": app["id"], "limit": 10, "sort": "-uploadedDate"})["data"] if x["attributes"]["version"] == "47"][0]
+    print("build 47", b["attributes"]["processingState"], "attached", call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}}) is not None)
+    _mkt(ver, "tt", {"en-US": "New: Voice Follow. The script scrolls while you speak and pauses when you stop. Plus fixes and smoother performance.", "ar-SA": "جديد: التمرير بالصوت. النص بيمشي وإنت بتحكي وبيوقف لما تسكت. مع إصلاحات وأداء أنعم."})
+    if len(sys.argv) > 2 and sys.argv[2] == "submit":
+        rs = [r for r in get("/v1/reviewSubmissions", **{"filter[app]": app["id"]})["data"] if r["attributes"]["state"] == "READY_FOR_REVIEW"]
+        sub = rs[0] if rs else call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})["data"]
+        it = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}})
+        print("item", bool(it))
+        if it:
+            r = call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+            print("submitted", bool(r), r and r["data"]["attributes"]["state"])
 def cmd_th():
     a = {"bundle": "com.techevo.tintharbor"}
     app, info, ver = app_ids(a)
