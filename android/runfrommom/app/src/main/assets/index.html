@@ -1416,6 +1416,55 @@ function blobTick(h) {
   u.blob.position.y = (.025 - lift) / sc;
   u.blob.scale.set((u.isdal ? 1.5 : .95) * k, (u.isdal ? 1.5 : .8) * k, 1);
 }
+// in the air: push off, tuck, then reach down for the landing (f goes 0..1 through the jump)
+// Mom's throw: arm back, a twist of the shoulders, then a whip forward; the slipper in her hand flies off and a new one appears
+function momThrowPose(u, dt) {
+  const sl = u.elR && u.elR.children.find(c => c.userData && c.userData.isSl);
+  if (!(u.throwA > 0)) { if (sl) sl.visible = true; return; }
+  u.throwA -= dt; const k = 1 - Math.max(0, u.throwA) / .5;
+  if (k < .3) { const e = k / .3; u.armR.rotation.set(-2.6 - .7 * e, 0, .2 * e); if (u.elR) u.elR.rotation.x = .3 + 1.2 * e; u.torso.rotation.y = .35 * e; }
+  else { const e = Math.min(1, (k - .3) / .35); u.armR.rotation.set(lerp(-3.3, -.7, e), 0, .2 * (1 - e)); if (u.elR) u.elR.rotation.x = lerp(1.5, .1, e); u.torso.rotation.y = lerp(.35, -.3, e); }
+  if (sl) sl.visible = k < .45 || k > .95;
+  faceTick(u, T, 1, u.rage);
+}
+function kidAir(u, f) {
+  const up = f < .2, down = f > .72;
+  u.legL.rotation.x = up ? .15 : down ? -.35 : -.95; u.legR.rotation.x = up ? .35 : down ? .2 : .45;
+  if (u.kneeL) { u.kneeL.rotation.x = up ? -.15 : down ? -.45 : -1.35; u.kneeR.rotation.x = up ? -.6 : down ? -.3 : -.9; u.elL.rotation.x = u.elR.rotation.x = up ? .2 : .6; }
+  u.armL.rotation.set(up ? -2.9 : down ? -1.2 : -2.4, 0, down ? -.7 : -.3); u.armR.rotation.set(up ? -2.9 : down ? -1.2 : -2.4, 0, down ? .7 : .3);
+  u.torso.rotation.x = up ? -.05 : down ? -.12 : -.28; u.torso.rotation.y = 0; u.body.position.y = 0; u.head.rotation.x = up ? -.15 : 0;
+  const st = up ? 1.06 : down ? 1.02 : .97; u.body.scale.set(2 - st, st, 2 - st);
+  faceTick(u, T, up ? 1 : .6);
+}
+// the kid's moods while running: a squash on landing, a stumble after a hit, a cheeky look back and laugh when far ahead, worried when Mom is close
+function kidMood(u, dt, v) {
+  if (S.landT > 0) {
+    S.landT -= dt; const k = Math.max(0, S.landT / .16);
+    u.body.position.y -= .1 * k; if (u.kneeL) { u.kneeL.rotation.x -= .6 * k; u.kneeR.rotation.x -= .6 * k; }
+    u.torso.rotation.x -= .25 * k; u.body.scale.set(1 + .06 * k, 1 - .08 * k, 1 + .06 * k);
+  }
+  const sx = [-1, 1];
+  if (S.stun > 0) { // stumble, arms flailing, then recover
+    const k = Math.min(1, S.stun / .6), w = Math.sin(T * 22);
+    u.torso.rotation.x -= .45 * k; u.head.rotation.x = .25 * k; u.head.rotation.z = w * .12 * k;
+    u.armL.rotation.set(-2.2 + w * .7 * k, 0, -.7 * k); u.armR.rotation.set(-2.2 - w * .7 * k, 0, .7 * k);
+    if (u.brows) u.brows.forEach((B, i) => B.rotation.z = -sx[i] * .4); faceTick(u, T, .9); S.lookT = 0; return;
+  }
+  S.lookIn = (S.lookIn == null ? 6 : S.lookIn) - dt;
+  if (S.lookIn < 0 && S.gap > 72 && !S.tut && !EV) { S.lookIn = rnd(8, 14); S.lookT = 1.1; S.lookS = Math.random() < .5 ? -1 : 1; if (Math.random() < .5) snd('giggle'); }
+  if (S.lookT > 0) { // look back over the shoulder, laugh and wave
+    S.lookT -= dt; const k = Math.sin(Math.min(1, (1.1 - S.lookT) / 1.1) * Math.PI);
+    u.head.rotation.y = S.lookS * 1.25 * k; u.torso.rotation.y += S.lookS * .35 * k;
+    if (S.lookS > 0) u.armR.rotation.set(-1.5 * k + u.armR.rotation.x * (1 - k), 0, .6 * k); else u.armL.rotation.set(-1.5 * k + u.armL.rotation.x * (1 - k), 0, -.6 * k);
+    if (u.elR) (S.lookS > 0 ? u.elR : u.elL).rotation.x = .3 + Math.sin(T * 18) * .35 * k;
+    if (u.brows) u.brows.forEach((B, i) => B.rotation.z = (i === (S.lookS > 0 ? 1 : 0) ? .25 : -.15) * -sx[i]);
+    faceTick(u, T, .5 + .5 * Math.abs(Math.sin(T * 24)) * k); return;
+  }
+  u.head.rotation.y = lerp(u.head.rotation.y, 0, Math.min(1, dt * 8));
+  const worried = S.gap < 32;
+  if (u.brows) u.brows.forEach((B, i) => B.rotation.z = worried ? -sx[i] * .4 : -sx[i] * .18);
+  if (worried) faceTick(u, T, .75 + .25 * Math.sin(T * 9));
+}
 
 // ---------- stages (cities) ----------
 // score in stage i that opens stage i+1
@@ -1788,6 +1837,9 @@ function makeLine(kind) {
   if (kind === 'lights' || kind === 'lant') { const cr = new THREE.Mesh(new THREE.TorusGeometry(.35, .07, 8, 20, Math.PI * 1.3), BM(0xffd54f)); cr.position.set(0, -.6, 0); cr.rotation.z = -.6; g.add(cr); }
   return g;
 }
+// give a group its own see-through copies of its materials so it can fade without touching anything else
+function ownMats(g) { const mm = new Map(); g.userData.mats = []; g.traverse(o => { if (!o.isMesh) return; if (!mm.has(o.material)) { const c = o.material.clone(); c.transparent = true; mm.set(o.material, c); g.userData.mats.push(c); } o.material = mm.get(o.material); }); }
+function lineFade(l) { const z = l.position.z, a = clamp(1 - (z + 1) / 4.5, .12, 1); if (l.userData.a !== a) { l.userData.a = a; for (const m of l.userData.mats || []) { m.opacity = a; m.depthWrite = a > .99; } } l.position.y = 6.4 + Math.max(0, z + 1) * .35; }
 const lamps = [];
 for (let i = 0; i < 8; i++) {
   const g = new THREE.Group(), s = i % 2 ? 1 : -1;
@@ -1807,7 +1859,7 @@ function applyCity(i) {
   for (const b of buildings) { scene.remove(b); b.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } buildings.length = 0;
   for (const side of [-1, 1]) { let z = 12; while (z > -110) { const b = makeBuilding(side); b.position.z = z - b.userData.len / 2; z -= b.userData.len + .15; buildings.push(b); } }
   for (const l of lines) scene.remove(l); lines.length = 0;
-  if (C.lines) for (let k = 0; k < 4; k++) { const g = makeLine(C.lines); g.position.set(0, 6.4, -20 - k * 25); scene.add(g); lines.push(g); }
+  if (C.lines) for (let k = 0; k < 4; k++) { const g = makeLine(C.lines); g.position.set(0, 6.4, -20 - k * 25); ownMats(g); scene.add(g); lines.push(g); }
   for (const l of lamps) { l.visible = !!C.lamps; l.userData.bulb.material = C.bld === 'night' || CI === 5 ? BM(0xfff59d) : M(0xfff59d); }
 }
 
@@ -2337,6 +2389,7 @@ function snd(k) {
       case 'thump': tone(110, 35, .3, 'sine', .6); noise(.15, .4, 500, 'lowpass'); break;
       case 'hide': tone(700, 300, .25, 'sine', .08); break;
       case 'shout': tone(900, 1300, .12, 'square', .03); tone(1300, 900, .12, 'square', .03, .13); break;
+      case 'giggle': for (let i = 0; i < 4; i++) tone(820 + i * 70, 1080 + i * 70, .07, 'sine', .07, i * .11); break;
       case 'yay': [523, 659, 784].forEach((f, i) => tone(f, f, .12, 'square', .05, i * .09)); break;
       case 'jump': tone(300, 700, .16, 'sine', .08); break;
       case 'slide': noise(.3, .18, 1200, 'lowpass'); tone(400, 200, .25, 'sine', .04); break;
@@ -3556,6 +3609,7 @@ function update(dt) {
   if (mode === 'menu') {
     kid.position.set(0, 0, .3); kid.rotation.y = Math.PI + Math.sin(T * .5) * .18; animIdle(kid, T, false); kid.userData.armL.rotation.set(0, 0, 0);
     mom.position.set(1.25, 0, -3.4); mom.rotation.y = Math.PI + Math.sin(T) * .2; mom.userData.raise = true; animRun(mom, T * .6, 11, .25);
+    if (cam.fov !== 60) { cam.fov = 60; cam.updateProjectionMatrix(); }
     cam.position.set(Math.sin(T * .25) * .35, 1.9, 5.1); cam.lookAt(0, 1.05, -.6);
     return;
   }
@@ -3711,8 +3765,11 @@ function update(dt) {
       else if (rk === 'roller') { const s2 = Math.sin(T * 5); ku.torso.rotation.x = -.25; ku.legL.rotation.x = s2 * .45; ku.legR.rotation.x = -s2 * .45; ku.armL.rotation.set(s2 * .6, 0, -.3); ku.armR.rotation.set(-s2 * .6, 0, .3); }
       else { kid.rotation.y += -.5; ku.armL.rotation.set(-.3, 0, -1.1); ku.armR.rotation.set(-.3, 0, 1.1); }
     }
-    else if (jy > 0) { ku.legL.rotation.x = -.9; ku.legR.rotation.x = .5; if (ku.kneeL) { ku.kneeL.rotation.x = -1.2; ku.kneeR.rotation.x = -.5; ku.elL.rotation.x = ku.elR.rotation.x = .5; } faceTick(ku, T, .8); ku.armL.rotation.set(-2.5, 0, -.3); ku.armR.rotation.set(-2.5, 0, .3); ku.torso.rotation.x = -.1; ku.body.position.y = 0; ku.head.rotation.x = 0; }
-    else { ku.head.rotation.x = 0; animRun(kid, T, S.stun > 0 ? 7 : 13 + v * .1, 1); }
+    else if (jy > 0) { kidAir(ku, S.dropT > 0 ? .85 : 1 - S.jumpT / JUMP); }
+    else { ku.head.rotation.x = 0; ku.lean = clamp((v - 9) / 40, 0, .14); animRun(kid, T, S.stun > 0 ? 7 : 13 + v * .1, 1); kidMood(ku, dt, v); }
+    ku.body.rotation.z = S.slideT > 0 || riding ? 0 : clamp((LX[S.lane] - S.x) * .2, -.3, .3);
+    if (S.jWas > 0 && jy <= 0 && !riding) { S.landT = .16; } S.jWas = jy;
+    if (!(jy > 0)) ku.body.scale.set(1, 1, 1);
     for (const k in rideG) {
       const rg = rideG[k]; rg.visible = riding && rideShow() === k;
       if (rg.visible) { rg.position.set(S.x, jy + gk, 0); rg.rotation.set(0, k === 'skate' ? -.5 + (LX[S.lane] - S.x) * -.25 : (LX[S.lane] - S.x) * -.25, 0); }
@@ -3857,7 +3914,7 @@ function update(dt) {
     else {
       mom.rotation.set(lerp(mom.rotation.x, 0, Math.min(1, dt * 6)), (S.x - S.momX) * -.3, 0);
       if (S.excuseT > 0) { animIdle(mom, T, false); hemHold(mom, T); mu.armR.rotation.set(-.2, 0, .7); mu.head.rotation.set(0, 0, Math.sin(T * 3) * .18); }
-      else { mu.raise = true; animRun(mom, T, 12, .9); mu.head.rotation.set(0, 0, 0); }
+      else { mu.raise = true; animRun(mom, T, 12, .9); mu.head.rotation.set(0, 0, 0); momThrowPose(mu, dt); }
     }
     for (const [h, key, ox, oz, rate] of [[aunt, 'aunt', -1.3, .7, 1.5], [uncle, 'uncle', 1.35, 1, 1.2]]) {
       if (!S[key + 'In']) continue;
@@ -3885,7 +3942,7 @@ function update(dt) {
     if (!S.tut && S.dadT <= 0 && !hiding && S.danceT <= 0 && !S.down.mom && S.excuseT <= 0) {
       // the slipper is the main weapon; now and then she grabs a spoon, a pot or the broom
       const wk = PT() > 25 && Math.random() < .22 ? pick(['spoon', 'pot', 'broom']) : 'slipper';
-      throwAt(tmp.set(mom.position.x, 2.4 + mom.position.y, mom.position.z), S.lane, wk); if (Math.random() < .5) line(6, 1.4, 1);
+      throwAt(tmp.set(mom.position.x, 2.4 + mom.position.y, mom.position.z), S.lane, wk); if (Math.random() < .5) line(6, 1.4, 1); mom.userData.throwA = .5;
     }
   }
   for (let i = proj.length - 1; i >= 0; i--) {
@@ -3907,10 +3964,15 @@ function update(dt) {
 
   // camera
   shake = Math.max(0, shake - dt);
+  // when Mom gets close the camera eases back and up so you can see her coming; faster runs widen the view a little
+  const near = hiding ? 0 : clamp((42 - S.gap) / 42, 0, 1); S.camNear = lerp(S.camNear || 0, near, Math.min(1, dt * 1.5));
   if (hiding) { camPos.set(S.x * .45 + 2, 4.6, 7.8); camLook.set(S.x * .6, .8, -1); }
-  else { camPos.set(S.x * .45, 6.2, 9.5); camLook.set(S.x * .45, 0, -5); }
+  else { camPos.set(S.x * .45, 6.2 + S.camNear * .7, 9.5 + S.camNear * 1.8); camLook.set(S.x * .45, 0, -5 + S.camNear * .8); }
+  const fovT = S.tut || hiding ? 60 : 60 + clamp((v - 9.5) * .55, 0, 9);
+  if (Math.abs(cam.fov - fovT) > .05) { cam.fov = lerp(cam.fov, fovT, Math.min(1, dt * 1.5)); cam.updateProjectionMatrix(); }
   cam.position.lerp(camPos, Math.min(1, dt * (S.t < 1.2 ? 3 : 7)));
-  cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake;
+  // a smooth shake (no random jitter), and it never pushes the camera below the rooftops' view line
+  cam.position.x += Math.sin(T * 47) * shake * .45; cam.position.y += Math.sin(T * 53 + 1.3) * shake * .35;
   curLook.lerp(camLook, Math.min(1, dt * (S.t < 1.2 ? 3 : 7))); cam.lookAt(curLook);
   sun.position.set(S.x - 6, 14, 6); sun.target.position.set(S.x, 0, -2);
 
@@ -3923,7 +3985,7 @@ function update(dt) {
       b.position.z = minZ - .15 - b.userData.len / 2;
     }
   }
-  for (const l of lines) { l.position.z += v * dt; if (l.position.z > 12) l.position.z -= 100; }
+  for (const l of lines) { l.position.z += v * dt; if (l.position.z > 12) l.position.z -= 100; lineFade(l); }
   for (const l of lamps) { l.position.z += v * dt; if (l.position.z > 12) l.position.z -= 112; }
 
   $('score').textContent = Math.floor(S.score); $('coins').textContent = '\u2066🪙 ' + S.coins + hudMul() + '\u2069';
