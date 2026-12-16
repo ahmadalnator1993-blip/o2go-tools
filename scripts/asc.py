@@ -356,6 +356,43 @@ def cmd_th2():
                 requests.request(op["method"], op["url"], headers=h, data=data[op["offset"]:op["offset"] + op["length"]])
             r = call("PATCH", f"/v1/appScreenshots/{sh['id']}", {"data": {"type": "appScreenshots", "id": sh["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
             print(loc["attributes"]["locale"], "ipad", i, bool(r))
+def cmd_rfm():
+    a = {"bundle": "com.techevo.runfromyourmom"}
+    app, info, ver = app_ids(a)
+    n = 0; url = f"/v2/appAvailabilities/{app['id']}/territoryAvailabilities"; params = {"limit": 200, "include": "territory"}
+    while url:
+        d = call("GET", url, params=params); params = None
+        if not d: break
+        for ta in d["data"]:
+            t = ta["relationships"]["territory"]["data"]["id"]; want = t not in EU
+            if ta["attributes"].get("available") != want:
+                n += bool(call("PATCH", f"/v1/territoryAvailabilities/{ta['id']}", {"data": {"type": "territoryAvailabilities", "id": ta["id"], "attributes": {"available": want}}}))
+        url = d.get("links", {}).get("next")
+    print("availability updated", n)
+    print("copyright", bool(call("PATCH", f"/v1/appStoreVersions/{ver['id']}", {"data": {"type": "appStoreVersions", "id": ver["id"], "attributes": {"copyright": "2026 Rahaf Daqqah"}}})))
+    pp = get(f"/v1/apps/{app['id']}/appPricePoints", **{"filter[territory]": "USA", "limit": 200})["data"]
+    free = next((x for x in pp if float(x["attributes"]["customerPrice"]) == 0), None)
+    r = call("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules", "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}, "baseTerritory": {"data": {"type": "territories", "id": "USA"}}, "manualPrices": {"data": [{"type": "appPrices", "id": "${p}"}]}}},
+         "included": [{"type": "appPrices", "id": "${p}", "attributes": {"startDate": None}, "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]})
+    print("price free", bool(r))
+    for loc in get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]:
+        sets = get(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]
+        print(loc["attributes"]["locale"], "sets", [x["attributes"]["screenshotDisplayType"] for x in sets])
+        s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPAD_PRO_3GEN_129"), None)
+        if s:
+            for old in get(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")["data"]: call("DELETE", f"/v1/appScreenshots/{old['id']}")
+        else:
+            s = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPAD_PRO_3GEN_129"}, "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]
+        for i in range(1, 6):
+            data = open(f"ios-store/rfm/ipad-{i}.jpg", "rb").read()
+            sh = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": f"ipad-{i}.jpg", "fileSize": len(data)}, "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})
+            if not sh: continue
+            sh = sh["data"]
+            for op in sh["attributes"]["uploadOperations"]:
+                h = {x["name"]: x["value"] for x in op["requestHeaders"]}
+                requests.request(op["method"], op["url"], headers=h, data=data[op["offset"]:op["offset"] + op["length"]])
+            r = call("PATCH", f"/v1/appScreenshots/{sh['id']}", {"data": {"type": "appScreenshots", "id": sh["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+            print(loc["attributes"]["locale"], "ipad", i, bool(r))
 NOADS = {"tt": ("com.ahmad.trusttalk.noads", "TrustTalk No Ads"), "cap": ("com.ahmad.ttcaptions.noads", "Captions No Ads")}
 def cmd_noads():
     only = sys.argv[2] if len(sys.argv) > 2 else None
