@@ -161,6 +161,7 @@ def mom_parts(J):
     P.append(dict(k='ell', c=(0, .05, hz + .13), s=(.165, .16, .168), reg='isdal', W=sw))                                  # hood
     P.append(dict(k='cap', a=(0, -.005, J['neck'][2] - .03), b=(0, -.005, hz + .03), r=.07, reg='isdal', W=sw))           # wrap under the chin
     P.append(dict(k='ell', c=(0, .09, J['neck'][2] + .01), s=(.13, .1, .09), reg='isdal', W=sw))                           # nape
+    P.append(dict(k='ell', c=(0, .03, J['neck'][2] - .03), s=(.175, .15, .1), reg='isdal', W=sw))                          # scarf falling from the hood to the shoulders
     # the gown: one flared shape from the hood down to the ankles
     z0, z1 = .11, hz - .01
     # (it stays a hand's width inside the hanging arms, so arms and gown only fuse at the shoulders and never pull a web)
@@ -200,7 +201,10 @@ def build_mom(J, arm, palette):
     bpy.ops.object.modifier_apply(modifier='fuse')
     sm = skin.modifiers.new('soft', 'CORRECTIVE_SMOOTH'); sm.iterations = 6; sm.smooth_type = 'LENGTH_WEIGHTED'
     bpy.ops.object.modifier_apply(modifier='soft')
+    keep = skin.vertex_groups.new(name='keep')   # keep the head dense so the face opening stays a clean oval
+    for v in skin.data.vertices: keep.add([v.index], smooth(J['neck'][2] - .06, J['neck'][2] + .04, v.co.z), 'REPLACE')
     dc = skin.modifiers.new('lod', 'DECIMATE'); dc.ratio = min(1., 4200 / max(1, len(skin.data.polygons)))
+    dc.vertex_group = 'keep'; dc.vertex_group_factor = 12
     bpy.ops.object.modifier_apply(modifier='lod')
     bpy.ops.object.shade_smooth()
     names = ['skin', 'isdal', 'isdal_in']
@@ -211,6 +215,25 @@ def build_mom(J, arm, palette):
             d, on_end = part_dist(poly.center, c)
             if d < bd: bd, best, be = d, c, on_end
         poly.material_index = names.index(best.get('end', best['reg']) if be else best['reg'])
+    skin.vertex_groups.remove(keep)
+    # tidy the face edge: a head triangle takes the colour most of its neighbours have
+    nb = {}
+    for e in skin.data.edges: nb.setdefault(e.key, [])
+    for poly in skin.data.polygons:
+        for ek in poly.edge_keys: nb[ek].append(poly.index)
+    polys = skin.data.polygons
+    for _ in range(2):
+        cur = [q.material_index for q in polys]; new = cur[:]
+        for q in polys:
+            if q.center.z < J['neck'][2] - .08 or cur[q.index] == 2: continue
+            votes = {}
+            for ek in q.edge_keys:
+                for o in nb[ek]:
+                    if o != q.index and cur[o] != 2: votes[cur[o]] = votes.get(cur[o], 0) + 1
+            if votes:
+                m = max(votes, key=votes.get)
+                if votes[m] >= 2 and m != cur[q.index]: new[q.index] = m
+        for q in polys: q.material_index = new[q.index]
     # weights: each part has its own smooth weights; where parts fuse, blend them by how close the vertex is to each surface
     groups = {}
     for v in skin.data.vertices:
@@ -446,15 +469,16 @@ def anims(arm, kind):
         key(arm, f, {'chest': (.02 * b, 0, 0), 'head': (0, .06 * b, 0), 'upper_arm.L': (0, 0, -.08), 'upper_arm.R': (0, 0, .08), 'forearm.L': (-.15, 0, 0), 'forearm.R': (-.15, 0, 0)})
         keyscale(arm, 'brow.L', f, (1, 1, 1)); keyscale(arm, 'brow.R', f, (1, 1, 1))
     action(arm, 'Idle', 48, idle)
+    lk = .5 if mom else 1.   # Mom's long gown: smaller leg lifts so knees stay inside it
     def jump(t, f):  # takeoff, tuck, reach for landing
         up, down = t < .2, t > .72
-        key(arm, f, {'thigh.L': (.15 if up else -.35 if down else -1.0, 0, 0), 'thigh.R': (-.35 if up else .2 if down else -.5, 0, 0),
-                     'shin.L': (.15 if up else .45 if down else 1.4, 0, 0), 'shin.R': (.6 if up else .3 if down else .9, 0, 0),
+        key(arm, f, {'thigh.L': (lk * (.15 if up else -.35 if down else -1.0), 0, 0), 'thigh.R': (lk * (-.35 if up else .2 if down else -.5), 0, 0),
+                     'shin.L': (lk * (.15 if up else .45 if down else 1.4), 0, 0), 'shin.R': (lk * (.6 if up else .3 if down else .9), 0, 0),
                      'upper_arm.L': (-2.8 if up else -1.2 if down else -2.3, 0, .3), 'upper_arm.R': (-2.8 if up else -1.2 if down else -2.3, 0, -.3),
                      'spine': (-.1 if up else .25, 0, 0), 'head': (-.15 if up else 0, 0, 0)})
     action(arm, 'Jump', 16, jump, loop=False)
     def slide(t, f):
-        key(arm, f, {'hips': (-1.1, 0, 0), 'thigh.L': (1.2, 0, 0), 'thigh.R': (1.2, 0, 0), 'shin.L': (.1, 0, 0), 'shin.R': (.1, 0, 0),
+        key(arm, f, {'hips': (-1.1, 0, 0), 'thigh.L': (1.2 * (.6 if mom else 1), 0, 0), 'thigh.R': (1.2 * (.6 if mom else 1), 0, 0), 'shin.L': (.1, 0, 0), 'shin.R': (.1, 0, 0),
                      'upper_arm.L': (-2.9, 0, .4), 'upper_arm.R': (-2.9, 0, -.4), 'head': (.5, 0, 0)})
     action(arm, 'Slide', 12, slide, loop=False)
     def stumble(t, f):
