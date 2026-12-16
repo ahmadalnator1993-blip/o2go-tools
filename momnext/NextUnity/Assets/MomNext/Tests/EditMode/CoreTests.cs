@@ -6,6 +6,12 @@ using NUnit.Framework;
 
 namespace MomNext.Tests
 {
+    static class Sim
+    {
+        /// Advance in small frames (Update clamps one frame to 0.25 s, like a real hitch guard).
+        public static void Run(HaraDirector d, float seconds) { int n = (int)Math.Round(seconds * 120); for (int i = 0; i < n; i++) d.Update(1f / 120f); }
+    }
+
     public class DataTests
     {
         [Test] public void HaraJson_Loads_And_IsContiguous()
@@ -64,10 +70,10 @@ namespace MomNext.Tests
         [Test] public void Early_Jump_Before_Landing_Happens_On_Landing()
         {
             var d = new HaraDirector(TestData.Hara, 7, skipTraining: true);
-            d.Input(Act.Jump); d.Update(0.6f);
+            d.Input(Act.Jump); Sim.Run(d, 0.6f);
             Assert.IsTrue(d.Runner.Airborne);
             d.Input(Act.Jump);              // 60 ms before landing
-            d.Update(0.1f);
+            Sim.Run(d, 0.1f);
             Assert.AreEqual(2, d.Runner.Jumps, "buffered jump fired after landing");
         }
     }
@@ -89,7 +95,7 @@ namespace MomNext.Tests
         [Test] public void Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes()
         {
             var d = new HaraDirector(TestData.Hara, 2);
-            d.Input(Act.Right); d.Update(5.2f);
+            d.Input(Act.Right); Sim.Run(d, 5.2f);
             Assert.AreEqual(1, d.Step, "on the jump step");
             d.Input(Act.Slide);                       // wrong action
             for (int i = 0; i < 300; i++) d.Update(1f / 60f);

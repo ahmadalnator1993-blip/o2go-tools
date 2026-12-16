@@ -80,7 +80,7 @@ def body_parts(J, kind):
     for s in (1, -1):
         f = (lambda k: Vector(J[k])) if s > 0 else (lambda k: Vector(mirror(J[k])))
         ar = .042 if kid else .048
-        P.append(('ell', tuple(f('shoulder')), (ar * 1.55, ar * 1.4, ar * 1.45), 'top'))
+        P.append(('ell', tuple(f('shoulder')), (ar * 1.22, ar * 1.12, ar * 1.18), 'top'))
         P.append(('cap', f('shoulder'), f('elbow'), ar, 'sleeve'))
         P.append(('cap', f('elbow'), f('wrist'), ar * .88, 'forearm'))
         P.append(('ell', tuple(f('hand')), (ar * .9, ar * .55, ar * 1.25), 'skin'))
@@ -215,10 +215,10 @@ def hair_and_cloth(J, kind, arm, palette):
     hz = J['head'][2]; kid = kind != 'mom'; hr = .175 if kid else .13
     objs = []
     if kind == 'boy':
-        cap = ellipsoid((0, .015, hz + hr * 1.1), (hr * 1.05, hr * 1.05, hr * .82))
-        tufts = [capsule((x, -hr * .82, hz + hr * 1.55), (x * 1.4, -hr * .98, hz + hr * 1.3), hr * .16) for x in (-.06, -.02, .02, .06)]
-        tufts.append(capsule((.02, .0, hz + hr * 1.85), (.05, .03, hz + hr * 2.05), hr * .1))
-        h = join_into([cap] + tufts, 'boy_hair'); h.data.materials.append(palette['hair']); rigid(h, arm, 'head'); objs.append(h)
+        cap = ellipsoid((0, .02, hz + hr * 1.12), (hr * 1.06, hr * 1.06, hr * .86))
+        fringe = ellipsoid((0, -hr * .74, hz + hr * 1.5), (hr * .82, hr * .3, hr * .26)); fringe.rotation_euler = (-.35, 0, 0)
+        crown = capsule((.01, .02, hz + hr * 1.9), (.04, .05, hz + hr * 2.08), hr * .09)
+        h = join_into([cap, fringe, crown], 'boy_hair'); h.data.materials.append(palette['hair']); rigid(h, arm, 'head'); objs.append(h)
     if kind == 'girl':
         cap = ellipsoid((0, .02, hz + hr * 1.08), (hr * 1.07, hr * 1.08, hr * .86))
         back = ellipsoid((0, .06, hz + hr * .55), (hr * .98, hr * .7, hr * .9))
@@ -240,8 +240,8 @@ def hair_and_cloth(J, kind, arm, palette):
         h = join_into([hood, drape], 'mom_scarf'); h.data.materials.append(palette['isdal'])
         weight(h, arm, ['head', 'neck', 'chest'], .06, only=lambda p: 'head' if p.z > J['head'][2] + .02 else None); objs.append(h)
         # the loose white isdal: one flowing gown from the shoulders to the ground, with soft vertical folds
-        bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=.6, radius2=.2, depth=J['shoulder'][2] + .02, location=(0, 0, (J['shoulder'][2] + .02) / 2), end_fill_type='NOTHING')
-        gown = bpy.context.object; gown.scale = (1, .86, 1)
+        bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=.47, radius2=.2, depth=J['shoulder'][2] + .02, location=(0, 0, (J['shoulder'][2] + .02) / 2), end_fill_type='NOTHING')
+        gown = bpy.context.object; gown.scale = (1, .8, 1)
         bpy.ops.object.transform_apply(scale=True)
         bm = bmesh.new(); bm.from_mesh(gown.data)
         bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > .1], cuts=14)
@@ -375,10 +375,11 @@ def build(kind):
                brow=mat(kind + '_brow', hexc(0x3e2723 if kind == 'mom' else PAL[kind]['hair'])), mouth=mat('mouth', hexc(0x6d1f1f)))
     arm = add_rig(kind, J, kind)
     body = build_skin(kind, J, kind, pal)
-    weight(body, arm)
+    weight(body, arm, only=lambda p: 'head' if p.z > J['head'][2] + .02 else None)
     face(J, kind, arm, pal, angry=kind == 'mom')
     hair_and_cloth(J, kind, arm, pal)
     anims(arm, kind)
+    for t in arm.animation_data.nla_tracks: t.mute = True   # shots show one clip at a time; rest pose otherwise
     H = J['headtop'][2]
     cam = lights_and_camera()
     for nm, ang in (('front', .35), ('side', 1.57), ('back', math.pi + .4)):
@@ -390,6 +391,7 @@ def build(kind):
         arm.animation_data.action = a; bpy.context.scene.frame_set(fr)
         shoot(cam, H, f'{kind}-{act.lower()}', .6)
     arm.animation_data.action = None
+    for t in arm.animation_data.nla_tracks: t.mute = False
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, kind + '.blend'))
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, kind + '.fbx'), use_selection=False, object_types={'ARMATURE', 'MESH'},
