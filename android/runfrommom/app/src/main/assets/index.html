@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>اهرب من أمك: الشبشب الطائر</title>
 <meta name="claude:search" content="اهرب من أمك: الشبشب الطائر (Run from Mom: Flying Slipper)، لعبة جري ثلاثية الأبعاد للموبايل بالعربي والإنجليزي: ولد بيهرب من أمه اللي لاحقته بالشبشب في شارع حارة شعبية. اسحب يمين وشمال بين ثلاث مسارب، تجنّب العوائق والشبشب الطاير، اختبي ورا خزان المي، وتعامل مع التيتا والأخت الفتّانة والعرس والدبكة وطابة ولاد الحارة. لعبة endless runner مضحكة فيها تطويرات بين الجولات ولقطة بطيئة للشبشب.">
 <style>
@@ -326,6 +326,27 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
 #menu.clean .stc .bar{margin-top:calc(var(--u)*4)}
 #menu.clean .play{margin-top:calc(var(--u)*12);height:calc(var(--u)*80);font-size:calc(var(--u)*36)}
 #menu.clean .nav .tab.mid{display:none}
+/* safe areas (notch, status bar, home bar): HUD top bar, menu top bar and bottom nav, over screen, round buttons */
+#hud{top:max(2.5%,calc(env(safe-area-inset-top,0px) + 6px));left:max(4%,env(safe-area-inset-left,0px));right:max(4%,env(safe-area-inset-right,0px))}
+#exc{bottom:calc(3.5% + env(safe-area-inset-bottom,0px))}
+#whB{bottom:calc(3.5% + clamp(60px,17vw,80px) + env(safe-area-inset-bottom,0px))}
+.top,.hd{padding-top:max(calc(var(--u)*34),calc(env(safe-area-inset-top,0px) + var(--u)*10))}
+.nav{height:calc(var(--u)*84 + env(safe-area-inset-bottom,0px));padding-bottom:calc(var(--u)*16 + env(safe-area-inset-bottom,0px))}
+#over{padding-bottom:calc(var(--u)*22 + env(safe-area-inset-bottom,0px))}
+.scroll{padding-bottom:calc(var(--u)*24 + env(safe-area-inset-bottom,0px))}
+/* under the HUD: combo label on one side, Mom's rage meter on the other */
+#hudX{position:absolute;top:100%;left:0;right:0;margin-top:6px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#combo{font-weight:900;font-size:clamp(15px,4.4vw,22px);color:var(--y1,#ffd54f);opacity:0;transition:opacity .2s;padding:0 4px}
+#combo.on{opacity:1}
+#rage{display:flex;align-items:center;gap:6px;background:rgba(20,15,58,.72);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:3px 8px;font-weight:800;font-size:clamp(11px,3vw,14px);white-space:nowrap}
+#rageP{display:flex;gap:3px}
+#rageP i{display:block;width:clamp(7px,2.2vw,10px);height:clamp(10px,3vw,14px);border-radius:3px;background:rgba(255,255,255,.18)}
+#rageP i.on{background:var(--rc,#ffa726)}
+#rage.l5{animation:rg .45s ease-in-out infinite alternate}
+@keyframes rg{to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){#rage.l5{animation:none}}
+#overK{font-size:calc(var(--u)*17);font-weight:800;color:#ffcc80;margin-top:calc(var(--u)*4)}
+#overK:empty{display:none}
 .bdg2{min-width:calc(var(--u)*26);height:calc(var(--u)*26);padding:0 calc(var(--u)*8);border-radius:calc(var(--u)*13);background:#ff4d6d;color:#fff;font-weight:800;font-size:calc(var(--u)*13);display:grid;place-items:center}
 .bdg2:empty{display:none}
 </style>
@@ -338,7 +359,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
   <div class="ui" id="ui">
     <div class="lb" id="lbT"></div><div class="lb" id="lbB"></div>
     <div id="recTag"></div>
-    <div id="hud"><div id="score">0</div><div id="barbox"><div id="barlbl"></div><div id="bar"><div id="fill"></div></div></div><div id="coins">🪙 0</div><div class="ubtn" id="mute">🔊</div><div class="ubtn" id="pauseB">⏸</div></div>
+    <div id="hud"><div id="score">0</div><div id="barbox"><div id="barlbl"></div><div id="bar"><div id="fill"></div></div></div><div id="coins">🪙 0</div><div class="ubtn" id="mute">🔊</div><div class="ubtn" id="pauseB">⏸</div><div id="hudX"><div id="combo" class="stroke"></div><div id="rage"><span id="rageL"></span><span id="rageP"><i></i><i></i><i></i><i></i><i></i></span></div></div></div>
     <div class="ubtn" id="recP">⏸</div>
     <div id="tip"></div>
     <div id="toast" class="stroke"></div>
@@ -452,6 +473,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
     <div class="mc">
       <img id="overPk" alt="">
       <div id="overT"></div>
+      <div id="overK"></div>
       <div id="overR"></div>
       <div id="overS"></div>
       <span id="overB"></span>
@@ -2582,13 +2604,14 @@ function reset() {
     down: { mom: 0, aunt: 0, uncle: 0 }, introT: 0, introRun: false, capHit: false, slowT: 0, newBest: false,
     jumpT: 0, slideT: 0, rideT: 0, ride: null, prevLane: 1, laneAt: -9, revived: false, revT: 0, momStop: 0, tut: !seen.tut, tutStep: 0,
     st: { food: 0, hide: 0, ball: 0, near: 0, jump: 0, slide: 0, ride: 0, excuse: 0, dad: 0 }, dbl: false,
-    shield: UP.pil >= 2 ? 2 : UP.pil ? 1 : 0, pilRe: UP.pil >= 3 ? 1 : 0, pilReT: 0, unl: false, slipT: 0, terrCool: 4, revN: 0, revC: 0, cfr: 0
+    shield: UP.pil >= 2 ? 2 : UP.pil ? 1 : 0, pilRe: UP.pil >= 3 ? 1 : 0, pilReT: 0, unl: false, slipT: 0, terrCool: 4, revN: 0, revC: 0, cfr: 0,
+    combo: 0, comboT: 0, comboBest: 0, rage: 0, rageLv: 1, hitT: -9, cause: null, endC: null
   };
   pillowG.visible = false;
   for (const k in rideG) rideG[k].visible = false; kid.position.y = 0;
   dad.visible = false; aunt.visible = uncle.visible = false; kid.visible = true;
   for (const h of [kid, mom, aunt, uncle, dad]) { h.rotation.set(0, 0, 0); h.position.y = 0; h.userData.head.rotation.set(0, 0, 0); h.userData.torso.rotation.set(0, 0, 0); h.userData.body.position.set(0, 0, 0); h.userData.body.rotation.set(0, 0, 0); }
-  slowT = 0; hideTip(); paused = false;
+  slowT = 0; hideTip(); paused = false; ibuf = null; mom.userData.rage = 0; updCombo(); updRage();
   for (const k in BUB) BUB[k]._t = 0;
 }
 
@@ -2675,7 +2698,7 @@ function updEvent(dt, v, hiding) {
       if (!E.said && E.z > -22) { E.said = true; line(17, 1.8); hint('wedding'); }
       if (!E.done && E.z > -.5) {
         E.done = true;
-        if (S.lane !== E.free && S.dadT <= 0 && !hiding) { S.danceT = 2.2; S.gap -= 8; toast(L.dance, '#f48fb1'); line(4, 1.8); snd('yay'); }
+        if (S.lane !== E.free && S.dadT <= 0 && !hiding) { S.danceT = 2.2; S.gap -= 8; gotHit('dance', null, 6); toast(L.dance, '#f48fb1'); line(4, 1.8); snd('yay'); }
         else pop(L.wedOk, '#c5e1a5');
       }
       if (E.z > 14) { wedG.visible = false; musicVol(.45); endEv(); }
@@ -2991,35 +3014,38 @@ $('mute').onclick = () => {
 };
 function useExcuse() {
   if (mode !== 'play' || S.excuses <= 0 || S.excuseT > 0 || S.hideT > 0) return;
-  S.excuses--; S.excuseT = S.gex ? 5 : 2.6; S.excReply = 1.1; S.gap = Math.min(100, S.gap + 15);
+  S.excuses--; S.excuseT = S.gex ? 5 : 2.6; S.excReply = 1.1; S.gap = Math.min(100, S.gap + 15); rageAdd(-6);
   line(pick([18, 19]), 1.6, 2); toast(L.excUsed, '#fff3e0'); snd('pick'); updExc(); stat('excuse'); if (curTip === 'excuse') hideTip();
 }
 $('exc').onclick = useExcuse;
 
 // ---------- input ----------
 function move(d) {
-  if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0) return;
+  if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0) return false;
   const n = Math.max(0, Math.min(2, S.lane + d));
   if (n !== S.lane) { S.prevLane = S.lane; S.laneAt = S.t; S.lane = n; snd('swipe'); }
   if (S.tut) S.tutA = d < 0 ? 'L' : 'R';
   if (curTip === 'move') { hideTip(); seen.move = 1; store.set('ihrab_seen', seen); }
+  return true;
 }
 function jump() {
-  if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0 || S.kissT > 0 || S.jumpT > 0) return;
+  if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0 || S.kissT > 0 || S.jumpT > 0) return false;
   S.jumpT = JUMP; S.slideT = 0; snd('jump'); if (curTip === 'jump') hideTip(); if (S.tut) S.tutA = 'J';
+  return true;
 }
 function slide() {
-  if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0 || S.kissT > 0) return;
-  if (S.dropT > 0) return;
+  if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0 || S.kissT > 0) return false;
+  if (S.dropT > 0) return false;
   if (S.tut) S.tutA = 'S';
   if (S.jumpT > 0) {
     // fast drop: swipe down in the air brings you straight down, then you roll into a slide
     const h = Math.sin((1 - S.jumpT / JUMP) * Math.PI) * 1.5;
     S.jumpT = 0; if (curTip === 'slide') hideTip();
-    if (h > .15) { S.dropT = DROP; S.dropH = h; snd('swipe'); stat('drop'); return; }
+    if (h > .15) { S.dropT = DROP; S.dropH = h; snd('swipe'); stat('drop'); return true; }
   }
-  if (S.slideT > 0) { S.slideT = SLIDE; return; }
+  if (S.slideT > 0) { S.slideT = SLIDE; return true; }
   S.slideT = SLIDE; S.jumpT = 0; snd('slide'); if (curTip === 'slide') hideTip();
+  return true;
 }
 function start() {
   A(); trialTick(); reset(); reasonI = Math.random() * 6 | 0; mode = 'intro';
@@ -3262,7 +3288,7 @@ function askReview() {
   setTimeout(() => { try { Android.askReview(); } catch (e) {} }, 1600);
 }
 function showOver() {
-  $('over').style.display = 'flex'; snd('lose'); $('overT').textContent = L.ovT; $('overR').textContent = L.because + reasons()[reasonI];
+  $('over').style.display = 'flex'; snd('lose'); $('overT').textContent = L.ovT; $('overK').textContent = causeTxt(); $('overR').textContent = L.because + reasons()[reasonI];
   $('overS').textContent = S.score; $('overB').textContent = S.newBest ? L.newBest : L.best(best); $('overB').classList.toggle('nb', !!S.newBest);
   $('overC').textContent = S.coins; $('ovCl').textContent = L.stCoins;
   $('ovD').textContent = (S.dist | 0) + L.mU; $('ovDl').textContent = L.stDist; $('ovN').textContent = S.st.near | 0; $('ovNl').textContent = L.stNear;
@@ -3295,6 +3321,7 @@ function applyLang() {
   if ($('mapS').style.display === 'flex') renderMap();
   for (const k in BUB) { const b = BUB[k]; if (b._n) b.textContent = lineOf(b._n)[lang === 'ar' ? 1 : 2]; }
   if (mode === 'over' && S && typeof ovAds === 'function') ovAds();
+  if (S) { updCombo(); updRage(); if (mode === 'over') $('overK').textContent = causeTxt(); }
 }
 
 let sx = null, sy = null;
@@ -3307,7 +3334,7 @@ stage.addEventListener('pointermove', e => {
   const dx = e.clientX - sx, dy = e.clientY - sy;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return;
   swiped = true;
-  if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else if (dy < 0) jump(); else slide();
+  if (Math.abs(dx) > Math.abs(dy)) inAct('m', dx > 0 ? 1 : -1); else if (dy < 0) inAct('j'); else inAct('s');
 });
 stage.addEventListener('pointerup', e => {
   if (isUI(e) || sx === null) { sx = null; return; }
@@ -3316,13 +3343,13 @@ stage.addEventListener('pointerup', e => {
   if (mode !== 'play') { sx = null; return; }
   const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
   if (swiped) return;
-  if (Math.abs(dx) > 25 && Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);
-  else if (Math.abs(dy) > 25) { if (dy < 0) jump(); else slide(); }
-  else { const r = stage.getBoundingClientRect(); move((e.clientX - r.left) / r.width < .5 ? -1 : 1); }
+  if (Math.abs(dx) > 25 && Math.abs(dx) > Math.abs(dy)) inAct('m', dx > 0 ? 1 : -1);
+  else if (Math.abs(dy) > 25) { if (dy < 0) inAct('j'); else inAct('s'); }
+  else { const r = stage.getBoundingClientRect(); inAct('m', (e.clientX - r.left) / r.width < .5 ? -1 : 1); }
 });
 addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft') move(-1); else if (e.key === 'ArrowRight') move(1);
-  else if (e.key === 'ArrowUp' || e.key === 'w') jump(); else if (e.key === 'ArrowDown' || e.key === 's') slide();
+  if (e.key === 'ArrowLeft') inAct('m', -1); else if (e.key === 'ArrowRight') inAct('m', 1);
+  else if (e.key === 'ArrowUp' || e.key === 'w') inAct('j'); else if (e.key === 'ArrowDown' || e.key === 's') inAct('s');
   else if (e.key === 'e') useExcuse(); else if (e.key === 'p' || e.key === 'Escape') { if (paused) resumeGame(); else pauseGame(); }
   else if ((e.key === ' ' || e.key === 'Enter') && (mode === 'menu' || (mode === 'over' && $('over').style.display === 'flex'))) { if (mode === 'menu' && $('pickS').style.display !== 'flex') openPick(); else start(); }
 });
@@ -3400,7 +3427,7 @@ function spawnRow() {
 }
 const CROSS = { termos: 1, corn: 1, qatayef: 1, musah: 1 };
 function slipLane() {
-  S.prevLane = S.lane; S.laneAt = S.t; S.lane = S.lane === 1 ? pick([0, 2]) : 1; S.slipT = .6;
+  S.prevLane = S.lane; S.laneAt = S.t; S.lane = S.lane === 1 ? pick([0, 2]) : 1; S.slipT = .6; gotHit('slip', null, 8);
   pop(L.slip, '#81d4fa'); snd('slide'); buzz(25);
 }
 
@@ -3411,7 +3438,107 @@ function hopAt(z) {
   return h;
 }
 function nearMiss() {
-  S.score += 25; gainC(5); pop(L.near, '#ffab40'); snd('near'); buzz(20); slowmo(.45, .35); stat('near');
+  const m = comboAdd(); S.score += 25 * m; gainC(5); pop(L.near + comboTag(m), '#ffab40'); snd('near'); buzz(20); slowmo(.45, .35); stat('near');
+}
+// ---------- input buffer: a swipe that comes a moment too early (still in the air, mid fast-drop) runs on the first frame it can ----------
+const IBUF_MS = 120;
+let ibuf = null;
+function runAct(k, d) { return k === 'm' ? move(d) : k === 'j' ? jump() : slide(); }
+function inAct(k, d) {
+  if (runAct(k, d)) { ibuf = null; return true; }
+  ibuf = mode === 'play' && !paused ? { k, d, at: performance.now() } : null; // only the newest input waits
+  return false;
+}
+function ibufTick() {
+  if (!ibuf) return;
+  if (mode !== 'play' || paused || performance.now() - ibuf.at > IBUF_MS) { ibuf = null; return; }
+  const b = ibuf; ibuf = null; // taken out before it runs, so it can never run twice
+  if (!runAct(b.k, b.d)) ibuf = b; // still blocked: keep it until it is 120 ms old
+}
+// ---------- combos: clean dodges, close calls and pickups less than 3 s apart multiply their points (up to ×5) ----------
+const COMBO_T = 3, COMBO_MAX = 5;
+Object.assign(TX.ar, { comboL: n => 'كومبو ×' + n, rageL: 'عصبية أمك' });
+Object.assign(TX.en, { comboL: n => 'Combo ×' + n, rageL: "Mom's Rage" });
+function comboAdd() {
+  if (!S) return 1;
+  S.combo = S.comboT > 0 ? Math.min(COMBO_MAX, S.combo + 1) : 1; S.comboT = COMBO_T;
+  if (S.combo > (S.comboBest || 0)) S.comboBest = S.combo;
+  if (S.combo >= 2) rageAdd(-1.5 * (S.combo - 1)); // a good chain cools Mom down a little
+  updCombo(); return S.combo;
+}
+function comboBreak() { if (!S) return; S.combo = 0; S.comboT = 0; updCombo(); }
+const comboTag = m => m > 1 ? ' ×' + m : '';
+function updCombo() {
+  const el = $('combo'); if (!el || !S) return;
+  const on = S.combo >= 2; el.textContent = on ? L.comboL(S.combo) : ''; el.classList.toggle('on', on);
+}
+// ---------- Mom's rage: 5 levels. Hits, stumbles, knocked-over things and dawdling raise it; clean running and combos calm her ----------
+// per level: how much faster she closes the gap (per second), how much more often she throws, and her shouts
+const RAGE_DG = [0, .06, .12, .2, .3], RAGE_TH = [1, .97, .94, .9, .82], RAGE_LN = [[], [], [21, 22], [21, 23, 24], [23, 24, 25]];
+const RAGE_COL = ['#66bb6a', '#d4e157', '#ffa726', '#ff7043', '#e53935'];
+Object.assign(LINES, {
+  21: ['mom', 'ولك تعال والله ما أضربك!', "Come here, I swear I won't hit you!"],
+  22: ['mom', 'طوّلت بالي عليك كثير!', "I've been way too patient with you!"],
+  23: ['mom', 'والله لأخلّي الشبشب يحكي!', "I swear the slipper's gonna do the talking!"],
+  24: ['mom', 'إذا مسكتك ما حدا رح يخلّصك!', "When I catch you, nobody's saving you!"],
+  25: ['mom', 'يا ويلك يا سواد ليلك!', "Oh, you are in SO much trouble!"]
+});
+Object.assign(GLN, { 21: ['mom', 'ولِك تعالي والله ما أضربك!', "Come here, I swear I won't hit you!"] });
+function rageAdd(n) {
+  if (!S || S.tut || mode !== 'play') return;
+  S.rage = clamp((S.rage || 0) + n, 0, 100); rageLevel();
+}
+function rageLevel() {
+  let lv = Math.min(5, 1 + Math.floor(S.rage / 20));
+  if (lv < S.rageLv && S.rage > (S.rageLv - 1) * 20 - 4) lv = S.rageLv; // a little slack so the meter does not flicker on a boundary
+  if (lv === S.rageLv) return;
+  const up = lv > S.rageLv; S.rageLv = lv; mom.userData.rage = lv - 1; updRage();
+  if (up && RAGE_LN[lv - 1].length && !S.down.mom && S.excuseT <= 0) line(pick(RAGE_LN[lv - 1]), 2.2, 1);
+}
+function rageTick(dt, hiding) {
+  if (S.tut || hiding) return;
+  let d;
+  if (S.excuseT > 0) d = -4; // the excuse buys a moment of calm
+  else if (S.stun > 0 || S.kissT > 0 || S.danceT > 0) d = 5; // dawdling
+  else if (S.t - (S.hitT || -9) > 4) d = -1.6; // clean running
+  else d = 0;
+  if (d) rageAdd(d * dt);
+}
+function updRage() {
+  const el = $('rage'); if (!el || !S) return;
+  const lv = S.rageLv || 1; $('rageL').textContent = L.rageL; el.style.setProperty('--rc', RAGE_COL[lv - 1]);
+  [...$('rageP').children].forEach((p, i) => p.classList.toggle('on', i < lv)); el.classList.toggle('l5', lv >= 5);
+}
+// ---------- what got you: shown on the game-over screen ----------
+Object.assign(TX.ar, {
+  cMom: 'أمك مسكتك! ✋', cOb: x => 'اصطدمت بـ«' + x + '» 💥', cOb0: 'اصطدمت بشي بطريقك 💥',
+  cSl: { slipper: 'الشبشب لحقك! 🩴', spoon: 'ملعقة الخشب لحقتك! 🥄', pot: 'الطنجرة لحقتك! 🍲', broom: 'المكنسة لحقتك! 🧹' },
+  cKiss: 'بوسات تيتا أخّرتك! 😘', cSlip: 'تزحلقت على المي! 💦', cDance: 'وقفت تدبك بالعرس! 💃', cBetray: 'أبوك سلّمك لأمك! 😱', cCrash: 'وقعت عن المركبة! 😅'
+});
+Object.assign(TX.en, {
+  cMom: 'Mom caught you! ✋', cOb: x => 'You crashed into: ' + x + ' 💥', cOb0: 'You crashed into something 💥',
+  cSl: { slipper: 'The slipper got you! 🩴', spoon: 'The wooden spoon got you! 🥄', pot: 'The pot got you! 🍲', broom: 'The broom got you! 🧹' },
+  cKiss: "Grandma's kisses slowed you down! 😘", cSlip: 'You slipped on the water! 💦', cDance: 'You stopped to dance at the wedding! 💃', cBetray: 'Dad handed you over to Mom! 😱', cCrash: 'You fell off your ride! 😅'
+});
+// a hit: remember the cause, break the combo, make Mom angrier
+function gotHit(k, x, rage) { S.cause = { k, x, t: S.t }; S.hitT = S.t; comboBreak(); rageAdd(rage); }
+function obName(k) { const n = (L.ob && L.ob[k]) || (L.ob2 && L.ob2[k]) || L[k]; return typeof n === 'string' ? n : ''; }
+function causeTxt() {
+  const c = S && S.endC; if (!c) return '';
+  if (c.k === 'ob') { if (c.x === 'neighbor' && L.ob.neighbor) return L.ob.neighbor; const n = obName(c.x); return n ? L.cOb(n) : L.cOb0; }
+  if (c.k === 'sl') return L.cSl[c.x] || L.cSl.slipper;
+  return ({ kiss: L.cKiss, slip: L.cSlip, dance: L.cDance, betray: L.cBetray, crash: L.cCrash })[c.k] || L.cMom;
+}
+// ---------- fair hitboxes: solid obstacles collide a little closer to what you see (never more than 15% tighter) ----------
+const KID_HZ = .29;
+function hitZ(o, u) {
+  const base = .8 + (u.half || 0);
+  if (u.k !== 'o' || u.need || u.cross || u.terr || u.wide) return base;
+  if (u.hz === undefined) {
+    const b = new THREE.Box3().setFromObject(o), z = o.position.z;
+    u.hz = isFinite(b.max.z) ? clamp(Math.max(b.max.z - z, z - b.min.z) + KID_HZ, base * .85, base) : base;
+  }
+  return u.hz;
 }
 function startRide(kind) {
   const first = !S.st.ride;
@@ -3421,7 +3548,7 @@ function startRide(kind) {
 }
 function endRide(fell) {
   S.rideT = 0; S.ride = null; for (const k in rideG) rideG[k].visible = false;
-  if (fell) { pop(L.rideEnd, '#ffcc80'); S.stun = .25; }
+  if (fell) { pop(L.rideEnd, '#ffcc80'); S.stun = .25; if (mode === 'play') gotHit('crash', null, 6); }
 }
 
 
@@ -3575,6 +3702,7 @@ function pickEnd() {
   const i = bag.shift(); store.set('ihrab_endBag', bag); store.set('ihrab_endLast', i); return i;
 }
 function capture() {
+  S.endC = S.cause && S.t - S.cause.t <= 3 ? S.cause : { k: 'mom' }; comboBreak();
   mode = 'over'; S.over = 0; S.score = Math.floor(S.score); S.capHit = false; S.slowT = T; S.skip = false;
   S.newBest = S.score > best; if (S.newBest) { best = S.score; store.set('ihrab_best', best); }
   wallet += S.coins; store.set('ihrab_wallet', wallet); trialRun(); extraOff(); runExtras();
@@ -3707,6 +3835,9 @@ function update(dt) {
     if (S.hideT > 0 || S.danceT > 0 || S.kissT > 0 || S.rideT > 0 || S.flyT > 0) S.dropT = 0;
     else if ((S.dropT -= dt) <= 0) { S.dropT = 0; S.slideT = SLIDE; snd('slide'); buzz(15); }
   }
+  ibufTick();
+  if (S.comboT > 0 && (S.comboT -= dt) <= 0) comboBreak();
+  rageTick(dt, hiding);
   if (S.rideT > 0 && !hiding) { S.rideT -= dt; if (S.rideT <= 0) endRide(false); }
   // first-run tutorial: a jump barrier, then a rug to slide under
   if (S.tut && !EV) tutUpdate();
@@ -3732,7 +3863,7 @@ function update(dt) {
   else if (S.kissT > 0) dg = -9;
   else if (S.momStop > 0) dg = 10;
   else if (riding) dg = (S.ride === 'bike' ? 14 : 12) + .5 * UP.ride;
-  else dg = 2.4 + SHO[UP.shoes] - (chasers - 1) * .6 - Math.min(1.4, late * .015);
+  else dg = 2.4 + SHO[UP.shoes] - (chasers - 1) * .6 - Math.min(1.4, late * .015) - RAGE_DG[S.rageLv - 1];
   if (!dadOn && !hiding) { if (S.noisyT > 0) dg -= 4; if (EV && EV.type === 'sister' && EV.phase === 'on') dg -= 3.5; }
   if (S.gap < 35 && S.excuses > 0 && S.excuseT <= 0 && !hiding && !dadOn) hint('excuse');
   S.gap = Math.min(100, S.gap + dg * dt);
@@ -3795,7 +3926,7 @@ function update(dt) {
   if (S.dadT > 0 && S.betray > 0) {
     S.betray -= dt;
     if (S.betray < .9 && !S.rang) { S.rang = true; snd('ring'); }
-    if (S.betray <= 0) { S.dadT = 0; S.dadLeave = true; S.gap -= 28; shake = .3; toast(L.betray, '#ef9a9a'); line(15, 2.2, 2); }
+    if (S.betray <= 0) { S.dadT = 0; S.dadLeave = true; S.gap -= 28; gotHit('betray', null, 4); shake = .3; toast(L.betray, '#ef9a9a'); line(15, 2.2, 2); }
   }
   if (S.dadT > 0) {
     const side = S.lane === 2 ? -1 : 1;
@@ -3857,26 +3988,27 @@ function update(dt) {
     if (u.k === 'o' && !u.done && !u.nm && !u.wide && !u.cross && u.lane === S.prevLane && u.lane !== S.lane && Math.abs(o.position.z) < .8 && S.t - S.laneAt < .3) { u.nm = true; nearMiss(); }
     if (petGrab(o, u)) continue;
     if (S.flyT > 0 && u.k === 'o') continue;
-    if (u.done || hiding || Math.abs(o.position.z) > .8 + (u.half || 0) || !(u.wide || u.lane === S.lane)) continue;
+    if (u.done || hiding || !(u.wide || u.lane === S.lane) || o.position.z < -(4 + (u.half || 0))) continue;
+    { const hz = hitZ(o, u), z1 = o.position.z, z0 = z1 - v * dt; if (!(Math.abs(z1) <= hz || (z0 < -hz && z1 > hz))) continue; }
     if (u.cross && (Math.abs(o.position.x - S.x) > .85 || Math.abs(o.position.x) > 3)) continue;
     u.done = true;
     if (u.k === 'p') {
       o.visible = false;
       if (RIDES[u.d]) { startRide(u.d); continue; }
       if (extraGrab(u, o)) continue;
-      if (u.d === 'pillow') { S.shield = Math.max(S.shield, 1); S.score += 10; pop(L.pk3.pillow, '#f8bbd0'); snd('yay'); continue; }
+      if (u.d === 'pillow') { const m = comboAdd(); S.shield = Math.max(S.shield, 1); S.score += 10 * m; pop(L.pk3.pillow + comboTag(m), '#f8bbd0'); snd('yay'); continue; }
       if (EV && EV.type === 'sister' && EV.phase === 'on') { EV.phase = 'out'; toast(L.bribe(L.it[u.d] || L.it2[u.d]), '#f48fb1'); snd('pick'); continue; }
-      const pts = Math.round(PKP[u.d] * (FOOD[u.d] ? 1 + .2 * UP.food : 1)); S.score += pts; gainC(pts); S.gap = Math.min(100, S.gap + 4); pop('+' + pts + ' ' + (L.pk[u.d] || L.pk2[u.d] || L.pk3[u.d]), '#c5e1a5'); snd('pick');
+      const pts = Math.round(PKP[u.d] * (FOOD[u.d] ? 1 + .2 * UP.food : 1)), m = comboAdd(); S.score += pts * m; gainC(pts); S.gap = Math.min(100, S.gap + 4); pop('+' + pts + comboTag(m) + ' ' + (L.pk[u.d] || L.pk2[u.d] || L.pk3[u.d]), '#c5e1a5'); snd('pick');
       if (FOOD[u.d]) stat('food');
       if (u.d === 'chips') { S.noisyT = 6; S.crunchT = 0; toast(L.noisy, '#ffcc80'); S.mom9 = 1; }
     }
-    else if (u.need === 'water') { if (!airborne && !S.slipT) slipLane(); }
-    else if (u.need === 'jump' && airborne) { if (u.kind === 'bar') { stat('jump'); S.score += 10; pop('+10 ⬆️', '#c5e1a5'); } }
-    else if (u.need === 'slide' && low) { stat('slide'); S.score += 10; pop('+10 ⬇️', '#c5e1a5'); }
-    else if (S.dadT > 0) { u.fly = new THREE.Vector3((Math.random() - .5) * 8, 9, -6); pop(L.dadKnock, '#90caf9'); snd('hit'); if (u.piv) u.sw = 1.35; }
-    else if (riding) { if (S.rideHP > 0) { S.rideHP--; pop(L.boardHold, '#80deea'); } else endRide(true); u.fly = new THREE.Vector3((Math.random() - .5) * 6, 7, -5); snd('hit'); buzz(40); }
+    else if (u.need === 'water') { if (!airborne && !S.slipT) slipLane(); else if (airborne) comboAdd(); }
+    else if (u.need === 'jump' && airborne) { const m = comboAdd(); if (u.kind === 'bar') { stat('jump'); S.score += 10 * m; pop('+10' + comboTag(m) + ' ⬆️', '#c5e1a5'); } }
+    else if (u.need === 'slide' && low) { const m = comboAdd(); stat('slide'); S.score += 10 * m; pop('+10' + comboTag(m) + ' ⬇️', '#c5e1a5'); }
+    else if (S.dadT > 0) { u.fly = new THREE.Vector3((Math.random() - .5) * 8, 9, -6); pop(L.dadKnock, '#90caf9'); snd('hit'); if (u.piv) u.sw = 1.35; rageAdd(3); }
+    else if (riding) { if (S.rideHP > 0) { S.rideHP--; pop(L.boardHold, '#80deea'); } else endRide(true); u.fly = new THREE.Vector3((Math.random() - .5) * 6, 7, -5); snd('hit'); buzz(40); rageAdd(5); }
     else if (u.tut) { u.tutHit = 1; S.stun = .3; snd('hit'); }
-    else { S.gap -= 22 * (1 - .45 * ez); S.stun = .7; shake = .35; pop(L.ouch(L.ob[u.kind] || L.ob2[u.kind] || L[u.kind]), '#ef9a9a'); snd('hit'); buzz(45); }
+    else { S.gap -= 22 * (1 - .45 * ez); S.stun = .7; shake = .35; pop(L.ouch(L.ob[u.kind] || L.ob2[u.kind] || L[u.kind]), '#ef9a9a'); snd('hit'); buzz(45); gotHit('ob', u.kind, 18); }
   }
   for (let i = objs.length - 1; i >= 0; i--) if (objs[i].position.z > 9 + (objs[i].userData.half || 0) + (objs[i].userData.terr ? objs[i].userData.terr.L / 2 : 0) || objs[i].position.y < -5) { scene.remove(objs[i]); objs.splice(i, 1); }
   for (let i = decor.length - 1; i >= 0; i--) { decor[i].position.z += v * dt; if (decor[i].position.z > 14) { scene.remove(decor[i]); decor.splice(i, 1); } }
@@ -3932,13 +4064,14 @@ function update(dt) {
     S.quipT = 2.6 + Math.random() * 2.2; const r = Math.random();
     if (S.uncleIn && !S.down.uncle && r < .25) line(11, 2.3, 0);
     else if (S.auntIn && !S.down.aunt && r < .5) line(10, 2.3, 0);
-    else if (!S.down.mom && S.excuseT <= 0 && S.momStop <= 0) line(pick([1, 2, 3, 4, 5, 9]), 2.3, 0);
+    else if (!S.down.mom && S.excuseT <= 0 && S.momStop <= 0) line(S.rageLv >= 3 && Math.random() < .5 ? pick(RAGE_LN[S.rageLv - 1]) : pick([1, 2, 3, 4, 5, 9]), 2.3, 0);
   }
 
   // slipper throws + flying sandals
   S.throwT -= dt;
   if (S.throwT < 0) {
-    S.throwT = (Math.max((late ? 1.5 : 2.2) - HARD() * .04, 5.5 - S.speed / 8 - HARD() * .1) + Math.random() * (late ? 1.3 : 2)) * (1 + .8 * ez);
+    const th0 = (Math.max((late ? 1.5 : 2.2) - HARD() * .04, 5.5 - S.speed / 8 - HARD() * .1) + Math.random() * (late ? 1.3 : 2)) * (1 + .8 * ez);
+    S.throwT = Math.max(Math.min(th0, 1.1), th0 * RAGE_TH[S.rageLv - 1]); // angrier = more throws, never closer together than 1.1 s
     if (!S.tut && S.dadT <= 0 && !hiding && S.danceT <= 0 && !S.down.mom && S.excuseT <= 0) {
       // the slipper is the main weapon; now and then she grabs a spoon, a pot or the broom
       const wk = PT() > 25 && Math.random() < .22 ? pick(['spoon', 'pot', 'broom']) : 'slipper';
@@ -3955,8 +4088,8 @@ function update(dt) {
       if (S.lane === u.lane && S.hideT <= 0 && !(S.flyT > 0)) {
         if (u.hard && S.dadT <= 0 && S.shield > 0) { S.shield--; if (!S.shield && S.pilRe) { S.pilRe = 0; S.pilReT = 40; } pop(L.shield, '#f8bbd0'); snd('thump'); fx(['🛡️', '✨'], kid); buzz(25); }
         else if (u.hard && S.dadT <= 0 && S.rideT > 0) { if (S.rideHP > 0) { S.rideHP--; pop(L.boardHold, '#80deea'); snd('thump'); buzz(25); } else { endRide(true); snd('slap'); buzz(40); } }
-        else if (u.hard && S.dadT <= 0) { S.gap -= 30 * (1 - .45 * EZ()); S.stun = .9; shake = .5; pop(WEAP[u.kind] ? L.wHit[u.kind] : L.smack, '#ef5350'); snd(u.kind === 'pot' ? 'thump' : u.kind === 'slipper' ? slSnd() : 'slap'); if (u.kind === 'pot') snd('ring'); line(20, 1.2, 1); buzz(70); }
-        else if (u.kind === 'sandal') { S.gap -= 12; S.kissT = 1.6; S.stun = 0; toast(L.kiss, '#f8bbd0'); snd('kiss'); fx(['😘', '💋', '❤️', '💋', '😘'], kid); buzz(30); S.jumpT = S.slideT = 0; }
+        else if (u.hard && S.dadT <= 0) { gotHit('sl', u.kind, 12); S.gap -= 30 * (1 - .45 * EZ()); S.stun = .9; shake = .5; pop(WEAP[u.kind] ? L.wHit[u.kind] : L.smack, '#ef5350'); snd(u.kind === 'pot' ? 'thump' : u.kind === 'slipper' ? slSnd() : 'slap'); if (u.kind === 'pot') snd('ring'); line(20, 1.2, 1); buzz(70); }
+        else if (u.kind === 'sandal') { gotHit('kiss', null, 6); S.gap -= 12; S.kissT = 1.6; S.stun = 0; toast(L.kiss, '#f8bbd0'); snd('kiss'); fx(['😘', '💋', '❤️', '💋', '😘'], kid); buzz(30); S.jumpT = S.slideT = 0; }
       } else if (u.hard && S.hideT <= 0 && u.lane === S.prevLane && S.t - S.laneAt < .35) nearMiss();
       scene.remove(s); scene.remove(u.warn); u.warn.material.dispose(); proj.splice(i, 1);
     }
@@ -4793,7 +4926,8 @@ window.__ihrab = { get S() { return S; }, get mode() { return mode; }, get EV() 
   jump, slide, move, pauseGame, resumeGame, skipCap, missions: () => missions(), spawnBarrier, startRide, spawnOb(kind, lane, z) { return spawnOb(kind, lane, z || -30); }, get wallet() { return wallet; }, ads, seen,
   applyCity, setChar, renderMap, renderOutfits, STG, OUTD, get CI() { return CI; }, terrain(k, z) { const t = makeTerrain(k); addObj(t, -1, z || -30); return t; }, groundAt,
   pick(kind, lane, z) { const p = makePickup(kind); p.userData.k = 'p'; return addObj(p, lane, z || -20); }, throwW(l, k) { throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), l, k); }, onPurchase: (a, b) => window.onPurchase(a, b),
-  capture, pickEnd, setEnd(i) { endForce = i; }, set capSeen(v) { capSeen = v; }, endInfo() { return { i: S.endI, kid: kid.position.toArray(), rx: kid.rotation.x, sy: kid.scale.y, mv: mom.visible, cx: capX.length }; }, step(dt, n = 1) { for (let i = 0; i < n; i++) update(dt); R.render(scene, cam); }, get cam() { return cam; } };
+  capture, pickEnd, setEnd(i) { endForce = i; }, set capSeen(v) { capSeen = v; }, endInfo() { return { i: S.endI, kid: kid.position.toArray(), rx: kid.rotation.x, sy: kid.scale.y, mv: mom.visible, cx: capX.length }; }, step(dt, n = 1) { for (let i = 0; i < n; i++) update(dt); R.render(scene, cam); }, get cam() { return cam; },
+  inAct, comboAdd, rageAdd, causeTxt, hitZ, get ibuf() { return ibuf; } };
 window.__kid = () => kid; window.__mom = () => mom; window.__animRun = animRun; window.__rideG = () => rideG; window.__objs = () => objs; window.__proj = () => proj; window.__throw = l => throwAt(tmp.set(mom.position.x, 2.4, mom.position.z), l, 'slipper');
 })();
 </script>
