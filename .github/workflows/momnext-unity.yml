@@ -10,12 +10,15 @@ concurrency: { group: momnext-unity, cancel-in-progress: true }
 jobs:
   gate:
     runs-on: ubuntu-latest
-    outputs: { ok: '${{ steps.c.outputs.ok }}' }
+    outputs: { ok: '${{ steps.c.outputs.ok }}', hub: '${{ steps.c.outputs.hub }}' }
     steps:
       - id: c
         env: { L: '${{ secrets.UNITY_LICENSE }}', E: '${{ secrets.UNITY_EMAIL }}', P: '${{ secrets.UNITY_PASSWORD }}' }
         run: |
-          if [ -n "$L" ] && [ -n "$E" ] && [ -n "$P" ]; then echo ok=true >> $GITHUB_OUTPUT; else echo "Unity secrets are not set yet, so the Unity build is skipped."; echo ok=false >> $GITHUB_OUTPUT; fi
+          # route A (game-ci docker) needs the .ulf licence file; route B signs in to Unity Hub on the runner with email + password only
+          if [ -n "$L" ] && [ -n "$E" ] && [ -n "$P" ]; then echo ok=true >> $GITHUB_OUTPUT; echo hub=false >> $GITHUB_OUTPUT
+          elif [ -n "$E" ] && [ -n "$P" ]; then echo "No UNITY_LICENSE: using the Unity Hub sign-in route."; echo ok=false >> $GITHUB_OUTPUT; echo hub=true >> $GITHUB_OUTPUT
+          else echo "Unity secrets are not set yet, so the Unity build is skipped."; echo ok=false >> $GITHUB_OUTPUT; echo hub=false >> $GITHUB_OUTPUT; fi
   build:
     needs: gate
     if: needs.gate.outputs.ok == 'true'
@@ -44,6 +47,53 @@ jobs:
         if: always()
         run: |
           sudo chown -R $(id -u) momnext || true
+          mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add apk/MomNext-debug.apk momnext/STATUS-evidence 2>/dev/null || true
+          git commit -m "MomNext Unity debug APK [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+
+  # Route B: Personal licence activated by signing in to Unity Hub on the runner (email + password, no .ulf file).
+  # Unity's own docs only support Personal activation through the Hub, which is what these actions drive.
+  build_hub:
+    needs: gate
+    if: needs.gate.outputs.hub == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - name: Characters and font
+        run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
+      - uses: buildalon/unity-setup@v2
+        with:
+          unity-version: 6000.0.32f1
+          build-targets: Android
+      - uses: buildalon/activate-unity-license@v2
+        with:
+          license: Personal
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+      - name: Find the editor
+        run: |
+          E="${UNITY_EDITOR_PATH:-}"
+          [ -x "$E" ] || E=$(find / -type f -name Unity -path '*Editor*' -perm -u+x 2>/dev/null | head -1)
+          echo "editor: $E"; [ -x "$E" ] || { echo "Unity editor not found"; exit 1; }
+          echo "UE=$E" >> $GITHUB_ENV
+      - name: EditMode tests in Unity
+        run: |
+          mkdir -p momnext/STATUS-evidence/unity-tests
+          xvfb-run -a "$UE" -batchmode -nographics -projectPath momnext/NextUnity -runTests -testPlatform EditMode \
+            -testResults "$PWD/momnext/STATUS-evidence/unity-tests/editmode.xml" -logFile - | tail -200
+          grep -o 'result="[A-Za-z]*" total="[0-9]*" passed="[0-9]*" failed="[0-9]*"' momnext/STATUS-evidence/unity-tests/editmode.xml | head -1
+      - name: Build debug APK
+        run: |
+          xvfb-run -a "$UE" -batchmode -nographics -quit -projectPath momnext/NextUnity -buildTarget Android \
+            -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -apkPath Builds/Android/MomNext-debug.apk -logFile - | tail -300
+      - name: Keep the APK and evidence
+        if: always()
+        run: |
           mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add apk/MomNext-debug.apk momnext/STATUS-evidence 2>/dev/null || true
