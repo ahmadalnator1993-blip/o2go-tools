@@ -130,7 +130,7 @@ namespace MomNext.Core
                 // held at the boundary: re-prompt every 2 s and reset the prop; input stays live
                 Clock = beat.End - Tick;
                 _reprompt += Tick;
-                if (_reprompt >= 2f) { _reprompt = 0; TrainingRetries++; Fire("prompt:" + Steps[Step]); SpawnTrainingProp(); }
+                if (_reprompt >= 2f) { _reprompt = 0; Fire("prompt:" + Steps[Step]); if (!Hazards.Exists(h => h.Training && !h.Resolved)) { TrainingRetries++; SpawnTrainingProp(); } }
             }
             if (StepDone && Clock >= beat.End - Tick)
             {
@@ -235,7 +235,7 @@ namespace MomNext.Core
             if (h.Training)
             {
                 if (clear && inLaneAtSpawnMatters(h)) Succeed();
-                else if (!clear) { TrainingRetries++; Fire("retry:" + Steps[Step]); SpawnTrainingProp(); }
+                else if (!clear) { TrainingRetries++; _reprompt = 0; Fire("retry:" + Steps[Step]); SpawnTrainingProp(); }
                 return;
             }
             if (clear)
