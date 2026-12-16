@@ -11,6 +11,7 @@ final class Store {
     static let noAdsId = "com.ahmad.trusttalk.noads"
     static let freeProVideos = 2
     private(set) var products: [String: Product] = [:]
+    private(set) var trialYearly = false   // yearly plan has a free-trial intro offer and this Apple ID may still use it
     private(set) var pro = false
     private(set) var noAds = false
     var adFree: Bool { pro || noAds }
@@ -51,6 +52,9 @@ final class Store {
                 if p.id == Self.noAdsId { products["noads"] = p }
                 else if let plan = Self.ids.first(where: { $0.value == p.id })?.key { products[plan] = p }
             }
+            if let sub = products["yearly"]?.subscription, sub.introductoryOffer?.paymentMode == .freeTrial {
+                trialYearly = await sub.isEligibleForIntroOffer
+            } else { trialYearly = false }
             onChange?()
         } catch { }
     }
@@ -99,7 +103,7 @@ final class Store {
 
     func stateJSON() -> String {
         let o: [String: Any] = ["app": true, "adFree": adFree, "pro": pro, "priceMonthly": price("monthly"), "priceYearly": price("yearly"),
-                                "noAds": true, "priceNoAds": price("noads"), "reward": !pro,
+                                "noAds": true, "priceNoAds": price("noads"), "reward": !pro, "trialYearly": trialYearly,
                                 "freeLeft": pro ? 0 : freeLeft]
         guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return "{}" }
         return s

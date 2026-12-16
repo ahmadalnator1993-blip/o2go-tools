@@ -308,6 +308,7 @@ public class MainActivity extends Activity {
             o.put("noAds", true); o.put("priceNoAds", bill == null ? "" : bill.priceNoAds()); o.put("reward", !pro);
             o.put("priceMonthly", bill == null ? "" : bill.price("monthly"));
             o.put("priceYearly", bill == null ? "" : bill.price("yearly"));
+            o.put("trialYearly", bill != null && bill.hasTrial("yearly"));
             o.put("freeLeft", pro ? 0 : freeLeft());
             js("window.onStore && window.onStore(" + o + ")");
         } catch (Exception ignored) { }
