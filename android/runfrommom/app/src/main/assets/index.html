@@ -477,6 +477,7 @@ svg.i{width:calc(var(--u)*22);height:calc(var(--u)*22);flex:none}
     <div class="srow cl" id="lang"><span class="ic">🌐</span><span class="n" id="sLang"></span><span class="vl" id="sLangV"></span></div>
     <div class="srow cl" id="setSnd"><span class="ic">🔊</span><span class="n" id="sSnd"></span><span class="tg" id="sSndT"></span></div>
     <div class="srow cl" id="setVib"><span class="ic">📳</span><span class="n" id="sVib"></span><span class="tg" id="sVibT"></span></div>
+    <div class="srow cl" id="tutB"><span class="ic">🎓</span><span class="n" id="sTut"></span></div>
     <div class="srow cl" id="recB1"><span class="ic">🎬</span><span class="n"><span id="sRec"></span><small id="sRecD"></small></span><span class="tg" id="sRecT"></span></div>
     <div class="srow cl" id="privB" style="display:none"><span class="ic">🔒</span><span class="n" id="sPriv"></span></div>
     <div id="sCred" style="font-size:11px;opacity:.6;line-height:1.5;margin:10px 4px 0;text-align:center"></div>
@@ -618,7 +619,7 @@ const TX = {
     it2: { sandwich: 'الساندويشة', juice: 'العصير', bottle: 'العصير' },
     ups2: [['🧲 مغناطيس الأكل', 'الطعام القريب منك يأتي إليك'], ['🛹 ركوب أطول', 'السكيت بورد والسكوتر يبقيان معك أطول']],
     tips: {
-      move: ['👈👉', 'اسحب أو اضغط يميناً ويساراً لتغيّر المسار'], jump: ['⬆️', 'اسحب للأعلى لتقفز فوق الحاجز'], slide: ['⬇️', 'اسحب للأسفل لتتزحلق تحت السجادة'],
+      move: ['👈👉', 'اسحب أو اضغط يميناً ويساراً لتغيّر المسار'], tutL: ['👈', 'اسحب لليسار أو اضغط على يسار الشاشة لتنتقل إلى المسار الأيسر'], tutR: ['👉', 'الآن اسحب لليمين أو اضغط على يمين الشاشة'], tutJ: ['⬆️', 'حاجز أمامك! اسحب للأعلى لتقفز فوقه'], tutS: ['⬇️', 'سجادة معلّقة! اسحب للأسفل لتتزحلق تحتها'], jump: ['⬆️', 'اسحب للأعلى لتقفز فوق الحاجز'], slide: ['⬇️', 'اسحب للأسفل لتتزحلق تحت السجادة'],
       hide: ['🙈', 'ابقَ في مسار المخبأ لتختبئ'], ball: ['⚽', 'قف في مسار الكرة لتركلها على من يلاحقونك'], sister: ['📢', 'اجمع الطعام لترشو أختك فتسكت'],
       wedding: ['🎉', 'اذهب إلى الدائرة الخضراء كي لا يسحبوك إلى الدبكة'], teta: ['👵', 'غيّر مسارك عندما ترى الدائرة الحمراء'], shop: ['🥔', 'نقاط الشيبس عالية لكن أمك تسمع الكرمشة'],
       dad: ['👨', 'اذهب إلى مسار أبيك ليمسك يدك ويهرّبك'], excuse: ['🗣️', 'اقتربت أمك! اضغط زر العذر في الأسفل'], ride: ['🛹', 'اجمعه لتبتعد عن أمك مسافة جيدة'],
@@ -691,7 +692,7 @@ const TX = {
     it2: { sandwich: 'the sandwich', juice: 'the juice', bottle: 'the juice' },
     ups2: [['🧲 Snack magnet', 'Food in the next lane flies to you'], ['🛹 Longer rides', 'Skateboards and scooters last longer']],
     tips: {
-      move: ['👈👉', 'Swipe or tap left and right to switch lanes'], jump: ['⬆️', 'Swipe up to jump over the barrier'], slide: ['⬇️', 'Swipe down to slide under the rug'],
+      move: ['👈👉', 'Swipe or tap left and right to switch lanes'], tutL: ['👈', 'Swipe left or tap the left side to move to the left lane'], tutR: ['👉', 'Now swipe right or tap the right side'], tutJ: ['⬆️', 'Barrier ahead! Swipe up to jump over it'], tutS: ['⬇️', 'Hanging rug! Swipe down to slide under it'], jump: ['⬆️', 'Swipe up to jump over the barrier'], slide: ['⬇️', 'Swipe down to slide under the rug'],
       hide: ['🙈', 'Stay in the hiding spot\'s lane to hide'], ball: ['⚽', 'Stand in the ball\'s lane to kick it at the chasers'], sister: ['📢', 'Grab a snack to bribe your sister'],
       wedding: ['🎉', 'Go to the green circle so they don\'t pull you into the dabke'], teta: ['👵', 'Switch lanes when you see the red zone'], shop: ['🥔', 'Chips give good points, but Mom hears the crunch'],
       dad: ['👨', 'Go to Dad\'s lane so he grabs your hand'], excuse: ['🗣️', 'Mom is close! Tap the excuse button'], ride: ['🛹', 'Grab it to pull far away from Mom'],
@@ -2183,6 +2184,39 @@ const dadF = () => 1 + .3 * UP.dad;
 const JUMP = .66, SLIDE = .75, DROP = .13;
 let paused = false, slowT = 0, slowF = 1, tipT = 0, curTip = null;
 function slowmo(t, f) { slowT = Math.max(slowT, t); slowF = f; }
+// time since the real run started (after the tutorial), and how much easier the first 25 seconds are (1 at the start, 0 after 25 s)
+function PT() { return S.t - (S.t0 || 0); }
+function EZ() { return S.tut ? 1 : Math.max(0, Math.min(1, (25 - PT()) / 25)); }
+Object.assign(TX.ar, { tutHi: 'لنتعلّم الحركات بسرعة! 🎓', tutOk: ['ممتاز! 👏', 'أحسنت! 💪', 'رائع! ⭐'], tutTry: 'لا بأس، جرّب مرة أخرى!', tutGo: 'أنت جاهز! اهرب من أمك! 🏃' });
+Object.assign(TX.en, { tutHi: "Let's learn the moves! 🎓", tutOk: ['Nice! 👏', 'Great! 💪', 'Awesome! ⭐'], tutTry: 'No problem, try again!', tutGo: "You're ready! Run! 🏃" });
+// first-run tutorial: left, right, jump, slide. Each step waits for the player; the world freezes just before each barrier until they act.
+function tutUpdate() {
+  const st = S.tutStep;
+  const ok = () => { hideTip(); pop(pick(L.tutOk), '#c5e1a5'); snd('pick'); S.tutW = S.t + 1.1; S.tutStep++; S.tutA = null; S.tutO = null; };
+  if (st === 0 && S.t > 1.2) { showTip('tutL', 999); S.tutA = null; S.tutStep = 1; }
+  else if (st === 1 && S.tutA === 'L') ok();
+  else if (st === 2 && S.t > S.tutW) { showTip('tutR', 999); S.tutA = null; S.tutStep = 3; }
+  else if (st === 3 && S.tutA === 'R') ok();
+  else if ((st === 4 || st === 6) && S.t > S.tutW) {
+    const j = st === 4; S.tutO = j ? spawnBarrier('jump', true) : spawnBarrier('slide', true, -1, 'rug');
+    S.tutO.userData.tut = 1; S.tutO.position.z = -40; S.tutA = null; S.tutStep++; showTip(j ? 'tutJ' : 'tutS', 999);
+  }
+  else if ((st === 5 || st === 7) && S.tutO) {
+    const o = S.tutO, u = o.userData, need = st === 5 ? 'J' : 'S', z = o.position.z;
+    if (u.done) {
+      if (u.tutHit) { hideTip(); pop(L.tutTry, '#ffcc80'); S.tutStep--; S.tutW = S.t + 1; S.tutO = null; }
+      else ok();
+      return;
+    }
+    if (S.tutA && (S.tutA !== need || z < -6.8)) S.tutA = null; // too early or the wrong move: wait for the right one
+    if (S.tutA !== need && z > -3.2) slowmo(.1, .05); // almost stop the world right before the barrier
+  }
+  else if (st === 8 && S.t > S.tutW) {
+    S.tut = false; seen.tut = 1; store.set('ihrab_seen', seen); S.t0 = S.t; S.tutStep = 9;
+    S.evT = Math.max(S.evT, 22); S.dadSpawn = Math.max(S.dadSpawn, 18); S.throwT = Math.max(S.throwT, 4);
+    toast(L.tutGo, '#c5e1a5'); snd('yay');
+  }
+}
 function showTip(k, hold) {
   const tp = L.tips[k]; if (!tp) return;
   $('tip').innerHTML = '<span class="ic">' + tp[0] + '</span>' + tp[1]; $('tip').style.display = 'block'; tipT = hold || 2.6; curTip = k;
@@ -2220,10 +2254,10 @@ function reset() {
   if (S && S.kidS) kid.scale.setScalar(S.kidS); mom.visible = true;
   if (rec && rec.state === 'recording') stopRec();
   S = {
-    lane: 1, x: 0, speed: 11 + HARD() * .5, dist: 0, score: 0, coins: 0, gap: 70, spawn: 1.4, throwT: 5, stun: 0, t: 0,
+    lane: 1, x: 0, speed: 9.5 + HARD() * .5, dist: 0, score: 0, coins: 0, gap: 75, spawn: 1.8, throwT: 8, stun: 0, t: 0, t0: 0, tutA: null, tutO: null, tutW: 0,
     dadT: 0, dadSpawn: (16 + Math.random() * 8) / dadF(), dadState: null, dadLeave: false, betray: -1, rang: false, mom8: 0, mom9: 0,
     auntIn: false, uncleIn: false, auntZ: 30, uncleZ: 30, quipT: 3, over: 0, momX: 0, momZ: 2.3,
-    excuses: 1 + UP.exc, excuseT: 0, excReply: 0, hideT: 0, danceT: 0, kissT: 0, noisyT: 0, crunchT: 0, evT: 5,
+    excuses: 1 + UP.exc, excuseT: 0, excReply: 0, hideT: 0, danceT: 0, kissT: 0, noisyT: 0, crunchT: 0, evT: 26,
     down: { mom: 0, aunt: 0, uncle: 0 }, introT: 0, introRun: false, capHit: false, slowT: 0, newBest: false,
     jumpT: 0, slideT: 0, rideT: 0, ride: null, prevLane: 1, laneAt: -9, revived: false, revT: 0, momStop: 0, tut: !seen.tut, tutStep: 0,
     st: { food: 0, hide: 0, ball: 0, near: 0, jump: 0, slide: 0, ride: 0, excuse: 0, dad: 0 }, dbl: false,
@@ -2646,15 +2680,17 @@ function move(d) {
   if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0) return;
   const n = Math.max(0, Math.min(2, S.lane + d));
   if (n !== S.lane) { S.prevLane = S.lane; S.laneAt = S.t; S.lane = n; snd('swipe'); }
+  if (S.tut) S.tutA = d < 0 ? 'L' : 'R';
   if (curTip === 'move') { hideTip(); seen.move = 1; store.set('ihrab_seen', seen); }
 }
 function jump() {
   if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0 || S.kissT > 0 || S.jumpT > 0) return;
-  S.jumpT = JUMP; S.slideT = 0; snd('jump'); if (curTip === 'jump') hideTip();
+  S.jumpT = JUMP; S.slideT = 0; snd('jump'); if (curTip === 'jump') hideTip(); if (S.tut) S.tutA = 'J';
 }
 function slide() {
   if (mode !== 'play' || paused || S.hideT > 0 || S.danceT > 0 || S.kissT > 0) return;
   if (S.dropT > 0) return;
+  if (S.tut) S.tutA = 'S';
   if (S.jumpT > 0) {
     // fast drop: swipe down in the air brings you straight down, then you roll into a slide
     const h = Math.sin((1 - S.jumpT / JUMP) * Math.PI) * 1.5;
@@ -2677,7 +2713,8 @@ function beginPlay() {
   kid.userData.head.rotation.set(0, 0, 0);
   $('hud').style.display = 'flex'; $('exc').style.display = 'block'; updExc(); snd('pick'); applyBoosts(); track('run_start', { city: CI, hero: HERO[CHAR] || CHAR, week_city: CI === wkCity() ? 1 : 0, runs: (store.get('ihrab_runs', 0) | 0) + 1 }); store.set('ihrab_runs', (store.get('ihrab_runs', 0) | 0) + 1);
   curLook.copy(camLook); stage.classList.add('playing'); musicVol(.45); musPos = 0; musicOn();
-  if (!seen.move) showTip('move', 999); else toast(L.stIn(stName(CI)), '#fff');
+  if (S.tut) { seen.move = seen.jump = seen.slide = 1; toast(L.tutHi, '#fff'); }
+  else if (!seen.move) showTip('move', 999); else toast(L.stIn(stName(CI)), '#fff');
 }
 $('again').onclick = start;
 // ---------- new menus ----------
@@ -2689,7 +2726,7 @@ Object.assign(TX.ar, {
   mapT: 'خريطة الهروب', mapSub: (n, t) => n + ' من ' + t + ' مراحل مفتوحة', playHere: 'العب هنا',
   shopT: 'المتجر', vipH: 'بدون إعلانات', secCoins: 'كوينز', secFree: 'مجاناً', secUp: 'تطويرات', popular: 'الأكثر طلباً',
   freeT: 'شاهد إعلاناً وخذ 40', freeLeft: n => 'باقٍ لك ' + n + ' اليوم', take: 'خذ', gp: 'Google Play', priceNote: 'السعر يظهر من Google Play بعملة بلدك',
-  setH: 'الإعدادات', sCred: 'المؤثرات الصوتية: «Oculus Audio Pack 01» من Oculus VR, LLC بترخيص CC BY 4.0، مع تعديل وتسمية جديدة. الموسيقى: تأليف خاص بعينات Meta Nylon Guitar وMeta Piano (CC0).', sLang: 'اللغة', sSnd: 'الصوت', sVib: 'الاهتزاز', sRec: 'وضع التصوير', sRecD: 'يخفي الأزرار لتصوّر الفيديوهات', sPriv: 'الخصوصية',
+  setH: 'الإعدادات', sCred: 'المؤثرات الصوتية: «Oculus Audio Pack 01» من Oculus VR, LLC بترخيص CC BY 4.0، مع تعديل وتسمية جديدة. الموسيقى: تأليف خاص بعينات Meta Nylon Guitar وMeta Piano (CC0).', sLang: 'اللغة', sSnd: 'الصوت', sVib: 'الاهتزاز', sRec: 'وضع التصوير', sRecD: 'يخفي الأزرار لتصوّر الفيديوهات', sPriv: 'الخصوصية', sTut: 'أعد الدرس التعليمي', tutAgain: 'سيبدأ الدرس التعليمي في جولتك القادمة',
   ovT: 'أمسكتك أمك!', stCoins: 'كوينز', stDist: 'المسافة', stNear: 'نجاة', mU: 'م', againT: 'العب مجدداً', bestS: n => 'أعلى نتيجة ' + n, langName: 'العربي'
 });
 Object.assign(TX.en, {
@@ -2700,7 +2737,7 @@ Object.assign(TX.en, {
   mapT: 'Escape map', mapSub: (n, t) => n + ' of ' + t + ' stages open', playHere: 'Play here',
   shopT: 'Shop', vipH: 'No ads', secCoins: 'Coins', secFree: 'Free', secUp: 'Upgrades', popular: 'Most popular',
   freeT: 'Watch an ad, get 40', freeLeft: n => n + ' left today', take: 'Get', gp: 'Google Play', priceNote: 'Prices come from Google Play in your currency',
-  setH: 'Settings', sCred: 'Sound effects: "Oculus Audio Pack 01" by Oculus VR, LLC, licensed under CC BY 4.0, edited and renamed. Music: original, made with Meta Nylon Guitar and Meta Piano samples (CC0).', sLang: 'Language', sSnd: 'Sound', sVib: 'Vibration', sRec: 'Recording mode', sRecD: 'Hides the buttons so you can film clips', sPriv: 'Privacy',
+  setH: 'Settings', sCred: 'Sound effects: "Oculus Audio Pack 01" by Oculus VR, LLC, licensed under CC BY 4.0, edited and renamed. Music: original, made with Meta Nylon Guitar and Meta Piano samples (CC0).', sLang: 'Language', sSnd: 'Sound', sVib: 'Vibration', sRec: 'Recording mode', sRecD: 'Hides the buttons so you can film clips', sPriv: 'Privacy', sTut: 'Replay the tutorial', tutAgain: 'The tutorial will play on your next run',
   ovT: 'Mom caught you!', stCoins: 'Coins', stDist: 'Distance', stNear: 'Close calls', mU: 'm', againT: 'Play again', bestS: n => 'Best ' + n, langName: 'English'
 });
 const hexC = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
@@ -2879,6 +2916,7 @@ function renderShop() {
 $('setB').onclick = () => { A(); setMenuBtns(); showS('setS', true); };
 $('setX').onclick = () => showS('setS', false);
 $('setSnd').onclick = () => { $('mute').onclick(); setMenuBtns(); };
+$('tutB').onclick = () => { for (const k of ['tut', 'move', 'jump', 'slide']) delete seen[k]; store.set('ihrab_seen', seen); toast(L.tutAgain, '#c5e1a5'); snd('pick'); };
 $('setVib').onclick = () => { vibOn = !vibOn; store.set('ihrab_vib', vibOn); setMenuBtns(); buzz(40); };
 $('privB').onclick = () => { try { Android.privacyOptions(); } catch (e) {} };
 $('setS').addEventListener('click', e => { if (e.target === $('setS')) showS('setS', false); });
@@ -2927,7 +2965,7 @@ function applyLang() {
   set('tbShop', L.tShop); set('tbLook', L.tLook); set('tbHome', L.tHome); set('tbMap', L.tMap); set('tbRank', L.tRank);
   set('pickH', L.pickH); set('pickW', L.pickW); set('pickN', L.pickN); set('pickGoT', L.pickGo); set('pcBt', L.tagB); set('pcGt', L.tagG); set('pcBn', L.boyN); set('pcGn', L.girlN);
   set('lookH', L.lookH); set('segB', L.boy); set('segG', L.girl);
-  set('setH', L.setH); set('sCred', L.sCred); set('sLang', L.sLang); set('sSnd', L.sSnd); set('sVib', L.sVib); set('sRec', L.sRec); set('sRecD', L.sRecD); set('sPriv', L.sPriv); set('setX', L.close); set('genX', L.close);
+  set('setH', L.setH); set('sCred', L.sCred); set('sLang', L.sLang); set('sSnd', L.sSnd); set('sVib', L.sVib); set('sRec', L.sRec); set('sRecD', L.sRecD); set('sPriv', L.sPriv); set('sTut', L.sTut); set('setX', L.close); set('genX', L.close);
   set('barlbl', L.barl); set('againT', L.againT); set('shopH', L.shopT); set('clipH', L.clipH);
   set('clipX', L.close); set('copyB', L.copy); set('recTag', L.rec); set('introQ', L.introQ);
   $('mute').textContent = muted ? '🔇' : '🔊';
@@ -3010,28 +3048,29 @@ function safeOb(k, lane) {
 }
 function spawnRow() {
   if (S.flyT > .9) { airRow(); return; }
+  if (S.tut) return;
   rowTaken = [];
-  const lanes = [0, 1, 2].sort(() => Math.random() - .5), late = S.t > 60, OBL = OBS[CI];
+  const lanes = [0, 1, 2].sort(() => Math.random() - .5), late = S.t > 60, OBL = OBS[CI], pt = PT(), ez = EZ();
   // ups and downs across the whole street
-  if (TER[CI] && S.t > 10 && S.terrCool <= 0 && Math.random() < .08) {
+  if (TER[CI] && pt > 25 && S.terrCool <= 0 && Math.random() < .08) {
     addObj(makeTerrain(pick(TER[CI])), -1, -70); S.terrCool = 7; hint('terrain');
     if (Math.random() < .7) spawnPick(lanes[0], -70);
     return;
   }
   // barriers to jump over or slide under
-  if (S.t > 7 && Math.random() < (late ? .3 : .22)) {
+  if (pt > 7 && Math.random() < (late ? .3 : .22) * (1 - .4 * ez)) {
     const type = Math.random() < .5 ? 'jump' : 'slide';
-    if (Math.random() < (S.t > 25 ? .45 : .25)) spawnBarrier(type, true);
+    if (Math.random() < (pt > 25 ? .45 : 0)) spawnBarrier(type, true);
     else {
       spawnBarrier(type, false, lanes[0]);
-      if (Math.random() < .5) { const k = pick(OBL); if (!CROSS[k]) safeOb(k, lanes[1]); }
+      if (Math.random() < (ez > 0 ? .15 : .5)) { const k = pick(OBL); if (!CROSS[k]) safeOb(k, lanes[1]); }
       spawnPick(lanes[2], -70 - Math.random() * 6);
     }
     return;
   }
   const first = pick(OBL);
-  if (CROSS[first]) { if (S.t > 5 && ![0, 1, 2].some(l => laneShut(l, -60) || laneShut(l, -80))) spawnOb(first, 1); if (Math.random() < .6) spawnPick(lanes[2], -70 - Math.random() * 6); return; }
-  const n = Math.random() < Math.min((late ? .75 : .6) + HARD() * .02, S.speed / 30 + HARD() * .02) ? 2 : 1;
+  if (CROSS[first]) { if (pt > 25 && ![0, 1, 2].some(l => laneShut(l, -60) || laneShut(l, -80))) spawnOb(first, 1); if (Math.random() < .6) spawnPick(lanes[2], -70 - Math.random() * 6); return; }
+  const n = ez > .2 ? 1 : Math.random() < Math.min((late ? .75 : .6) + HARD() * .02, S.speed / 30 + HARD() * .02) ? 2 : 1;
   for (let i = 0; i < n; i++) {
     let k = i ? pick(OBL) : first; if (CROSS[k] || (i && k === first && Math.random() < .5)) k = pick(OBL.filter(x => !CROSS[x]));
     safeOb(k, lanes[i]);
@@ -3335,7 +3374,7 @@ function update(dt) {
   S.t += dt;
   const hiding = S.hideT > 0, dadOn = S.dadT > 0, late = Math.max(0, S.t - 60);
   // after the first minute it keeps getting harder
-  const hd = HARD(); S.speed = Math.min(26 + hd * .6 + late * .06, 34 + hd * .45, S.speed + dt * (.22 + hd * .015));
+  const hd = HARD(), ez = EZ(); S.speed = Math.min(26 + hd * .6 + late * .06, 34 + hd * .45, S.speed + dt * (.22 + hd * .015) * (S.tut ? 0 : 1 - .6 * ez));
   const riding = S.rideT > 0 && !hiding;
   let v = S.speed * (S.stun > 0 ? .45 : 1) * (dadOn ? 1.5 : 1) * (riding ? (S.ride === 'bike' ? 1.4 : 1.3) : 1);
   if (hiding) v = 0; else if (S.danceT > 0) v *= .22; else if (S.kissT > 0) v *= .3;
@@ -3348,11 +3387,7 @@ function update(dt) {
   }
   if (S.rideT > 0 && !hiding) { S.rideT -= dt; if (S.rideT <= 0) endRide(false); }
   // first-run tutorial: a jump barrier, then a rug to slide under
-  if (S.tut && !EV) {
-    if (S.tutStep === 0 && S.t > 4 && seen.move) { S.tutStep = 1; spawnBarrier('jump', true); }
-    else if (S.tutStep === 1 && S.t > 9) { S.tutStep = 2; spawnBarrier('slide', true, -1, 'rug'); }
-    else if (S.tutStep === 2 && S.t > 14) { S.tutStep = 3; S.tut = false; seen.tut = 1; store.set('ihrab_seen', seen); }
-  }
+  if (S.tut && !EV) tutUpdate();
   for (const k in S.down) S.down[k] = Math.max(0, S.down[k] - dt);
   if (S.excuseT > 0) { S.excuseT -= dt; if (S.excReply > 0 && (S.excReply -= dt) <= 0) line(4, 1.6); }
   if (S.mom8 > 0 && (S.mom8 -= dt) <= 0) line(8, 1.8);
@@ -3361,8 +3396,8 @@ function update(dt) {
   S.dist += v * dt; S.score += v * dt * .6; checkUnlock();
   roadTex.offset.y += v * dt / 4;
 
-  if (!S.auntIn && S.t > 14) { S.auntIn = true; aunt.visible = true; toast(L.aunt, '#ffd54f'); line(10); }
-  if (!S.uncleIn && S.t > 32) { S.uncleIn = true; uncle.visible = true; toast(L.uncle, '#ffd54f'); line(11); }
+  if (!S.auntIn && !S.tut && PT() > 26) { S.auntIn = true; aunt.visible = true; toast(L.aunt, '#ffd54f'); line(10); }
+  if (!S.uncleIn && !S.tut && PT() > 42) { S.uncleIn = true; uncle.visible = true; toast(L.uncle, '#ffd54f'); line(11); }
   const chasers = 1 + (S.auntIn && !S.down.aunt ? 1 : 0) + (S.uncleIn && !S.down.uncle ? 1 : 0);
 
   let dg;
@@ -3420,7 +3455,7 @@ function update(dt) {
 
   // dad: waits on the street, grabs your hand when you reach his lane (and sometimes hands you over)
   S.dadSpawn -= dt;
-  if (S.dadSpawn < 0 && !S.dadState && S.dadT <= 0 && !S.dadLeave && !hiding && !(EV && (EV.type === 'wedding' || EV.type === 'hide'))) {
+  if (S.dadSpawn < 0 && !S.tut && !S.dadState && S.dadT <= 0 && !S.dadLeave && !hiding && !(EV && (EV.type === 'wedding' || EV.type === 'hide'))) {
     S.dadState = { lane: Math.random() * 3 | 0, z: -70 }; dad.visible = true; dad.rotation.set(0, Math.PI, 0);
     toast(L.dadCome, '#90caf9');
   }
@@ -3451,13 +3486,13 @@ function update(dt) {
 
   // special situations
   S.evT -= dt;
-  if (!EV && S.evT <= 0 && !S.dadState && S.dadT <= 0 && !hiding) startEvent(nextEv());
+  if (!EV && !S.tut && S.evT <= 0 && !S.dadState && S.dadT <= 0 && !hiding) startEvent(nextEv());
   if (EV) updEvent(dt, v, hiding);
 
   // spawning + obstacles
   const blockSpawn = EV && (EV.type === 'wedding' || (EV.type === 'hide' && !EV.passed && !EV.used));
   S.spawn -= dt;
-  if (S.spawn < 0) { S.spawn = Math.max((late ? .38 : .45) - HARD() * .006, 1.15 - S.speed / 40 - HARD() * .02) + Math.random() * (.35 - HARD() * .012); if (!blockSpawn && !hiding) spawnRow(); }
+  if (S.spawn < 0) { S.spawn = (Math.max((late ? .38 : .45) - HARD() * .006, 1.15 - S.speed / 40 - HARD() * .02) + Math.random() * (.35 - HARD() * .012)) * (1 + .8 * ez); if (!blockSpawn && !hiding) spawnRow(); }
   const airborne = jy > .42, low = S.slideT > 0;
   for (const o of objs) {
     o.position.z += v * dt; const u = o.userData;
@@ -3515,7 +3550,8 @@ function update(dt) {
     else if (u.need === 'slide' && low) { stat('slide'); S.score += 10; pop('+10 ⬇️', '#c5e1a5'); }
     else if (S.dadT > 0) { u.fly = new THREE.Vector3((Math.random() - .5) * 8, 9, -6); pop(L.dadKnock, '#90caf9'); snd('hit'); if (u.piv) u.sw = 1.35; }
     else if (riding) { if (S.rideHP > 0) { S.rideHP--; pop(L.boardHold, '#80deea'); } else endRide(true); u.fly = new THREE.Vector3((Math.random() - .5) * 6, 7, -5); snd('hit'); buzz(40); }
-    else { S.gap -= 22; S.stun = .7; shake = .35; pop(L.ouch(L.ob[u.kind] || L.ob2[u.kind] || L[u.kind]), '#ef9a9a'); snd('hit'); buzz(45); }
+    else if (u.tut) { u.tutHit = 1; S.stun = .3; snd('hit'); }
+    else { S.gap -= 22 * (1 - .45 * ez); S.stun = .7; shake = .35; pop(L.ouch(L.ob[u.kind] || L.ob2[u.kind] || L[u.kind]), '#ef9a9a'); snd('hit'); buzz(45); }
   }
   for (let i = objs.length - 1; i >= 0; i--) if (objs[i].position.z > 9 + (objs[i].userData.half || 0) + (objs[i].userData.terr ? objs[i].userData.terr.L / 2 : 0) || objs[i].position.y < -5) { scene.remove(objs[i]); objs.splice(i, 1); }
   for (let i = decor.length - 1; i >= 0; i--) { decor[i].position.z += v * dt; if (decor[i].position.z > 14) { scene.remove(decor[i]); decor.splice(i, 1); } }
@@ -3577,10 +3613,10 @@ function update(dt) {
   // slipper throws + flying sandals
   S.throwT -= dt;
   if (S.throwT < 0) {
-    S.throwT = Math.max((late ? 1.5 : 2.2) - HARD() * .04, 5.5 - S.speed / 8 - HARD() * .1) + Math.random() * (late ? 1.3 : 2);
-    if (S.dadT <= 0 && !hiding && S.danceT <= 0 && !S.down.mom && S.excuseT <= 0) {
+    S.throwT = (Math.max((late ? 1.5 : 2.2) - HARD() * .04, 5.5 - S.speed / 8 - HARD() * .1) + Math.random() * (late ? 1.3 : 2)) * (1 + .8 * ez);
+    if (!S.tut && S.dadT <= 0 && !hiding && S.danceT <= 0 && !S.down.mom && S.excuseT <= 0) {
       // the slipper is the main weapon; now and then she grabs a spoon, a pot or the broom
-      const wk = S.t > 15 && Math.random() < .22 ? pick(['spoon', 'pot', 'broom']) : 'slipper';
+      const wk = PT() > 25 && Math.random() < .22 ? pick(['spoon', 'pot', 'broom']) : 'slipper';
       throwAt(tmp.set(mom.position.x, 2.4 + mom.position.y, mom.position.z), S.lane, wk); if (Math.random() < .5) line(6, 1.4, 1);
     }
   }
@@ -3594,7 +3630,7 @@ function update(dt) {
       if (S.lane === u.lane && S.hideT <= 0 && !(S.flyT > 0)) {
         if (u.hard && S.dadT <= 0 && S.shield > 0) { S.shield--; if (!S.shield && S.pilRe) { S.pilRe = 0; S.pilReT = 40; } pop(L.shield, '#f8bbd0'); snd('thump'); fx(['🛡️', '✨'], kid); buzz(25); }
         else if (u.hard && S.dadT <= 0 && S.rideT > 0) { if (S.rideHP > 0) { S.rideHP--; pop(L.boardHold, '#80deea'); snd('thump'); buzz(25); } else { endRide(true); snd('slap'); buzz(40); } }
-        else if (u.hard && S.dadT <= 0) { S.gap -= 30; S.stun = .9; shake = .5; pop(WEAP[u.kind] ? L.wHit[u.kind] : L.smack, '#ef5350'); snd(u.kind === 'pot' ? 'thump' : u.kind === 'slipper' ? slSnd() : 'slap'); if (u.kind === 'pot') snd('ring'); line(20, 1.2, 1); buzz(70); }
+        else if (u.hard && S.dadT <= 0) { S.gap -= 30 * (1 - .45 * EZ()); S.stun = .9; shake = .5; pop(WEAP[u.kind] ? L.wHit[u.kind] : L.smack, '#ef5350'); snd(u.kind === 'pot' ? 'thump' : u.kind === 'slipper' ? slSnd() : 'slap'); if (u.kind === 'pot') snd('ring'); line(20, 1.2, 1); buzz(70); }
         else if (u.kind === 'sandal') { S.gap -= 12; S.kissT = 1.6; S.stun = 0; toast(L.kiss, '#f8bbd0'); snd('kiss'); fx(['😘', '💋', '❤️', '💋', '😘'], kid); buzz(30); S.jumpT = S.slideT = 0; }
       } else if (u.hard && S.hideT <= 0 && u.lane === S.prevLane && S.t - S.laneAt < .35) nearMiss();
       scene.remove(s); scene.remove(u.warn); u.warn.material.dispose(); proj.splice(i, 1);
