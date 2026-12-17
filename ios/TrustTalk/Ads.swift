@@ -85,6 +85,16 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
         Task { @MainActor in let d = self.rewardDone; self.rewardDone = nil; d?(false); self.loadRewarded(nil) }
     }
 
+    /// Privacy settings entry point: Google's consent form where it applies, otherwise the app's page in iOS Settings (tracking permission).
+    func privacyOptions() {
+        guard let vc = host else { return }
+        if UMPConsentInformation.sharedInstance.privacyOptionsRequirementStatus == .required {
+            UMPConsentForm.presentPrivacyOptionsForm(from: vc) { _ in }
+        } else if let u = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(u)
+        }
+    }
+
     func show(_ on: Bool) { wantShow = on; apply() }
 
     private func apply() {

@@ -115,6 +115,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
             buy: sku => post('buy', [sku]),
             restore: () => post('restore'),
             manageSubs: () => post('manageSubs'),
+            privacyOptions: () => post('privacyOptions'),
             banner: on => post('banner', [!!on]),
             openCaptions: n => post('openCaptions', [n || '']),
             reward: k => post('reward', [k || '']),
@@ -163,6 +164,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
             Task { @MainActor in _ = await self.store.buy(sku); self.pushState() }
         case "restore": Task { @MainActor in await self.store.restore(); self.pushState() }
         case "manageSubs": Task { @MainActor in await self.store.manage(); await self.store.refresh() }
+        case "privacyOptions": ads.privacyOptions()
         case "banner": ads.show((a.first as? Bool) ?? false)
         case "reward":
             let k = (a.first as? String ?? "").replacingOccurrences(of: "'", with: "")
