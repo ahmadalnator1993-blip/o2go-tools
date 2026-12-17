@@ -49,9 +49,21 @@ jobs:
           sudo chown -R $(id -u) momnext || true
           mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add apk/MomNext-debug.apk momnext/STATUS-evidence 2>/dev/null || true
+          # GitHub refuses files over 100 MB in git; a bigger APK only travels as the run artifact below
+          if [ -f apk/MomNext-debug.apk ] && [ $(stat -c%s apk/MomNext-debug.apk) -lt 99000000 ]; then git add apk/MomNext-debug.apk; fi
+          git add momnext/STATUS-evidence 2>/dev/null || true
           git commit -m "MomNext Unity debug APK [skip ci]" || echo "no change"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+      - name: APK and evidence as a run artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: momnext-debug
+          path: |
+            momnext/NextUnity/Builds/Android/MomNext-debug.apk
+            momnext/STATUS-evidence
+          retention-days: 14
+          if-no-files-found: warn
 
   # Route B: Personal licence activated by signing in to Unity Hub on the runner (email + password, no .ulf file).
   # Unity's own docs only support Personal activation through the Hub, which is what these actions drive.
@@ -146,6 +158,18 @@ jobs:
         run: |
           mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add apk/MomNext-debug.apk momnext/STATUS-evidence 2>/dev/null || true
+          # GitHub refuses files over 100 MB in git; a bigger APK only travels as the run artifact below
+          if [ -f apk/MomNext-debug.apk ] && [ $(stat -c%s apk/MomNext-debug.apk) -lt 99000000 ]; then git add apk/MomNext-debug.apk; fi
+          git add momnext/STATUS-evidence 2>/dev/null || true
           git commit -m "MomNext Unity debug APK [skip ci]" || echo "no change"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+      - name: APK and evidence as a run artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: momnext-debug
+          path: |
+            momnext/NextUnity/Builds/Android/MomNext-debug.apk
+            momnext/STATUS-evidence
+          retention-days: 14
+          if-no-files-found: warn
