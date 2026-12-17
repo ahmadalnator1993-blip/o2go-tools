@@ -102,7 +102,7 @@ namespace MomNext.Tests
             {
                 if (Moves.Jump(next.Type)) { if (bestT < 0.30f && !r.Airborne && !NeverJumpOrSlide) d.Input(Act.Jump); return; }
                 if (Moves.Slide(next.Type)) { if (bestT < 0.25f && !r.Sliding && !NeverJumpOrSlide) d.Input(Act.Slide); return; }
-                if (bestT < 0.6f)
+                if (bestT < (DodgeAt < 0.55f ? DodgeAt : 0.6f))
                 {
                     int to = Escape(d, r.Lane);
                     if (to != r.Lane) d.Input(to > r.Lane ? Act.Right : Act.Left);
