@@ -189,6 +189,8 @@ namespace MomNext
             Tab(HeroStore.PlayGirl);
         }
 
+        static void Place(RectTransform r, Vector2 min, Vector2 max) { r.anchorMin = min; r.anchorMax = max; r.offsetMin = r.offsetMax = Vector2.zero; }
+
         /// CI capture: shows one hero.
         public void ShowFor(bool girl, int index) { if (_girl != girl || _list == null) Tab(girl); _index = index; _spin = 25; ShowModel(); Refresh(); }
 
@@ -245,6 +247,9 @@ namespace MomNext
             _name.alignment = _lang == Lang.Ar ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
             ArabicLabel.Set(_state, UiText.Get(on ? "equipped" : owns ? "owned" : "locked", _lang));
             _state.alignment = _lang == Lang.Ar ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
+            bool rtl = _lang == Lang.Ar;   // name on the reading side, state on the other
+            Place(_name.rectTransform, rtl ? new Vector2(.25f, .86f) : new Vector2(.03f, .86f), rtl ? new Vector2(.97f, .99f) : new Vector2(.75f, .99f));
+            Place(_state.rectTransform, rtl ? new Vector2(.03f, .87f) : new Vector2(.7f, .87f), rtl ? new Vector2(.3f, .98f) : new Vector2(.97f, .98f));
             _state.color = on ? new Color(.5f, 1f, .6f) : owns ? Pale : new Color(1f, .6f, .55f);
             ArabicLabel.Set(_ability, h.Desc(_lang));
             _ability.alignment = _lang == Lang.Ar ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;

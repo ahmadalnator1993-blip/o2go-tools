@@ -24,7 +24,8 @@ namespace MomNext
             var tex = Resources.Load<Texture2D>("MomNextLogo");
             if (tex)
             {
-                var logo = UiKit.Rect("Logo", safe, new Vector2(.24f, .66f), new Vector2(.76f, .96f)).gameObject.AddComponent<RawImage>();
+                var box = UiKit.Rect("LogoBox", safe, new Vector2(.2f, .67f), new Vector2(.8f, .97f));   // FitInParent fits the parent, so the logo gets its own box
+                var logo = UiKit.Rect("Logo", box, Vector2.zero, Vector2.one).gameObject.AddComponent<RawImage>();
                 logo.texture = tex; logo.raycastTarget = false;
                 var fit = logo.gameObject.AddComponent<AspectRatioFitter>();
                 fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent; fit.aspectRatio = (float)tex.width / tex.height;

@@ -69,6 +69,7 @@ namespace MomNext
                 _game.CloseLanguageForCapture();
             }
             var v = _game.HeroesForCapture(); if (v == null) { Application.Quit(0); yield break; }
+            for (int f = 0; f < 60; f++) yield return null;   // let the camera finish its move from the menu
             foreach (var girl in new[] { false, true })
                 for (int i = 0; i < 8; i++)
                 {
