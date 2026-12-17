@@ -113,7 +113,10 @@ jobs:
       - name: Build debug APK
         run: |
           xvfb-run -a "$UE" -batchmode -nographics -quit -projectPath momnext/NextUnity -buildTarget Android \
-            -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -apkPath Builds/Android/MomNext-debug.apk -logFile - | tail -300
+            -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -apkPath Builds/Android/MomNext-debug.apk -logFile - > build.log 2>&1 || true
+          grep -nE "error CS|Exception|BuildResult|Build (succeeded|failed)|Aborting" build.log | head -60 || true
+          tail -120 build.log
+          ls -la momnext/NextUnity/Builds/Android/MomNext-debug.apk
       - name: Keep the APK and evidence
         if: always()
         run: |

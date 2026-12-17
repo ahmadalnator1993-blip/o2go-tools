@@ -305,7 +305,7 @@ namespace MomNext.EditorTools
             if (fbx != null)
             {
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(fbx); inst.transform.SetParent(root, false);
-                anim = inst.GetComponent<Animator>() ?? inst.AddComponent<Animator>();
+                anim = inst.GetComponent<Animator>(); if (anim == null) anim = inst.AddComponent<Animator>(); // Unity fake-null: no ?? on components
                 anim.runtimeAnimatorController = Controller(model, $"{Chars}/{model}.fbx");
                 anim.applyRootMotion = false;
             }
