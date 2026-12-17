@@ -34,9 +34,11 @@ jobs:
         run: |
           set -euo pipefail
           file=blender-4.3.2-linux-x64.tar.xz
-          url=https://download.blender.org/release/Blender4.3
-          curl -fsSL --retry 3 "$url/$file" -o "$file"
-          curl -fsSL --retry 3 "$url/blender-4.3.2.sha256" | grep -F "$file" | sha256sum -c -
+          hash=4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6
+          for url in https://download.blender.org/release https://mirrors.dotsrc.org/blender/release https://ftp.nluug.nl/pub/graphics/blender/release https://mirrors.ocf.berkeley.edu/blender/release; do
+            if curl -fsSL --retry 2 --max-time 150 "$url/Blender4.3/$file" -o "$file" && echo "$hash  $file" | sha256sum -c -; then break; fi
+          done
+          echo "$hash  $file" | sha256sum -c -
           tar xf "$file"
           ./blender-4.3.2-linux-x64/blender -b -t 3 --python-exit-code 1 -P build_v3.py -- out/v3
           test "$(ls out/v3/*.fbx | wc -l)" -eq 14
@@ -84,9 +86,11 @@ jobs:
         run: |
           set -euo pipefail
           file=blender-4.3.2-linux-x64.tar.xz
-          url=https://download.blender.org/release/Blender4.3
-          curl -fsSL --retry 3 "$url/$file" -o "$file"
-          curl -fsSL --retry 3 "$url/blender-4.3.2.sha256" | grep -F "$file" | sha256sum -c -
+          hash=4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6
+          for url in https://download.blender.org/release https://mirrors.dotsrc.org/blender/release https://ftp.nluug.nl/pub/graphics/blender/release https://mirrors.ocf.berkeley.edu/blender/release; do
+            if curl -fsSL --retry 2 --max-time 150 "$url/Blender4.3/$file" -o "$file" && echo "$hash  $file" | sha256sum -c -; then break; fi
+          done
+          echo "$hash  $file" | sha256sum -c -
           tar xf "$file"
           ./blender-4.3.2-linux-x64/blender -b -t 3 --python-exit-code 1 -P build_v3.py -- out/v3
           test "$(ls out/v3/*.fbx | wc -l)" -eq 14
