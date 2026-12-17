@@ -390,6 +390,7 @@ namespace MomNext.Core
             Trail(coins, ts, Level != null ? 7 : 5, 0.3, -1, idx, first);
             if (Level != null && len > 4.5) Trail(coins, Math.Min(s.T1 - 1.8, ts + 2.4), 6, 0.3, -1, idx, first);   // stages: enough coins for the coin star
             Commit(coins);
+            StageTopUp(t0, s.T1, idx, first);   // stages: keep pace with the coin star
 
             _breathingCount++;
             _end = s.T1; s.M0 = Kin.Dist(s.T0); s.M1 = Kin.Dist(s.T1);
@@ -465,6 +466,7 @@ namespace MomNext.Core
             if (kind == SectionKind.Restaurant) Trail(coins, t0 + 0.8, 12, 0.35, s.Side, idx, first);
             else Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 4, 0.3, -1, idx, first);
             Commit(coins);
+            StageTopUp(t0, s.T1, idx, first);   // stages: keep pace with the coin star
 
             _intenseCount++;
             _end = s.T1; s.M0 = Kin.Dist(s.T0); s.M1 = Kin.Dist(s.T1);
@@ -587,6 +589,27 @@ namespace MomNext.Core
             for (int i = Math.Max(0, firstRow - 2); i < Rows.Count; i++)
                 if (Rows[i].Row.Lanes[lane].HasValue && Math.Abs(Rows[i].T - t) < 0.45) return false;
             return true;
+        }
+
+        /// A stage's coin star asks for its goal (stage + 4) and the street should offer half again as many before the run-in.
+        /// After each section, if the coins planted so far are behind that pace for the distance covered, more trails go in
+        /// free lanes of the same section (never on a row, never on a coin already there). Endless runs are untouched.
+        void StageTopUp(double t0, double t1, int idx, int first)
+        {
+            if (Level == null) return;
+            double quiet = QuietFrom, end = Math.Min(Kin.Dist(t1), quiet);
+            if (quiet <= 0 || end <= 0) return;
+            double need = 1.6 * Level.Def.CoinGoal * Math.Min(1.0, end / quiet) + 1;
+            int have = CoinsBeforeFinish;
+            for (int k = 0; k < 10 && have < need; k++)
+            {
+                var extra = new List<PlannedPickup>();
+                double t = t0 + 0.5 + _rng.Value() * Math.Max(0, (t1 - t0) - 2.0);
+                Trail(extra, t, 5, 0.3, -1, idx, first);
+                extra.RemoveAll(c => Pickups.Exists(p => p.Lane == c.Lane && Math.Abs(p.T - c.T) < 0.25));
+                Commit(extra);
+                have = CoinsBeforeFinish;
+            }
         }
 
         void Commit(List<PlannedPickup> coins)
