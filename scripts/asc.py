@@ -364,6 +364,17 @@ def cmd_tt13():
     b = [x for x in get("/v1/builds", **{"filter[app]": app["id"], "limit": 10, "sort": "-uploadedDate"})["data"] if x["attributes"]["version"] == "53"][0]
     print("build 53", b["attributes"]["processingState"], "attached", call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}}) is not None)
     _mkt(ver, "tt", {"en-US": "New privacy settings button, plus fixes and smoother performance.", "ar-SA": "زر جديد لإعدادات الخصوصية، مع إصلاحات وأداء أنعم."})
+def cmd_rs():
+    # read-only: review submissions + version/build states for Captions
+    app = get("/v1/apps", **{"filter[bundleId]": "com.ahmad.ttcaptions"})["data"][0]
+    for r in get("/v1/reviewSubmissions", **{"filter[app]": app["id"], "limit": 20})["data"]:
+        a = r["attributes"]; print("submission", r["id"], a.get("state"), a.get("submittedDate"), a.get("platform"))
+        d = call("GET", f"/v1/reviewSubmissions/{r['id']}/items", quiet=True)
+        for it in (d or {}).get("data", []): print("   item", it["attributes"].get("state"), [k for k, v in it.get("relationships", {}).items() if v.get("data")])
+    for v in get(f"/v1/apps/{app['id']}/appStoreVersions")["data"]:
+        a = v["attributes"]; print("version", a["versionString"], a.get("appStoreState"), a.get("appVersionState"), a.get("createdDate"))
+        b = call("GET", f"/v1/appStoreVersions/{v['id']}/build", quiet=True)
+        if b and b.get("data"): print("   build", b["data"]["attributes"].get("version"), b["data"]["attributes"].get("processingState"), "expired", b["data"]["attributes"].get("expired"))
 def cmd_th():
     a = {"bundle": "com.techevo.tintharbor"}
     app, info, ver = app_ids(a)
