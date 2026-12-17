@@ -66,7 +66,8 @@ namespace MomNext
             _runAudio = gameObject.AddComponent<RunAudio>(); _runAudio.Music = _music;
             DecorFade.Runner = Kid; DecorFade.Cam = CamRig.GetComponent<Camera>();
             if (Weather) Weather.Runner = Kid;
-            _lang = PlayerPrefs.GetInt(LangKey, 0) == 1 ? Lang.En : Lang.Ar;
+            int li = PlayerPrefs.GetInt(LangKey, 0);
+            _lang = li >= 0 && li < UiText.AllLangs.Length ? (Lang)li : Lang.Ar;
             Hud.SetLang(_lang);
             Hud.ResultPanel.SetActive(false);
             Hud.StartPanel.SetActive(true); Hud.PlayHud(false);
@@ -85,7 +86,7 @@ namespace MomNext
                 Bedroom.Back.onClick.AddListener(() => OpenRoom(false));
                 Bedroom.OnOutfit = o => { if (ClassicPlaying) OutfitPaint.Apply(Kid, o); };
             }
-            SetupHeroes();
+            SetupHeroes(); SetupLanguage();
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
             Hud.Retry.onClick.AddListener(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
@@ -197,13 +198,36 @@ namespace MomNext
         }
         CharacterRig _roomKid;
 
+        LanguagePicker _langPicker;
+        const string LangChosenKey = "momnext_lang_chosen";
+
+        /// The menu's language button opens the language screen (five languages).
         void ToggleLang()
         {
-            _lang = _lang == Lang.Ar ? Lang.En : Lang.Ar;
-            PlayerPrefs.SetInt(LangKey, _lang == Lang.En ? 1 : 0); PlayerPrefs.Save();
+            if (_langPicker) _langPicker.Show(false, _lang);
+        }
+
+        void SetupLanguage()
+        {
+            var canvas = Hud.StartPanel.GetComponentInParent<Canvas>();
+            _langPicker = LanguagePicker.Create(canvas ? canvas.transform : Hud.StartPanel.transform.parent);
+            _langPicker.Picked = SetLanguage;
+            // the very first launch opens on the language screen with the logo
+            if (PlayerPrefs.GetInt(LangChosenKey, 0) == 0 && !CaptureDriver.Capturing) _langPicker.Show(true, _lang);
+        }
+
+        void SetLanguage(Lang l)
+        {
+            _lang = l;
+            PlayerPrefs.SetInt(LangKey, (int)l); PlayerPrefs.SetInt(LangChosenKey, 1); PlayerPrefs.Save();
             Hud.SetLang(_lang);
             UiKit.Label(_heroesBtn, UiText.Get("heroes", _lang));
+            if (_heroes && _heroes.Open) _heroes.Show(true, _lang);
         }
+
+        public bool LanguageForCapture() { if (_langPicker == null) return false; _langPicker.Show(true, _lang); return true; }
+        public void CloseLanguageForCapture() { if (_langPicker) _langPicker.gameObject.SetActive(false); }
+        public void SetLanguageForCapture(Lang l) { _lang = l; Hud.SetLang(l); if (_heroes && _heroes.Open) _heroes.Show(true, l); }
 
         void Begin(bool skip)
         {
@@ -680,7 +704,10 @@ namespace MomNext
             var line = _voices.ForEvent(ev);
             if (line == null) return;
             var who = UiText.Get(line.Speaker == "Mom" ? "who_mom" : line.Speaker == "Grandma" ? "who_grandma" : Girl ? "who_girl" : "who_boy", _lang);
-            Hud.Say(who, _lang == Lang.En && !string.IsNullOrEmpty(line.En) ? line.En : line.Ar);
+            var text = _lang == Lang.Ar ? line.Ar
+                : _lang != Lang.En && UiText.Has("voice_" + line.Id, _lang) ? UiText.Get("voice_" + line.Id, _lang)
+                : !string.IsNullOrEmpty(line.En) ? line.En : line.Ar;
+            Hud.Say(who, text);
             var clip = Resources.Load<AudioClip>("Voices/" + line.Id);   // recorded with consent; until then the bubble alone
             if (clip) _voice.PlayOneShot(clip);
         }

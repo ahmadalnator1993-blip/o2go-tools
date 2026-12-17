@@ -28,8 +28,8 @@ namespace MomNext.Core
         public bool HasAds => Rewarded > 0;
         public bool HasPurchase => !string.IsNullOrEmpty(ProductId);
         public bool HasGems => Gems > 0;
-        public string Name(Lang l) => l == Lang.Ar ? NameAr : NameEn;
-        public string Desc(Lang l) => l == Lang.Ar ? DescAr : DescEn;
+        public string Name(Lang l) => l == Lang.Ar ? NameAr : NameEn;   // Arabic names in Arabic, the English names in every other language
+        public string Desc(Lang l) => l == Lang.Ar ? DescAr : l == Lang.En ? DescEn : UiText.Has("herodesc_" + Id, l) ? UiText.Get("herodesc_" + Id, l) : DescEn;
     }
 
     /// What a hero changes in a run. Neutral() is the classic kid; equal-rules runs (daily, challenge codes, ghosts of others)
