@@ -1,17 +1,79 @@
-name: MomNext Unity emulator check
+name: Codex MomNext Unity emulator check
 on:
   workflow_dispatch:
   push:
-    branches: [run-from-your-mom]
+    branches: [codex-mom-v3]
     paths: ['.github/workflows/momnext-emulator.yml', 'apk/MomNext-debug.apk']
 permissions:
-  contents: write
+  contents: read
+  actions: read
 jobs:
   emulator:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 19
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50076666014
+          name: codex-qa
+          path: qa
+      - name: Prepare smoke test
+        run: |
+          mkdir -p evidence
+          cp "$(find qa -name MomNext-Codex.apk -print -quit)" game.apk
+          cat > smoke.sh <<'SCRIPT'
+          set -euo pipefail
+          set -x
+          adb(){ timeout 50s adb "$@"; }
+          app=com.techevo.runfrommom.next.codex
+          adb shell wm size 540x1200
+          adb shell wm density 240
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          adb install -r game.apk
+          adb logcat -c
+          trap 'adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt' EXIT
+          adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
+          snap(){
+            sleep "$2"
+            adb shell pidof "$app"
+            adb exec-out screencap -p > "evidence/$1.png"
+            test -s "evidence/$1.png"
+          }
+          tap(){ adb shell input tap "$(($1/2))" "$(($2/2))"; }
+          snap welcome 60
+          tap 540 1142
+          snap arabic 4
+          for pair in french:1554 turkish:1761 spanish:1967 english:1349; do
+            tap 885 126
+            sleep 2
+            tap 540 "${pair#*:}"
+            snap "${pair%:*}" 4
+          done
+          tap 590 126
+          snap picker 4
+          tap 970 1008
+          snap oliver 3
+          tap 970 1008
+          snap leo 3
+          tap 102 1008
+          sleep 2
+          tap 540 2025
+          snap equipped 3
+          tap 540 1955
+          snap run 6
+          adb shell input swipe 250 850 250 350 140
+          snap jump 1
+          adb shell input swipe 160 650 475 650 120
+          snap street 4
+          adb shell am force-stop "$app"
+          adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
+          snap restart 32
+          tap 540 1349
+          snap restored 4
+          adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt
+          ! grep -E 'FATAL EXCEPTION|NullReferenceException|MissingReferenceException|IndexOutOfRangeException' evidence/errors.txt
+          SCRIPT
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -21,30 +83,17 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          emulator-boot-timeout: 240
+          ram-size: 4096M
+          cores: 2
           profile: pixel_6
           disable-animations: false
           script: |
-            mkdir -p /tmp/emu
-            adb install -r apk/MomNext-debug.apk
-            adb logcat -c || true
-            adb shell settings put secure immersive_mode_confirmations confirmed || true
-            adb shell monkey -p com.techevo.runfrommom.next.debug -c android.intent.category.LAUNCHER 1
-            sleep 10; adb shell screencap -p /sdcard/s0.png && adb pull /sdcard/s0.png /tmp/emu/0-launch.png || true
-            sleep 40; adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png /tmp/emu/1-start.png || true
-            adb shell input tap 540 2050 || true
-            sleep 10; timeout 60 adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png /tmp/emu/2-after-tap.png || true
-            adb shell input swipe 300 1600 800 1600 120 || true
-            sleep 15; timeout 60 adb shell screencap -p /sdcard/s3.png && adb pull /sdcard/s3.png /tmp/emu/3-running.png || true
-            P=$(adb shell pidof com.techevo.runfrommom.next.debug | tr -d '\r'); echo "${P:-not running}" > /tmp/emu/pid.txt
-            timeout 60 adb logcat -d > /tmp/emu/logcat-full.txt || true
-            [ -n "$P" ] && timeout 60 adb logcat -d --pid=$P > /tmp/emu/logcat-app.txt || true
-      - name: Commit phone screenshots
+            timeout 600 bash smoke.sh
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          D=momnext/STATUS-evidence/emulator; mkdir -p $D && cp /tmp/emu/*.png /tmp/emu/pid.txt $D/ || true
-          grep -E 'Unity|AndroidRuntime|FATAL|il2cpp|momnext|DEBUG  ' /tmp/emu/logcat-full.txt | grep -v crashrecovery | tail -300 > $D/logcat.txt || true
-          tail -300 /tmp/emu/logcat-app.txt > $D/logcat-app.txt 2>/dev/null || true
-          echo "pid:"; cat /tmp/emu/pid.txt || true; grep -iE 'FATAL|AndroidRuntime|CRASH|Exception' $D/logcat.txt | head -30 || true
-          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add $D; git commit -m "MomNext Unity emulator check [skip ci]" || echo "no change"
-          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+        with:
+          name: android-smoke
+          path: evidence/
+          retention-days: 3
+
