@@ -14,7 +14,7 @@ namespace MomNext.EditorTools
         {
             if(!Ours)return;
             var t=(TextureImporter)assetImporter;
-            t.maxTextureSize=1024;t.mipmapEnabled=true;t.isReadable=false;t.sRGBTexture=true;
+            t.maxTextureSize=assetPath.Contains("/Side/")?512:1024;t.mipmapEnabled=true;t.isReadable=false;t.sRGBTexture=true;
         }
 
         void OnPreprocessModel()
@@ -35,7 +35,7 @@ namespace MomNext.EditorTools
             mi.importAnimation = true;
             mi.globalScale = 1f;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;
-            mi.importCameras=false;mi.importLights=false;mi.isReadable=false;
+            mi.importCameras=false;mi.importLights=false;mi.isReadable=assetPath.EndsWith("/fahd.fbx");
         }
 
         /// The Blender preview floor ("Plane", material "floor") was exported with older builds and rode along with the
@@ -44,7 +44,7 @@ namespace MomNext.EditorTools
         {
             if (!Ours) return;
             foreach (var t in g.GetComponentsInChildren<Transform>(true))
-                if (t != g.transform && t.name.StartsWith("Plane")) Object.DestroyImmediate(t.gameObject);
+                if (!assetPath.Contains("/Side/") && t != g.transform && t.name.StartsWith("Plane")) Object.DestroyImmediate(t.gameObject);
         }
 
         void OnPreprocessAnimation()

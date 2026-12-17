@@ -118,7 +118,7 @@ namespace MomNext
                 if(!_watching&&!_cast.Has(hero))RequestVideo(Placement.HeroStep,()=>{
                     _cast.CreditRewardedView(hero);SaveCast();
                 }); });
-            BackToMenu.onClick.AddListener(()=>SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+            BackToMenu.onClick.AddListener(()=>ReloadStage(stage!=null?-1:0));
             CastLabels();
         }
         void CastLabels()
@@ -185,7 +185,7 @@ namespace MomNext
             Hud.ResultPanel.SetActive(false);
             Hud.StartPanel.SetActive(true); Hud.PlayHud(false);
             Hud.SkipButton.SetActive(PlayerPrefs.GetInt(TutorialKey, 0) == 1);
-            Hud.Start.onClick.AddListener(() => Begin(false));
+            SetupMap();
             Hud.Skip.onClick.AddListener(() => Begin(true));
             if (Hud.Endless) Hud.Endless.onClick.AddListener(BeginEndless);
             BindControls();SetupMenus();SetupWelcome();
@@ -202,9 +202,10 @@ namespace MomNext
             }
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
-            Hud.Retry.onClick.AddListener(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
+            Hud.Retry.onClick.AddListener(() => { if(stage!=null){ReloadStage(stage.Id);return;} _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
             InitCast(); KidRig.Play("Idle"); MomRig.Play("Idle");
-            if (_retryEndless) { _retryEndless = false; BeginEndless(); }
+            if(resumeMap!=0){int id=resumeMap;resumeMap=0;if(id<0)OpenMap();else StartMap(id);}
+            else if (_retryEndless) { _retryEndless = false; BeginEndless(); }
             else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
             else if (_retryMom) { _retryMom = false; BeginAsMom(); }
         }
@@ -267,7 +268,7 @@ namespace MomNext
             _lang=UiText.Language(index);
             PlayerPrefs.SetInt(LangKey,(int)_lang);PlayerPrefs.Save();
             welcomed=true;Welcome.SetActive(false);Hud.StartPanel.SetActive(true);
-            Hud.SetLang(_lang);CastLabels();UpdateOffers();
+            Hud.SetLang(_lang);CastLabels();UpdateOffers();BtnLabel(Hud.Start,MapTitle());
         }
         public UnityEngine.UI.Button PauseRun,ResumeRun,LeaveRun,MotionMode;
         public UnityEngine.UI.Text PauseHeading,LiveCombo,TimedPower;
@@ -349,6 +350,7 @@ namespace MomNext
                 if(_paused){if(_delay>0)Pause();else Resume();}
                 else if(_running)Pause();
                 else if(Hud.ResultPanel.activeSelf)BackToMenu.onClick.Invoke();
+                else if(atlas.activeSelf)HideMap();
                 else if(Picker.activeSelf)CloseCast();
                 else if(Bedroom && Bedroom.Open)OpenRoom(false);
                 else if(Welcome.activeSelf&&welcomed)SelectLanguage((int)_lang);
@@ -600,6 +602,13 @@ namespace MomNext
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
 
+            if(stage!=null){
+                Hud.Best.text=stage.Id+" / 30";
+                Hud.Distance.text=_e.DistanceMetres+" / "+stage.Metres+" m";
+                Hud.Score.text=_e.PickedCoins+" / "+(stage.Id+4);
+                if(_e.Finished)EndMap();
+                return;
+            }
             int ms = _e.DistanceMetres / 500;
             if (ms > _milestone && !_replaying) { _milestone = ms; Hud.SetCue(UiText.Format("milestone", _lang, ms * 500), 1.8f); Sfx("yay", .6f); }
             if (_chase != null) { if (_chase.Finished && !_shown) FinishChase(); return; }

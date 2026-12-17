@@ -23,3 +23,18 @@ def stage(name):
     print(name,len(clips),len(tex))
 if __name__=='__main__':
     for role in kids+['mom','grandma']:stage(role)
+
+def side(f):
+    data=f.read_bytes()
+    m=re.search(rb'ContentR(.{4})(?=\xff\xd8\xff|\x89PNG)',data,re.S)
+    if not m: raise ValueError(f)
+    tex=data[m.end():m.end()+struct.unpack('<I',m[1])[0]]
+    ext='.png' if tex.startswith(b'\x89PNG') else '.jpg'
+    folder=dst/'Side'
+    folder.mkdir(parents=True,exist_ok=True)
+    (folder/(f.stem+ext)).write_bytes(tex)
+    shutil.copyfile(f,folder/f.name)
+if __name__=='__main__':
+    extras=[f for f in sorted(src.glob('*.fbx')) if f.stem not in kids+['mom','grandma','classic_b','classic_g']]
+    for f in extras:side(f)
+    print('Sidewalk assets',len(extras))

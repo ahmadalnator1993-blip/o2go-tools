@@ -14,7 +14,7 @@ namespace MomNext.EditorTools
 {
     /// Builds Assets/MomNext/Scenes/Hara.unity from code, so the scene can be rebuilt the same way on any machine.
     /// Menu: MomNext > Build Hara Scene.   Batch: -executeMethod MomNext.EditorTools.HaraSceneBuilder.Build
-    public static class HaraSceneBuilder
+    public static partial class HaraSceneBuilder
     {
         public const string Root = "Assets/MomNext";
         public const string ScenePath = Root + "/Scenes/Hara.unity";
@@ -161,6 +161,7 @@ namespace MomNext.EditorTools
             var grandma = Character("Grandma", "grandma", new Color(.35f, .3f, .45f)); grandma.position = new Vector3(0, 0, 999);
             rig.Target = kid; street.Runner = kid;
             var blob = KitBuilder.BlobShadow();
+            PopulateWalks(street,blob);
             foreach (var c in new[] { kid, mom, grandma }) Blob(c, blob, 1.1f);
             if (kit) KitHazards(pal);
 
@@ -580,10 +581,14 @@ namespace MomNext.EditorTools
             var center=new Vector3((min.x+max.x)*.5f,min.y,(min.z+max.z)*.5f);
             root.localPosition=(root.localPosition-center)*factor;
             root.localScale*=factor;
+            if(id=="fahd")BakeLift(inst,renderers.OrderByDescending(r=>r.sharedMesh.vertexCount).First());
             var hip=Bone("Hips");
             if(hip){
                 var lockPose=inst.AddComponent<RunAnchor>();
-                lockPose.Hip=hip;lockPose.Rest=root.parent.InverseTransformPoint(hip.position);
+                lockPose.Hip=hip;
+                lockPose.Head=Bone("Head");
+                if(lockPose.Head)lockPose.Forward=lockPose.Head.InverseTransformDirection(root.parent.forward);
+                lockPose.Rest=root.parent.InverseTransformPoint(hip.position);
             }
             Debug.Log($"[Cast] {id} bind={height:F3} multiplier={factor:F3}");
         }

@@ -49,7 +49,13 @@ namespace MomNext.Core
         public Section Current;
         public PlannedEvent ActiveEvent;
         public bool Rain, Blackout;
-        public bool Finished => Caught;
+        public bool Won => !Caught&&Plan.Stage!=null&&Distance>=Plan.Stage.Metres;
+        public bool Finished => Caught||Won;
+        public static EndlessDirector ForStage(MapStage stage,Hero hero){
+            var plan=new EndlessPlanner(stage.Seed,(stage.Id-1)*1.7,1,false,false,Heroes.SpeedFactor(hero)){Stage=stage};
+            stage.Layout(plan);
+            return new EndlessDirector(plan,false){Runner={HeroId=hero}};
+        }
         public float Multiplier => 1f + Math.Min(4, Combo / 5);
         public int DistanceMetres => (int)Math.Floor(Distance);
         /// Longest stretch of this run without a hit, in metres (the "clean run" mission).

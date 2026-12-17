@@ -149,8 +149,10 @@ namespace MomNext.Core
             return 0;
         }
 
+        public MapStage Stage;
         public void PlanUntil(double t)
         {
+            if(Stage!=null)return;
             while (_end < t)
             {
                 if (_nextIntense) PlanIntense(); else PlanBreathing();

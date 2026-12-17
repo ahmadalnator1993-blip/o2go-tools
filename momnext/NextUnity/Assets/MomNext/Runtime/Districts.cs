@@ -30,6 +30,12 @@ namespace MomNext
             for (int i = 0; i < _painted.Length; i++) _painted[i] = float.NaN;
         }
 
+        Look? stageLook;
+        public void SetStage(Color accent){
+            stageLook=new Look{Plaster=Color.Lerp(Color.white,accent,.37f),Shutter=Color.Lerp(Color.white,accent,.71f),
+              Awning=Color.Lerp(Color.white,accent,.67f),Stone=Color.Lerp(Color.white,accent,.18f)};
+            if(_painted!=null)for(int i=0;i<_painted.Length;i++)_painted[i]=float.NaN;
+        }
         void LateUpdate()
         {
             if (_painted == null) return;
@@ -38,9 +44,9 @@ namespace MomNext
                 var c = transform.GetChild(i);
                 if (c.position.z == _painted[i]) continue;
                 _painted[i] = c.position.z;
-                Paint(c, Looks[Index(c.position.z + 15f, Length)]);
+                Paint(c, stageLook??Looks[Index(c.position.z + 15f, Length)]);
             }
-            if (Runner == null || Hud == null) return;
+            if (stageLook.HasValue||Runner == null || Hud == null) return;
             int d = Index(Runner.position.z, Length);
             if (d != _shown) { if (_shown >= 0) Hud.CueKey("district_" + d, 2.2f); _shown = d; }
         }

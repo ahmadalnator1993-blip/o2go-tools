@@ -386,6 +386,7 @@ namespace MomNext.EditorTools
                 // props against the facades and lamp posts at the kerb
                 for (float pz = 3f + (float)rnd.NextDouble() * 4f; pz < 28f; pz += 5f + (float)rnd.NextDouble() * 6f)
                 {
+                    if((pz>4f&&pz<11f)||(pz>19f&&pz<26f))continue;
                     var p = Spawn(FacadeProps[rnd.Next(FacadeProps.Length)], face, chunk);
                     if (p != null) p.transform.localPosition = new Vector3(side * 4.85f, .16f, pz);
                 }
