@@ -198,6 +198,7 @@ namespace MomNext
             if (k == RideKind.None) return;
             _rideView = new GameObject("Ride").transform; _rideView.SetParent(Kid, false);
             if (HeroModels.Spawn(HaraPalette.RideModel(k), _rideView, Vector3.zero) == null && Art) Art.RidePrimitive(k, _rideView);
+            PrizeLook.Apply(_rideView, k);   // a claimed world prize: gold bike, star skate, golden scooter
             var a = _rideView.GetComponentInChildren<Animator>();
             if (a && a.HasState(0, Animator.StringToHash("Roll"))) a.Play("Roll");
         }
@@ -465,6 +466,7 @@ namespace MomNext
             if (_chase == null) CastUpdate(dt, baseY);
             else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
             if (_heroHud) _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying);
+            ComboTick();
             if (_cast && _chase == null) _cast.Tick(_z, _e.DistanceMetres, baseY);
             CreditRun(false);
             if (_ghost != null && _ghostView && !_replaying)

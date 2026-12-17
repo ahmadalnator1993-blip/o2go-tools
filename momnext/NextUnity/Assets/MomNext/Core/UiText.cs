@@ -110,6 +110,7 @@ namespace MomNext.Core
             { "chase_lost", new[] { "وصل المدرسة قبلك!", "He made it to school first!" } },
             { "chase_gap", new[] { "{0} متر", "{0} m" } },
             { "chase_throw", new[] { "ارمي الشبشب", "Throw slipper" } },
+            { "combo_x", new[] { "كومبو ×{0}!", "Combo x{0}!" } },
             { "chase_slipper_hit", new[] { "طاخ! الشبشب جابه", "Bullseye! The slipper got him" } },
             { "chase_slipper_miss", new[] { "راح الشبشب جنبه!", "Missed! Get in his lane" } },
             { "chase_throw_near", new[] { "قرّبي أكثر عشان ترمي الشبشب", "Get closer to throw the slipper" } },
