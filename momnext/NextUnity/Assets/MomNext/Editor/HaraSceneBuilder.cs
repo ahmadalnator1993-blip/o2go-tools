@@ -171,6 +171,7 @@ namespace MomNext.EditorTools
             game.Kid = kid; game.Mom = mom; game.Grandma = grandma;
             game.KidRig = kid.GetComponent<CharacterRig>(); game.MomRig = mom.GetComponent<CharacterRig>();
             game.CamRig = rig; game.Art = pal; game.Hud = BuildUi();
+            var districts = street.gameObject.AddComponent<Districts>(); districts.Runner = kid; districts.Hud = game.Hud;
 
             // ---- endless: section set pieces (prefabs from primitives), rain and blackout ----
             var endless = new GameObject("EndlessStreet").AddComponent<EndlessStreet>();
