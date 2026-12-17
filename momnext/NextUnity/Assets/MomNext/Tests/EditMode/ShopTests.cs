@@ -19,13 +19,13 @@ namespace MomNext.Tests
             Assert.AreEqual(1, g.DayFor(100), "after the claim, the day that was claimed");
             for (int d = 101; d <= 106; d++) Assert.IsTrue(g.Claim(d, false, out _));
             Assert.AreEqual(7, g.Streak);
-            Assert.IsTrue(g.Claim(107, false, out var r8)); Assert.AreEqual(1, g.Streak, "day 7 is followed by day 1"); Assert.AreEqual(100, r8.Coins);
+            Assert.IsTrue(g.Claim(107, false, out var r8)); Assert.AreEqual(1, g.Streak, "day 7 is followed by day 1"); Assert.AreEqual(50, r8.Coins);
             Assert.IsTrue(g.Claim(109, false, out _)); Assert.AreEqual(1, g.Streak, "a missed day starts again");
-            Assert.IsTrue(g.Claim(110, true, out var x2)); Assert.AreEqual(300, x2.Coins, "day 2 doubled");
+            Assert.IsTrue(g.Claim(110, true, out var x2)); Assert.AreEqual(Stash.Magnet, x2.Item, "day 2 is a magnet");
             var back = DailyGift.Parse(g.Serialize());
             Assert.AreEqual(g.LastDay, back.LastDay); Assert.AreEqual(g.Streak, back.Streak);
             Assert.AreEqual(-1, DailyGift.Parse("junk").LastDay);
-            Assert.AreEqual(3, DailyGift.Rewards[6].Gems, "day 7 gives gems");
+            Assert.AreEqual(Stash.PremiumChest, DailyGift.Rewards[6].Item, "day 7 is the premium chest"); Assert.AreEqual(150, DailyGift.Rewards[4].Coins);
         }
 
         [Test] public void Wheel_Gives_One_Free_And_Two_Ad_Spins_A_Day()

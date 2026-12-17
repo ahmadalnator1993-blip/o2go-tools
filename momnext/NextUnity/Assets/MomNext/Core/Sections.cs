@@ -151,11 +151,23 @@ namespace MomNext.Core
             _heldDifficulty = (float)LiveDifficulty(0);
         }
 
+        /// A campaign stage (Campaign.cs): its own seed, start speed, difficulty from D0 to D1 over its length, its set pieces
+        /// and its events in order, and a clear run-in before the finish line.
+        public readonly StagePlan Level;
+        public EndlessPlanner(StagePlan level, int startLane = 1)
+            : this(level.Def.Seed(level.Hard), Math.Max(0, (level.Def.StartSpeed(level.Hard) - RunRules.StartSpeed) / RunRules.Accel), startLane)
+        { Level = level; }
+        /// Metres where the street stops getting rows or coins (the finish line minus its run-in).
+        public double QuietFrom => Level == null ? double.PositiveInfinity : Level.Metres - StagePlan.RunIn;
+        public int CoinsBeforeFinish { get { int n = 0; foreach (var p in Pickups) if (p.Food == null && p.M < QuietFrom) n++; return n; } }
+
         /// 0..1. Half from the RunRules speed curve, half from distance run, so it keeps rising after the top speed.
         public float Difficulty(double t) => Hold ? _heldDifficulty : (float)LiveDifficulty(t);
 
         double LiveDifficulty(double t)
         {
+            if (Level != null)
+                return Math.Max(0, Math.Min(1, Level.D0 + (Level.D1 - Level.D0) * Math.Min(1.0, Math.Max(0, Kin.Dist(t)) / Math.Max(1, Level.Metres))));
             double d = 0.5 * Kin.SpeedFrac(t) + 0.5 * Math.Min(1.0, Math.Max(0, Kin.Dist(t)) / RampMetres);
             return Math.Max(0, Math.Min(1, d));
         }
@@ -225,6 +237,7 @@ namespace MomNext.Core
         SectionKind ChooseIntense()
         {
             if (_intenseCount == 0) return SectionKind.Straight;   // the first intense stretch is a plain street
+            if (Level != null && Level.Def.Sets != null && Level.Def.Sets.Length > 0) return Level.Def.Sets[(_intenseCount - 1) % Level.Def.Sets.Length];
             int roll = _rng.Range(0, 100);
             var k = roll < 28 ? SectionKind.Straight : roll < 46 ? SectionKind.Bend : roll < 64 ? SectionKind.Rooftop : roll < 82 ? SectionKind.Clothesline : SectionKind.Restaurant;
             if (k >= SectionKind.Rooftop)
@@ -375,6 +388,7 @@ namespace MomNext.Core
                 for (int k = 0; k < 2; k++) AddFood(coins, pe.T0 + 1.2 + 1.3 * k, _rng.Range(0, 3), Cast.Bribes[_rng.Range(0, Cast.Bribes.Length)], idx, first);
             double ts = t0 + 0.8 + _rng.Value() * Math.Max(0, len - 3.2);
             Trail(coins, ts, 5, 0.3, -1, idx, first);
+            if (Level != null && len > 5.5) Trail(coins, Math.Min(s.T1 - 1.8, ts + 2.4), 4, 0.3, -1, idx, first);   // stages: enough coins for the coin star
             Commit(coins);
 
             _breathingCount++;
@@ -463,6 +477,16 @@ namespace MomNext.Core
         {
             if (_breathingCount < 1) return EventKind.None;
             double e0 = t0 + EventLead;
+            if (Level != null)
+            {   // the stage's own events, in order, one per breathing section; none that would still run at the finish line
+                int i = _breathingCount - 1;
+                var evs = Level.Def.Events ?? new EventKind[0];
+                if (i >= evs.Length) return EventKind.None;
+                var ev = evs[i];
+                if (Kin.Dist(e0 + EventDuration(ev) + EventTail) >= QuietFrom) return EventKind.None;
+                if (ev == EventKind.Storm) { LastStormAt = e0; Storms++; }
+                _lastEvent = ev; return ev;
+            }
             if (!AfterStory && e0 < FirstEventAt) return EventKind.None;
             if (AuntAt < 0) return EventKind.Aunt;
             if (UncleAt < 0 && (AfterStory || e0 >= UncleFrom)) return EventKind.Uncle;
@@ -531,7 +555,10 @@ namespace MomNext.Core
         }
 
         void Add(double t, Row r, bool allLanes, string tag, int tagLane, int idx, float warn)
-            => Rows.Add(new PlannedRow { T = t, M = Kin.Dist(t), Row = r, AllLanes = allLanes, Tag = tag ?? "", TagLane = tagLane, Section = idx, Warn = warn });
+        {
+            if (Kin.Dist(t) >= QuietFrom) return;   // a stage's run-in to the finish line stays clear
+            Rows.Add(new PlannedRow { T = t, M = Kin.Dist(t), Row = r, AllLanes = allLanes, Tag = tag ?? "", TagLane = tagLane, Section = idx, Warn = warn });
+        }
 
         /// A coin trail in one lane, skipping any coin that would sit within 0.45 s of a hazard in that lane.
         /// lane < 0: the first lane (from a seeded start) that has no hazard along the whole trail.
@@ -564,6 +591,7 @@ namespace MomNext.Core
 
         void Commit(List<PlannedPickup> coins)
         {
+            coins.RemoveAll(c => c.M >= QuietFrom);
             coins.Sort((a, b) => a.T.CompareTo(b.T));
             Pickups.AddRange(coins);
         }

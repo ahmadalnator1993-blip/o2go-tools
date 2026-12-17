@@ -12,7 +12,9 @@ namespace MomNext.Core
         public int Revives;
         public float Grace;
 
-        public bool CanRevive => Caught && Revives < ReviveRules.MaxPerRun;
+        /// Campaign stages allow one revive with three seconds of protection (GameConfig.ReviveShieldSeconds).
+        public int MaxRevives = ReviveRules.MaxPerRun; public float ReviveGrace = ReviveRules.Grace;
+        public bool CanRevive => Caught && Revives < MaxRevives;
 
         /// Coins the next revive costs (250, 500, 1000).
         public int ReviveCost => ReviveRules.Cost(Revives);
@@ -24,7 +26,7 @@ namespace MomNext.Core
         {
             if (!CanRevive) return false;
             Caught = false; Revives++;
-            Gap = Math.Max(Gap, ReviveRules.Gap); Stun = 0; Grace = ReviveRules.Grace;
+            Gap = Math.Max(Gap, ReviveRules.Gap); Stun = 0; Grace = ReviveGrace;
             Combo = 0; ComboIdle = 0;
             _accum = 0;   // the time spent on the offer is not run time
             int cleared = 0;

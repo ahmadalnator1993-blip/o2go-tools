@@ -47,7 +47,7 @@ namespace MomNext
             }
             _chasers.Clear();
             _pet.Set(_e != null && _chase == null ? _e.Pet : PetKind.None);
-            _weapons.Bind(_chase == null ? Mom : null);
+            _weapons.Bind(Mom);   // Play as Mom too: she always has the turquoise slipper in her hand (Family.png)
             foreach (var a in new[] { _dadActor, _sisterActor, _neighbourActor, _streetCat }) if (a != null) a.Show(false);
             if (_flyBall) _flyBall.gameObject.SetActive(false);
             _catT = _flyT = -1; _lineUntil = 0; _momDownShown = _kissShown = false;

@@ -59,7 +59,7 @@ namespace MomNext
 
         public static void AddGems(int n) { if (n <= 0) return; HeroStore.AddGems(n); Changed?.Invoke(); }
 
-        public static void Grant(Reward r) { if (r.Coins > 0) AddCoins(r.Coins); if (r.Gems > 0) AddGems(r.Gems); }
+        public static void Grant(Reward r) { if (r.Coins > 0) AddCoins(r.Coins); if (r.Gems > 0) AddGems(r.Gems); if (!string.IsNullOrEmpty(r.Item)) CampaignStore.AddItem(r.Item); }
 
         /// 5 gems for 600 coins, saved in one write so neither side is lost.
         public static bool ExchangeGems()

@@ -9,8 +9,10 @@ namespace MomNext.Core
     public struct Reward
     {
         public int Coins, Gems;
-        public Reward(int coins, int gems) { Coins = coins; Gems = gems; }
-        public Reward Times(int k) => new Reward(Coins * k, Gems * k);
+        public string Item;   // a Stash item (magnet, shield, ride_trial, chest_premium) or null
+        public Reward(int coins, int gems) { Coins = coins; Gems = gems; Item = null; }
+        public Reward(int coins, int gems, string item) { Coins = coins; Gems = gems; Item = item; }
+        public Reward Times(int k) => new Reward(Coins * k, Gems * k, Item);
     }
 
     public static class Economy
@@ -62,7 +64,9 @@ namespace MomNext.Core
         public const int Days = 7, Version = 1;
         public static readonly Reward[] Rewards =
         {
-            new Reward(100, 0), new Reward(150, 0), new Reward(250, 0), new Reward(350, 0), new Reward(500, 0), new Reward(700, 0), new Reward(1000, 3),
+            // Ahmad's spec: 50 coins, a magnet, 100 coins, a shield, 150 coins, a vehicle trial, a premium chest
+            new Reward(50, 0), new Reward(0, 0, Stash.Magnet), new Reward(100, 0), new Reward(0, 0, Stash.Shield),
+            new Reward(150, 0), new Reward(0, 0, Stash.RideTrial), new Reward(0, 0, Stash.PremiumChest),
         };
         public int LastDay = -1, Streak;   // Streak: the calendar day (1..7) claimed on LastDay
 

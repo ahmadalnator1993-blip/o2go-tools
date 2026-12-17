@@ -460,6 +460,7 @@ namespace MomNext
             if (_e.Ride != _rideShown) ShowRide(_e.Ride);
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
             if (_chase == null) CastUpdate(dt, baseY);
+            else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
             if (_heroHud) _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying);
             if (_cast && _chase == null) _cast.Tick(_z, _e.DistanceMetres, baseY);
             CreditRun(false);
@@ -531,7 +532,7 @@ namespace MomNext
             Kid.localScale = Vector3.one;
             if (kr.Airborne) KidRig.Play("Jump"); else if (kr.Sliding) KidRig.Play("Slide"); else KidRig.Play("Run");
             KidRig.Tick(dt, _kidRun.Speed, kr.Y, kr.Sliding);
-            MomRig.Play(r.Airborne || r.Sliding ? "Throw" : "Run");   // her model has no jump or slide clip: a quick lunge reads as one
+            MomRig.Play(r.Airborne ? (MomRig.Has("Jump") ? "Jump" : "Throw") : r.Sliding ? (MomRig.Has("Slide") ? "Slide" : "Throw") : "Run");
             MomRig.Tick(dt, _e.Speed, r.Y, r.Sliding);
             if (_chase.Seconds > 2.5f) Hud.SetCue(UiText.Format("chase_gap", _lang, Mathf.CeilToInt(_chase.Gap)) + "   " + Mathf.CeilToInt(_chase.SecondsLeft) + "s", .2f);
         }

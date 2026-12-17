@@ -69,7 +69,12 @@ namespace MomNext.Core
         public Section Current;
         public PlannedEvent ActiveEvent;
         public bool Rain, Blackout;
-        public bool Finished => Caught;
+        public bool Finished => Caught || Won;
+        /// Campaign stages (Campaign.cs): the run ends at the finish line. Null for endless play.
+        public StagePlan Level => Plan.Level;
+        public bool Won;
+        public float FinishLeft => Level == null ? 0 : (float)Math.Max(0, Level.Metres - Distance);
+        public float FinishFraction => Level == null ? 0 : (float)Math.Min(1, Distance / Math.Max(1, Level.Metres));
         public float Multiplier => 1f + Math.Min(4, Combo / 5);
         public int DistanceMetres => (int)Math.Floor(Distance);
         /// Longest stretch of this run without a hit, in metres (the "clean run" mission).
@@ -90,6 +95,9 @@ namespace MomNext.Core
 
         /// Endless from the menu. hold keeps the start speed and density (used to measure the start difficulty).
         public EndlessDirector(uint seed, bool hold = false) : this(new EndlessPlanner(seed, 0, 1, hold), false) { }
+
+        /// One campaign stage from the map: a fixed street (same seed every play), the finish line at Level.Metres.
+        public EndlessDirector(StagePlan level) : this(new EndlessPlanner(level), false) { Log.Add("stage " + level.Def.Id + (level.Hard ? " hard" : "")); }
 
         EndlessDirector(EndlessPlanner plan, bool afterStory)
         {
@@ -185,7 +193,8 @@ namespace MomNext.Core
             }
             Distance = Plan.Kin.Dist(now);
             Plan.PlanUntil(now + PlanAhead);
-            int st = (int)Math.Floor(Distance / StageMetres);
+            if (Level != null && Distance >= Level.Metres && !Caught) { Won = true; Fire("finish"); return; }
+            int st = Level != null ? 0 : (int)Math.Floor(Distance / StageMetres);
             while (Stage < st) { Stage++; GainCoins(StageCoins(Stage)); Score += StageScore(Stage); Fire("stage:" + Stage); }
 
             while (_secCur < Plan.Sections.Count && Plan.Sections[_secCur].T0 <= now) EnterSection(Plan.Sections[_secCur++]);
@@ -329,7 +338,7 @@ namespace MomNext.Core
         {
             h.Resolved = true;
             bool inLane = InLane(h);
-            bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
+            bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet || (GarageRide && Garage.Magnetic(Ride));
             if (CastResolve(h, inLane, magnet)) return;
             if (h.Type == HazType.Pickup)
             {
@@ -419,6 +428,12 @@ namespace MomNext.Core
                 if (Invulnerable) return;
                 if (Power == PowerKind.Grandma) { PowerSaves++; Fire("power_block:Grandma"); return; }
                 if (Ride != RideKind.None && RideHolds()) return;
+                if (GarageRide && Garage.Shielded(Ride))
+                {   // the bike, the e-scooter and the cart shrug knocks off while they last (the cart sends boxes flying)
+                    Hits--; RideBlocks++; h.Cleared = true;
+                    Fire(Garage.Smash(Ride) && (h.Type == HazType.Box || h.Type == HazType.Wall || h.Type == HazType.Melon) ? "ride_smash:" + h.Type : "ride_shield");
+                    return;
+                }
                 if (Ride != RideKind.None)
                 {   // the ride takes the knock: off the bike, a short stumble, a small loss
                     RideCrashes++; EndRide(true); Stun = .25f * Mods.StunMul;
@@ -445,12 +460,39 @@ namespace MomNext.Core
         {
             if (Ride != RideKind.None) Fire("ride_end:" + Ride);
             Ride = k; RideTotal = RideLeft = Rides.Seconds(k) * Mods.RideMul + Upg.RideSeconds; RidesTaken++; _rideHp = Upg.RideHp;
+            if (GarageRide) { GarageRide = false; Mods.ApplyTo(Runner); }
             Fire("ride:" + k);
+        }
+
+        /// The garage's vehicle (GameConfig.GarageRideSeconds), once per run from the HUD button. False when one is running.
+        public bool UseGarageRide(RideKind k)
+        {
+            if (GarageRideUsed || Finished || Ride != RideKind.None || k == RideKind.None) return false;
+            GarageRideUsed = true; StartRide(k); GarageRide = true; ApplyRideTraits(k);
+            RideTotal = RideLeft = Math.Max(RideLeft, GameConfig.GarageRideSeconds * Mods.RideMul + Upg.RideSeconds);
+            Fire("garage_ride:" + k);
+            return true;
+        }
+        public bool GarageRideUsed, GarageRide; public int RideBlocks;   // GarageRide: the running ride is the equipped vehicle (its traits apply)
+
+        /// Boosts taken before the run (the stash, a rewarded ad): a shield takes one knock, a magnet starts the run with
+        /// Shawarma's pull.
+        public void StartWith(string item)
+        {
+            if (item == Stash.Shield) { Shields++; Fire("start_shield"); }
+            else if (item == Stash.Magnet) { Power = PowerKind.Shawarma; PowerLeft = Powers.Duration(PowerKind.Shawarma) * 1.5f; Fire("power:Shawarma"); }
+        }
+
+        void ApplyRideTraits(RideKind k)
+        {
+            Mods.ApplyTo(Runner);
+            if (Garage.HighJump(k)) Runner.JumpHeightM *= 1.3f;
+            if (Garage.QuickLanes(k)) Runner.LaneTimeS *= .7f;
         }
 
         void EndRide(bool crashed)
         {
-            var k = Ride; Ride = RideKind.None; RideLeft = 0;
+            var k = Ride; Ride = RideKind.None; RideLeft = 0; if (GarageRide) { GarageRide = false; Mods.ApplyTo(Runner); }
             Fire((crashed ? "ride_crash:" : "ride_end:") + k);
         }
 
