@@ -30,6 +30,7 @@ jobs:
           adb shell wm size 540x1200
           adb shell wm density 240
           adb shell settings put secure immersive_mode_confirmations confirmed
+          sleep 25
           adb install -r game.apk
           adb logcat -c
           timeout 500 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
@@ -41,8 +42,8 @@ jobs:
             test -s "evidence/$1.png"
           }
           tap(){ adb shell input tap "$(($1/2))" "$(($2/2))"; }
-          snap startup 12
-          snap welcome 40
+          snap startup 30
+          snap welcome 100
           tap 540 1142
           snap arabic 4
           for pair in french:1554 turkish:1761 spanish:1967 english:1349; do
@@ -69,7 +70,7 @@ jobs:
           snap street 4
           adb shell am force-stop "$app"
           adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
-          snap restart 32
+          snap restart 90
           tap 540 1349
           snap restored 4
           adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt
@@ -81,14 +82,14 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis
+          api-level: 30
+          target: default
           arch: x86_64
           emulator-boot-timeout: 240
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -no-metrics
-          ram-size: 3072M
-          cores: 2
-          profile: pixel_6
+          emulator-options: -no-window -gpu swangle -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -no-metrics
+          ram-size: 4096M
+          cores: 4
+          profile: pixel_2
           disable-animations: false
           script: |
             timeout 600 bash smoke.sh
