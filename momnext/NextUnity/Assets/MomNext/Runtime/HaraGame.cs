@@ -59,6 +59,7 @@ namespace MomNext
             Screen.orientation = ScreenOrientation.Portrait;
             _voices = VoiceTable.FromCsv(VoicesCsv.text);
             _progress = EndlessProgress.Parse(PlayerPrefs.GetString(EndlessKey, ""));
+            Monetize.Init(); Monetize.OnPurchased = sku => { int c = Monetize.CoinsFor(sku); if (c > 0) { _progress.BankedCoins += c; PlayerPrefs.SetString(EndlessKey, _progress.Serialize()); PlayerPrefs.Save(); } };   // real ads + Play store; bought coin packs go into the wallet
             _sfx = gameObject.AddComponent<AudioSource>();
             _voice = gameObject.AddComponent<AudioSource>();
             _music = gameObject.AddComponent<AudioSource>(); _music.loop = true; _music.volume = .45f;

@@ -26,13 +26,13 @@ namespace MomNext
 
         Lang _lang; bool _girl; int _index; List<HeroDef> _list;
         Transform _stage, _turn; GameObject _model; float _spin, _spinVel;
-        GameObject _panel, _confirm, _ad, _party;
-        Text _title, _wallet, _name, _state, _ability, _abilityIcon, _compare, _note, _confirmText, _adText, _partyName, _partyTitle;
-        Button _back, _tabB, _tabG, _prev, _next, _equip, _play, _coins, _gems, _adBtn, _buy, _restore, _yes, _no, _adClose, _partyEquip, _partyPlay, _partySkip;
+        GameObject _panel, _confirm, _party;
+        Text _title, _wallet, _name, _state, _ability, _abilityIcon, _compare, _note, _confirmText, _partyName, _partyTitle;
+        Button _back, _tabB, _tabG, _prev, _next, _equip, _play, _coins, _gems, _adBtn, _buy, _restore, _yes, _no, _partyEquip, _partyPlay, _partySkip;
         readonly Text[] _statLabel = new Text[4], _statPct = new Text[4];
         readonly Image[] _statFill = new Image[4];
         Text _reqMetres, _reqAds; Image _reqMetresFill, _reqAdsFill;
-        Action _onYes; Coroutine _adRun; string _adHero; List<string> _partyQueue = new List<string>();
+        Action _onYes; string _adHero; List<string> _partyQueue = new List<string>();
         readonly List<RectTransform> _confetti = new List<RectTransform>();
 
         static readonly string[] StatKeys = { "stat_speed", "stat_jump", "stat_agility", "stat_defence" };
@@ -44,8 +44,9 @@ namespace MomNext
         {
             var root = UiKit.Rect("HeroSelect", safe, Vector2.zero, Vector2.one);
             var v = root.gameObject.AddComponent<HeroSelectView>();
-            v.BuildStage(stageAt); v.BuildUi(root); v.BuildConfirm(root); v.BuildAd(root); v.BuildParty(root);
-            v._panel.SetActive(false); v._confirm.SetActive(false); v._ad.SetActive(false); v._party.SetActive(false);
+            v.BuildStage(stageAt); v.BuildUi(root); v.BuildConfirm(root); v.BuildParty(root);
+            v._panel.SetActive(false); v._confirm.SetActive(false); v._party.SetActive(false);
+            Monetize.Changed += v.StoreChanged;   // prices arrive from Play after the screen is built
             return v;
         }
 
@@ -123,8 +124,8 @@ namespace MomNext
             _play.onClick.AddListener(() => { if (HeroStore.Book.Owns(Shown.Id)) EquipShown(); HeroStore.PlayGirl = _girl; Show(false, _lang); Play?.Invoke(_girl); });
             _coins.onClick.AddListener(AskCoins); _gems.onClick.AddListener(AskGems);
             _adBtn.onClick.AddListener(StartTestAd);
-            _buy.onClick.AddListener(() => Note(UiText.Get("store_off", _lang)));
-            _restore.onClick.AddListener(() => Note(UiText.Get("store_off", _lang)));
+            _buy.onClick.AddListener(BuyShown);
+            _restore.onClick.AddListener(RestoreBought);
         }
 
         void BuildConfirm(Transform root)
@@ -136,15 +137,6 @@ namespace MomNext
             _no = UiKit.Btn(box, "No", new Vector2(.05f, .08f), new Vector2(.48f, .38f), Pale, 40);
             _yes.onClick.AddListener(() => { _confirm.SetActive(false); var a = _onYes; _onYes = null; a?.Invoke(); });
             _no.onClick.AddListener(() => { _confirm.SetActive(false); _onYes = null; });
-        }
-
-        void BuildAd(Transform root)
-        {
-            _ad = UiKit.Img(root, "TestAd", Vector2.zero, Vector2.one, new Color(.05f, .05f, .08f, .96f), true).gameObject;
-            UiKit.Txt(_ad.transform, "Banner", new Vector2(.05f, .8f), new Vector2(.95f, .9f), 40, TextAnchor.MiddleCenter, new Color(1, .85f, .3f)).name = "Banner";
-            _adText = UiKit.Txt(_ad.transform, "Text", new Vector2(.05f, .4f), new Vector2(.95f, .75f), 60, TextAnchor.MiddleCenter);
-            _adClose = UiKit.Btn(_ad.transform, "Close", new Vector2(.2f, .15f), new Vector2(.8f, .22f), Pale, 36);
-            _adClose.onClick.AddListener(() => EndTestAd(false));
         }
 
         void BuildParty(Transform root)
@@ -182,7 +174,7 @@ namespace MomNext
             _lang = lang; Open = open; _panel.SetActive(open);
             if (!open)
             {
-                _confirm.SetActive(false); if (_adRun != null) EndTestAd(false);
+                _confirm.SetActive(false);
                 if (_model) { Destroy(_model); _model = null; }
                 Closed?.Invoke(); return;
             }
@@ -273,7 +265,7 @@ namespace MomNext
                 ArabicLabel.Set(_reqMetres, UiText.Format("req_metres", _lang, have, h.LifetimeMetres));
                 UiKit.SetMeter(_reqMetresFill, (float)have / h.LifetimeMetres);
             }
-            bool ads = h.HasAds && !owns && HeroStore.TestServices;
+            bool ads = h.HasAds && !owns;   // Google's rewarded ads on Android (test units in the debug APK), a fake test ad in the Editor
             _reqAds.gameObject.SetActive(ads); _reqAdsFill.transform.parent.gameObject.SetActive(ads);
             if (ads) { ArabicLabel.Set(_reqAds, UiText.Format("req_ads", _lang, b.Ads(h.Id), h.Rewarded)); UiKit.SetMeter(_reqAdsFill, (float)b.Ads(h.Id) / h.Rewarded); }
             // the ways to get it
@@ -282,9 +274,13 @@ namespace MomNext
             _gems.gameObject.SetActive(!owns && h.HasGems);
             if (h.HasGems) { UiKit.Label(_gems, UiText.Format("req_gems", _lang, h.Gems, b.Gems)); _gems.interactable = b.Gems >= h.Gems; }
             _adBtn.gameObject.SetActive(ads);
-            if (ads) UiKit.Label(_adBtn, UiText.Get("test_ad", _lang));
+            if (ads) UiKit.Label(_adBtn, UiText.Get("watch_ad", _lang));
             _buy.gameObject.SetActive(!owns && h.HasPurchase);
-            if (h.HasPurchase) { UiKit.Label(_buy, UiText.Get("store_off", _lang)); _buy.interactable = false; }   // no store SDK in this build: never a fake purchase
+            if (h.HasPurchase)   // offered only when Play knows the product and gave its price; never a fake purchase
+            {
+                string price = Monetize.Price(h.ProductId);
+                UiKit.Label(_buy, price.Length > 0 ? UiText.Format("buy_price", _lang, price) : UiText.Get("store_off", _lang)); _buy.interactable = price.Length > 0;
+            }
             _restore.gameObject.SetActive(!_girl);
             UiKit.Label(_restore, UiText.Get("restore", _lang));
             _equip.gameObject.SetActive(owns);
@@ -358,34 +354,57 @@ namespace MomNext
             });
         }
 
-        // ---------- test rewarded ad (debug builds only; the reward counts only when it plays to the end) ----------
+        // ---------- rewarded ad (Monetize: Google's ads on Android, a fake test ad in the Editor; counts only when earned) ----------
         void StartTestAd()
         {
-            var h = Shown; if (h == null || !HeroStore.TestServices || _adRun != null) return;
-            _adHero = h.Id; _ad.SetActive(true);
-            ArabicLabel.Set(_ad.transform.Find("Banner").GetComponent<Text>(), UiText.Get("test_ad", _lang));
-            UiKit.Label(_adClose, UiText.Get("test_ad_close", _lang));
-            _adRun = StartCoroutine(TestAd());
-        }
-
-        IEnumerator TestAd()
-        {
-            for (int s = 5; s > 0; s--) { _adText.text = s.ToString(); yield return new WaitForSecondsRealtime(1f); }
-            EndTestAd(true);
+            var h = Shown; if (h == null || !string.IsNullOrEmpty(_adHero)) return;
+            if (!Monetize.RewardedReady) { Note(UiText.Get("ads_off", _lang)); return; }
+            _adHero = h.Id;
+            Monetize.ShowRewarded(RewardPlacements.HeroUnlock, EndTestAd);
         }
 
         void EndTestAd(bool completed)
         {
-            if (_adRun != null) { StopCoroutine(_adRun); _adRun = null; }
-            _ad.SetActive(false);
-            if (!completed || string.IsNullOrEmpty(_adHero)) return;
+            var id = _adHero; _adHero = null;
+            if (!this || string.IsNullOrEmpty(id)) return;
+            if (!completed) { Note(UiText.Get(Monetize.LastRewardError == "closed" ? "ad_closed_early" : "ads_off", _lang)); return; }
             var got = new List<string>();
-            var r = HeroStore.Book.CreditReward(_adHero, Guid.NewGuid().ToString("N"), true, got);
-            HeroStore.Save(); _adHero = null;
+            HeroStore.Book.CreditReward(id, Guid.NewGuid().ToString("N"), true, got);
+            HeroStore.Save();
             Note(UiText.Get("test_ad_done", _lang));
-            foreach (var id in got) Won(id);
+            foreach (var g in got) Won(g);
             Refresh();
         }
+
+        // ---------- Google Play purchase of a hero (only heroes whose product exists on Play) and restore ----------
+        void BuyShown()
+        {
+            var h = Shown; if (h == null || !h.HasPurchase) return;
+            if (Monetize.Price(h.ProductId).Length == 0) { Note(UiText.Get("store_off", _lang)); return; }
+            string id = h.Id;
+            Monetize.Buy(h.ProductId, ok =>
+            {
+                if (!this) return;
+                if (ok) { Note(UiText.Get("buy_done", _lang)); if (HeroStore.Book.Owns(id)) Won(id); }
+                else if (Monetize.LastStoreError == "pending") Note(UiText.Get("buy_pending", _lang));
+                else if (Monetize.LastStoreError != "cancel") Note(UiText.Get("buy_failed", _lang));
+                Refresh();
+            });
+        }
+
+        void RestoreBought()
+        {
+            if (!Monetize.StoreReady) { Note(UiText.Get("store_off", _lang)); return; }
+            Monetize.Restore(n =>
+            {
+                if (!this) return;
+                Note(n > 0 ? UiText.Format("restored_n", _lang, n) : UiText.Get("restored_none", _lang));
+                Refresh();
+            });
+        }
+
+        void StoreChanged() { if (this && Open) Refresh(); }
+        void OnDestroy() => Monetize.Changed -= StoreChanged;
 
         // ---------- unlock celebration ----------
         string PartyHero => _partyQueue.Count > 0 ? _partyQueue[0] : null;

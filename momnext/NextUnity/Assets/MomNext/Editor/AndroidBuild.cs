@@ -47,6 +47,58 @@ namespace MomNext.EditorTools
             if (s.result != BuildResult.Succeeded) throw new Exception("MomNext Android build failed: " + s.result);
         }
 
+        /// True only while BuildReleaseAab runs: MonetizeAndroid then writes the REAL AdMob app id into the manifest.
+        public static bool RealAdsBuild { get; private set; }
+
+        /// Play app bundle with the REAL AdMob ids (scripting define MOM_REAL_ADS) and the Play package that owns the
+        /// in-app products. NOT signed with any production key: Unity's debug key signs it; the owner re-signs it with the
+        /// upload key before uploading. Never run by CI. Nothing is uploaded or published.
+        /// Batch: Unity -batchmode -quit -projectPath momnext/NextUnity -buildTarget Android -executeMethod MomNext.EditorTools.AndroidBuild.BuildReleaseAab
+        ///        [-aabPath Builds/Android/MomNext-release.aab] [-appId com.techevo.runfromyourmom] [-versionCode 1000] [-versionName 2.0.0] [-targetSdk 35]
+        [MenuItem("MomNext/Build Release AAB (real ads, unsigned for Play)")]
+        public static void BuildReleaseAab()
+        {
+            if (!File.Exists(HaraSceneBuilder.ScenePath)) HaraSceneBuilder.Build();
+            var android = NamedBuildTarget.Android;
+            PlayerSettings.SetApplicationIdentifier(android, Arg("-appId") ?? ReleaseAppId);
+            PlayerSettings.productName = "Run From Your Mom";
+            PlayerSettings.companyName = "TechEvo";
+            PlayerSettings.bundleVersion = Arg("-versionName") ?? "2.0.0";
+            PlayerSettings.Android.bundleVersionCode = int.TryParse(Arg("-versionCode"), out var vc) ? vc : 1000;   // must be above the live Play build
+            if (int.TryParse(Arg("-targetSdk"), out var tsdk)) PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)tsdk;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.useCustomKeystore = false;     // never a production key here; the owner signs the AAB
+            EditorUserBuildSettings.buildAppBundle = true;
+            EditorUserBuildSettings.development = false;
+
+            string outPath = Arg("-aabPath") ?? "Builds/Android/MomNext-release.aab";
+            if (!outPath.EndsWith(".aab")) outPath = Path.Combine(outPath, "MomNext-release.aab");
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath)));
+            RealAdsBuild = true;
+            try
+            {
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { HaraSceneBuilder.ScenePath },
+                    locationPathName = outPath,
+                    target = BuildTarget.Android,
+                    targetGroup = BuildTargetGroup.Android,
+                    extraScriptingDefines = new[] { "MOM_REAL_ADS" },
+                    options = BuildOptions.None
+                });
+                var s = report.summary;
+                Debug.Log($"[MomNext] release AAB {s.result} size {s.totalSize} bytes errors {s.totalErrors} -> {outPath} (debug-signed; re-sign with the upload key)");
+                if (s.result != BuildResult.Succeeded) throw new Exception("MomNext release AAB failed: " + s.result);
+            }
+            finally { RealAdsBuild = false; EditorUserBuildSettings.buildAppBundle = false; }
+        }
+
+        /// The package the Play products (no_ads, coins_*, season_pass) and the AdMob app belong to.
+        public const string ReleaseAppId = "com.techevo.runfromyourmom";
+
         static string Arg(string name)
         {
             var a = Environment.GetCommandLineArgs();
