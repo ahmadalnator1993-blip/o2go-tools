@@ -593,6 +593,8 @@ namespace MomNext.EditorTools
             hud.ResultTitle = Txt(hud.ResultPanel.transform, "ResultTitle", new Vector2(.05f, .62f), new Vector2(.95f, .74f), 80, TextAnchor.MiddleCenter);
             hud.ResultBody = Txt(hud.ResultPanel.transform, "ResultBody", new Vector2(.05f, .36f), new Vector2(.95f, .6f), 50, TextAnchor.UpperCenter);
             hud.Retry = Btn(hud.ResultPanel.transform, "Retry", "مرة كمان", new Vector2(.15f, .1f), new Vector2(.85f, .19f), new Color(.98f, .75f, .15f));
+            hud.Replay = Btn(hud.ResultPanel.transform, "Replay", "شوف آخر 10 ثواني", new Vector2(.15f, .21f), new Vector2(.85f, .28f), new Color(.75f, .88f, 1f));
+            hud.Replay.GetComponentInChildren<Text>().fontSize = 42;
             return hud;
         }
 

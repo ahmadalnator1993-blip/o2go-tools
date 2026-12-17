@@ -12,7 +12,7 @@ namespace MomNext
         public Text Distance, Best, Title;                 // endless
         public Image GapFill, AngerFill;
         public GameObject ResultPanel, StartPanel, SkipButton;
-        public Button Retry, Start, Skip, Endless, LangToggle, Daily, Quality, Room, AsMom;
+        public Button Retry, Start, Skip, Endless, LangToggle, Daily, Quality, Room, AsMom, Replay;
         public InputField Code;
         public Lang Lang;
         float _bubbleT, _cueT;
@@ -27,7 +27,7 @@ namespace MomNext
             Lang = lang;
             ArabicLabel.Set(Title, UiText.Get("title", lang));
             Label(Start, "start_story"); Label(Skip, "start_skip"); Label(Endless, "start_endless");
-            Label(Retry, "retry"); Label(LangToggle, "lang_toggle"); Label(Daily, "start_daily"); Label(Room, "start_room"); Label(AsMom, "start_mom");
+            Label(Retry, "retry"); Label(LangToggle, "lang_toggle"); Label(Daily, "start_daily"); Label(Room, "start_room"); Label(AsMom, "start_mom"); Label(Replay, "replay");
             if (Code && Code.placeholder is Text ph) ArabicLabel.Set(ph, UiText.Get("code_hint", lang));
             SetQuality(QualityTiers.Tier);
         }

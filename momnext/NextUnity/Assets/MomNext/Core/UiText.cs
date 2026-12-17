@@ -107,6 +107,8 @@ namespace MomNext.Core
             { "chase_gap", new[] { "{0} متر", "{0} m" } },
             { "chase_best", new[] { "أسرع مسكة: {0} ثانية", "Fastest catch: {0} s" } },
             { "chase_time", new[] { "مسكتيه بـ {0} ثانية", "Caught in {0} s" } },
+            { "replay", new[] { "شوف آخر 10 ثواني", "Watch the last 10 s" } },
+            { "replay_on", new[] { "إعادة بالبطيء", "Slow-motion replay" } },
             { "room_back", new[] { "رجوع", "Back" } },
             { "room_coins", new[] { "قطعك: {0}", "Coins: {0}" } },
             { "room_blanket", new[] { "حرام جديد", "New blanket" } },

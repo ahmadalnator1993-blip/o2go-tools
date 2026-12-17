@@ -38,6 +38,7 @@ namespace MomNext
         float _z, _zBase, _carpetLift; bool _running, _shown, _momOnPhone, _cine; int _milestone;
         Lang _lang;
         static bool _retryEndless, _retryMom;
+        GhostRunner _replay; EndlessDirector _origE; float _replayTick; int _replayEnd; bool _replaying;
         MomChase _chase; EndlessDirector _kidRun; Autopilot _kidPilot; const string ChaseBestKey = "momnext_chase_best";   // one-tap retry goes straight back into endless
         /// Set by the CI capture (and later the menu's attract mode). A person's swipe always wins over it.
         public Autopilot Pilot;
@@ -68,6 +69,7 @@ namespace MomNext
             if (Hud.LangToggle) Hud.LangToggle.onClick.AddListener(ToggleLang);
             if (Hud.Daily) Hud.Daily.onClick.AddListener(BeginDaily);
             if (Hud.AsMom) Hud.AsMom.onClick.AddListener(BeginAsMom);
+            if (Hud.Replay) { Hud.Replay.onClick.AddListener(StartReplay); Hud.Replay.gameObject.SetActive(false); }
             if (Bedroom)
             {
                 Bedroom.Init(_progress, p => { PlayerPrefs.SetString(EndlessKey, p.Serialize()); PlayerPrefs.Save(); });
@@ -284,10 +286,19 @@ namespace MomNext
 
         void UpdateEndless(float dt)
         {
-            var a = _input.Poll();
-            if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
-            else if (Pilot != null) Pilot.Drive(_e);
-            if (_chase != null) _chase.Update(dt); else _e.Update(dt);
+            if (_replaying)
+            {   // slow motion, slowest over the last two seconds
+                _replayTick += dt * 120f * (_replayEnd - _replayTick < 240 ? .3f : .55f);
+                _replay.StepTo((int)_replayTick);
+                if (_replayTick >= _replayEnd + 60) { EndReplay(); return; }
+            }
+            else
+            {
+                var a = _input.Poll();
+                if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
+                else if (Pilot != null) Pilot.Drive(_e);
+                if (_chase != null) _chase.Update(dt); else _e.Update(dt);
+            }
 
             var plan = _e.Plan;
             float v = _e.Speed;
@@ -305,7 +316,7 @@ namespace MomNext
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
-            if (_ghost != null && _ghostView)
+            if (_ghost != null && _ghostView && !_replaying)
             {
                 _ghost.StepTo(_e.Ticks);
                 var gd = _ghost.Director; var gr = gd.Runner;
@@ -330,9 +341,36 @@ namespace MomNext
             CamRig.Follow(v, _e.Gap, dt, false);
 
             int ms = _e.DistanceMetres / 500;
-            if (ms > _milestone) { _milestone = ms; Hud.SetCue(UiText.Format("milestone", _lang, ms * 500), 1.8f); Sfx("yay", .6f); }
+            if (ms > _milestone && !_replaying) { _milestone = ms; Hud.SetCue(UiText.Format("milestone", _lang, ms * 500), 1.8f); Sfx("yay", .6f); }
             if (_chase != null) { if (_chase.Finished && !_shown) FinishChase(); return; }
             if (_e.Finished && !_shown) { _shown = true; StartCoroutine(CaughtScene(FinishEndless)); }
+        }
+
+        /// The last ten seconds of the run again, replayed from the recorded swipes on the same seed (Core/Daily.cs),
+        /// so it is the real run and not a recording of the screen. Nothing is saved or shared.
+        void StartReplay()
+        {
+            var rec = (_origE ?? _e)?.Recording;
+            if (rec == null || _replaying) return;
+            var end = _origE ?? _e;
+            _origE = end; _replay = new GhostRunner(rec); _replayEnd = end.Ticks;
+            int start = Mathf.Max(0, _replayEnd - 1200);
+            _replay.StepTo(start); _replayTick = start;
+            _e = _replay.Director;
+            ReleaseAllViews(); if (Street) Street.Clear();
+            if (_ghostView) _ghostView.gameObject.SetActive(false);
+            Hud.ResultPanel.SetActive(false);
+            KidRig.Play("Run"); MomRig.Play("Run");
+            _replaying = true; _running = true;
+            Hud.CueKey("replay_on", 2f);
+        }
+
+        void EndReplay()
+        {
+            _replaying = false; _running = false;
+            _e = _origE;
+            KidRig.Play("Stumble"); MomRig.Play("Idle");
+            Hud.ResultPanel.SetActive(true);
         }
 
         /// Play as Mom: the player's runner pose goes to Mom; the kid is the autopilot's run, kept Gap metres ahead.
@@ -580,6 +618,7 @@ namespace MomNext
             if (Weather) Weather.Tick(10f, false, false);   // full light for the result screen
             KidRig.Play("Stumble"); MomRig.Play("Idle");
             Hud.ShowEndlessResult(_e.Score, _e.DistanceMetres, _progress.BestDistance, newBest, _e.Coins, _progress.BankedCoins, _e.LossCause);
+            if (Hud.Replay) Hud.Replay.gameObject.SetActive(_e.Recording != null && _e.Recording.At.Count > 0);
             if (Bedroom) foreach (var m in Bedroom.ApplyRun(RunStats.From(_e)))
                     Hud.AppendResult(string.Format(UiText.Get("mission_met", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward));
             if (_e.Recording != null)
