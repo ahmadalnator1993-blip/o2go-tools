@@ -3,6 +3,7 @@
   "anims": {
    "Idle": "01a2854d-f381-731e-a3af-084240957d40",
    "LookBackLaugh": "01a2854d-f58b-74fd-8eac-71f9da60d70b",
+   "Role": "01a28560-679d-776b-b31b-99e3d3a20692",
    "Run": "01a2854d-f45c-72f0-a4e1-dbc4c9a005c6",
    "Stumble": "01a2854d-f4f4-77a1-8032-a6aaefac027e"
   },
@@ -29,6 +30,7 @@
   "anims": {
    "Idle": "01a2854d-b5e3-7176-9e12-5d4bcf65eb3d",
    "LookBackLaugh": "01a2854d-b7f2-7132-a6a0-b90c6712cb6b",
+   "Role": "01a28560-61f6-76a4-96d6-65bf7c8f2531",
    "Run": "01a2854d-b6b5-747b-b646-192c49b60eac",
    "Stumble": "01a2854d-b75e-7794-ad4a-103f25b03c18"
   },
@@ -66,6 +68,26 @@
   "ok": true,
   "rig": "01a2854a-1abc-77ab-a06f-a0ecef218ced"
  },
+ "football_kid1": {
+  "error": "football_kid1 model: FAILED {'type': 'invalid_input', 'code': 'provider_content_refused', 'message': 'This content was declined by a safety check. Please adjust your input and retry.', 'doc_url': 'https://docs.meshy.ai/en/api/errors#invalid-input'}",
+  "model": "01a28562-6314-7142-9f3a-5aecf8d3f76f"
+ },
+ "football_kid2": {
+  "anims": {
+   "Idle": "01a28564-65e8-7295-ab00-f7e7979e8bde",
+   "Jump": "01a28564-68e5-709f-b5ed-505accce08a3",
+   "LookBackLaugh": "01a28564-6ca0-70ae-8db1-9765f90e1f3e",
+   "Role": "01a28564-6dad-7615-9eb1-cfc465d8b46e",
+   "Roll": "01a28564-6ab6-76dc-afe1-fbc2515a78c7",
+   "Run": "01a28564-66b0-72d6-84e4-0e0c03c99876",
+   "Slide": "01a28564-69c4-705c-8746-45808516c2e2",
+   "Sprint": "01a28564-67df-76ef-8569-8f4d8b8507e2",
+   "Stumble": "01a28564-6bbf-710c-bf95-4ad422397fce"
+  },
+  "model": "01a28562-7195-7750-907f-b65c8729309b",
+  "ok": true,
+  "rig": "01a28564-1873-733f-8c2a-e19dc3a15bb4"
+ },
  "girl": {
   "anims": {
    "Idle": "01a2854a-66a3-762f-9210-2c0919cec1ea",
@@ -85,12 +107,74 @@
   "anims": {
    "Idle": "01a2854e-25ac-76ac-9305-1461a6c70176",
    "LookBackLaugh": "01a2854e-28b8-764b-ab30-30d33da7786e",
+   "Role": "01a28560-699c-7504-8efb-074e926a93d1",
    "Run": "01a2854e-275d-76b0-bcf7-1451d51ea5dc",
-   "Stumble": "01a2854e-2811-77ce-84f9-808a30f13dae"
+   "Stumble": "01a2854e-2811-77ce-84f9-808a30f13dae",
+   "Throw": "01a28560-6ba5-728f-9866-cf2f3a819db3"
   },
   "model": "01a2854c-aa20-740d-98ab-406e243a2cae",
   "ok": true,
   "rig": "01a2854d-dae6-763c-baa3-11c1c54563e7"
+ },
+ "grandpa": {
+  "anims": {
+   "Idle": "01a28562-6947-7663-a8c5-bb760fa4d0cb",
+   "LookBackLaugh": "01a28562-6c6a-70c8-8ed6-38544c784909",
+   "Role": "01a28562-6d84-7395-b724-6bc592942502",
+   "Run": "01a28562-6a5a-7446-a57f-c896c2ca96c3",
+   "Stumble": "01a28562-6b31-7492-9290-a6abe1af0773"
+  },
+  "model": "01a28560-b096-7499-b3f3-7057a65a4a07",
+  "ok": true,
+  "rig": "01a28562-1d42-7370-a600-934c5e1f8d72"
+ },
+ "guest_man1": {
+  "anims": {
+   "Idle": "01a28561-eb69-723e-90ab-f9443722f147",
+   "LookBackLaugh": "01a28561-ee85-7314-979b-0b44dee32615",
+   "Role": "01a28561-ef84-710d-a395-97eaad3b49cd",
+   "Run": "01a28561-ec83-73d9-931c-082472d3431a",
+   "Stumble": "01a28561-ed8c-708d-b116-7f27d4c10c8d"
+  },
+  "model": "01a28560-71b1-71bc-a6d8-74d0c47c3951",
+  "ok": true,
+  "rig": "01a28561-9f08-7069-8637-099c72412f37"
+ },
+ "guest_man2": {
+  "anims": {
+   "Idle": "01a28562-1ccc-76a5-a955-aec2798c9a8c",
+   "LookBackLaugh": "01a28562-1fdf-7550-928d-0713abe349c4",
+   "Role": "01a28562-20d3-773a-845a-7c971b755b77",
+   "Run": "01a28562-1e23-7721-84ec-c5a84013f3ef",
+   "Stumble": "01a28562-1f08-742c-ac6f-296c9c799f4b"
+  },
+  "model": "01a28560-a437-72c7-985c-27a458a57ca0",
+  "ok": true,
+  "rig": "01a28561-d195-7797-ac1f-05bb49930ff2"
+ },
+ "guest_woman1": {
+  "anims": {
+   "Idle": "01a28562-617a-73cc-a76f-f1574f166f6f",
+   "LookBackLaugh": "01a28562-64b5-72f7-91a9-388d55389433",
+   "Role": "01a28562-65a1-754f-970d-f6dd209d51d3",
+   "Run": "01a28562-62c7-7164-a423-ca78288f05cb",
+   "Stumble": "01a28562-63cc-760a-b2cc-dc075562d298"
+  },
+  "model": "01a28560-a955-73f3-9a1d-18b6ad5b658a",
+  "ok": true,
+  "rig": "01a28562-12f5-7015-9eb2-7dda92a85a3b"
+ },
+ "guest_woman2": {
+  "anims": {
+   "Idle": "01a28562-6391-708a-99a3-02be5af6755f",
+   "LookBackLaugh": "01a28562-6665-74c9-afe2-0b1ec5d375d4",
+   "Role": "01a28562-677a-715c-b153-5af0aa67d1f7",
+   "Run": "01a28562-6470-7599-a5ae-0a5f9561bb94",
+   "Stumble": "01a28562-6564-76b8-817f-25421a1354a8"
+  },
+  "model": "01a28560-ae47-77a7-956d-7c0a0f83841f",
+  "ok": true,
+  "rig": "01a28562-1776-71b2-8d5e-bf547b22e2b4"
  },
  "jana": {
   "anims": {
@@ -106,6 +190,18 @@
   "model": "01a2854b-67df-75b5-96ef-1c6765873441",
   "ok": true,
   "rig": "01a2854c-d1fe-717e-b16a-371a04cd1154"
+ },
+ "kaak_seller": {
+  "anims": {
+   "Idle": "01a28564-28c0-7001-b869-517197ede981",
+   "LookBackLaugh": "01a28564-2bcb-751e-840f-987611c6a705",
+   "Role": "01a28564-2ce3-73df-a8a9-60af19f21295",
+   "Run": "01a28564-29b3-77af-a887-eace9ac64750",
+   "Stumble": "01a28564-2ae6-72f1-9008-81dd50d17102"
+  },
+  "model": "01a28562-34ad-71a5-9ef3-f100c5a3d2fb",
+  "ok": true,
+  "rig": "01a28563-dbe4-75d8-93a6-ba5c5c5f0c79"
  },
  "karam": {
   "anims": {
@@ -180,6 +276,18 @@
   "ok": true,
   "rig": "01a28549-e0cf-73b2-9492-3d988032177c"
  },
+ "neighbor": {
+  "anims": {
+   "Idle": "01a28561-eda3-72de-bd61-a39743f54f00",
+   "LookBackLaugh": "01a28561-f081-7794-919f-618bea3573ac",
+   "Role": "01a28561-f1ea-7779-937f-e74aca94104c",
+   "Run": "01a28561-ee9f-704a-a2c1-dcb2927a8098",
+   "Stumble": "01a28561-ef89-7312-ba4b-ee9898bd0fc7"
+  },
+  "model": "01a28560-7142-767c-984f-734844c779a8",
+  "ok": true,
+  "rig": "01a28561-a1a1-7178-a361-0542bf224268"
+ },
  "noor": {
   "anims": {
    "Idle": "01a2854c-627a-779f-be3b-bf641d755a11",
@@ -204,7 +312,8 @@
    "Idle": "01a2854d-db37-771a-8e27-0dc4c0603e7c",
    "Jump": "01a2854d-de2d-7158-a6e6-9786c5ab9e22",
    "LookBackLaugh": "01a2854d-df92-7144-9bb7-62cbb0ecf3d2",
-   "Run": "01a2854d-dcd2-775a-a3ec-f7ac2fa5817a"
+   "Run": "01a2854d-dcd2-775a-a3ec-f7ac2fa5817a",
+   "Sit": "01a28560-6a97-7225-bb2d-d7cd95aca48b"
   },
   "model": "01a2854c-ab7d-7166-9005-84703ddb3ad1",
   "ok": true,
@@ -215,7 +324,8 @@
    "Idle": "01a2854e-1788-764c-ad0d-65461fac9f82",
    "Jump": "01a2854e-1b9a-71a6-898b-db9939d2b6bc",
    "LookBackLaugh": "01a2854e-1cd4-751f-aac6-31dcc2492075",
-   "Run": "01a2854e-19fe-740a-8d57-ba6f1690dd92"
+   "Run": "01a2854e-19fe-740a-8d57-ba6f1690dd92",
+   "Sit": "01a28560-6c27-705f-a4b2-6a048a926e61"
   },
   "model": "01a2854c-abb2-7041-a826-d240e230df98",
   "ok": true,
@@ -235,6 +345,30 @@
   "model": "01a28549-2f61-7372-b62b-5637392e9f76",
   "ok": true,
   "rig": "01a2854a-d42b-7798-bb63-dcf53f7cf501"
+ },
+ "ride_bike": {
+  "model": "01a28562-a8f9-73d7-a999-45f5771ce648",
+  "ok": true
+ },
+ "ride_cart": {
+  "model": "01a28562-b183-7771-a726-3ada0f4240a8",
+  "ok": true
+ },
+ "ride_escooter": {
+  "model": "01a28562-b0c1-76c9-84ec-8e842fbab652",
+  "ok": true
+ },
+ "ride_roller": {
+  "model": "01a28563-d874-710f-af72-874919f08130",
+  "ok": true
+ },
+ "ride_scooter": {
+  "model": "01a28562-aa74-70c6-a872-bd558ef8f338",
+  "ok": true
+ },
+ "ride_skate": {
+  "model": "01a28562-e244-719d-9980-675782693a20",
+  "ok": true
  },
  "salma": {
   "anims": {
@@ -266,6 +400,18 @@
   "ok": true,
   "rig": "01a28549-a5ae-74a5-8d13-cf069e9cc27b"
  },
+ "shopkeeper": {
+  "anims": {
+   "Idle": "01a28562-6898-74d7-8a53-9aca4123b9d4",
+   "LookBackLaugh": "01a28562-6bda-73da-8edd-6fd6c9f03631",
+   "Role": "01a28562-6cd4-72f9-b092-c9adcb2162bb",
+   "Run": "01a28562-69c7-767b-b8e9-06a48c3ace21",
+   "Stumble": "01a28562-6ad5-7218-8c4d-868fd097bf21"
+  },
+  "model": "01a28560-af2c-77e8-aa5c-2332d247400c",
+  "ok": true,
+  "rig": "01a28562-1b8e-76ea-9169-51c3d7476436"
+ },
  "tala": {
   "anims": {
    "Idle": "01a2854d-eb5c-741c-8bec-3f229c3ba334",
@@ -280,6 +426,30 @@
   "model": "01a2854c-31db-7051-8d82-e16322747bb4",
   "ok": true,
   "rig": "01a2854d-9c04-75df-961e-67ca6370a583"
+ },
+ "taxi_driver": {
+  "anims": {
+   "Idle": "01a28564-2a30-7778-9ef4-20c395f9ad0a",
+   "LookBackLaugh": "01a28564-2d0b-7279-b4a5-cf96cce0ec48",
+   "Role": "01a28564-2dd5-7201-a754-12bd42af30ce",
+   "Run": "01a28564-2b25-702e-9534-38ecf72e7c2d",
+   "Stumble": "01a28564-2c2d-711f-9114-da67acdd250f"
+  },
+  "model": "01a28562-3663-7717-afd9-46f724dd8f60",
+  "ok": true,
+  "rig": "01a28563-de09-75d3-90f2-69cdb4806e96"
+ },
+ "uncle": {
+  "anims": {
+   "Idle": "01a28562-2a76-736e-922f-58711c899069",
+   "LookBackLaugh": "01a28562-2df4-7591-9921-3781ff1aba78",
+   "Role": "01a28562-2ed6-757d-a7d9-02dc9918d2b6",
+   "Run": "01a28562-2b7a-74ce-ae7f-bb32a31630ad",
+   "Stumble": "01a28562-2cec-7259-b64f-b63342a4f551"
+  },
+  "model": "01a28560-70e7-76a5-a180-8e91f08669ce",
+  "ok": true,
+  "rig": "01a28561-dda6-70a2-be55-51f1182820f2"
  },
  "yazan": {
   "anims": {
