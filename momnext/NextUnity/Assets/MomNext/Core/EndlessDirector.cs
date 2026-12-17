@@ -44,7 +44,8 @@ namespace MomNext.Core
         public bool MischiefOn = true; public int Mischief;
         public const int MischiefScore = 25; public const float MischiefAnger = 12;
         public PowerKind Power; public float PowerLeft; public bool PowersOn = true; public int PowersTaken, PowerSaves;
-        public float PowerFraction => Power == PowerKind.None ? 0 : PowerLeft / Powers.Duration(Power);
+        float ActiveDuration(PowerKind power) => Powers.Duration(power) * (HeroId == Hero.Rami && power == PowerKind.Carpet ? 1.25f : 1f);
+        public float PowerFraction => Power == PowerKind.None ? 0 : PowerLeft / ActiveDuration(Power);
         public Section Current;
         public PlannedEvent ActiveEvent;
         public bool Rain, Blackout;
@@ -247,7 +248,7 @@ namespace MomNext.Core
                 if (inLane || magnet)
                 {
                     if (Power != PowerKind.None) Fire("power_end:" + Power);
-                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = Powers.Duration(Power) * (HeroId == Hero.Rami && Power == PowerKind.Carpet ? 1.25f : 1f); PowersTaken++;
+                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = ActiveDuration(Power); PowersTaken++;
                     Fire("power:" + Power);
                 }
                 return;

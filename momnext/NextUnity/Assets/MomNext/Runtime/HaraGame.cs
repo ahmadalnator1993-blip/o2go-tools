@@ -56,6 +56,35 @@ namespace MomNext
         Hero ActiveHero => (Hero)_cast.selected;
         bool Arabic => _lang == Lang.Ar;
 
+        public UnityEngine.UI.Text WalletText,MenuBest,HeroName,HeroIndex,HeroAbility;
+        public UnityEngine.UI.Button CodeSwitch;
+        public UnityEngine.UI.Image UnlockMeter;
+        bool _codeOpen;
+        void RefreshHome(){
+            if(!WalletText)return;
+            WalletText.text=_progress.BankedCoins.ToString();
+            ArabicLabel.Set(MenuBest,UiText.Format("best_distance",_lang,_progress.BestDistance));
+            BtnLabel(CodeSwitch,_codeOpen?"×":L("duel"));
+            bool skip=PlayerPrefs.GetInt(TutorialKey,0)==1;
+            Hud.SkipButton.SetActive(skip&&!_codeOpen);
+            Hud.Code.gameObject.SetActive(_codeOpen);
+            var r=CodeSwitch.GetComponent<RectTransform>();
+            r.anchorMin=new Vector2(_codeOpen?.789f:skip?.51f:.065f,.31f);
+            r.anchorMax=new Vector2(.934f,.371f);
+            r.offsetMin=r.offsetMax=Vector2.zero;
+        }
+        void ToggleCode(){
+            _codeOpen=!_codeOpen;RefreshHome();
+            if(_codeOpen)Hud.Code.ActivateInputField();
+            else Hud.Code.text="";
+        }
+        void PulseMenu(){
+            if(CamRig.ReducedMotion){Hud.Start.transform.localScale=Vector3.one;return;}
+            if(Hud.StartPanel.activeSelf){
+                float pulse=Mathf.Max(0,Mathf.Sin(Time.unscaledTime*2.75f));
+                Hud.Start.transform.localScale=Vector3.one*(1+.024f*pulse*pulse);
+            }
+        }
         void SaveCast()
         {
             PlayerPrefs.SetString(HeroKey, JsonUtility.ToJson(_cast));
@@ -92,6 +121,7 @@ namespace MomNext
         void CastLabels()
         {
             if(!Picker)return;
+            RefreshHome();
             BtnLabel(OpenPicker, L("heroes"));
             BtnLabel(BackToMenu, L("menu"));
             BtnLabel(ClosePicker, L("room_back"));
@@ -109,7 +139,7 @@ namespace MomNext
         }
         void Browse(int index) { _choice=index%16; _confirm=false; DisplayHero(_choice); RefreshCast(); }
         void CloseCast() {
-            _watching=false; DisplayHero(_cast.selected); Picker.SetActive(false); Hud.StartPanel.SetActive(true);
+            _watching=false; DisplayHero(_cast.selected); Picker.SetActive(false); Hud.StartPanel.SetActive(true);RefreshHome();
         }
         static void BtnLabel(UnityEngine.UI.Button b,string value) {
             ArabicLabel.Set(b.GetComponentInChildren<UnityEngine.UI.Text>(true),value);
@@ -121,7 +151,12 @@ namespace MomNext
             string name=Heroes.DisplayName((Hero)i, Arabic);
             string desc=L("perk_"+i);
             string status=own?L("open"):string.Format(L("metres"),_cast.metres,Heroes.Metres[t]);
-            ArabicLabel.Set(HeroInfo,name+"   "+(i+1)+" / 16\n"+desc+"\n"+status+"   "+UiText.Format("room_coins",_lang,_progress.BankedCoins)+"\n"+L("free_perk"));
+            ArabicLabel.Set(HeroName,name);
+            HeroIndex.text=(i+1)+" / 16";
+            ArabicLabel.Set(HeroAbility,desc);
+            UnlockMeter.color=own?new Color(.18f,.97f,.82f):new Color(1,.79f,.13f);
+            UnlockMeter.fillAmount=own?1f:Mathf.Clamp01((float)_cast.metres/Mathf.Max(1,Heroes.Metres[t]));
+            ArabicLabel.Set(HeroInfo,status+"   "+UiText.Format("room_coins",_lang,_progress.BankedCoins)+"\n"+L("free_perk"));
             EquipHero.interactable=!_watching && (own || _progress.BankedCoins>=Heroes.Cost[t]);
             BtnLabel(EquipHero,own?L("equip"):UiText.Format(_confirm?"confirm":"outfit_buy",_lang,Heroes.Cost[t]));
             WatchHero.gameObject.SetActive(!own);
@@ -163,7 +198,7 @@ namespace MomNext
             Hud.Start.onClick.AddListener(() => Begin(false));
             Hud.Skip.onClick.AddListener(() => Begin(true));
             if (Hud.Endless) Hud.Endless.onClick.AddListener(BeginEndless);
-            SetupWelcome();
+            BindControls();SetupWelcome();
             if (Hud.Daily) Hud.Daily.onClick.AddListener(BeginDaily);
             if (Hud.AsMom) Hud.AsMom.onClick.AddListener(BeginAsMom);
             if (Hud.Replay) { Hud.Replay.onClick.AddListener(StartReplay); Hud.Replay.gameObject.SetActive(false); }
@@ -190,10 +225,10 @@ namespace MomNext
         {
             var cam = CamRig.transform;
             var k = Kid.position;
-            float sway = Mathf.Sin(Time.time * .35f) * .35f;
-            var want = k + new Vector3(1.1f + sway, 1.25f, 3.9f);
+            float sway = CamRig.ReducedMotion?0:Mathf.Sin(Time.time * .35f) * .35f;
+            var want = k + new Vector3(.72f + sway, 1.32f, Picker.activeSelf?3.32f:4.35f);
             cam.position = Vector3.Lerp(cam.position, want, Mathf.Clamp01(dt * 3f));
-            cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(k + new Vector3(0, .15f, 0) - cam.position), Mathf.Clamp01(dt * 3f));
+            cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(k + new Vector3(0, Picker.activeSelf ? .29f : .017f, 0) - cam.position), Mathf.Clamp01(dt * 3f));
             KidRig.Tick(dt, 0, 0, false); MomRig.Tick(dt, 0, 0, false);
         }
 
@@ -210,7 +245,7 @@ namespace MomNext
             }
             if (_roomKid) _roomKid.gameObject.SetActive(open);
             Bedroom.Show(open, _lang);
-            Hud.StartPanel.SetActive(!open);
+            Hud.StartPanel.SetActive(!open);if(!open)RefreshHome();
             if (!open && Bedroom.Clothes != null) OutfitPaint.Apply(Kid, Bedroom.Clothes.Current);
         }
         CharacterRig _roomKid;
@@ -228,6 +263,7 @@ namespace MomNext
                 BtnLabel(Languages[i],UiText.NativeNames[i]);
                 Languages[i].image.color=i==(int)_lang?new Color(1,.77f,.15f):new Color(.96f,.98f,1);
             }
+            BtnLabel(MotionMode,L(CamRig.ReducedMotion?"motion_low":"motion_full"));
             BtnLabel(AudioToggle,L(AudioListener.volume>0?"sound_on":"sound_off"));
             BtnLabel(GraphicsToggle,UiText.Format("quality",_lang,L("quality_"+QualityTiers.Tier)));
             BtnLabel(DoneSettings,L("room_back"));
@@ -243,7 +279,97 @@ namespace MomNext
             welcomed=true;Welcome.SetActive(false);Hud.StartPanel.SetActive(true);
             Hud.SetLang(_lang);CastLabels();
         }
+        public UnityEngine.UI.Button PauseRun,ResumeRun,LeaveRun,MotionMode;
+        public UnityEngine.UI.Text PauseHeading,LiveCombo,TimedPower;
+        public UnityEngine.UI.Image PowerMeter;
+        public GameObject BreakPanel,RunStrip;
+        const string MotionKey="momnext_reduced_motion";
+        bool _paused,_leaveConfirm;
+        float _delay;
+        int lastCombo=-1,lastSecond=-1;
+        PowerKind lastPower;
+        void BindControls(){
+            CamRig.ReducedMotion=PlayerPrefs.GetInt(MotionKey,0)!=0;
+            PauseRun.onClick.AddListener(Pause);
+            ResumeRun.onClick.AddListener(Resume);
+            MotionMode.onClick.AddListener(()=>{
+                CamRig.ReducedMotion=!CamRig.ReducedMotion;
+                PlayerPrefs.SetInt(MotionKey,CamRig.ReducedMotion?1:0);PlayerPrefs.Save();
+                SettingsLabels();
+            });
+            LeaveRun.onClick.AddListener(()=>{
+                if(!_leaveConfirm){_leaveConfirm=true;BtnLabel(LeaveRun,L("leave_confirm"));return;}
+                Unfreeze();
+                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            });
+        }
+        void Pause(){
+            if(!_running || _cine || _replaying || Pilot!=null)return;
+            _paused=true;_delay=0;_leaveConfirm=false;_input.Reset();
+            Time.timeScale=0;AudioListener.pause=true;
+            BreakPanel.SetActive(true);BreakPanel.transform.SetAsLastSibling();
+            ResumeRun.gameObject.SetActive(true);LeaveRun.gameObject.SetActive(true);
+            ArabicLabel.Set(PauseHeading,L("pause_title"));
+            BtnLabel(ResumeRun,L("resume"));BtnLabel(LeaveRun,L("leave_run"));
+        }
+        void Resume(){
+            if(!_paused||_delay>0)return;
+            ResumeRun.gameObject.SetActive(false);LeaveRun.gameObject.SetActive(false);
+            _delay=3;ArabicLabel.Set(PauseHeading,"3");
+        }
+        void Unfreeze(){
+            if(!_paused)return;
+            _paused=false;_delay=0;Time.timeScale=1;AudioListener.pause=false;_input.Reset();
+            if(BreakPanel)BreakPanel.SetActive(false);
+        }
+        void OnApplicationPause(bool lost){if(lost)Pause();}
+        void OnApplicationFocus(bool focused){if(!focused)Pause();}
+        void OnDestroy(){Unfreeze();}
+        void LateUpdate(){
+            bool show=_running&&!_cine&&!_replaying&&!_paused;
+            if(PauseRun.gameObject.activeSelf!=show)PauseRun.gameObject.SetActive(show);
+            if(RunStrip.activeSelf!=_running)RunStrip.SetActive(_running);
+            if(!_running||_e==null){
+                LiveCombo.enabled=false;TimedPower.enabled=false;PowerMeter.transform.parent.gameObject.SetActive(false);return;
+            }
+            int combo=_e.Combo;
+            LiveCombo.enabled=combo>=2;
+            if(combo!=lastCombo){
+                lastCombo=combo;
+                if(combo>=2)ArabicLabel.Set(LiveCombo,UiText.Format("streak",_lang,combo)+"  ×"+(int)_e.Multiplier);
+            }
+            bool active=_e.Power!=PowerKind.None;
+            TimedPower.enabled=active;
+            if(PowerMeter.transform.parent.gameObject.activeSelf!=active)PowerMeter.transform.parent.gameObject.SetActive(active);
+            if(!active){lastPower=PowerKind.None;return;}
+            int seconds=Mathf.CeilToInt(_e.PowerLeft);
+            if(_e.Power!=lastPower||seconds!=lastSecond){
+                lastPower=_e.Power;lastSecond=seconds;
+                ArabicLabel.Set(TimedPower,L("power_"+lastPower)+"  "+seconds);
+            }
+            PowerMeter.rectTransform.anchorMax=new Vector2(Mathf.Clamp01(_e.PowerFraction),1);
+        }
+        bool HandleBreak(){
+            if(Input.GetKeyDown(KeyCode.Escape)){
+                if(_paused){if(_delay>0)Pause();else Resume();}
+                else if(_running)Pause();
+                else if(Picker.activeSelf)CloseCast();
+                else if(Bedroom && Bedroom.Open)OpenRoom(false);
+                else if(Welcome.activeSelf&&welcomed)SelectLanguage((int)_lang);
+                return true;
+            }
+            if(!_paused)return false;
+            if(_delay>0){
+                int n=Mathf.CeilToInt(_delay);
+                _delay-=Mathf.Min(.15f,Time.unscaledDeltaTime);
+                if(_delay<=0)Unfreeze();
+                else if(n!=Mathf.CeilToInt(_delay))ArabicLabel.Set(PauseHeading,Mathf.CeilToInt(_delay).ToString());
+            }
+            return true;
+        }
+
         void SetupWelcome(){
+            CodeSwitch.onClick.AddListener(ToggleCode);
             Hud.LangToggle.onClick.AddListener(ShowSettings);
             for(int i=0;i<Languages.Length;i++){
                 int choice=i;Languages[i].onClick.AddListener(()=>SelectLanguage(choice));
@@ -371,9 +497,11 @@ namespace MomNext
         void Update()
         {
             float dt = Time.deltaTime;
+            if(HandleBreak())return;
             if (_cine) return;   // the caught scene moves the camera itself
             if (!_running && !_shown)
             {
+                Hud.TickNotice(dt);PulseMenu();
                 if (Bedroom && Bedroom.Open)
                 {
                     var c = CamRig.transform; float k = Mathf.Clamp01(dt * 3.5f);
@@ -492,7 +620,7 @@ namespace MomNext
             _e = _replay.Director;
             ReleaseAllViews(); if (Street) Street.Clear();
             if (_ghostView) _ghostView.gameObject.SetActive(false);
-            Hud.ResultPanel.SetActive(false);
+            Hud.ResultPanel.SetActive(false); Hud.PlayHud(true);
             KidRig.Play("Run"); MomRig.Play("Run");
             _replaying = true; _running = true;
             Hud.CueKey("replay_on", 2f);
@@ -503,7 +631,7 @@ namespace MomNext
             _replaying = false; _running = false;
             _e = _origE;
             KidRig.Play("Stumble"); MomRig.Play("Idle");
-            Hud.ResultPanel.SetActive(true);
+            Hud.PlayHud(false); Hud.ResultPanel.SetActive(true);
         }
 
         /// Play as Mom: the player's runner pose goes to Mom; the kid is the autopilot's run, kept Gap metres ahead.
@@ -774,6 +902,7 @@ namespace MomNext
         void FinishEndless()
         {
             _shown = true; _running = false;
+            int ownedBefore=_cast.owned;
             if(Pilot==null && !_replaying) { _cast.Record(_e.DistanceMetres); PlayerPrefs.SetString(HeroKey,JsonUtility.ToJson(_cast)); }
             bool newBest = _progress.Record(_e.DistanceMetres, _e.Coins);
             PlayerPrefs.SetString(EndlessKey, _progress.Serialize());
@@ -782,6 +911,11 @@ namespace MomNext
             if (Weather) Weather.Tick(10f, false, false);   // full light for the result screen
             KidRig.Play("Stumble"); MomRig.Play("Idle");
             Hud.ShowEndlessResult(_e.Score, _e.DistanceMetres, _progress.BestDistance, newBest, _e.Coins, _progress.BankedCoins, _e.LossCause);
+            if(ownedBefore!=_cast.owned){
+                var added=new List<string>();
+                for(int i=0;i<16;i++)if((ownedBefore & (1<<i))==0 && _cast.Has(i))added.Add(Heroes.DisplayName((Hero)i,Arabic));
+                Hud.AppendResult(UiText.Format("unlocked_now",_lang,string.Join(" + ",added)));
+            }
             if (Hud.Replay) Hud.Replay.gameObject.SetActive(_e.Recording != null && _e.Recording.At.Count > 0);
             if (Bedroom) foreach (var m in Bedroom.ApplyRun(RunStats.From(_e)))
                     Hud.AppendResult(string.Format(UiText.Get("mission_met", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward));

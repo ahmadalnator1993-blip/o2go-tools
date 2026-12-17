@@ -7,8 +7,8 @@ namespace MomNext
     public sealed class CameraRig : MonoBehaviour
     {
         public Transform Target;
-        public Vector3 Offset = new Vector3(0, 6.2f, -9.5f);
-        public float LookAhead = 5f;
+        public Vector3 Offset = new Vector3(0, 4.35f, -7.0f);
+        public float LookAhead = 5.25f;
         public bool ReducedMotion, NoShake;
         /// Visual ground height under the runner (endless rooftops). The runner's own jump height is never followed.
         public float BaseY;
@@ -30,6 +30,7 @@ namespace MomNext
             transform.rotation = Quaternion.LookRotation(look - transform.position);
             float fov = calm || ReducedMotion ? 60f : 60f + Mathf.Clamp((speed - 9.5f) * .55f, 0, 9);
             _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, fov, dt * 3f);
+            if(ReducedMotion)_shake=0;
             if (_shake > 0)
             {
                 float t = Time.time * 31f;

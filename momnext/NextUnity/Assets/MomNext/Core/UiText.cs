@@ -11,7 +11,16 @@ namespace MomNext.Core
     {
         static readonly Dictionary<string, string[]> T = new Dictionary<string, string[]>
         {
-            { "title", new[] { "اهرب من أمك\nالحارة", "Run From Your Mom\nThe Neighbourhood", "Échappe à maman !\nLe quartier", "Annenden Kaç!\nMahalle", "¡Escapa de mamá!\nEl barrio" } },
+            { "duel", new[] {"كود التحدي", "Challenge code", "Code défi", "Yarış kodu", "Código del reto"} },
+            { "pause_title", new[] {"استراحة", "Paused", "Pause", "Duraklatıldı", "Pausa"} },
+            { "resume", new[] {"كمّل الركضة", "Resume", "Reprendre", "Devam et", "Continuar"} },
+            { "leave_run", new[] {"إنهاء الجولة", "End run", "Quitter la course", "Koşuyu bitir", "Salir de la carrera"} },
+            { "leave_confirm", new[] {"خروج بدون مكافآت؟", "Leave without rewards?", "Quitter sans récompense ?", "Ödülsüz çıkılsın mı?", "¿Salir sin premios?"} },
+            { "motion_low", new[] {"حركة مخفّفة", "Reduced motion", "Mouvements réduits", "Az hareket", "Menos movimiento"} },
+            { "motion_full", new[] {"حركة كاملة", "Full motion", "Mouvements normaux", "Tam hareket", "Movimiento completo"} },
+            { "streak", new[] {"تتابع {0}", "Combo {0}", "Combo {0}", "Kombo {0}", "Combo {0}"} },
+            { "unlocked_now", new[] {"فتحت {0}", "Unlocked {0}", "Débloqué : {0}", "{0} açıldı", "Desbloqueaste a {0}"} },
+            { "title", new[] { "اهرب من أمك\nالحارة", "Run From Mom\nThe Neighbourhood", "Échappe à maman !\nLe quartier", "Annenden Kaç!\nMahalle", "¡Escapa de mamá!\nEl barrio" } },
             { "start_story", new[] { "يلا اهرب!", "Run!", "Cours !", "Koş!", "¡Corre!" } },
             { "start_skip", new[] { "ابدأ من الثانية 20", "Start at second 20", "Commencer à 20 s", "20. saniyeden başla", "Empezar en el segundo 20" } },
             { "start_endless", new[] { "جري بلا نهاية", "Endless run", "Course sans fin", "Sonsuz koşu", "Carrera infinita" } },

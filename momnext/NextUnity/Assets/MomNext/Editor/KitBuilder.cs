@@ -231,7 +231,7 @@ namespace MomNext.EditorTools
             var path = $"{KitMats}/road.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
-            m.SetColor("_BaseColor", new Color(.8f, .75f, .67f));   // darker than the stone so the sunlit road no longer burns to white
+            m.SetColor("_BaseColor", new Color(.64f, .62f, .60f));   // darker than the stone so the sunlit road no longer burns to white
             m.SetTexture("_BaseMap", T("road", Road, false)); m.SetTextureScale("_BaseMap", Vector2.one * .5f);
             m.SetTexture("_BumpMap", T("road_n", () => Normal(RoadHeight(), 3f), true)); m.SetTextureScale("_BumpMap", Vector2.one * .5f); m.EnableKeyword("_NORMALMAP");
             m.SetFloat("_Smoothness", .22f); m.SetFloat("_Metallic", 0);
@@ -401,7 +401,7 @@ namespace MomNext.EditorTools
             {
                 var ob = BoundsOf(over);
                 over.transform.localScale = new Vector3(10.9f / Mathf.Max(1f, ob.size.x), 1, 1);
-                over.transform.localPosition = new Vector3(0, index % 2 == 0 ? 6.4f : 7.2f, 12f + (index % 3) * 4f);
+                over.transform.localPosition = new Vector3(0, index % 2 == 0 ? 7.6f : 8.25f, 12f + (index % 3) * 4f);
                 over.AddComponent<DecorFade>().Faded = fade;
             }
             Combine(chunk);

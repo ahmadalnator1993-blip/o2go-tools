@@ -206,7 +206,7 @@ namespace MomNext.EditorTools
                 txt.resizeTextForBestFit=true; txt.resizeTextMinSize=18;txt.resizeTextMaxSize=43;
             }
             game.Picker.SetActive(false);
-            BuildWelcome(game);
+            BuildWelcome(game);ImproveHud(game);ArcadeMenus(game);
 
             var districts = street.gameObject.AddComponent<Districts>(); districts.Runner = kid; districts.Hud = game.Hud;
 
@@ -250,7 +250,8 @@ namespace MomNext.EditorTools
         {
             var leaves = Mat("Leaves", new Color32(0x4E, 0x7D, 0x3A, 255), .85f);
             var lamp = Mat("LampGlow", new Color32(0xFF, 0xE0, 0x9A, 255), .3f, null, new Color(1.6f, 1.2f, .5f));
-            var tiles = Mat("CourtyardTiles", new Color32(0xE8, 0xDE, 0xC8, 255), .7f, Tex("tiles", Tiles));
+            var tiles = Mat("CourtyardTiles", new Color32(0xC2, 0xBF, 0xB8, 255), .87f, Tex("tiles", Tiles));
+            tiles.SetTextureScale("_BaseMap",new Vector2(1,5));
             float H = Section.RoofHeight;
 
             // bend (built turning right; EndlessStreet mirrors it): corner houses across the far end, turn chevrons on the outside
@@ -390,7 +391,7 @@ namespace MomNext.EditorTools
                     int cx = x % 16 - 8, cy = y % 16 - 8;
                     bool star = System.Math.Abs(cx) + System.Math.Abs(cy) < 5;
                     bool joint = x % 16 == 0 || y % 16 == 0;
-                    p[y * N + x] = joint ? new Color32(150, 140, 120, 255) : star ? new Color32(0x1F, 0x5C, 0x6E, 255) : new Color32(232, 222, 200, 255);
+                    p[y * N + x] = joint ? new Color32(163, 164, 165, 255) : star ? new Color32(179, 187, 187, 255) : new Color32(192, 190, 183, 255);
                 }
                 return p;
             }
@@ -585,6 +586,219 @@ namespace MomNext.EditorTools
         }
 
         // ---------- UI (inside the safe area; start and retry anchored to the bottom) ----------
+        // Bake the menu artwork once in the editor. No per-frame texture generation on mobile.
+        static Sprite MenuSprite(string id,int n,System.Func<float,float,Color> pixel,int border=0){
+            string path=Root+"/Menu"+id+".asset";
+            var previous=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if(previous)AssetDatabase.DeleteAsset(path);
+            var tex=new Texture2D(n,n,TextureFormat.RGBA32,false){name=id,wrapMode=TextureWrapMode.Clamp};
+            var colors=new Color32[n*n];
+            for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+                colors[y*n+x]=pixel((2*x+1f)/n-1,(2*y+1f)/n-1);
+            tex.SetPixels32(colors);tex.Apply();
+            AssetDatabase.CreateAsset(tex,path);
+            var sp=Sprite.Create(tex,new UnityEngine.Rect(0,0,n,n),Vector2.one*.5f,100,0,SpriteMeshType.FullRect,Vector4.one*border);
+            sp.name=id;AssetDatabase.AddObjectToAsset(sp,tex);
+            return sp;
+        }
+
+        static void ArcadeMenus(HaraGame g){
+            var h=g.Hud;
+            var menu=h.StartPanel.transform;
+            var welcome=g.Welcome.transform;
+            var details=g.HeroInfo.transform.parent;
+            Color navy=new Color(.045f,.073f,.21f),ice=new Color(.91f,.97f,1),gold=new Color(1,.79f,.13f),mint=new Color(.18f,.97f,.82f);
+            Color blue=new Color(.12f,.23f,.49f);
+            var surface=MenuSprite("Tile",96,(x,y)=>{
+                float a=Mathf.Abs(x)-.41f,b=Mathf.Abs(y)-.41f;
+                float edge=.59f-new Vector2(Mathf.Max(a,0),Mathf.Max(b,0)).magnitude;
+                float v=edge<.066f?.36f:y<0 && edge<.20f?.72f:y>0 && edge<.15f?1:.955f+.045f*y;
+                return new Color(v,v,v,Mathf.Clamp01(edge*48));
+            },34);
+            var sun=MenuSprite("Sun",512,(x,y)=>{
+                float r=Mathf.Sqrt(x*x+y*y);
+                var c=Color.Lerp(new Color(.08f,.72f,.95f),new Color(.13f,.13f,.47f),r*.91f);
+                return Color.Lerp(c,Color.white,.11f*Mathf.Clamp01(30*Mathf.Sin(16*Mathf.Atan2(y,x)))*(1-Mathf.Clamp01(r*.85f)));
+            });
+            var token=MenuSprite("Token",128,(x,y)=>{
+                float r=Mathf.Sqrt(x*x+y*y);
+                float star=.44f+.122f*Mathf.Cos(5*Mathf.Atan2(x,y));
+                return r>.98f?Color.clear:r>.88f?new Color(.77f,.33f,.01f):r>.73f?new Color(1,.94f,.37f):r<star?new Color(1,1,.71f):new Color(1,.63f,.04f);
+            });
+            var arrow=MenuSprite("Dash",96,(x,y)=>Mathf.Abs(y)<.79f && Mathf.Abs(x+.85f*Mathf.Abs(y)-.44f)<.27f?Color.white:Color.clear);
+            void Bounds(Component c,float x,float y,float w,float d){
+                var r=c.GetComponent<RectTransform>();r.anchorMin=new Vector2(x,y);r.anchorMax=new Vector2(x+w,y+d);
+                r.offsetMin=r.offsetMax=Vector2.zero;
+            }
+            Image Tile(Transform p,string name,float x,float y,float w,float d,Color color){
+                var bg=Panel(p,name,color);bg.raycastTarget=false;Bounds(bg,x,y,w,d);
+                bg.sprite=surface;bg.type=Image.Type.Sliced;bg.pixelsPerUnitMultiplier=1.15f;return bg;
+            }
+            Text Caption(Transform p,string name,float x,float y,float w,float d,int size,Color c){
+                var t=Txt(p,name,Vector2.zero,Vector2.one,size,TextAnchor.MiddleCenter);
+                Bounds(t,x,y,w,d);t.resizeTextForBestFit=true;t.resizeTextMinSize=14;t.resizeTextMaxSize=size;
+                t.fontStyle=FontStyle.Bold;t.color=c;t.verticalOverflow=VerticalWrapMode.Truncate;
+                return t;
+            }
+            void Icon(Transform p,Sprite s,float x,float y,float w,float d,Color c){
+                var im=Panel(p,"Mark",c);Bounds(im,x,y,w,d);im.sprite=s;im.preserveAspect=true;im.raycastTarget=false;
+            }
+            void Skin(Image im){
+                im.sprite=surface;im.type=Image.Type.Sliced;im.pixelsPerUnitMultiplier=1.25f;
+            }
+            var rays=Panel(welcome,"Burst",Color.white);rays.sprite=sun;rays.raycastTarget=false;
+            rays.transform.SetAsFirstSibling();
+            var board=Tile(welcome,"LanguageCard",.075f,.124f,.85f,.506f,navy);board.transform.SetSiblingIndex(1);
+            var logo=welcome.Find("MomAndKid");
+            Bounds(logo,.22f,.727f,.56f,.24f);
+            var frame=Tile(logo,"Frame",-.025f,-.025f,1.05f,1.05f,gold);
+            frame.transform.SetParent(welcome,false);
+            frame.transform.SetSiblingIndex(2);
+            var fr=frame.gameObject.AddComponent<AspectRatioFitter>();fr.aspectMode=AspectRatioFitter.AspectMode.HeightControlsWidth;fr.aspectRatio=1;
+            Bounds(frame,.21f,.72f,.58f,.254f);
+            Bounds(g.Wordmark,.03f,.636f,.94f,.08f);
+            g.Wordmark.fontStyle=FontStyle.BoldAndItalic;
+            var stroke=g.Wordmark.gameObject.AddComponent<Outline>();stroke.effectColor=navy;stroke.effectDistance=new Vector2(4,-4);
+            string[] tags={"AR","EN","FR","TR","ES"};
+            for(int i=0;i<5;i++){
+                var row=g.Languages[i].transform;
+                var tag=Tile(row,"Locale",.038f,.18f,.153f,.67f,blue);
+                Caption(tag.transform,"Code",.03f,.05f,.94f,.9f,28,Color.white).text=tags[i];
+                Icon(row,arrow,.85f,.30f,.095f,.46f,blue);
+            }
+            Bounds(g.ChooseLabel,.1f,.562f,.8f,.065f);
+            Bounds(g.AudioToggle,.026f,.05f,.28f,.061f);Bounds(g.GraphicsToggle,.312f,.05f,.37f,.061f);
+            Bounds(g.MotionMode,.688f,.05f,.286f,.061f);Bounds(g.DoneSettings,.30f,.003f,.4f,.044f);
+            h.Quality.gameObject.SetActive(false);
+            var wallet=Tile(menu,"Wallet",.028f,.921f,.36f,.06f,navy);
+            Icon(wallet.transform,token,.043f,.21f,.23f,.64f,Color.white);
+            g.WalletText=Caption(wallet.transform,"Bank",.275f,.06f,.67f,.89f,42,gold);
+            Bounds(g.OpenPicker,.40f,.921f,.269f,.06f);Bounds(h.LangToggle,.682f,.921f,.29f,.06f);
+            var sign=menu.Find("TitleBase");Bounds(sign,.09f,.79f,.82f,.12f);
+            Skin(sign.GetComponent<Image>());sign.GetComponent<Image>().color=navy;
+            sign.localRotation=Quaternion.Euler(0,0,2);
+            h.Title.transform.localRotation=sign.localRotation;
+            Bounds(h.Title,.12f,.799f,.76f,.104f);
+            var tray=menu.Find("MenuBase").GetComponent<Image>();Skin(tray);tray.color=navy;
+            Bounds(tray,.026f,.018f,.948f,.451f);
+            Bounds(h.Room,.058f,.39f,.33f,.062f);h.Room.image.color=ice;
+            g.MenuBest=Caption(menu,"PersonalBest",.399f,.39f,.533f,.065f,38,gold);
+            Bounds(h.Skip,.066f,.31f,.42f,.061f);
+            g.CodeSwitch=Btn(menu,"Duel","",new Vector2(.51f,.31f),new Vector2(.934f,.371f),ice);
+            var duel=g.CodeSwitch.GetComponentInChildren<Text>(true);Object.DestroyImmediate(duel.GetComponent<ArabicStatic>());duel.resizeTextMinSize=16;duel.resizeTextMaxSize=39;duel.verticalOverflow=VerticalWrapMode.Truncate;
+            Bounds(h.Code,.06f,.307f,.71f,.066f);Skin(h.Code.GetComponent<Image>());
+            h.Code.gameObject.SetActive(false);
+            Bounds(h.Start,.064f,.041f,.872f,.089f);Bounds(h.Endless,.064f,.144f,.872f,.069f);
+            Bounds(h.Daily,.064f,.229f,.421f,.065f);Bounds(h.AsMom,.511f,.229f,.425f,.065f);
+            Icon(h.Start.transform,arrow,.788f,.25f,.084f,.56f,navy);
+            Icon(h.Start.transform,arrow,.849f,.25f,.084f,.56f,navy);
+            var startLabel=h.Start.GetComponentInChildren<Text>(true);startLabel.resizeTextMaxSize=72;startLabel.fontSize=72;
+            Bounds(startLabel,.14f,.07f,.62f,.88f);
+            h.Endless.image.color=mint;h.Start.image.color=gold;
+            var head=Tile(g.Picker.transform,"HeroBanner",.075f,.863f,.85f,.091f,navy);
+            g.HeroName=Caption(head.transform,"Name",.045f,.04f,.615f,.94f,62,gold);
+            g.HeroIndex=Caption(head.transform,"Index",.65f,.04f,.31f,.94f,38,ice);
+            var card=details.GetComponent<Image>();Skin(card);card.color=navy;
+            Bounds(details,.026f,.009f,.948f,.39f);
+            g.HeroAbility=Caption(details,"Ability",.04f,.84f,.92f,.14f,46,mint);
+            Bounds(g.HeroInfo,.04f,.545f,.92f,.285f);g.HeroInfo.resizeTextMaxSize=36;
+            var track=Tile(details,"UnlockTrack",.065f,.512f,.87f,.024f,blue);
+            g.UnlockMeter=Panel(track.transform,"Progress",gold);g.UnlockMeter.raycastTarget=false;
+            g.UnlockMeter.sprite=surface;g.UnlockMeter.type=Image.Type.Filled;g.UnlockMeter.fillMethod=Image.FillMethod.Horizontal;
+            Bounds(g.EquipHero,.052f,.275f,.896f,.208f);
+            var summary=h.ResultPanel.transform.Find("Summary").GetComponent<Image>();Skin(summary);summary.color=navy;
+            Icon(summary.transform,token,.41f,.924f,.18f,.158f,Color.white);
+            Bounds(h.ResultTitle,.08f,.696f,.84f,.089f);
+            h.ResultBody.alignment=TextAnchor.MiddleCenter;
+            h.Retry.image.color=gold;
+            foreach(var b in h.GetComponentsInChildren<Button>(true)){
+                if(!b.image)continue;
+                Skin(b.image);
+                var colors=b.colors;colors.pressedColor=new Color(.78f,.83f,.94f);colors.disabledColor=new Color(.68f,.72f,.79f,1);colors.fadeDuration=.065f;b.colors=colors;
+                var label=b.GetComponentInChildren<Text>(true);
+                if(label){label.color=navy;label.fontStyle=FontStyle.Bold;label.resizeTextForBestFit=true;}
+            }
+            AssetDatabase.SaveAssets();
+        }
+        static void ImproveHud(HaraGame game){
+            var h=game.Hud;
+            var safe=h.StartPanel.transform.parent;
+            Color ink=new Color(.033f,.055f,.145f,.92f),gold=new Color(1,.77f,.12f),mint=new Color(.17f,.9f,.81f);
+            var shape=AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            void Round(Image i){
+                if(shape){i.sprite=shape;i.type=Image.Type.Sliced;i.pixelsPerUnitMultiplier=.24f;}
+            }
+            void Fit(Text t,int max){
+                t.resizeTextForBestFit=true;t.resizeTextMinSize=16;t.resizeTextMaxSize=max;
+                t.verticalOverflow=VerticalWrapMode.Truncate;
+            }
+            void Place(Component t,float x,float y,float w,float height){
+                var r=t.GetComponent<RectTransform>();r.anchorMin=new Vector2(x,y);r.anchorMax=new Vector2(x+w,y+height);
+                r.offsetMin=r.offsetMax=Vector2.zero;
+            }
+            Image Plate(Transform p,string name,float x,float y,float w,float height,Color c){
+                var i=Panel(p,name,c);Place(i,x,y,w,height);i.raycastTarget=false;Round(i);i.transform.SetAsFirstSibling();return i;
+            }
+            Button Key(Transform p,string name,string label,float x,float y,float w,float height,Color c){
+                var b=Btn(p,name,label,new Vector2(x,y),new Vector2(x+w,y+height),c);
+                var t=b.GetComponentInChildren<Text>(true);
+                Object.DestroyImmediate(t.GetComponent<ArabicStatic>());t.text=label;Fit(t,48);return b;
+            }
+            var menu=h.StartPanel.transform;
+            Plate(menu,"MenuBase",.035f,.024f,.93f,.46f,ink);
+            Plate(menu,"TitleBase",.085f,.786f,.83f,.13f,new Color(.025f,.04f,.12f,.83f));
+            h.Title.color=gold;h.Title.fontStyle=FontStyle.Bold;Fit(h.Title,64);
+            Place(h.Room,.24f,.418f,.52f,.052f);Place(h.Code,.13f,.356f,.74f,.048f);
+            Place(h.Skip,.22f,.301f,.56f,.044f);
+            Place(h.Start,.09f,.048f,.82f,.081f);Place(h.Endless,.09f,.145f,.82f,.066f);
+            Place(h.Daily,.09f,.225f,.398f,.062f);Place(h.AsMom,.512f,.225f,.398f,.062f);
+            h.Endless.image.color=mint;h.Start.image.color=gold;h.Daily.image.color=new Color(.79f,.7f,1);
+            Round(h.Code.GetComponent<Image>());
+            Place(game.AudioToggle,.04f,.036f,.27f,.069f);
+            Place(game.GraphicsToggle,.33f,.036f,.34f,.069f);
+            Place(game.DoneSettings,.69f,.036f,.27f,.069f);
+            game.MotionMode=Key(game.Welcome.transform,"Motion","",.69f,.036f,.27f,.069f,mint);
+            Place(game.DoneSettings,.32f,.001f,.36f,.032f);
+            Fit(game.DoneSettings.GetComponentInChildren<Text>(true),28);
+            game.RunStrip=Plate(safe,"RunStrip",.018f,.817f,.964f,.175f,ink).gameObject;
+            game.RunStrip.SetActive(false);
+            Place(h.Coins,.037f,.942f,.249f,.041f);h.Coins.color=gold;
+            Place(h.Score,.56f,.942f,.277f,.041f);
+            Place(h.Distance,.283f,.942f,.286f,.041f);Place(h.Clock,.283f,.942f,.286f,.041f);
+            Place(h.Best,.035f,.898f,.325f,.039f);h.Best.alignment=TextAnchor.MiddleLeft;
+            Place(h.Band,.366f,.898f,.468f,.039f);
+            Place(h.GapFill.transform.parent,.043f,.878f,.91f,.01f);
+            Place(h.AngerFill.transform.parent,.043f,.861f,.91f,.009f);
+            game.LiveCombo=Txt(safe,"Combo",new Vector2(.04f,.82f),new Vector2(.38f,.859f),33,TextAnchor.MiddleLeft);
+            game.LiveCombo.color=gold;Fit(game.LiveCombo,33);
+            game.TimedPower=Txt(safe,"PowerTimer",new Vector2(.38f,.824f),new Vector2(.95f,.859f),32,TextAnchor.MiddleRight);
+            Fit(game.TimedPower,32);game.TimedPower.color=mint;
+            game.PowerMeter=Bar(safe,"Power",.825f,mint);
+            Place(game.PowerMeter.transform.parent,.43f,.821f,.52f,.004f);
+            game.PauseRun=Key(safe,"Pause","II",.854f,.903f,.112f,.077f,gold);
+            game.PauseRun.gameObject.SetActive(false);
+            game.BreakPanel=Panel(safe,"Break",new Color(.017f,.032f,.11f,.79f)).gameObject;
+            var panel=game.BreakPanel.transform;
+            Plate(panel,"Popup",.08f,.33f,.84f,.36f,ink);
+            game.PauseHeading=Txt(panel,"PauseTitle",new Vector2(.12f,.554f),new Vector2(.88f,.67f),82,TextAnchor.MiddleCenter);
+            game.PauseHeading.color=gold;Fit(game.PauseHeading,82);
+            game.ResumeRun=Key(panel,"Resume","",.17f,.458f,.66f,.082f,mint);
+            game.LeaveRun=Key(panel,"Leave","",.17f,.362f,.66f,.065f,Color.white);
+            game.BreakPanel.SetActive(false);
+            Plate(h.ResultPanel.transform,"Summary",.045f,.304f,.91f,.527f,ink);
+            Place(h.ResultTitle,.08f,.704f,.84f,.11f);h.ResultTitle.color=gold;
+            Place(h.ResultBody,.075f,.327f,.85f,.36f);Fit(h.ResultBody,46);
+            foreach(var b in safe.GetComponentsInChildren<Button>(true)){
+                if(!b.image)continue;
+                Round(b.image);
+                if(!b.GetComponent<Shadow>()){
+                    var sh=b.gameObject.AddComponent<Shadow>();sh.effectColor=new Color(.012f,.023f,.09f,.64f);sh.effectDistance=new Vector2(0,-7);
+                }
+                var t=b.GetComponentInChildren<Text>(true);
+                if(t){t.fontStyle=FontStyle.Bold;Place(t,.04f,.03f,.92f,.94f);}
+            }
+        }
+
         static void BuildWelcome(HaraGame g)
         {
             var hud=g.Hud;

@@ -225,6 +225,12 @@ jobs:
           snap equipped 3
           tap 540 1955
           snap run 6
+          tap 982 140
+          snap paused 3
+          snap still-paused 2
+          tap 540 1200
+          snap countdown 1
+          snap resumed 6
           adb shell input swipe 250 850 250 350 140
           snap jump 1
           adb shell input swipe 160 650 475 650 120

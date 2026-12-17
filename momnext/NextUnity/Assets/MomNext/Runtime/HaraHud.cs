@@ -21,11 +21,13 @@ namespace MomNext
         public void PlayHud(bool on)
         {
             foreach (var c in new Component[] { Score, Coins, Clock, Band, Distance, Best }) if (c) c.gameObject.SetActive(on);
+            if(!on){_cueT=_bubbleT=0;Cue.enabled=Bubble.enabled=false;}
             if (GapFill) GapFill.transform.parent.gameObject.SetActive(on);
             if (AngerFill) AngerFill.transform.parent.gameObject.SetActive(on);
         }
 
-        public void SetCue(string s, float hold = 2.5f) { ArabicLabel.Set(Cue, s); _cueT = hold; }
+        public void SetCue(string s, float hold = 2.5f) { ArabicLabel.Set(Cue, s); _cueT = hold;Cue.enabled=true; }
+        public void TickNotice(float dt){_cueT-=dt;Cue.enabled=_cueT>0;}
         public void CueKey(string key, float hold = 2.5f) => SetCue(UiText.Get(key, Lang), hold);
         public void Say(string who, string s) { ArabicLabel.Set(Bubble, who + ": " + s); _bubbleT = 2.8f; }
 
@@ -96,7 +98,7 @@ namespace MomNext
 
         public void ShowResult(bool caught, int score, int best, string cause, string prank)
         {
-            ResultPanel.SetActive(true);
+            PlayHud(false); ResultPanel.SetActive(true);
             ArabicLabel.Set(ResultTitle, UiText.Get(caught ? "caught" : "story_result", Lang));
             var body = UiText.Format("score", Lang, score) + "\n" + UiText.Format("best_score", Lang, best);
             if (caught && cause.Length > 0) body += "\n" + UiText.Format("last_hit", Lang, UiText.Get("haz_" + cause, Lang));
@@ -106,7 +108,7 @@ namespace MomNext
 
         public void ShowChaseResult(bool won, float seconds, float best, float gap)
         {
-            ResultPanel.SetActive(true);
+            PlayHud(false); ResultPanel.SetActive(true);
             ArabicLabel.Set(ResultTitle, UiText.Get(won ? "chase_won" : "chase_lost", Lang));
             var body = won ? UiText.Format("chase_time", Lang, seconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))
                            : UiText.Format("chase_gap", Lang, Mathf.CeilToInt(gap));
@@ -116,7 +118,7 @@ namespace MomNext
 
         public void ShowEndlessResult(int score, int metres, int best, bool newBest, int coins, int banked, string cause)
         {
-            ResultPanel.SetActive(true);
+            PlayHud(false); ResultPanel.SetActive(true);
             ArabicLabel.Set(ResultTitle, UiText.Get(newBest ? "new_best" : "caught", Lang));
             var body = UiText.Format("distance", Lang, metres) + "\n" + UiText.Format("best_distance", Lang, best)
                      + "\n" + UiText.Format("score", Lang, score) + "\n" + UiText.Format("coins", Lang, coins) + "   " + UiText.Format("banked", Lang, banked);

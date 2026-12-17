@@ -8,7 +8,7 @@ namespace MomNext
     /// and an interrupted touch is dropped (Design/01-Port.md, pointer events).
     public sealed class SwipeInput
     {
-        Vector2 _start; bool _down, _fired; int _finger = -1;
+        readonly Gesture gesture = new Gesture();
         public float MinSwipe = 0.045f;   // fraction of screen height
 
         public Act Poll()
@@ -18,51 +18,27 @@ namespace MomNext
             if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.Space)) return Act.Jump;
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) return Act.Slide;
 
-            if (Input.touchCount > 0)
-            {
-                var t = Input.GetTouch(0);
-                switch (t.phase)
-                {
-                    case TouchPhase.Began: return Begin(t.position, t.fingerId);
-                    case TouchPhase.Moved: return Move(t.position);
-                    case TouchPhase.Ended: return End(t.position);
-                    case TouchPhase.Canceled: _down = false; return Act.None;
+            if(Input.touchCount>0){
+                for(int i=0;i<Input.touchCount;i++){
+                    var t=Input.GetTouch(i);
+                    if(t.phase==TouchPhase.Began && !gesture.Tracking){ Begin(t.position,t.fingerId); return Act.None; }
+                    if(!gesture.Owns(t.fingerId))continue;
+                    if(t.phase==TouchPhase.Canceled){ Reset();return Act.None; }
+                    return Sample(t.position,t.fingerId,t.phase==TouchPhase.Ended);
                 }
-                return Act.None;
+                Reset();return Act.None;
             }
-            if (Input.GetMouseButtonDown(0)) return Begin(Input.mousePosition, -1);
-            if (Input.GetMouseButton(0) && _down) return Move(Input.mousePosition);
-            if (Input.GetMouseButtonUp(0) && _down) return End(Input.mousePosition);
+            if(gesture.Tracking && !gesture.Owns(-1))Reset();
+            if(Input.GetMouseButtonDown(0))Begin(Input.mousePosition,-1);
+            if(gesture.Owns(-1))return Sample(Input.mousePosition,-1,Input.GetMouseButtonUp(0));
             return Act.None;
         }
-
-        public void Reset() { _down = false; _fired = false; }
-
-        Act Begin(Vector2 p, int finger)
-        {
-            var es = EventSystem.current;
-            if (es != null && (finger >= 0 ? es.IsPointerOverGameObject(finger) : es.IsPointerOverGameObject())) { _down = false; return Act.None; }
-            _start = p; _down = true; _fired = false; _finger = finger; return Act.None;
+        public void Reset()=>gesture.Reset();
+        void Begin(Vector2 p,int id){
+            var es=EventSystem.current;
+            if(es!=null && es.IsPointerOverGameObject(id))return;
+            gesture.Begin(id,p.x,p.y,Time.unscaledTime,MinSwipe*Mathf.Min(Screen.height,Screen.width*1.85f));
         }
-
-        Act Move(Vector2 p)
-        {
-            if (!_down || _fired) return Act.None;
-            var d = p - _start;
-            if (d.magnitude < MinSwipe * Screen.height) return Act.None;
-            _fired = true;
-            if (Mathf.Abs(d.x) > Mathf.Abs(d.y)) return d.x > 0 ? Act.Right : Act.Left;
-            return d.y > 0 ? Act.Jump : Act.Slide;
-        }
-
-        Act End(Vector2 p)
-        {
-            if (!_down) return Act.None;
-            _down = false;
-            if (_fired) return Act.None;
-            var m = Move(p);
-            if (m != Act.None) return m;
-            return p.x < Screen.width * 0.5f ? Act.Left : Act.Right;   // a tap moves one lane
-        }
+        Act Sample(Vector2 p,int id,bool end)=>gesture.Sample(id,p.x,p.y,Time.unscaledTime,Screen.width,end);
     }
 }
