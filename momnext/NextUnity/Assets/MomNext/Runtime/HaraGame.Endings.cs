@@ -290,7 +290,7 @@ namespace MomNext
             _cineUi.Hide();
             _input.Reset();
             if (_e == e) _cine = false;
-            Destroy(prop, 12f);
+            if (prop) Destroy(prop, 12f);
         }
 
         // ------------------------------------------------------------------ during the run
