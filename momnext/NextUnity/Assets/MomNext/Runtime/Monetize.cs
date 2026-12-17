@@ -22,8 +22,8 @@ namespace MomNext
         /// Real "Run From Your Mom" rewarded unit. Only the release AAB (AndroidBuild.BuildReleaseAab) has MOM_REAL_ADS.
         public const string RewardedUnit = "ca-app-pub-4647899953334911/6603378150";
         public const bool RealAds = true;
-        /// Real interstitial unit: empty until one is made in AdMob, and an empty unit shows no forced ad at all.
-        public const string InterstitialUnit = "";
+        /// Real "run_end_interstitial" unit (AdMob app Run from your mom, Android), made 17 Dec 2026. Paced by AdGate: every 3 runs.
+        public const string InterstitialUnit = "ca-app-pub-4647899953334911/7050667966";
 #else
         /// Google's public test rewarded unit: real-looking ads marked "Test Ad", safe to tap, never paid.
         public const string RewardedUnit = "ca-app-pub-3940256099942544/5224354917";
