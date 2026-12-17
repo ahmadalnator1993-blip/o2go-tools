@@ -1,0 +1,38 @@
+name: MomNext animation check
+# Measures the Meshy cast clips (root drift, planted-foot speed, stride) and renders side views of the run cycles.
+on:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['momnext/Tools/anim_check.py', '.github/workflows/momnext-animcheck.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: momnext-animcheck, cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Blender 4.2 LTS
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 libxxf86vm1 libegl1 ffmpeg >/dev/null
+          for i in 1 2 3 4 5; do curl -fsSL --retry 3 -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz && xz -t /tmp/b.tar.xz && break; sleep $((i*10)); done
+          mkdir -p /opt/blender && tar -xJf /tmp/b.tar.xz -C /opt/blender --strip-components=1
+      - name: Measure and render
+        run: |
+          OUT=$GITHUB_WORKSPACE/momnext/STATUS-evidence/anim; rm -rf $OUT; mkdir -p $OUT
+          M=momnext/Meshy/out
+          xvfb-run -a /opt/blender/blender -b --factory-startup -P momnext/Tools/anim_check.py -- $OUT $M/mom.fbx $M/boy.fbx $M/girl.fbx $M/fahd.fbx $M/noor.fbx 2>&1 | tee $OUT/log.txt | grep -E "ANIM|Error|Traceback|line [0-9]" || true
+          cd $OUT
+          for p in $(ls *_side_00.png 2>/dev/null | sed 's/_side_00.png//'); do
+            ffmpeg -loglevel error -y -i "${p}_side_%02d.png" -vf "tile=8x1" -frames:v 1 "${p}_strip.png" && rm -f ${p}_side_*.png
+          done
+          ls -la
+      - name: Keep the results
+        if: always()
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add momnext/STATUS-evidence/anim || true
+          git commit -m "MomNext animation check [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
