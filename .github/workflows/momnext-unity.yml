@@ -58,7 +58,7 @@ jobs:
   build_hub:
     needs: gate
     if: needs.gate.outputs.hub == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -66,10 +66,19 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
       - name: Characters and font
         run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
+      - name: Install Unity Hub where the setup action looks for it
+        run: |
+          wget -qO - https://hub.unity3d.com/linux/keys/public | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] https://hub.unity3d.com/linux/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list
+          sudo apt-get update -q && sudo apt-get install -y -q unityhub
+          H=$(readlink -f /usr/bin/unityhub); echo "hub: $H"; ls -la /opt/unityhub 2>/dev/null | head || true
+          if [ ! -e /opt/unityhub/unityhub ]; then sudo mkdir -p /opt/unityhub; sudo ln -sf "$H" /opt/unityhub/unityhub; fi
+          ls -la /opt/unityhub/unityhub
       - uses: buildalon/unity-setup@v2
         with:
           unity-version: 6000.0.32f1
           build-targets: Android
+          auto-update-hub: false
       - uses: buildalon/activate-unity-license@v2
         with:
           license: Personal
