@@ -10,6 +10,10 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 def armatures(): return [o for o in bpy.data.objects if o.type == "ARMATURE"]
 
 bpy.ops.import_scene.fbx(filepath=os.path.join(src, "rig.fbx"), automatic_bone_orientation=False)
+for i in bpy.data.images:
+    if not i.packed_file:
+        try: i.pack()
+        except Exception as e: print("CAST texture not packed", i.name, e)
 arm = armatures()[0]
 keep = set(bpy.data.objects)
 for a in list(bpy.data.actions): bpy.data.actions.remove(a)  # rest pose only from the rig file
@@ -38,4 +42,5 @@ arm.animation_data.action = idle
 bpy.ops.export_scene.fbx(filepath=out, use_selection=False, add_leaf_bones=False, bake_anim=True,
                          bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0.5,
                          path_mode="COPY", embed_textures=True, apply_scale_options="FBX_SCALE_UNITS")
-print("CAST MERGE OK", out, len(bpy.data.actions), "clips")
+print("CAST MERGE OK", out, len(bpy.data.actions), "clips,", sum(1 for i in bpy.data.images if i.users), "textures,",
+      sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH"), "faces")

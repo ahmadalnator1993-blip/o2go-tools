@@ -12,3 +12,5 @@ mkdir -p "$HERE/NextUnity/Assets/MomNext/Cast"
 n=0; for f in "$HERE"/Blender/out/cast/*.fbx; do [ -f "$f" ] && cp "$f" "$HERE/NextUnity/Assets/MomNext/Cast/" && n=$((n+1)); done; echo "copied $n cast models"
 # Meshy models (momnext/Meshy/out, from .github/workflows/momnext-meshy.yml) replace the Blender ones of the same id
 n=0; for f in "$HERE"/Meshy/out/*.fbx; do [ -f "$f" ] && cp "$f" "$HERE/NextUnity/Assets/MomNext/Cast/" && n=$((n+1)); done; echo "copied $n Meshy models over the Blender cast"
+# Meshy mom, boy and girl also replace the scene characters (Characters/*.fbx) that HaraSceneBuilder builds the chase with
+for k in boy girl mom; do [ -f "$HERE/Meshy/out/$k.fbx" ] && cp "$HERE/Meshy/out/$k.fbx" "$HERE/NextUnity/Assets/MomNext/Characters/" && echo "Meshy $k.fbx is the scene $k"; done; true

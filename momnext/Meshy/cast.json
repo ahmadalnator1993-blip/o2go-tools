@@ -1,1 +1,288 @@
-{"_note": "cast id -> Meshy task id made on this account; filled in after the probe run"}
+{
+ "_note": "Meshy API cast: pictures come through the encrypted inbox of .github/workflows/momnext-meshy.yml (mode make). Clip numbers are Meshy animation library ids (momnext/Meshy/probe/animation_library.json). mom, boy and girl also replace NextUnity/Assets/MomNext/Characters/*.fbx (sync_characters.sh).",
+ "mom": {
+  "height": 1.75,
+  "clips": {
+   "Idle": 311,
+   "Run": 16,
+   "Jump": 466,
+   "Throw": 421,
+   "Stumble": 519,
+   "LookBackLaugh": 26
+  }
+ },
+ "boy": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "girl": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "fahd": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "sami": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "lulu": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "karam": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "omar": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "rami": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "yazan": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "zaid": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "laith": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "noor": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "salma": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "dana": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "mira": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "jana": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "tala": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59
+  }
+ },
+ "dad": {
+  "height": 1.85,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303
+  }
+ },
+ "aunt": {
+  "height": 1.75,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303
+  }
+ },
+ "grandma": {
+  "height": 1.7,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303
+  }
+ },
+ "pet_cat": {
+  "type": "quadruped",
+  "height": 0.35,
+  "clips": {
+   "Idle": 1055,
+   "Run": 1058,
+   "Jump": 1115,
+   "LookBackLaugh": 1059
+  }
+ },
+ "pet_dog": {
+  "type": "quadruped",
+  "height": 0.55,
+  "clips": {
+   "Idle": 1097,
+   "Run": 1106,
+   "Jump": 1115,
+   "LookBackLaugh": 1108
+  }
+ },
+ "classic_b": {
+  "same_as": "boy"
+ },
+ "classic_g": {
+  "same_as": "girl"
+ }
+}

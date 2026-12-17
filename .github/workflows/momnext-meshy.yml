@@ -1,19 +1,21 @@
 name: MomNext Meshy cast
+# probe: credit balance, the API's tasks and the animation library.
+# make:  opens a one-time encrypted inbox (a key pair made on this runner; only the public half is committed), waits for
+#        the reference pictures to arrive encrypted to it, then makes, rigs and animates every cast.json character with
+#        the Meshy API and merges each into momnext/Meshy/out/<id>.fbx. The pictures are never stored in the repository
+#        in the clear, and the inbox is deleted as soon as they are read; the private key never leaves the runner.
 on:
-  push:
-    branches: [run-from-your-mom]
-    paths: ['momnext/Meshy/cast.json', 'momnext/Tools/meshy_pull.py', 'momnext/Blender/merge_meshy.py', '.github/workflows/momnext-meshy.yml']
   workflow_dispatch:
     inputs:
-      mode: { description: 'probe or build', default: 'probe' }
-      only: { description: 'comma-separated cast ids to redo (build only)', default: '' }
+      mode: { description: 'probe or make', default: 'probe' }
+      only: { description: 'comma-separated cast ids to make (empty = all)', default: '' }
 permissions:
   contents: write
 concurrency: { group: momnext-meshy, cancel-in-progress: false }
 jobs:
   meshy:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 200
     env:
       MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
       MESHY_ONLY: ${{ github.event.inputs.only }}
@@ -22,23 +24,47 @@ jobs:
       - name: Is the key there
         run: if [ -z "$MESHY_API_KEY" ]; then echo "MESHY_API_KEY secret is missing"; exit 1; fi; echo "key present"
       - name: Probe the account
-        if: github.event_name == 'push' || github.event.inputs.mode == 'probe'
+        if: github.event.inputs.mode == 'probe'
         run: python3 momnext/Tools/meshy_pull.py probe momnext/Meshy/probe
-      - name: Pull, remesh, rig and animate
-        if: github.event_name == 'push' || github.event.inputs.mode == 'build'
-        run: python3 momnext/Tools/meshy_pull.py build $RUNNER_TEMP/meshy
+      - name: Open the inbox and wait for the pictures
+        if: github.event.inputs.mode == 'make'
+        run: |
+          set -e
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          push() { for i in 1 2 3 4 5 6; do git pull --rebase -q origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME} && return 0; sleep $((5*i)); done; return 1; }
+          D=momnext/Meshy/inbox/$GITHUB_RUN_ID; mkdir -p $D
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out $RUNNER_TEMP/inbox.key 2>/dev/null
+          openssl pkey -in $RUNNER_TEMP/inbox.key -pubout -out $D/pub.pem
+          git add $D/pub.pem; git commit -qm "MomNext Meshy inbox $GITHUB_RUN_ID open [skip ci]"; push
+          echo "inbox open at $D"
+          for i in $(seq 1 135); do sleep 20; git pull -q --rebase origin ${GITHUB_REF_NAME} || true; [ -f $D/done ] && break; done
+          [ -f $D/done ] || { echo "no pictures arrived"; git rm -rq $D; git commit -qm "MomNext Meshy inbox closed [skip ci]"; push; exit 1; }
+          mkdir -p $RUNNER_TEMP/img
+          for k in $D/*.key; do
+            id=$(basename $k .key)
+            openssl pkeyutl -decrypt -inkey $RUNNER_TEMP/inbox.key -pkeyopt rsa_padding_mode:oaep -in $k -out $RUNNER_TEMP/k.txt
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass file:$RUNNER_TEMP/k.txt -in $D/$id.bin | tar -x -C $RUNNER_TEMP/img
+          done
+          rm -f $RUNNER_TEMP/inbox.key $RUNNER_TEMP/k.txt
+          git rm -rq $D; git commit -qm "MomNext Meshy inbox closed [skip ci]"; push
+          for d in $RUNNER_TEMP/img/*/; do echo "$(basename $d): $(ls $d | wc -l) pictures"; done
+      - name: Make, rig and animate with Meshy
+        if: github.event.inputs.mode == 'make'
+        run: python3 momnext/Tools/meshy_pull.py make $RUNNER_TEMP/img $RUNNER_TEMP/meshy
       - name: Get Blender 4.2 LTS
-        if: hashFiles('momnext/Meshy/done.json') != ''
+        if: github.event.inputs.mode == 'make'
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 libxxf86vm1 libegl1 >/dev/null
           for i in 1 2 3 4 5; do curl -fsSL --retry 3 -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz && xz -t /tmp/b.tar.xz && break; sleep $((i*10)); done
           mkdir -p /opt/blender && tar -xJf /tmp/b.tar.xz -C /opt/blender --strip-components=1
       - name: Merge each character into one FBX with named clips
-        if: hashFiles('momnext/Meshy/done.json') != ''
+        if: github.event.inputs.mode == 'make'
         run: |
-          mkdir -p momnext/Meshy/out
+          mkdir -p momnext/Meshy/out momnext/Meshy/thumbs
           for d in $RUNNER_TEMP/meshy/*/; do
-            [ -f "$d/rig.fbx" ] || continue; id=$(basename $d)
+            id=$(basename $d)
+            [ -f "$d/thumb.png" ] && cp "$d/thumb.png" momnext/Meshy/thumbs/$id.png
+            [ -f "$d/rig.fbx" ] || continue
             /opt/blender/blender -b --factory-startup -P momnext/Blender/merge_meshy.py -- "$d" "momnext/Meshy/out/$id.fbx" 2>&1 | grep -E "CAST|Error|Traceback" || true
           done
           ls -la momnext/Meshy/out
@@ -46,6 +72,7 @@ jobs:
         if: always()
         run: |
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git rm -rq --ignore-unmatch momnext/Meshy/inbox || true
           git add momnext/Meshy || true
-          git commit -m "MomNext Meshy cast [skip ci]" || echo "no change"
+          git commit -qm "MomNext Meshy cast [skip ci]" || echo "no change"
           for i in 1 2 3 4 5 6; do git pull --rebase -q -X ours origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep $((5*i)); done
