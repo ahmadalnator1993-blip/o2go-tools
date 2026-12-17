@@ -7,7 +7,7 @@ name: MomNext Meshy cast
 on:
   workflow_dispatch:
     inputs:
-      mode: { description: 'probe or make', default: 'probe' }
+      mode: { description: 'probe, make, or clips (new clips from each saved rig, no pictures)', default: 'probe' }
       only: { description: 'comma-separated cast ids to make (empty = all)', default: '' }
 permissions:
   contents: write
@@ -50,16 +50,16 @@ jobs:
           git rm -rq $D; git commit -qm "MomNext Meshy inbox closed [skip ci]"; push
           for d in $RUNNER_TEMP/img/*/; do [ -d "$d" ] || continue; echo "$(basename $d): $(ls $d | wc -l) pictures"; done
       - name: Make, rig and animate with Meshy
-        if: github.event.inputs.mode == 'make'
-        run: python3 momnext/Tools/meshy_pull.py make $RUNNER_TEMP/img $RUNNER_TEMP/meshy
+        if: github.event.inputs.mode == 'make' || github.event.inputs.mode == 'clips'
+        run: mkdir -p $RUNNER_TEMP/img && python3 momnext/Tools/meshy_pull.py make $RUNNER_TEMP/img $RUNNER_TEMP/meshy
       - name: Get Blender 4.2 LTS
-        if: github.event.inputs.mode == 'make'
+        if: github.event.inputs.mode == 'make' || github.event.inputs.mode == 'clips'
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 libxxf86vm1 libegl1 >/dev/null
           for i in 1 2 3 4 5; do curl -fsSL --retry 3 -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz && xz -t /tmp/b.tar.xz && break; sleep $((i*10)); done
           mkdir -p /opt/blender && tar -xJf /tmp/b.tar.xz -C /opt/blender --strip-components=1
       - name: Merge each character into one FBX with named clips
-        if: github.event.inputs.mode == 'make'
+        if: github.event.inputs.mode == 'make' || github.event.inputs.mode == 'clips'
         run: |
           mkdir -p momnext/Meshy/out momnext/Meshy/thumbs
           for d in $RUNNER_TEMP/meshy/*/; do

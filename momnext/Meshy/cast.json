@@ -4,7 +4,7 @@
   "height": 1.75,
   "clips": {
    "Idle": 311,
-   "Run": 16,
+   "Run": 14,
    "Jump": 466,
    "Throw": 421,
    "Stumble": 519,
