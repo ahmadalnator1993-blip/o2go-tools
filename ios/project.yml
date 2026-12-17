@@ -13,6 +13,12 @@ packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
     exactVersion: 11.13.0
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk.git
+    majorVersion: 11.4.0
+  Facebook:
+    url: https://github.com/facebook/facebook-ios-sdk.git
+    majorVersion: 17.4.0
 targets:
   TrustTalk:
     type: application
@@ -24,9 +30,16 @@ targets:
         buildPhase: resources
     dependencies:
       - package: GoogleMobileAds
+      - package: Firebase
+        product: FirebaseAnalytics
+      - package: Facebook
+        product: FacebookCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ahmad.trusttalk
         INFOPLIST_FILE: TrustTalk/Info.plist
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        OTHER_LDFLAGS: "$(inherited) -ObjC"
+        FB_APP_ID: "FBAPPIDPLACEHOLDER"
+        FB_CLIENT_TOKEN: "FBCLIENTTOKENPLACEHOLDER"
