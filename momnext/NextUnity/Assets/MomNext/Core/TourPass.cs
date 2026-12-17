@@ -18,6 +18,8 @@ namespace MomNext.Core
         public int version=1,day=-1,week=-1,signDay=-1,signIndex,trial,equipped,owned=1,prizes,style;
         public int runs,coins,metres,weekly,total,claims,shields,magnets,choice;
         public bool chest,extra;
+        public int queuedGifts;
+        public int TrialCount=> (trial>0?1:0)+queuedGifts;
         public static int Today()=> (int)(DateTime.UtcNow-new DateTime(2020,1,6)).TotalDays;
         public void Refresh(int utc){
             if(utc<=day)return;
@@ -27,7 +29,10 @@ namespace MomNext.Core
         public int Sign(){
             if(signDay>=day)return -1;
             int n=signIndex;signDay=day;signIndex=(n+1)%7;
-            if(n==1)magnets++;if(n==3)shields++;if(n==5&&trial==0)trial=3;
+            if(n==1)magnets++;if(n==3)shields++;if(n==5){
+                if(trial==0)trial=3;
+                else queuedGifts++;
+            }
             return Balance.SignIn[n];
         }
         public int Progress(int n)=>n switch{0=>runs,1=>coins,2=>metres,3=>weekly,4=>coins,_=>total};
@@ -58,7 +63,9 @@ namespace MomNext.Core
         }
         public int TakeRide(){
             int n=trial>0&&trial<8?trial:Has(equipped)?equipped:0;
-            trial=0;return n;
+            if(queuedGifts>0){trial=3;queuedGifts--;}
+            else trial=0;
+            return n;
         }
     }
 }

@@ -143,16 +143,17 @@ namespace MomNext
                 gearArt.texture=IconOf(garage==0?"boy":Balance.Models[garage]);
                 gearArt.color=garage==7?new Color(1,.84f,.31f):Color.white;
                 bool has=pass.Has(garage);int cost=Balance.Cost[garage];
-                ArabicLabel.Set(gearInfo,RideName(garage)+"   "+Balance.Duration[garage]+"s\n"+T(rideSkills[garage])+"\n"+(pass.trial>0?T("تجربة قادمة|Next trial|Essai|Deneme|Prueba")+"  "+RideName(pass.trial):T("المراحل والجري الحر|Maps and free runs|Cartes et course libre|Harita ve serbest|Mapas y libre")));
+                ArabicLabel.Set(gearInfo,RideName(garage)+"   "+Balance.Duration[garage]+"s\n"+T(rideSkills[garage])+"\n"+(pass.trial>0?T("تجربة قادمة|Next trial|Essai|Deneme|Prueba")+"  "+RideName(pass.trial)+(pass.queuedGifts>0?"  +"+pass.queuedGifts:""):T("المراحل والجري الحر|Maps and free runs|Cartes et course libre|Harita ve serbest|Mapas y libre")));
                 BtnLabel(gearAction,has?(garage==pass.equipped?L("open")+"  +":L("equip")):cost>0?UiText.Format(confirmGear?"confirm":"outfit_buy",_lang,cost):"18 / 18   "+T("منطقة|Area|Zone|Bölge|Zona")+" "+(garage==1?2:garage==5?3:5));
                 gearAction.interactable=has?garage!=pass.equipped:cost>0&&_progress.BankedCoins>=cost;
                 trialButton.gameObject.SetActive(!has&&pass.trial==0&&Available(Placement.RideTrial));
                 BtnLabel(trialButton,OfferText(T("إعلان لتجربة جولة|Ad · Try one run|Pub · Un essai|Reklam · Dene|Anuncio · Probar")));
                 BtnLabel(skin,pass.prizes%2==0&&(pass.prizes&8)==0?T("الأزياء عند 18 نجمة|Outfits at 18 stars|Tenues à 18 étoiles|18 yıldızda kostüm|Trajes con 18 estrellas"):pass.style==0?T("الزي الأصلي|Classic outfit|Tenue classique|Klasik|Clásico"):ThemePrize(pass.style==1?0:3));return;
             }
-            int d=pass.signIndex;
+            bool claimed=pass.day==pass.signDay;
+            int d=claimed?(pass.signIndex+6)%7:pass.signIndex;
             string reward=d==1?T("مغناطيس|Magnet|Aimant|Mıknatıs|Imán"):d==3?T("درع|Shield|Bouclier|Kalkan|Escudo"):d==5?RideName(3):"+"+Balance.SignIn[d];
-            BtnLabel(tasks[0],T("هدية اليوم|Daily gift|Cadeau du jour|Günlük hediye|Regalo diario")+"  "+(d+1)+" / 7   "+reward);
+            BtnLabel(tasks[0],(claimed?T("استلمتها|Claimed|Reçu|Alındı|Recibido"):T("هدية اليوم|Daily gift|Cadeau du jour|Günlük hediye|Regalo diario"))+"  "+(d+1)+" / 7   "+reward);
             tasks[0].interactable=pass.day>pass.signDay;
             string[] goal={"اليوم · جولات|Daily · Runs|Jour · Courses|Gün · Koşu|Día · Carreras","اليوم · قطع|Daily · Coins|Jour · Pièces|Gün · Altın|Día · Monedas","اليوم · أمتار|Daily · Metres|Jour · Mètres|Gün · Metre|Día · Metros","الأسبوع · أمتار|Week · Metres|Semaine · Mètres|Hafta · Metre|Semana · Metros","إضافية · قطع|Bonus · Coins|Bonus · Pièces|Ek · Altın|Extra · Monedas","إنجاز · أمتار|Career · Metres|Total · Mètres|Toplam · Metre|Total · Metros"};
             for(int i=0;i<6;i++){

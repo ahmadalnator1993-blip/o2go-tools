@@ -11,7 +11,7 @@ namespace MomNext
         RawImage picture,pawn;
         Text description,placeTitle;
         readonly RawImage[] localArt=new RawImage[6];
-        Image glow;
+        AtlasSky skyline;
         Sprite starIcon;
         readonly Image[,] medals=new Image[6,3];
         Sprite StarIcon(){
@@ -30,8 +30,9 @@ namespace MomNext
             b.transform.SetParent(p,false);b.sprite=StarIcon();b.preserveAspect=true;b.raycastTarget=false;return b;
         }
         void SetupCard(){
-            var bg=atlas.GetComponent<Image>();
-            glow=bg;
+            skyline=new GameObject("District",typeof(RectTransform),typeof(AtlasSky)).GetComponent<AtlasSky>();
+            skyline.transform.SetParent(atlas.transform,false);skyline.transform.SetAsFirstSibling();
+            skyline.raycastTarget=false;Box(skyline,0,0,1,1);
             for(int j=0;j<6;j++){
                 var b=route[j];var t=b.GetComponentInChildren<Text>(true);Box(t,.208f,.09f,.57f,.82f);
                 localArt[j]=ArtAt(b.gameObject,.015f,.085f,.207f,.83f);
@@ -59,14 +60,15 @@ namespace MomNext
             var info=Mark(1)+UiText.Format("distance",_lang,m.Metres)+"\n"+Mark(2)+UiText.Format("coins",_lang,id+4)+"\n"+
                 Mark(4)+T("اخلص بدون ضربة|Finish without a hit|Termine sans choc|Hasar almadan bitir|Termina sin golpes");
             if(mask==0)info+="\n"+T("مكافأة أول فوز|First clear|Première victoire|İlk zafer|Primera victoria")+"  +"+m.Bonus*(hard?2:1);
-            info+="\n"+T("جائزة المنطقة|Area prize|Prix de zone|Bölge ödülü|Premio de zona")+"  18/18   "+ThemePrize((id-1)/6);
+            info+="\n"+T("جائزة المنطقة|Area prize|Prix de zone|Bölge ödülü|Premio de zona")+"  "+book.District((id-1)/6)+"/18   "+ThemePrize((id-1)/6);
             ArabicLabel.Set(description,info);BtnLabel(cardBack,L("room_back"));BtnLabel(launch,L("start_story"));
         }
         void StyleAtlas(){
             mode.gameObject.SetActive(normal.Complete);
             BtnLabel(mode,hard?NormalTitle:ExpertTitle);
             Box(brief,.04f,normal.Complete?.17f:.115f,.92f,normal.Complete?.057f:.104f);
-            glow.color=Color.Lerp(new Color(.02f,.036f,.125f),Accent(Campaign.Stages[6*page]),hard?.11f:.21f);
+            skyline.SetPage(page,book.District(page),hard);
+            chapter.color=hard?new Color(1,.62f,.79f):Color.white;
             if(hard)ArabicLabel.Set(chapter,ExpertTitle+"   "+DistrictName());
             int active=book.OpenCount-1-6*page;
             pawn.gameObject.SetActive(active>=0&&active<6);
@@ -80,7 +82,7 @@ namespace MomNext
                 if(j==active){
                     pawn.texture=IconOf(ActiveHero==Hero.Omar?"fahd":ActiveHero.ToString().ToLowerInvariant());
                     float x=route[j].GetComponent<RectTransform>().anchorMin.x;
-                    Box(pawn,x>.11f?x-.125f:x+.76f,.753f-.103f*j,.12f,.078f);
+                    Box(pawn,x>.119f?Mathf.Max(.002f,x-.123f):Mathf.Min(.878f,x+.764f),.753f-.103f*j,.12f,.078f);
                 }
             }
         }

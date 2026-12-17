@@ -48,7 +48,7 @@ namespace MomNext
                 if(j<5){
                     var line=new GameObject("Trail",typeof(RectTransform),typeof(Image));
                     line.transform.SetParent(p,false);var im=line.GetComponent<Image>();im.raycastTarget=false;
-                    im.color=new Color(.3f,.68f,.85f);Box(im,x+.086f,y-.036f,.016f,.049f);
+                    im.color=new Color(.3f,.68f,.85f);Box(im,.49f,y-.017f,.02f,.017f);
                 }
                 route[j]=NewKey(p,"Stage"+j,x,y,.762f,.086f,ice);
                 route[j].onClick.AddListener(()=>SelectCard(page*6+slot+1));
@@ -80,7 +80,8 @@ namespace MomNext
             for(int j=0;j<6;j++){
                 int i=6*page+j;var m=Campaign.Stages[i];var b=route[j];
                 b.interactable=m.Id<=book.OpenCount;
-                b.image.color=book.stars[i]>0?new Color(.3f,.92f,.76f):b.interactable?Accent(m):new Color(.68f,.78f,.94f);
+                var palette=b.colors;palette.disabledColor=Color.white;b.colors=palette;
+                b.image.color=book.stars[i]>0?new Color(.3f,.92f,.76f):b.interactable?yellow:new Color(.62f,.72f,.86f,.97f);
                 var line= b.interactable?book.Count(i)+" / 3     "+(book.stars[i]==0?"+"+m.Bonus:""):Local("أكمل","Finish","Termine","Bitir","Completa")+" "+i;
                 BtnLabel(b,m.Id+"   "+m.Name(_lang)+"    "+m.Metres+" m\n"+line);
             }

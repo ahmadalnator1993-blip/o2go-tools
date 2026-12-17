@@ -17,6 +17,19 @@ public class TourTests
         Assert.AreEqual(600,coins);Assert.AreEqual(1,p.shields);Assert.AreEqual(1,p.magnets);
         Assert.AreEqual(3,p.TakeRide());Assert.AreEqual(0,p.TakeRide());
     }
+    [Test]public void GiftKeepsAdTrialAndResumesEquippedRide(){
+        var p=new TourPass{trial=4,signIndex=5};int coins=1000;
+        Assert.IsTrue(p.Equip(2,ref coins));
+        for(int i=0;i<8;i++){p.Refresh(i+700);p.Sign();Assert.AreEqual(-1,p.Sign());}
+        Assert.AreEqual(3,p.TrialCount);
+        Assert.AreEqual(4,p.TakeRide());
+        Assert.AreEqual(3,p.TakeRide());Assert.AreEqual(3,p.TakeRide());
+        Assert.AreEqual(0,p.TrialCount);Assert.AreEqual(2,p.TakeRide());
+    }
+    [Test]public void ExistingSaveWithPendingTrial(){
+        var p=new TourPass{trial=1};Assert.AreEqual(1,p.TrialCount);
+        Assert.AreEqual(1,p.TakeRide());Assert.AreEqual(0,p.TakeRide());
+    }
     [Test]public void PrizeAndEquipment(){
         var b=new MapSave();var p=new TourPass();int wallet=2000;
         Assert.IsFalse(p.Equip(1,ref wallet));Assert.IsFalse(p.Earn(1,b));

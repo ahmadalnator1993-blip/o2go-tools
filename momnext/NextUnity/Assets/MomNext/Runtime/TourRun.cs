@@ -10,7 +10,7 @@ namespace MomNext
         Text gearTimer;
         bool reviveAsked;
         int mounted;
-        float magnetic;
+        float magnetic,rideBank;
         void SetupSecondChance(){
             gearTimer=Note(Hud.StartPanel.transform.parent.gameObject,"",.06f,.762f,.88f,.049f,33,yellow);
             gearTimer.enabled=false;
@@ -69,9 +69,13 @@ namespace MomNext
                 bool visible=active&&_e.ActiveRide!=0&&!_e.Runner.Sliding&&_carpetLift<.1f;
                 if(mount.activeSelf!=visible)mount.SetActive(visible);
                 if(visible){
-                    float tilt=_e.Runner.Airborne?Mathf.Sin(_e.Real*8)*9:0;
+                    var runner=_e.Runner;
+                    float turn=Mathf.Clamp(RunRules.LaneX(runner.Lane)-runner.X,-1f,1f);
+                    rideBank=CamRig.ReducedMotion?0:Mathf.MoveTowards(rideBank,turn,Time.deltaTime*8);
+                    float tilt=runner.Airborne&&!CamRig.ReducedMotion?
+                        -9*Mathf.Sin(2*Mathf.PI*Mathf.Clamp01(runner.JumpT/RunRules.JumpTime)):0;
                     mount.transform.position=Kid.position+Vector3.forward*(mounted==6?.64f:.015f)+Vector3.right*(mounted==4?-.13f:0);
-                    mount.transform.rotation=Quaternion.Euler(tilt,0,0);
+                    mount.transform.rotation=Quaternion.Euler(tilt,rideBank*11,mounted==6?0:-rideBank*7);
                     float elevation=mounted==4?.16f:mounted==1?.28f:mounted==6?0:.115f;
                     Kid.position+=Vector3.up*elevation;
                     if(mounted==7&&!CamRig.ReducedMotion&&Time.frameCount%10==0&&Fx)Fx.Coin(mount.transform.position-Vector3.up);
@@ -97,12 +101,14 @@ namespace MomNext
             var piece=new GameObject("VictoryCape");piece.transform.SetParent(head,false);
             var follow=piece.AddComponent<CapeFollow>();follow.Spine=bone;follow.Runner=Kid;
             var shader=Shader.Find("Universal Render Pipeline/Lit");
+            follow.Fabric=new Material(shader){color=pass.style==1?new Color(.12f,.21f,.8f):new Color(.74f,.05f,.26f)};
+            follow.Trim=new Material(shader){color=yellow};
             for(int i=0;i<3;i++){
                 var strip=GameObject.CreatePrimitive(PrimitiveType.Cube);Destroy(strip.GetComponent<Collider>());
                 strip.transform.SetParent(piece.transform,false);
                 strip.transform.localScale=new Vector3(i==0?.41f:.026f,.4f,.028f);
                 strip.transform.localPosition=new Vector3(i==0?0:i==1?-.169f:.169f,-.19f,i==0?0:-.014f);
-                strip.GetComponent<Renderer>().sharedMaterial=new Material(shader){color=i==0?(pass.style==1?new Color(.12f,.21f,.8f):new Color(.74f,.05f,.26f)):yellow};
+                strip.GetComponent<Renderer>().sharedMaterial=i==0?follow.Fabric:follow.Trim;
             }
         }
         void TrackRun(){
@@ -113,6 +119,8 @@ namespace MomNext
     public sealed class CapeFollow:MonoBehaviour
     {
         public Transform Spine,Runner;
+        public Material Fabric,Trim;
+        void OnDestroy(){if(Fabric)Destroy(Fabric);if(Trim)Destroy(Trim);}
         void LateUpdate(){
             if(!Spine||!Runner)return;
             transform.position=Spine.position-Runner.forward*.15f;
