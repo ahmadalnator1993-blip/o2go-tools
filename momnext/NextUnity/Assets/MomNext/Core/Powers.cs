@@ -59,3 +59,29 @@ namespace MomNext.Core
         }
     }
 }
+
+namespace MomNext.Core
+{
+    /// V3 rides (reference/V3 Vehicles sheet): picked up like a power. While riding Mom falls behind, coins from the next lane
+    /// fly in, and the first knock ends the ride with a small loss instead of a full hit. Rami rides 25% longer.
+    public enum RideKind { None, Bike, Scooter, EScooter, Skate, Roller, Cart }
+
+    public static class Rides
+    {
+        public const float GapPerSecond = 2.5f;
+        public static readonly RideKind[] All = { RideKind.Bike, RideKind.Scooter, RideKind.EScooter, RideKind.Skate, RideKind.Roller, RideKind.Cart };
+
+        public static float Seconds(RideKind k)
+        {
+            switch (k)
+            {
+                case RideKind.Bike: return 8; case RideKind.Scooter: return 7; case RideKind.EScooter: return 8;
+                case RideKind.Skate: return 5; case RideKind.Roller: return 6; case RideKind.Cart: return 6;
+                default: return 0;
+            }
+        }
+
+        /// One value dealt per planned coin; about one coin in forty carries a ride.
+        public static RideKind Deal(uint x) => x % 40u == 7u ? All[(x >> 20) % (uint)All.Length] : RideKind.None;
+    }
+}

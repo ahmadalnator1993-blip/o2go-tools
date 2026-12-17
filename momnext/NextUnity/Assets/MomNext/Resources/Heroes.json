@@ -1,0 +1,258 @@
+{
+  "version": 3,
+  "unlockMode": "ANY",
+  "heroes": [
+    {
+      "id": "zaid",
+      "nameAr": "زيد",
+      "nameEn": "Zaid",
+      "descriptionAr": "ركض أسرع ٧٪",
+      "descriptionEn": "Run 7% faster",
+      "sheet": "Zaid_Laith.png",
+      "row": "top",
+      "stat": "runSpeed",
+      "value": 1.07,
+      "lifetimeMeters": 1000,
+      "coinCost": 800,
+      "rewardedCompletions": 3,
+      "proposedProductId": "mom.hero.zaid",
+      "gender": "b",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions",
+        "verifiedPurchase"
+      ]
+    },
+    {
+      "id": "laith",
+      "nameAr": "ليث",
+      "nameEn": "Laith",
+      "descriptionAr": "قفزة أعلى ١٨٪",
+      "descriptionEn": "Jump 18% higher",
+      "sheet": "Zaid_Laith.png",
+      "row": "bottom",
+      "stat": "jumpHeight",
+      "value": 1.18,
+      "lifetimeMeters": 2500,
+      "coinCost": 1200,
+      "rewardedCompletions": 4,
+      "proposedProductId": "mom.hero.laith",
+      "gender": "b",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions",
+        "verifiedPurchase"
+      ]
+    },
+    {
+      "id": "karam",
+      "nameAr": "كرم",
+      "nameEn": "Karam",
+      "descriptionAr": "وقت تغيير المسرب أقل ٢٠٪",
+      "descriptionEn": "Switch lanes in 20% less time",
+      "sheet": "Karam_Omar.png",
+      "row": "top",
+      "stat": "laneDuration",
+      "value": 0.8,
+      "lifetimeMeters": 4500,
+      "coinCost": 1600,
+      "rewardedCompletions": 5,
+      "proposedProductId": "mom.hero.karam",
+      "gender": "b",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions",
+        "verifiedPurchase"
+      ]
+    },
+    {
+      "id": "omar",
+      "nameAr": "عمر",
+      "nameEn": "Omar",
+      "descriptionAr": "حماية من أول اصطدام بعائق",
+      "descriptionEn": "Block the first obstacle hit",
+      "sheet": "Karam_Omar.png",
+      "row": "bottom",
+      "stat": "obstacleShield",
+      "value": 1,
+      "lifetimeMeters": 7500,
+      "coinCost": 2200,
+      "rewardedCompletions": 6,
+      "proposedProductId": "mom.hero.omar",
+      "gender": "b",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions",
+        "verifiedPurchase"
+      ]
+    },
+    {
+      "id": "rami",
+      "nameAr": "رامي",
+      "nameEn": "Rami",
+      "descriptionAr": "مدة الركوب أطول ٢٥٪",
+      "descriptionEn": "Ride 25% longer",
+      "sheet": "Rami_Yazan.png",
+      "row": "top",
+      "stat": "rideDuration",
+      "value": 1.25,
+      "lifetimeMeters": 11000,
+      "coinCost": 2800,
+      "rewardedCompletions": 7,
+      "proposedProductId": "mom.hero.rami",
+      "gender": "b",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions",
+        "verifiedPurchase"
+      ]
+    },
+    {
+      "id": "yazan",
+      "nameAr": "يزن",
+      "nameEn": "Yazan",
+      "descriptionAr": "كوينز الجولة أكثر ١٥٪",
+      "descriptionEn": "Earn 15% more run coins",
+      "sheet": "Rami_Yazan.png",
+      "row": "bottom",
+      "stat": "runCoins",
+      "value": 1.15,
+      "lifetimeMeters": 16000,
+      "coinCost": 3500,
+      "rewardedCompletions": 8,
+      "proposedProductId": "mom.hero.yazan",
+      "gender": "b",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions",
+        "verifiedPurchase"
+      ]
+    },
+    {
+      "id": "noor",
+      "gender": "g",
+      "nameAr": "نور",
+      "nameEn": "Noor",
+      "descriptionAr": "تنبيه قبل رمية الشبشب بنصف ثانية إضافية",
+      "descriptionEn": "Half a second more slipper warning",
+      "stat": "warningLeadSeconds",
+      "value": 0.5,
+      "sheet": "Noor_Salma.png",
+      "row": "top",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions"
+      ],
+      "lifetimeMeters": 1000,
+      "coinCost": 800,
+      "rewardedCompletions": 3
+    },
+    {
+      "id": "salma",
+      "gender": "g",
+      "nameAr": "سلمى",
+      "nameEn": "Salma",
+      "descriptionAr": "مدة التعثّر أقل ٣٠٪",
+      "descriptionEn": "30% less stun time",
+      "stat": "stunDuration",
+      "value": 0.7,
+      "sheet": "Noor_Salma.png",
+      "row": "bottom",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions"
+      ],
+      "lifetimeMeters": 2500,
+      "coinCost": 1200,
+      "rewardedCompletions": 4
+    },
+    {
+      "id": "dana",
+      "gender": "g",
+      "nameAr": "دانا",
+      "nameEn": "Dana",
+      "descriptionAr": "ما بتتزحلق على برك المي",
+      "descriptionEn": "Immune to puddle slips",
+      "stat": "puddleImmunity",
+      "value": 1,
+      "sheet": "Dana_Mira.png",
+      "row": "top",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions"
+      ],
+      "lifetimeMeters": 4500,
+      "coinCost": 1600,
+      "rewardedCompletions": 5
+    },
+    {
+      "id": "mira",
+      "gender": "g",
+      "nameAr": "ميرا",
+      "nameEn": "Mira",
+      "descriptionAr": "عذر إضافي بكل جولة",
+      "descriptionEn": "One extra excuse per run",
+      "stat": "extraExcuses",
+      "value": 1,
+      "sheet": "Dana_Mira.png",
+      "row": "bottom",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions"
+      ],
+      "lifetimeMeters": 7500,
+      "coinCost": 2200,
+      "rewardedCompletions": 6
+    },
+    {
+      "id": "jana",
+      "gender": "g",
+      "nameAr": "جنى",
+      "nameEn": "Jana",
+      "descriptionAr": "ضعف نقاط التفادي بآخر لحظة",
+      "descriptionEn": "Double near-miss points",
+      "stat": "nearMissScore",
+      "value": 2,
+      "sheet": "Jana_Tala.png",
+      "row": "top",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions"
+      ],
+      "lifetimeMeters": 11000,
+      "coinCost": 2800,
+      "rewardedCompletions": 7
+    },
+    {
+      "id": "tala",
+      "gender": "g",
+      "nameAr": "تالا",
+      "nameEn": "Tala",
+      "descriptionAr": "قفزة مزدوجة كل ١٥ ثانية",
+      "descriptionEn": "A double jump every 15 seconds",
+      "stat": "doubleJumpCooldownSeconds",
+      "value": 15,
+      "sheet": "Jana_Tala.png",
+      "row": "bottom",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions"
+      ],
+      "lifetimeMeters": 16000,
+      "coinCost": 3500,
+      "rewardedCompletions": 8
+    }
+  ]
+}

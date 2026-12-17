@@ -55,8 +55,9 @@ namespace MomNext.Core
 
     public sealed class GhostRecord
     {
-        public const int Version = 1;
+        public const int Version = 2;
         public uint Seed; public bool Powers = true;
+        public string Hero = "";      // the hero the run used ("" = classic / equal rules)
         public int Distance, Ticks;   // what the run reached, as recorded
         public readonly List<int> At = new List<int>();
         public readonly List<Act> Acts = new List<Act>();
@@ -68,12 +69,13 @@ namespace MomNext.Core
             var sb = new StringBuilder();
             sb.Append(string.Format(CultureInfo.InvariantCulture, "g{0};{1};{2};{3};{4};", Version, Seed, Powers ? 1 : 0, Distance, Ticks));
             for (int i = 0; i < At.Count; i++) { if (i > 0) sb.Append(','); sb.Append(At[i].ToString(CultureInfo.InvariantCulture)).Append((char)('a' + (int)Acts[i])); }
+            sb.Append(';').Append(Hero ?? "");
             return sb.ToString();
         }
 
         public static GhostRecord Parse(string s)
         {
-            if (string.IsNullOrEmpty(s) || !s.StartsWith("g1;", StringComparison.Ordinal)) return null;
+            if (string.IsNullOrEmpty(s) || !(s.StartsWith("g1;", StringComparison.Ordinal) || s.StartsWith("g2;", StringComparison.Ordinal))) return null;
             var p = s.Split(';');
             if (p.Length < 6) return null;
             var g = new GhostRecord();
@@ -86,9 +88,10 @@ namespace MomNext.Core
                 {
                     if (e.Length < 2) return null;
                     int a = e[e.Length - 1] - 'a';
-                    if (a < 1 || a > (int)Act.Slide || !int.TryParse(e.Substring(0, e.Length - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int t)) return null;
+                    if (a < 1 || a > (int)Act.Excuse || !int.TryParse(e.Substring(0, e.Length - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int t)) return null;
                     g.Add(t, (Act)a);
                 }
+            if (p.Length > 6 && HeroCatalog.Find(p[6]) != null) g.Hero = p[6];
             return g;
         }
 
@@ -105,7 +108,7 @@ namespace MomNext.Core
     public sealed class GhostRunner
     {
         public readonly EndlessDirector Director; readonly GhostRecord _g; int _next;
-        public GhostRunner(GhostRecord g) { _g = g; Director = new EndlessDirector(g.Seed) { PowersOn = g.Powers }; }
+        public GhostRunner(GhostRecord g) { _g = g; Director = new EndlessDirector(g.Seed) { PowersOn = g.Powers }; if (g.Hero.Length > 0) Director.ApplyHero(HeroCatalog.Find(g.Hero)); }
 
         public void StepTo(int tick)
         {

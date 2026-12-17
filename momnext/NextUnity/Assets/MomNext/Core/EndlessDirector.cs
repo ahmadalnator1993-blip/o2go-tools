@@ -42,6 +42,23 @@ namespace MomNext.Core
         public const int MischiefScore = 25; public const float MischiefAnger = 12;
         public PowerKind Power; public float PowerLeft; public bool PowersOn = true; public int PowersTaken, PowerSaves;
         public float PowerFraction => Power == PowerKind.None ? 0 : PowerLeft / Powers.Duration(Power);
+
+        // ---------- V3: heroes, rides, puddles, excuses, near misses, stumbles ----------
+        /// What the chosen hero changes (HeroMods.Neutral for the classic kid and for every equal-rules run).
+        public HeroMods Mods = HeroMods.Neutral; public string HeroId = "";
+        public RideKind Ride; public float RideLeft, RideTotal; public bool RidesOn = true; public int RidesTaken, RideCrashes;
+        public float RideFraction => Ride == RideKind.None || RideTotal <= 0 ? 0 : RideLeft / RideTotal;
+        public bool PuddlesOn = true; public int Slips, DrySteps;
+        public const int BaseExcuses = 1; public const float ExcuseTime = 2.6f, ExcuseGap = 15, ExcuseAnger = 6;
+        public int Excuses = BaseExcuses, ExcusesUsed; public float ExcuseLeft;
+        public int Shields, ShieldBlocks;
+        public const int NearMissBase = 25, NearMissCoins = 5; public const float NearMissWindow = .3f;
+        public int NearMisses;
+        /// After a hit the kid stumbles and Mom gains during it; the classic total stays RunRules.HitGapLoss.
+        public const float StunBase = .5f, StunDrain = 10f, SlipGapLoss = 6f, RideCrashLoss = 6f;
+        public float Stun;
+        double _coinFrac; bool _excusePending; int _dj;
+        readonly Rng _extras;
         public Section Current;
         public PlannedEvent ActiveEvent;
         public bool Rain, Blackout;
@@ -69,7 +86,7 @@ namespace MomNext.Core
 
         EndlessDirector(EndlessPlanner plan, bool afterStory)
         {
-            Plan = plan; AfterStory = afterStory; _dealer = new Powers.Dealer(plan.Seed);
+            Plan = plan; AfterStory = afterStory; _dealer = new Powers.Dealer(plan.Seed); _extras = new Rng(plan.Seed ^ 0xA11CEu);
             Log.Add("endless seed " + plan.Seed + " carry " + plan.Kin.V0.ToString("0.###", CultureInfo.InvariantCulture) + (plan.Hold ? " hold" : ""));
             Plan.PlanUntil(PlanAhead);
             Fire("endless_start:" + (afterStory ? "story" : "menu"));
@@ -90,9 +107,26 @@ namespace MomNext.Core
             return e;
         }
 
+        /// Uses the hero for this run (call before the first tick). Null or an equal-rules run keeps the classic kid.
+        public void ApplyHero(HeroDef h)
+        {
+            Mods = HeroMods.For(h); HeroId = h?.Id ?? "";
+            Mods.ApplyTo(Runner);
+            Excuses = BaseExcuses + Mods.ExtraExcuses; Shields = Mods.Shields;
+            if (h != null) Log.Add("hero " + h.Id);
+        }
+
+        public bool CanExcuse => Excuses > 0 && ExcuseLeft <= 0 && !Finished;
+
         public void Input(Act a)
         {
             if (a == Act.None || Finished) return;
+            if (a == Act.Excuse)
+            {   // handled on the next tick, recorded like any input so replays and ghosts repeat it
+                _excusePending = true; Recording?.Add(Ticks, a);
+                Log.Add(string.Format(CultureInfo.InvariantCulture, "in {0:0.000} {1}", Real, a));
+                return;
+            }
             Buffer.Push(a, Real);
             Recording?.Add(Ticks, a);
             Log.Add(string.Format(CultureInfo.InvariantCulture, "in {0:0.000} {1}", Real, a));
@@ -101,7 +135,7 @@ namespace MomNext.Core
         /// Advance by real frame time; runs as many fixed ticks as fit.
         public void Update(float dt)
         {
-            _accum += Math.Min(dt, 0.25);
+            _accum += Math.Min(dt, 0.25) * Mods.TimeScale;   // a faster hero lives the same street a little faster
             while (_accum >= 1.0 / 120.0 - 1e-9 && !Finished) { _accum -= 1.0 / 120.0; Tick1(); }
         }
 
@@ -118,6 +152,29 @@ namespace MomNext.Core
             var a = Buffer.Take(Real, Runner.CanDo);
             if (a != Act.None) Runner.Do(a);
             Runner.Step(Tick);
+            if (Runner.DoubleJumps != _dj) { _dj = Runner.DoubleJumps; Fire("double_jump"); }
+            if (_excusePending)
+            {
+                _excusePending = false;
+                if (CanExcuse)
+                {
+                    Excuses--; ExcusesUsed++; ExcuseLeft = ExcuseTime; Stun = 0;
+                    Gap = Math.Min(RunRules.MaxGap, Gap + ExcuseGap); Anger = Math.Max(0, Anger - ExcuseAnger);
+                    Fire("excuse");
+                }
+            }
+            if (ExcuseLeft > 0) { ExcuseLeft -= Tick; if (ExcuseLeft <= 0) { ExcuseLeft = 0; Fire("excuse_end"); } }
+            if (Stun > 0)
+            {
+                Stun -= Tick;
+                if (ExcuseLeft <= 0) Gap -= StunDrain * Tick;
+                if (Gap <= 0 && !Invulnerable) { Gap = 0; Caught = true; Fire("caught"); return; }
+            }
+            if (Ride != RideKind.None)
+            {
+                RideLeft -= Tick; Gap = Math.Min(RunRules.MaxGap, Gap + Rides.GapPerSecond * Tick);
+                if (RideLeft <= 0) EndRide(false);
+            }
             Distance = Plan.Kin.Dist(now);
             Plan.PlanUntil(now + PlanAhead);
 
@@ -132,6 +189,20 @@ namespace MomNext.Core
                 Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout });
                 var pw = _dealer.Next();   // dealt for every coin so the sequence never depends on PowersOn
                 var mk = _dealer.Mischief();
+                uint ex = _extras.Next();  // rides and puddles: dealt for every coin too
+                var rk = Rides.Deal(ex);
+                if (rk != RideKind.None && pw == PowerKind.None && RidesOn && PowersOn)
+                    Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Ride, Lane = p.Lane, T = p.T + .02, At = p.M + .5, Dist = (float)(p.M + .5 - Distance), Lit = Blackout, Tag = rk.ToString() });
+                if (Rain && PuddlesOn && (ex >> 9) % 3 == 0)
+                {
+                    int pl = p.Lane == 1 ? (((ex >> 13) & 1) == 0 ? 0 : 2) : 1;
+                    double pm = p.M + 6;
+                    if (!RowNear(pm, 7))
+                    {
+                        double pt = p.T + 6 / Math.Max(1, Plan.Kin.Speed(p.T));
+                        Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Puddle, Lane = pl, T = pt, At = pm, Dist = (float)(pm - Distance), Lit = Blackout, Tag = "puddle" });
+                    }
+                }
                 if (mk != null && MischiefOn && p.Lane != 1)
                     Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Bell, Lane = p.Lane == 0 ? 2 : 0, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout, Tag = mk });
                 if (pw != PowerKind.None && PowersOn)
@@ -148,7 +219,7 @@ namespace MomNext.Core
             {
                 var h = Hazards[i];
                 h.Dist = (float)(h.At - Distance);
-                if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
+                if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn + Mods.WarnLead && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
                 if (!h.Resolved && now >= h.T - 1e-9) Resolve(h);
                 if (h.Dist < -12) { Hazards.RemoveAt(i); _warned.Remove(h.Id); }
             }
@@ -238,7 +309,29 @@ namespace MomNext.Core
             h.Resolved = true;
             bool inLane = InLane(h);
             bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
-            if (h.Type == HazType.Pickup) { if (inLane || magnet) { Coins++; Fire("coin"); } return; }
+            if (h.Type == HazType.Pickup)
+            {
+                bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
+                if (inLane || magnet || reach || Ride != RideKind.None && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 2.9f) { GainCoins(1); Fire("coin"); }
+                return;
+            }
+            if (h.Type == HazType.Ride)
+            {
+                if (inLane || magnet) StartRide((RideKind)Enum.Parse(typeof(RideKind), h.Tag));
+                return;
+            }
+            if (h.Type == HazType.Puddle)
+            {
+                if (!inLane || Runner.FeetY > .05f || Ride != RideKind.None) return;
+                if (Mods.PuddleImmune) { DrySteps++; Fire("hero_dry"); return; }
+                Slips++; Hits++; Combo = 0; ComboIdle = 0; _cleanBest = CleanMetres; _cleanFrom = Distance; LossCause = "Puddle";
+                Runner.FromLane = Runner.Lane; Runner.SinceLane = 0;
+                Runner.Lane = Runner.Lane == 1 ? (h.Id % 2 == 0 ? 0 : 2) : 1;
+                Fire("slip");
+                if (Invulnerable) return;
+                Gap -= SlipGapLoss; if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }
+                return;
+            }
             if (h.Type == HazType.Power)
             {
                 if (inLane || magnet)
@@ -282,6 +375,11 @@ namespace MomNext.Core
             if (clear)
             {
                 Combo++; BestCombo = Math.Max(BestCombo, Combo); ComboIdle = 0;
+                if (Moves.Blocks(h.Type) && !h.AllLanes && Runner.FromLane == h.Lane && Runner.SinceLane <= NearMissWindow)
+                {   // stepped out of its way at the last moment
+                    NearMisses++; Score += (int)(NearMissBase * Mods.NearMissMul * Multiplier); GainCoins(NearMissCoins);
+                    Fire("near_miss");
+                }
                 Score += (int)(10 * Multiplier * (Power == PowerKind.Shawarma ? 2 : 1));   // reward once per resolved hazard
                 if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); Fire("perfect_dodge"); }
                 else if ((Moves.Jump(h.Type) || Moves.Slide(h.Type)) && inLane) { Anger = Math.Max(0, Anger - 5); Fire("skill"); }
@@ -294,9 +392,49 @@ namespace MomNext.Core
                 Fire("hit:" + h.Type);
                 if (Invulnerable) return;
                 if (Power == PowerKind.Grandma) { PowerSaves++; Fire("power_block:Grandma"); return; }
-                Gap -= RunRules.HitGapLoss;
+                if (Ride != RideKind.None)
+                {   // the ride takes the knock: off the bike, a short stumble, a small loss
+                    RideCrashes++; EndRide(true); Stun = .25f * Mods.StunMul;
+                    Gap -= RideCrashLoss; if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }
+                    return;
+                }
+                if (Shields > 0) { Shields--; ShieldBlocks++; Hits--; Fire("hero_shield"); return; }
+                Gap -= RunRules.HitGapLoss - StunDrain * StunBase;   // the rest is lost during the stumble
+                Stun = StunBase * Mods.StunMul;
+                Fire("stumble");
                 if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }
             }
+        }
+
+        public void GainCoins(int n)
+        {
+            _coinFrac += n * (double)Mods.CoinMul;
+            int whole = (int)Math.Floor(_coinFrac + 1e-9);
+            Coins += whole; _coinFrac -= whole;
+        }
+
+        public void StartRide(RideKind k)
+        {
+            if (Ride != RideKind.None) Fire("ride_end:" + Ride);
+            Ride = k; RideTotal = RideLeft = Rides.Seconds(k) * Mods.RideMul; RidesTaken++;
+            Fire("ride:" + k);
+        }
+
+        void EndRide(bool crashed)
+        {
+            var k = Ride; Ride = RideKind.None; RideLeft = 0;
+            Fire((crashed ? "ride_crash:" : "ride_end:") + k);
+        }
+
+        bool RowNear(double m, double r)
+        {
+            for (int i = Math.Max(0, _rowCur - 40); i < Plan.Rows.Count; i++)
+            {
+                double d = Plan.Rows[i].M - m;
+                if (d > r) break;
+                if (d > -r) return true;
+            }
+            return false;
         }
 
         void Fire(string e)

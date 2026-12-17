@@ -3,18 +3,18 @@ using System.Collections.Generic;
 
 namespace MomNext.Core
 {
-    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power }
+    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride }
 
     /// What each hazard asks of the runner. New endless types map onto the same three answers as the Hara ones,
     /// so the fairness model and the bot read them the same way.
     public static class Moves
     {
         /// Cleared by having the feet above RunRules.BoxClear: amber box, gap between roofs.
-        public static bool Jump(HazType t) => t == HazType.Box || t == HazType.RoofGap;
+        public static bool Jump(HazType t) => t == HazType.Box || t == HazType.RoofGap || t == HazType.Puddle;
         /// Cleared by having the head below RunRules.RugClear: plum rug, low laundry.
         public static bool Slide(HazType t) => t == HazType.Rug || t == HazType.Laundry;
         /// Harmless markers (pickups, the optional doorbell).
-        public static bool Harmless(HazType t) => t == HazType.Pickup || t == HazType.Bell || t == HazType.Power;
+        public static bool Harmless(HazType t) => t == HazType.Pickup || t == HazType.Bell || t == HazType.Power || t == HazType.Ride;
         /// Only a lane change avoids it: cart, slipper, melon, cat, wedding stall, school barrier.
         public static bool Blocks(HazType t) => !Jump(t) && !Slide(t) && !Harmless(t);
     }

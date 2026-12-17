@@ -4,7 +4,7 @@ using System;
 
 namespace MomNext.Core
 {
-    public enum Act { None, Left, Right, Jump, Slide }
+    public enum Act { None, Left, Right, Jump, Slide, Excuse }
 
     public static class RunRules
     {
@@ -48,7 +48,19 @@ namespace MomNext.Core
         public float Y;
         public bool Airborne => JumpT >= 0;
         public bool Sliding => SlideT >= 0;
-        public int LaneChanges, Jumps, Slides;
+        public int LaneChanges, Jumps, Slides, DoubleJumps;
+
+        // the runner's own numbers: the classic kid uses RunRules; a hero changes them through HeroMods.ApplyTo
+        public float JumpHeightM = RunRules.JumpHeight, JumpTimeS = RunRules.JumpTime, SlideTimeS = RunRules.SlideTime, LaneTimeS = RunRules.LaneChangeTime;
+        /// Tala: a second jump while airborne, at most this often (seconds of play); 0 = none.
+        public float DoubleJumpCooldown;
+        public const float DoubleJumpPeakCap = 1.6f;    // a double jump never goes above 1.6x the normal peak
+        float _djSince = 1e6f; bool _djLanded = true;
+        float _y0;                                       // height the current jump started from (a double jump starts in the air)
+        public bool DoubleJumpReady => DoubleJumpCooldown > 0 && _djLanded && _djSince >= DoubleJumpCooldown;
+        public float DoubleJumpFraction => DoubleJumpCooldown <= 0 ? 0 : DoubleJumpReady ? 1 : _djLanded ? Math.Min(1, _djSince / DoubleJumpCooldown) : Math.Min(.99f, _djSince / DoubleJumpCooldown);
+        /// The lane the runner last left and the seconds since (near misses).
+        public int FromLane = -1; public float SinceLane = 1e6f;
 
         public RunnerSim() { X = RunRules.LaneX(Lane); }
 
@@ -58,7 +70,7 @@ namespace MomNext.Core
             {
                 case Act.Left: return Lane > 0;
                 case Act.Right: return Lane < 2;
-                case Act.Jump: return !Airborne;
+                case Act.Jump: return !Airborne || (DoubleJumpReady && DropT < 0);
                 case Act.Slide: return !Sliding;
                 default: return false;
             }
@@ -68,40 +80,65 @@ namespace MomNext.Core
         {
             switch (a)
             {
-                case Act.Left: Lane--; LaneChanges++; break;
-                case Act.Right: Lane++; LaneChanges++; break;
-                case Act.Jump: JumpT = 0; SlideT = -1; Jumps++; break;
+                case Act.Left: FromLane = Lane; SinceLane = 0; Lane--; LaneChanges++; break;
+                case Act.Right: FromLane = Lane; SinceLane = 0; Lane++; LaneChanges++; break;
+                case Act.Jump:
+                    if (Airborne) { _y0 = Y; JumpT = 0; DoubleJumps++; _djLanded = false; _djSince = 0; }
+                    else { _y0 = 0; JumpT = 0; Jumps++; }
+                    SlideT = -1; break;
                 case Act.Slide:
                     if (Airborne) { DropT = 0; }   // fast drop, then slide on landing
                     SlideT = 0; Slides++; break;
             }
         }
 
+        /// Feet height t seconds into the current jump: a parabola from the take-off height down to the ground.
+        public float JumpYAt(float t)
+        {
+            if (t <= 0) return _y0;
+            if (t >= JumpTimeS) return 0;
+            float u = t / JumpTimeS;
+            float h = JumpHeightM;
+            if (_y0 > 0)
+            {   // double jump: keep the peak under the cap
+                float cap = DoubleJumpPeakCap * JumpHeightM;
+                for (int i = 0; i < 40 && Peak(_y0, h) > cap; i++) h *= .95f;
+            }
+            return _y0 * (1 - u) + 4f * h * u * (1 - u);
+        }
+
+        public static float Peak(float y0, float h)
+        {
+            float u = Math.Max(0, Math.Min(1, (1 - y0 / (4 * h)) / 2));
+            return y0 * (1 - u) + 4 * h * u * (1 - u);
+        }
+
         public void Step(float dt)
         {
             float target = RunRules.LaneX(Lane);
-            float k = Math.Min(1f, dt / (RunRules.LaneChangeTime / 3f));
+            float k = Math.Min(1f, dt / (LaneTimeS / 3f));
             X += (target - X) * k;
             if (Math.Abs(target - X) < 0.01f) X = target;
+            SinceLane += dt; _djSince += dt;
             if (Airborne)
             {
                 if (DropT >= 0)
                 {
-                    float y0 = RunRules.JumpY(JumpT);
+                    float y0 = JumpYAt(JumpT);
                     DropT += dt;
                     Y = Math.Max(0, y0 * (1 - DropT / RunRules.FastDropTime));
-                    if (DropT >= RunRules.FastDropTime) { JumpT = -1; DropT = -1; Y = 0; }
+                    if (DropT >= RunRules.FastDropTime) { JumpT = -1; DropT = -1; Y = 0; _djLanded = true; }
                 }
                 else
                 {
-                    JumpT += dt; Y = RunRules.JumpY(JumpT);
-                    if (JumpT >= RunRules.JumpTime) { JumpT = -1; Y = 0; }
+                    JumpT += dt; Y = JumpYAt(JumpT);
+                    if (JumpT >= JumpTimeS) { JumpT = -1; Y = 0; _djLanded = true; }
                 }
             }
             if (Sliding && !Airborne)
             {
                 SlideT += dt;
-                if (SlideT >= RunRules.SlideTime) SlideT = -1;
+                if (SlideT >= SlideTimeS) SlideT = -1;
             }
         }
 
