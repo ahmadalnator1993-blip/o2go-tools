@@ -80,6 +80,13 @@ namespace MomNext.Core
             { "cast_weapon_pot", new[] { "طنجرة طايرة!", "Flying pot!" } },
             { "cast_weapon_broom", new[] { "مكنسة طايرة!", "Flying broom!" } },
             { "cast_weapon_sandal", new[] { "صندل تيتا!", "Teta's sandal!" } },
+            { "who_aunt", new[] { "خالتك", "Aunt" } },
+            { "who_uncle", new[] { "خالك", "Uncle" } },
+            { "who_dad", new[] { "أبوك", "Dad" } },
+            { "who_sister", new[] { "أختك", "Sister" } },
+            { "who_shop", new[] { "أبو سمير", "Abu Samir" } },
+            { "who_wed", new[] { "المعازيم", "Wedding guests" } },
+            { "who_teta", new[] { "تيتا", "Teta" } },
             { "food_kaak", new[] { "كعكة بالسمسم", "sesame kaak" } },
             { "food_shawarma", new[] { "شاورما", "shawarma" } },
             { "food_chips", new[] { "شيبس", "chips" } },
@@ -127,6 +134,13 @@ namespace MomNext.Core
             { "cast_weapon_pot", new[] { "¡Olla volando!", "Casserole volante !", "Uçan tencere!" } },
             { "cast_weapon_broom", new[] { "¡Escoba volando!", "Balai volant !", "Uçan süpürge!" } },
             { "cast_weapon_sandal", new[] { "¡La sandalia de la abuela!", "La sandale de Mamie !", "Ninenin sandaleti!" } },
+            { "who_aunt", new[] { "Tía", "Tante", "Teyze" } },
+            { "who_uncle", new[] { "Tío", "Oncle", "Dayı" } },
+            { "who_dad", new[] { "Papá", "Papa", "Baba" } },
+            { "who_sister", new[] { "Hermana", "Sœur", "Kardeş" } },
+            { "who_shop", new[] { "Abu Samir", "Abou Samir", "Ebu Samir" } },
+            { "who_wed", new[] { "Invitados", "Invités", "Davetliler" } },
+            { "who_teta", new[] { "Abuela", "Mamie", "Nine" } },
             { "food_kaak", new[] { "kaak de sésamo", "un kaak au sésame", "susamlı kaak" } },
             { "food_shawarma", new[] { "shawarma", "un shawarma", "döner" } },
             { "food_chips", new[] { "patatas fritas", "des chips", "cips" } },
@@ -202,6 +216,23 @@ namespace MomNext.Core
         {
             var r = Row(n, girl);
             return r == null ? "" : r[1 + (int)lang];
+        }
+
+        /// The UiText key naming who says line n in the speech bubble.
+        public static string WhoKey(int n, bool girl)
+        {
+            switch (Speaker(n))
+            {
+                case "aunt": return "who_aunt";
+                case "uncle": return "who_uncle";
+                case "teta": return "who_teta";
+                case "sis": return "who_sister";
+                case "dad": return "who_dad";
+                case "shop": return "who_shop";
+                case "wed": return "who_wed";
+                case "kid": return girl ? "who_girl" : "who_boy";
+            }
+            return "who_mom";
         }
 
         /// Parses a fired "line:N" event; -1 if it is not one.

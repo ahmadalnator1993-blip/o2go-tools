@@ -311,9 +311,9 @@ namespace MomNext.Core
                         break;
                     case EventKind.Hide:
                         {   // a water tank or a cardboard box in one lane: be in that lane and you hide while Mom walks past
-                            int lane = _rng.Range(0, 3), kind = _rng.Value() < 0.5f ? 0 : 1;
-                            pe.Variant = lane + 3 * kind;
-                            slots.Add(Authored(e0 + 1.0, One(lane, HazType.Hide), kind == 0 ? "tank" : "box"));
+                            int lane = _rng.Range(0, 3), spot = _rng.Value() < 0.5f ? 0 : 1;
+                            pe.Variant = lane + 3 * spot;
+                            slots.Add(Authored(e0 + 1.0, One(lane, HazType.Hide), spot == 0 ? "tank" : "box"));
                             break;
                         }
                     case EventKind.Football:
