@@ -14,7 +14,12 @@ namespace MomNext
         public Material RainMat;
         public int Drops = 140;
 
-        float _rain, _dark, _sun0;
+        float _rain, _dark, _sun0, _head0;
+        // Time of day (presentation only, like the weather): 0 day, 1 morning, 2 sunset, 3 night. At night every obstacle
+        // keeps its glow strip on and the runner's headlight stays on at low power, so the street reads as well as by day.
+        public int TimeOfDay { get; private set; }
+        public bool Night => TimeOfDay == 3;
+        float _daySun; Color _daySunCol, _dayAmb, _dayEqu, _dayGnd, _dayFog; Quaternion _daySunRot; Material _sky; Color _dayTint; float _dayExp, _dayAtmo;
         Color _amb0, _equ0, _gnd0, _fog0;
         Transform[] _drops;
         bool _init;
@@ -25,6 +30,13 @@ namespace MomNext
             _init = true;
             _sun0 = Sun ? Sun.intensity : 1f;
             _amb0 = RenderSettings.ambientSkyColor; _equ0 = RenderSettings.ambientEquatorColor; _gnd0 = RenderSettings.ambientGroundColor; _fog0 = RenderSettings.fogColor;
+            _daySun = _sun0; _dayAmb = _amb0; _dayEqu = _equ0; _dayGnd = _gnd0; _dayFog = _fog0;
+            if (Sun) { _daySunCol = Sun.color; _daySunRot = Sun.transform.rotation; }
+            if (RenderSettings.skybox && RenderSettings.skybox.HasProperty("_SkyTint"))
+            {
+                _sky = new Material(RenderSettings.skybox) { name = "SkyRuntime" }; RenderSettings.skybox = _sky;
+                _dayTint = _sky.GetColor("_SkyTint"); _dayExp = _sky.GetFloat("_Exposure"); _dayAtmo = _sky.GetFloat("_AtmosphereThickness");
+            }
             _drops = new Transform[Drops];
             var root = new GameObject("Rain").transform; root.SetParent(transform, false);
             for (int i = 0; i < Drops; i++)
@@ -39,10 +51,30 @@ namespace MomNext
             if (WetSheen) WetSheen.SetActive(false);
         }
 
+        public void SetTimeOfDay(int t)
+        {
+            Init();
+            TimeOfDay = Mathf.Clamp(t, 0, 3);
+            // sun angle (x, y), sun colour, sun power, ambient multipliers, fog, sky tint, exposure, haze
+            Vector2 rot; Color col, sky, eq, gnd, fog, tint; float pow, exp, atmo; _head0 = 0;
+            switch (TimeOfDay)
+            {
+                case 1: rot = new Vector2(20, 55); col = new Color(1f, .84f, .66f); pow = .88f; sky = new Color(.92f, .92f, 1f); eq = new Color(1f, .93f, .86f); gnd = Color.white; fog = new Color(.94f, .87f, .8f); tint = new Color(.58f, .6f, .82f); exp = 1.1f; atmo = 1.1f; break;
+                case 2: rot = new Vector2(8, -62); col = new Color(1f, .58f, .32f); pow = .8f; sky = new Color(.82f, .7f, .85f); eq = new Color(1f, .74f, .6f); gnd = new Color(.8f, .66f, .6f); fog = new Color(.93f, .6f, .42f); tint = new Color(.8f, .45f, .42f); exp = 1f; atmo = 1.7f; break;
+                case 3: rot = new Vector2(38, 20); col = new Color(.55f, .66f, 1f); pow = .3f; sky = new Color(.34f, .38f, .55f); eq = new Color(.3f, .3f, .4f); gnd = new Color(.28f, .28f, .32f); fog = new Color(.07f, .09f, .15f); tint = new Color(.08f, .1f, .22f); exp = .22f; atmo = .6f; _head0 = 3.2f; break;
+                default: rot = Vector2.zero; col = _daySunCol; pow = 1f; sky = eq = gnd = Color.white; fog = _dayFog; tint = _dayTint; exp = _dayExp; atmo = _dayAtmo; break;
+            }
+            if (Sun) { Sun.color = col; Sun.transform.rotation = TimeOfDay == 0 ? _daySunRot : Quaternion.Euler(rot.x, rot.y, 0); }
+            _sun0 = _daySun * pow;
+            _amb0 = _dayAmb * sky; _equ0 = _dayEqu * eq; _gnd0 = _dayGnd * gnd; _fog0 = fog;
+            if (_sky) { _sky.SetColor("_SkyTint", tint); _sky.SetFloat("_Exposure", exp); _sky.SetFloat("_AtmosphereThickness", atmo); }
+            _rain = -1; Tick(0, false, false);   // apply now
+        }
+
         public void Tick(float dt, bool rain, bool blackout)
         {
             Init();
-            _rain = Mathf.MoveTowards(_rain, rain ? 1 : 0, dt * 1.5f);
+            _rain = _rain < 0 ? 0 : Mathf.MoveTowards(_rain, rain ? 1 : 0, dt * 1.5f);
             _dark = Mathf.MoveTowards(_dark, blackout ? 1 : 0, dt * 2.5f);
 
             if (Sun) Sun.intensity = _sun0 * Mathf.Lerp(1f, .45f, _rain) * Mathf.Lerp(1f, .06f, _dark);
@@ -52,8 +84,9 @@ namespace MomNext
 
             if (Headlight)
             {
-                Headlight.enabled = _dark > 0.01f;
-                Headlight.intensity = 6f * _dark;
+                float hl = Mathf.Max(6f * _dark, _head0);
+                Headlight.enabled = hl > 0.05f;
+                Headlight.intensity = hl;
                 if (Runner) { Headlight.transform.position = Runner.position + new Vector3(0, 2.2f, -.6f); Headlight.transform.rotation = Quaternion.LookRotation(new Vector3(0, -.28f, 1f)); }
             }
             if (WetSheen)
@@ -79,7 +112,8 @@ namespace MomNext
         void OnDisable()
         {
             if (!_init) return;
-            if (Sun) Sun.intensity = _sun0;
+            if (Sun) { Sun.intensity = _daySun; Sun.color = _daySunCol; Sun.transform.rotation = _daySunRot; }
+            _amb0 = _dayAmb; _equ0 = _dayEqu; _gnd0 = _dayGnd; _fog0 = _dayFog;
             RenderSettings.ambientSkyColor = _amb0; RenderSettings.ambientEquatorColor = _equ0; RenderSettings.ambientGroundColor = _gnd0; RenderSettings.fogColor = _fog0;
         }
     }

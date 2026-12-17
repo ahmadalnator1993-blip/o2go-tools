@@ -479,6 +479,7 @@ namespace MomNext.EditorTools
             pal.MStall = KitBuilder.Prefab("haz_stall", Vector3.back);
             pal.MCat = KitBuilder.Prefab("cat_sitting", Vector3.right, 1.4f);   // faces +x; HaraGame turns it to face its run
             pal.MFruitStand = KitBuilder.Prefab("fruit_stand", Vector3.back);
+            pal.MBike = KitBuilder.Prefab("bike", Vector3.right);   // parked across the lane at the school barrier
             pal.Shadow = KitBuilder.BlobShadow();
             EditorUtility.SetDirty(pal);
         }

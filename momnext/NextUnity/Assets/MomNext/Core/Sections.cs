@@ -266,7 +266,7 @@ namespace MomNext.Core
                         break;
                     case EventKind.School:
                         for (int k = 0; k < 3; k++)
-                        {   // pupils pour out in groups that always leave at least one lane open
+                        {   // the school gate's barriers (bags and bikes, no people) always leave at least one lane open
                             var r = new Row(); int l = _rng.Range(0, 3); r.Lanes[l] = HazType.Crowd;
                             if (_rng.Value() < 0.5f) r.Lanes[(l + 1 + _rng.Range(0, 2)) % 3] = HazType.Crowd;
                             slots.Add(Authored(e0 + 1.0 + 1.4 * k, r, "school"));

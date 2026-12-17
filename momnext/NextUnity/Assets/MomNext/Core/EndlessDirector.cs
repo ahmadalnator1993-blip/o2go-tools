@@ -48,6 +48,9 @@ namespace MomNext.Core
         public bool Finished => Caught;
         public float Multiplier => 1f + Math.Min(4, Combo / 5);
         public int DistanceMetres => (int)Math.Floor(Distance);
+        /// Longest stretch of this run without a hit, in metres (the "clean run" mission).
+        public int CleanMetres => Math.Max(_cleanBest, (int)Math.Floor(Distance - _cleanFrom));
+        int _cleanBest; double _cleanFrom;
 
         // what actually happened, for tests and failure replays
         public readonly List<double> MandatoryAt = new List<double>();      // clock when a mandatory row reached the runner
@@ -286,7 +289,7 @@ namespace MomNext.Core
             }
             else
             {
-                Combo = 0; ComboIdle = 0; Hits++;
+                Combo = 0; ComboIdle = 0; Hits++; _cleanBest = CleanMetres; _cleanFrom = Distance;
                 LossCause = h.Type.ToString(); Anger = Math.Min(100, Anger + 5);
                 Fire("hit:" + h.Type);
                 if (Invulnerable) return;

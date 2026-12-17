@@ -15,7 +15,7 @@ namespace MomNext.Core
         public static bool Slide(HazType t) => t == HazType.Rug || t == HazType.Laundry;
         /// Harmless markers (pickups, the optional doorbell).
         public static bool Harmless(HazType t) => t == HazType.Pickup || t == HazType.Bell || t == HazType.Power;
-        /// Only a lane change avoids it: cart, slipper, melon, cat, wedding stall, school crowd.
+        /// Only a lane change avoids it: cart, slipper, melon, cat, wedding stall, school barrier.
         public static bool Blocks(HazType t) => !Jump(t) && !Slide(t) && !Harmless(t);
     }
 

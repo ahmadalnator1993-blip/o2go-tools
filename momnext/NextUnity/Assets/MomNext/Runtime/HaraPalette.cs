@@ -12,7 +12,7 @@ namespace MomNext
         // endless: void between roofs, cat fur, wedding stall cloth, school uniform, and the blackout glow that keeps obstacles readable
         public Material Void, CatFur, Festive, Uniform, Glow;
         // Blender street kit models (Prefabs/Kit); when one is missing the primitive shape below is used instead
-        public GameObject MBox, MRug, MWall, MMelon, MSlipper, MCoin, MStall, MCat, MFruitStand;
+        public GameObject MBox, MRug, MWall, MMelon, MSlipper, MCoin, MStall, MCat, MFruitStand, MBike;
         public Material Shadow;
         // powers: the gift box (its colour is set per power at runtime) and the see-through shield bubble round the runner
         public Material PowerBox, Bubble;
@@ -149,13 +149,9 @@ namespace MomNext
                         if (Shadow != null) Ground(r, 1.2f);
                     }
                     break;
-                case HazType.Crowd:     // pupils with backpacks pouring out of school (change lane)
-                    for (int i = -1; i <= 1; i++)
-                    {
-                        Prim(PrimitiveType.Capsule, r, new Vector3(i * .5f, .7f, i * .15f), new Vector3(.36f, .7f, .36f), Or(Uniform, Slipper));
-                        Prim(PrimitiveType.Sphere, r, new Vector3(i * .5f, 1.52f, i * .15f), Vector3.one * .3f, Limestone);
-                        Prim(PrimitiveType.Cube, r, new Vector3(i * .5f, .95f, i * .15f + .22f), new Vector3(.3f, .38f, .14f), AmberBox);
-                    }
+                case HazType.Crowd:     // the school gate's yellow barrier with the pupils' bags and bikes left at it (change lane); no people as obstacles
+                    SchoolBarrier(r);
+                    for (int i = -1; i <= 1; i++) Prim(PrimitiveType.Cube, r, new Vector3(i * .48f, .2f, -.42f), new Vector3(.32f, .4f, .2f), i == 0 ? Or(Uniform, AmberBox) : Or(Slipper, AmberBox));
                     break;
             }
             AddGlow(t, r);
@@ -195,6 +191,12 @@ namespace MomNext
                     if (Festive != null) Prim(PrimitiveType.Cube, r, new Vector3(0, 2.1f, 0), new Vector3(1.8f, .1f, 1.3f), Festive);   // canopy keeps it tall enough to read as a lane blocker
                     foreach (var x in new[] { -.85f, .85f }) Prim(PrimitiveType.Cylinder, r, new Vector3(x, 1.05f, .55f), new Vector3(.05f, 1.05f, .05f), Wall);
                     Ground(r, 2.4f); return true;
+                case HazType.Crowd:
+                    if (MBike == null) return false;
+                    SchoolBarrier(r);
+                    Model(MBike, r, new Vector3(-.25f, 0, -.55f));
+                    for (int i = 0; i < 3; i++) Prim(PrimitiveType.Cube, r, new Vector3(.25f + i * .2f, .18f + (i == 1 ? .3f : 0), -.45f), new Vector3(.3f, .36f, .18f), i == 1 ? Or(Uniform, AmberBox) : Or(Slipper, AmberBox));
+                    Ground(r, 1.9f); return true;
                 case HazType.Cat:
                     {
                         if (MCat == null) return false;
@@ -205,6 +207,13 @@ namespace MomNext
                     }
             }
             return false;
+        }
+
+        void SchoolBarrier(Transform r)
+        {
+            Prim(PrimitiveType.Cube, r, new Vector3(0, 1.0f, 0), new Vector3(1.6f, .55f, .1f), AmberBox).name = "barrier";
+            Prim(PrimitiveType.Cube, r, new Vector3(0, .45f, 0), new Vector3(1.6f, .12f, .08f), Or(Warning, AmberBox));
+            foreach (var x in new[] { -.75f, .75f }) Prim(PrimitiveType.Cylinder, r, new Vector3(x, .7f, 0), new Vector3(.07f, .7f, .07f), Or(Wall, Limestone));
         }
 
         void AddGlow(HazType t, Transform r)

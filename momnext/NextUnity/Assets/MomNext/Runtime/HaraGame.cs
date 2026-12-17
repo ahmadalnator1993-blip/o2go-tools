@@ -34,7 +34,7 @@ namespace MomNext
         HaraDirector _d; EndlessDirector _e; EndlessProgress _progress = new EndlessProgress();
         VoiceTable _voices; readonly SwipeInput _input = new SwipeInput();
         readonly Dictionary<int, GameObject> _views = new Dictionary<int, GameObject>();
-        AudioSource _sfx, _music, _voice;
+        AudioSource _sfx, _music, _voice; RunAudio _runAudio;
         float _z, _zBase, _carpetLift; bool _running, _shown, _momOnPhone, _cine; int _milestone;
         Lang _lang;
         static bool _retryEndless;   // one-tap retry goes straight back into endless
@@ -53,6 +53,7 @@ namespace MomNext
             _voice = gameObject.AddComponent<AudioSource>();
             _music = gameObject.AddComponent<AudioSource>(); _music.loop = true; _music.volume = .45f;
             _music.clip = Resources.Load<AudioClip>("Audio/menu-music"); _music.Play();
+            _runAudio = gameObject.AddComponent<RunAudio>(); _runAudio.Music = _music;
             DecorFade.Runner = Kid; DecorFade.Cam = CamRig.GetComponent<Camera>();
             if (Weather) Weather.Runner = Kid;
             _lang = PlayerPrefs.GetInt(LangKey, 0) == 1 ? Lang.En : Lang.Ar;
@@ -108,6 +109,7 @@ namespace MomNext
         void Begin(bool skip)
         {
             _d = new HaraDirector(HaraData.FromJson(HaraJson.text), Seed + (uint)Random.Range(0, 100000), skip) { Girl = Girl };
+            if (Weather) Weather.SetTimeOfDay(0);
             Hud.StartPanel.SetActive(false);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             _running = true; _input.Reset();
@@ -139,6 +141,7 @@ namespace MomNext
         void StartSeeded(uint seed)
         {
             _runSeed = seed;
+            if (Weather) Weather.SetTimeOfDay((int)(seed % 4));   // morning, day, sunset or night: the look only, never the street
             _e = new EndlessDirector(seed) { Girl = Girl, Recording = new GhostRecord { Seed = seed } };
             StartEndless();
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
@@ -222,6 +225,7 @@ namespace MomNext
             _d.Events.Clear();
 
             if (Fx) Fx.Tick(dt, v, r.Airborne, r.Sliding, 0);
+            if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.Tick(dt, _d.Score, _d.Coins, _d.Gap, _d.Anger, _d.AngerBand, _d.Clock);
             CamRig.BaseY = 0; BlobShadow.Ground = 0;
             CamRig.Follow(v, _d.Gap, dt, _d.Phase == Phase.Training);
@@ -276,6 +280,7 @@ namespace MomNext
             _e.Events.Clear();
 
             if (Fx) Fx.Tick(dt, v, r.Airborne, r.Sliding, baseY);
+            if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
@@ -343,7 +348,8 @@ namespace MomNext
                     if (fb) fb.localPosition = h.Resolved && h.Tag == "football" && h.Dist < 0 ? new Vector3(0, -h.Dist * .3f, -h.Dist * 1.6f) : Vector3.zero;   // kicked down the street
                 }
                 var gl = g.transform.Find("glow");
-                if (gl && gl.gameObject.activeSelf != h.Lit) gl.gameObject.SetActive(h.Lit);
+                bool lit = h.Lit || (Weather && Weather.Night);
+                if (gl && gl.gameObject.activeSelf != lit) gl.gameObject.SetActive(lit);
             }
             var dead = new List<int>();
             foreach (var kv in _views) if (!live.Contains(kv.Key)) dead.Add(kv.Key);

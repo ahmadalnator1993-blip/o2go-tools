@@ -9,7 +9,7 @@ namespace MomNext
     /// so the build's real pictures can be looked at without a phone. Does nothing in a normal launch.
     public sealed class CaptureDriver : MonoBehaviour
     {
-        string _dir; string _mode = "story"; float _seconds = 40; int _fps = 20; int _frame; float _t; bool _started; HaraGame _game;
+        string _dir; string _mode = "story"; float _seconds = 40; int _fps = 20; int _frame; int _time = -1; float _t; bool _started; HaraGame _game;
 
         static string Arg(string[] a, string k) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
@@ -24,6 +24,7 @@ namespace MomNext
             c._mode = Arg(a, "-momMode") ?? "story";
             if (float.TryParse(Arg(a, "-momSeconds"), out var s)) c._seconds = s;
             if (int.TryParse(Arg(a, "-momFps"), out var f)) c._fps = f;
+            if (int.TryParse(Arg(a, "-momTime"), out var tod)) c._time = tod;
         }
 
         void Start()
@@ -43,6 +44,7 @@ namespace MomNext
                 ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "0-menu.png"));
                 _game.Pilot = new Autopilot();
                 if (_mode == "endless") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
+                if (_time >= 0 && _game.Weather) _game.Weather.SetTimeOfDay(_time);   // CI: show a chosen time of day
                 _started = true; _t = 0; return;
             }
             if (!_started) return;
