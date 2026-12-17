@@ -1,71 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="127" result="Passed" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:46:15Z" duration="52.4175886">
-  <test-suite type="TestSuite" id="1000" name="NextUnity" fullname="NextUnity" runstate="Runnable" testcasecount="127" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:46:15Z" duration="52.417589" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="127" result="Passed" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:32:33Z" duration="38.3299607">
+  <test-suite type="TestSuite" id="1000" name="NextUnity" fullname="NextUnity" runstate="Runnable" testcasecount="127" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:32:33Z" duration="38.329961" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="EditMode" />
     </properties>
-    <test-suite type="Assembly" id="1152" name="MomNext.Tests.EditMode.dll" fullname="/home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Library/ScriptAssemblies/MomNext.Tests.EditMode.dll" runstate="Runnable" testcasecount="127" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:46:15Z" duration="52.412782" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1152" name="MomNext.Tests.EditMode.dll" fullname="/home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Library/ScriptAssemblies/MomNext.Tests.EditMode.dll" runstate="Runnable" testcasecount="127" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:32:33Z" duration="38.326599" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="5647" />
+        <property name="_PID" value="5329" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="EditMode" />
         <property name="EditorOnly" value="True" />
       </properties>
-      <test-suite type="TestSuite" id="1153" name="MomNext" fullname="MomNext" runstate="Runnable" testcasecount="127" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:46:15Z" duration="52.412436" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestSuite" id="1153" name="MomNext" fullname="MomNext" runstate="Runnable" testcasecount="127" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:32:33Z" duration="38.326362" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <test-suite type="TestSuite" id="1154" name="Tests" fullname="MomNext.Tests" runstate="Runnable" testcasecount="127" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:46:15Z" duration="52.412069" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <test-suite type="TestSuite" id="1154" name="Tests" fullname="MomNext.Tests" runstate="Runnable" testcasecount="127" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:32:33Z" duration="38.326152" total="127" passed="127" failed="0" inconclusive="0" skipped="0" asserts="0">
           <properties />
-          <test-suite type="TestFixture" id="1001" name="AdPacerTests" fullname="MomNext.Tests.AdPacerTests" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.032980" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1001" name="AdPacerTests" fullname="MomNext.Tests.AdPacerTests" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:31:54Z" duration="0.023284" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1005" name="A_Rewarded_Ad_Starts_The_Count_Again" fullname="MomNext.Tests.AdPacerTests.A_Rewarded_Ad_Starts_The_Count_Again" methodname="A_Rewarded_Ad_Starts_The_Count_Again" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="1340961288" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.013112" asserts="0">
+            <test-case id="1005" name="A_Rewarded_Ad_Starts_The_Count_Again" fullname="MomNext.Tests.AdPacerTests.A_Rewarded_Ad_Starts_The_Count_Again" methodname="A_Rewarded_Ad_Starts_The_Count_Again" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="207936537" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:31:54Z" duration="0.009369" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1004" name="Never_With_No_Ads" fullname="MomNext.Tests.AdPacerTests.Never_With_No_Ads" methodname="Never_With_No_Ads" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="893403722" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.000227" asserts="0">
+            <test-case id="1004" name="Never_With_No_Ads" fullname="MomNext.Tests.AdPacerTests.Never_With_No_Ads" methodname="Never_With_No_Ads" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="459231379" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:31:54Z" duration="0.000143" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1002" name="No_Forced_Ad_On_The_First_Day" fullname="MomNext.Tests.AdPacerTests.No_Forced_Ad_On_The_First_Day" methodname="No_Forced_Ad_On_The_First_Day" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="550753495" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.000118" asserts="0">
+            <test-case id="1002" name="No_Forced_Ad_On_The_First_Day" fullname="MomNext.Tests.AdPacerTests.No_Forced_Ad_On_The_First_Day" methodname="No_Forced_Ad_On_The_First_Day" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="519871694" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:31:54Z" duration="0.000118" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1003" name="One_Forced_Ad_Every_Three_Runs_After_The_First_Day" fullname="MomNext.Tests.AdPacerTests.One_Forced_Ad_Every_Three_Runs_After_The_First_Day" methodname="One_Forced_Ad_Every_Three_Runs_After_The_First_Day" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="1313402647" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.005573" asserts="0">
+            <test-case id="1003" name="One_Forced_Ad_Every_Three_Runs_After_The_First_Day" fullname="MomNext.Tests.AdPacerTests.One_Forced_Ad_Every_Three_Runs_After_The_First_Day" methodname="One_Forced_Ad_Every_Three_Runs_After_The_First_Day" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="966037014" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:31:54Z" duration="0.003925" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1006" name="Roundtrip_And_Bad_Text" fullname="MomNext.Tests.AdPacerTests.Roundtrip_And_Bad_Text" methodname="Roundtrip_And_Bad_Text" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="1475529017" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.000912" asserts="0">
+            <test-case id="1006" name="Roundtrip_And_Bad_Text" fullname="MomNext.Tests.AdPacerTests.Roundtrip_And_Bad_Text" methodname="Roundtrip_And_Bad_Text" classname="MomNext.Tests.AdPacerTests" runstate="Runnable" seed="1125310360" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:31:54Z" duration="0.000648" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1053" name="ArabicTests" fullname="MomNext.Tests.ArabicTests" classname="MomNext.Tests.ArabicTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.004353" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1053" name="ArabicTests" fullname="MomNext.Tests.ArabicTests" classname="MomNext.Tests.ArabicTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:31:55Z" duration="0.002973" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1054" name="LamAlef_And_Joining" fullname="MomNext.Tests.ArabicTests.LamAlef_And_Joining" methodname="LamAlef_And_Joining" classname="MomNext.Tests.ArabicTests" runstate="Runnable" seed="2046932339" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.002545" asserts="0">
+            <test-case id="1054" name="LamAlef_And_Joining" fullname="MomNext.Tests.ArabicTests.LamAlef_And_Joining" methodname="LamAlef_And_Joining" classname="MomNext.Tests.ArabicTests" runstate="Runnable" seed="2072562352" result="Passed" start-time="2026-12-17 21:31:54Z" end-time="2026-12-17 21:31:55Z" duration="0.001808" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1055" name="Visual_Order_Keeps_Numbers" fullname="MomNext.Tests.ArabicTests.Visual_Order_Keeps_Numbers" methodname="Visual_Order_Keeps_Numbers" classname="MomNext.Tests.ArabicTests" runstate="Runnable" seed="750579260" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.000923" asserts="0">
+            <test-case id="1055" name="Visual_Order_Keeps_Numbers" fullname="MomNext.Tests.ArabicTests.Visual_Order_Keeps_Numbers" methodname="Visual_Order_Keeps_Numbers" classname="MomNext.Tests.ArabicTests" runstate="Runnable" seed="2114751606" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.000688" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1007" name="CastTests" fullname="MomNext.Tests.CastTests" classname="MomNext.Tests.CastTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:24Z" duration="1.249977" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1007" name="CastTests" fullname="MomNext.Tests.CastTests" classname="MomNext.Tests.CastTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.908035" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1020" name="A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run" fullname="MomNext.Tests.CastTests.A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run" methodname="A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1855363455" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.184591" asserts="0">
+            <test-case id="1020" name="A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run" fullname="MomNext.Tests.CastTests.A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run" methodname="A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="590246711" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.173964" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -73,19 +73,19 @@
               <output><![CDATA[coins in 20 x 90 s: 2051 alone, 2425 with the cat (293 grabs)
 ]]></output>
             </test-case>
-            <test-case id="1016" name="Abu_Samirs_Chips_Are_Noisy" fullname="MomNext.Tests.CastTests.Abu_Samirs_Chips_Are_Noisy" methodname="Abu_Samirs_Chips_Are_Noisy" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="906417672" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.010121" asserts="0">
+            <test-case id="1016" name="Abu_Samirs_Chips_Are_Noisy" fullname="MomNext.Tests.CastTests.Abu_Samirs_Chips_Are_Noisy" methodname="Abu_Samirs_Chips_Are_Noisy" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1322298154" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.007009" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1008" name="Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each" fullname="MomNext.Tests.CastTests.Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each" methodname="Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="726927515" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.225940" asserts="0">
+            <test-case id="1008" name="Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each" fullname="MomNext.Tests.CastTests.Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each" methodname="Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="703688107" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.123866" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1024" name="Cast_Effects_Are_The_Same_At_30_60_120_Hz" fullname="MomNext.Tests.CastTests.Cast_Effects_Are_The_Same_At_30_60_120_Hz" methodname="Cast_Effects_Are_The_Same_At_30_60_120_Hz" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1021086304" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.017151" asserts="0">
+            <test-case id="1024" name="Cast_Effects_Are_The_Same_At_30_60_120_Hz" fullname="MomNext.Tests.CastTests.Cast_Effects_Are_The_Same_At_30_60_120_Hz" methodname="Cast_Effects_Are_The_Same_At_30_60_120_Hz" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1224356515" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.022401" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -93,37 +93,37 @@
               <output><![CDATA[t18000 s5869 c250 hits0 gap100.000 d3388.636 lane1 log40bf4d38 hides 1 grabs 0 food 3 pet 15
 ]]></output>
             </test-case>
-            <test-case id="1023" name="Cast_Text_Covers_Every_Language" fullname="MomNext.Tests.CastTests.Cast_Text_Covers_Every_Language" methodname="Cast_Text_Covers_Every_Language" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1398242295" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.032326" asserts="0">
+            <test-case id="1023" name="Cast_Text_Covers_Every_Language" fullname="MomNext.Tests.CastTests.Cast_Text_Covers_Every_Language" methodname="Cast_Text_Covers_Every_Language" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1360209374" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.025075" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1013" name="Dad_Runs_With_You_And_Sometimes_Hands_You_Over" fullname="MomNext.Tests.CastTests.Dad_Runs_With_You_And_Sometimes_Hands_You_Over" methodname="Dad_Runs_With_You_And_Sometimes_Hands_You_Over" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="436391610" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.157129" asserts="0">
+            <test-case id="1013" name="Dad_Runs_With_You_And_Sometimes_Hands_You_Over" fullname="MomNext.Tests.CastTests.Dad_Runs_With_You_And_Sometimes_Hands_You_Over" methodname="Dad_Runs_With_You_And_Sometimes_Hands_You_Over" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1438473673" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.109420" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1009" name="Every_Extra_Chaser_Slows_The_Regain" fullname="MomNext.Tests.CastTests.Every_Extra_Chaser_Slows_The_Regain" methodname="Every_Extra_Chaser_Slows_The_Regain" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1064719852" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:23Z" duration="0.000557" asserts="0">
+            <test-case id="1009" name="Every_Extra_Chaser_Slows_The_Regain" fullname="MomNext.Tests.CastTests.Every_Extra_Chaser_Slows_The_Regain" methodname="Every_Extra_Chaser_Slows_The_Regain" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1134503601" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.000345" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1022" name="Food_Feeds_The_Score_The_Coins_And_The_Gap" fullname="MomNext.Tests.CastTests.Food_Feeds_The_Score_The_Coins_And_The_Gap" methodname="Food_Feeds_The_Score_The_Coins_And_The_Gap" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1656437856" result="Passed" start-time="2026-12-17 20:45:23Z" end-time="2026-12-17 20:45:24Z" duration="0.142607" asserts="0">
+            <test-case id="1022" name="Food_Feeds_The_Score_The_Coins_And_The_Gap" fullname="MomNext.Tests.CastTests.Food_Feeds_The_Score_The_Coins_And_The_Gap" methodname="Food_Feeds_The_Score_The_Coins_And_The_Gap" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="654997561" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.090510" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1011" name="Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past" fullname="MomNext.Tests.CastTests.Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past" methodname="Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1023476891" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.018265" asserts="0">
+            <test-case id="1011" name="Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past" fullname="MomNext.Tests.CastTests.Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past" methodname="Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1223195038" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.013527" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1019" name="Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds" fullname="MomNext.Tests.CastTests.Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds" methodname="Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1123171859" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.175514" asserts="0">
+            <test-case id="1019" name="Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds" fullname="MomNext.Tests.CastTests.Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds" methodname="Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1347794770" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.145926" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -131,139 +131,139 @@
               <output><![CDATA[300 seeds x 600 s: Mom throws 6207 (kitchen 1357), relatives 6066
 ]]></output>
             </test-case>
-            <test-case id="1018" name="Tetas_Sandal_Means_Kisses_Not_A_Stumble" fullname="MomNext.Tests.CastTests.Tetas_Sandal_Means_Kisses_Not_A_Stumble" methodname="Tetas_Sandal_Means_Kisses_Not_A_Stumble" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1810381566" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.007175" asserts="0">
+            <test-case id="1018" name="Tetas_Sandal_Means_Kisses_Not_A_Stumble" fullname="MomNext.Tests.CastTests.Tetas_Sandal_Means_Kisses_Not_A_Stumble" methodname="Tetas_Sandal_Means_Kisses_Not_A_Stumble" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="634050062" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.005094" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1012" name="The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane" fullname="MomNext.Tests.CastTests.The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane" methodname="The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1710023146" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.033887" asserts="0">
+            <test-case id="1012" name="The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane" fullname="MomNext.Tests.CastTests.The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane" methodname="The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1314281784" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.016108" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1014" name="The_Football_Knocks_Down_The_Nearest_Chaser" fullname="MomNext.Tests.CastTests.The_Football_Knocks_Down_The_Nearest_Chaser" methodname="The_Football_Knocks_Down_The_Nearest_Chaser" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="519649300" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.004583" asserts="0">
+            <test-case id="1014" name="The_Football_Knocks_Down_The_Nearest_Chaser" fullname="MomNext.Tests.CastTests.The_Football_Knocks_Down_The_Nearest_Chaser" methodname="The_Football_Knocks_Down_The_Nearest_Chaser" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1723735742" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.001898" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1025" name="The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run" fullname="MomNext.Tests.CastTests.The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run" methodname="The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="201229555" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.087655" asserts="0">
+            <test-case id="1025" name="The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run" fullname="MomNext.Tests.CastTests.The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run" methodname="The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1000298958" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.036038" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1015" name="The_Sister_Tattles_Until_She_Gets_Food_Or_Tires" fullname="MomNext.Tests.CastTests.The_Sister_Tattles_Until_She_Gets_Food_Or_Tires" methodname="The_Sister_Tattles_Until_She_Gets_Food_Or_Tires" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1132210205" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.018763" asserts="0">
+            <test-case id="1015" name="The_Sister_Tattles_Until_She_Gets_Food_Or_Tires" fullname="MomNext.Tests.CastTests.The_Sister_Tattles_Until_She_Gets_Food_Or_Tires" methodname="The_Sister_Tattles_Until_She_Gets_Food_Or_Tires" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="75562125" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.013269" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1010" name="The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid" fullname="MomNext.Tests.CastTests.The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid" methodname="The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="2039329418" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.116512" asserts="0">
+            <test-case id="1010" name="The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid" fullname="MomNext.Tests.CastTests.The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid" methodname="The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1093202106" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.111439" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1017" name="Um_Mohammad_Stops_Mom_And_Her_Slippers" fullname="MomNext.Tests.CastTests.Um_Mohammad_Stops_Mom_And_Her_Slippers" methodname="Um_Mohammad_Stops_Mom_And_Her_Slippers" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="605015168" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.010271" asserts="0">
+            <test-case id="1017" name="Um_Mohammad_Stops_Mom_And_Her_Slippers" fullname="MomNext.Tests.CastTests.Um_Mohammad_Stops_Mom_And_Her_Slippers" methodname="Um_Mohammad_Stops_Mom_And_Her_Slippers" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="2104860805" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.007514" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1021" name="Upgrades_Change_The_Run_As_In_The_Web_Game" fullname="MomNext.Tests.CastTests.Upgrades_Change_The_Run_As_In_The_Web_Game" methodname="Upgrades_Change_The_Run_As_In_The_Web_Game" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="1522405101" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.002921" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-          </test-suite>
-          <test-suite type="TestFixture" id="1056" name="DailyTests" fullname="MomNext.Tests.DailyTests" classname="MomNext.Tests.DailyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.171654" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
-            <properties />
-            <test-case id="1058" name="Challenge_Codes_Round_Trip_And_Reject_Typos" fullname="MomNext.Tests.DailyTests.Challenge_Codes_Round_Trip_And_Reject_Typos" methodname="Challenge_Codes_Round_Trip_And_Reject_Typos" classname="MomNext.Tests.DailyTests" runstate="Runnable" seed="316693426" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.002123" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1057" name="Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days" fullname="MomNext.Tests.DailyTests.Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days" methodname="Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days" classname="MomNext.Tests.DailyTests" runstate="Runnable" seed="90462385" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.001209" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1059" name="Ghost_Replays_The_Run_Exactly_And_Survives_A_Save" fullname="MomNext.Tests.DailyTests.Ghost_Replays_The_Run_Exactly_And_Survives_A_Save" methodname="Ghost_Replays_The_Run_Exactly_And_Survives_A_Save" classname="MomNext.Tests.DailyTests" runstate="Runnable" seed="1953614706" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.166239" asserts="0">
+            <test-case id="1021" name="Upgrades_Change_The_Run_As_In_The_Web_Game" fullname="MomNext.Tests.CastTests.Upgrades_Change_The_Run_As_In_The_Web_Game" methodname="Upgrades_Change_The_Run_As_In_The_Web_Game" classname="MomNext.Tests.CastTests" runstate="Runnable" seed="227898314" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.002038" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1026" name="DataTests" fullname="MomNext.Tests.DataTests" classname="MomNext.Tests.DataTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.007503" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1056" name="DailyTests" fullname="MomNext.Tests.DailyTests" classname="MomNext.Tests.DailyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:56Z" duration="0.121481" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1027" name="HaraJson_Loads_And_IsContiguous" fullname="MomNext.Tests.DataTests.HaraJson_Loads_And_IsContiguous" methodname="HaraJson_Loads_And_IsContiguous" classname="MomNext.Tests.DataTests" runstate="Runnable" seed="160172660" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.005224" asserts="0">
+            <test-case id="1058" name="Challenge_Codes_Round_Trip_And_Reject_Typos" fullname="MomNext.Tests.DailyTests.Challenge_Codes_Round_Trip_And_Reject_Typos" methodname="Challenge_Codes_Round_Trip_And_Reject_Typos" classname="MomNext.Tests.DailyTests" runstate="Runnable" seed="928388973" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.002034" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1028" name="Voices_HaveEightLines_WithArabic" fullname="MomNext.Tests.DataTests.Voices_HaveEightLines_WithArabic" methodname="Voices_HaveEightLines_WithArabic" classname="MomNext.Tests.DataTests" runstate="Runnable" seed="1095747697" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.001187" asserts="0">
+            <test-case id="1057" name="Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days" fullname="MomNext.Tests.DailyTests.Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days" methodname="Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days" classname="MomNext.Tests.DailyTests" runstate="Runnable" seed="456683398" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:55Z" duration="0.001299" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1059" name="Ghost_Replays_The_Run_Exactly_And_Survives_A_Save" fullname="MomNext.Tests.DailyTests.Ghost_Replays_The_Run_Exactly_And_Survives_A_Save" methodname="Ghost_Replays_The_Run_Exactly_And_Survives_A_Save" classname="MomNext.Tests.DailyTests" runstate="Runnable" seed="937274473" result="Passed" start-time="2026-12-17 21:31:55Z" end-time="2026-12-17 21:31:56Z" duration="0.116988" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1060" name="EndingTests" fullname="MomNext.Tests.EndingTests" classname="MomNext.Tests.EndingTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.246438" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1026" name="DataTests" fullname="MomNext.Tests.DataTests" classname="MomNext.Tests.DataTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.007169" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1066" name="A_Revived_Run_Replays_Exactly_As_A_Ghost" fullname="MomNext.Tests.EndingTests.A_Revived_Run_Replays_Exactly_As_A_Ghost" methodname="A_Revived_Run_Replays_Exactly_As_A_Ghost" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="1388695620" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.070582" asserts="0">
+            <test-case id="1027" name="HaraJson_Loads_And_IsContiguous" fullname="MomNext.Tests.DataTests.HaraJson_Loads_And_IsContiguous" methodname="HaraJson_Loads_And_IsContiguous" classname="MomNext.Tests.DataTests" runstate="Runnable" seed="172148870" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.005246" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1062" name="Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag" fullname="MomNext.Tests.EndingTests.Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag" methodname="Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="1155325258" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.135306" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1063" name="Bag_Survives_A_Save_And_Shrugs_Off_A_Broken_One" fullname="MomNext.Tests.EndingTests.Bag_Survives_A_Save_And_Shrugs_Off_A_Broken_One" methodname="Bag_Survives_A_Save_And_Shrugs_Off_A_Broken_One" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="634749683" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.000929" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1067" name="Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages" fullname="MomNext.Tests.EndingTests.Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages" methodname="Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="743442868" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.008375" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1061" name="First_Ending_Ever_Is_The_Classic_Until_One_Is_Seen" fullname="MomNext.Tests.EndingTests.First_Ending_Ever_Is_The_Classic_Until_One_Is_Seen" methodname="First_Ending_Ever_Is_The_Classic_Until_One_Is_Seen" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="1911667610" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.000320" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1065" name="Nothing_Hits_During_The_Grace_After_A_Revive" fullname="MomNext.Tests.EndingTests.Nothing_Hits_During_The_Grace_After_A_Revive" methodname="Nothing_Hits_During_The_Grace_After_A_Revive" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="653518428" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.025303" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1064" name="Revive_Prices_Double_And_Stop_After_Three" fullname="MomNext.Tests.EndingTests.Revive_Prices_Double_And_Stop_After_Three" methodname="Revive_Prices_Double_And_Stop_After_Three" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="1781562146" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:24Z" duration="0.004033" asserts="0">
+            <test-case id="1028" name="Voices_HaveEightLines_WithArabic" fullname="MomNext.Tests.DataTests.Voices_HaveEightLines_WithArabic" methodname="Voices_HaveEightLines_WithArabic" classname="MomNext.Tests.DataTests" runstate="Runnable" seed="272447920" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.001155" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1068" name="EndlessPlanTests" fullname="MomNext.Tests.EndlessPlanTests" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:26Z" duration="1.905164" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1060" name="EndingTests" fullname="MomNext.Tests.EndingTests" classname="MomNext.Tests.EndingTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.191504" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1072" name="Intense_And_Breathing_Sections_Alternate" fullname="MomNext.Tests.EndlessPlanTests.Intense_And_Breathing_Sections_Alternate" methodname="Intense_And_Breathing_Sections_Alternate" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="194942918" result="Passed" start-time="2026-12-17 20:45:24Z" end-time="2026-12-17 20:45:25Z" duration="0.756382" asserts="0">
+            <test-case id="1066" name="A_Revived_Run_Replays_Exactly_As_A_Ghost" fullname="MomNext.Tests.EndingTests.A_Revived_Run_Replays_Exactly_As_A_Ghost" methodname="A_Revived_Run_Replays_Exactly_As_A_Ghost" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="1428998497" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.052074" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1062" name="Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag" fullname="MomNext.Tests.EndingTests.Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag" methodname="Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="593880867" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.084505" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1063" name="Bag_Survives_A_Save_And_Shrugs_Off_A_Broken_One" fullname="MomNext.Tests.EndingTests.Bag_Survives_A_Save_And_Shrugs_Off_A_Broken_One" methodname="Bag_Survives_A_Save_And_Shrugs_Off_A_Broken_One" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="1769464990" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.000511" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1067" name="Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages" fullname="MomNext.Tests.EndingTests.Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages" methodname="Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="1423596910" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.008947" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1061" name="First_Ending_Ever_Is_The_Classic_Until_One_Is_Seen" fullname="MomNext.Tests.EndingTests.First_Ending_Ever_Is_The_Classic_Until_One_Is_Seen" methodname="First_Ending_Ever_Is_The_Classic_Until_One_Is_Seen" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="701519084" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.000214" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1065" name="Nothing_Hits_During_The_Grace_After_A_Revive" fullname="MomNext.Tests.EndingTests.Nothing_Hits_During_The_Grace_After_A_Revive" methodname="Nothing_Hits_During_The_Grace_After_A_Revive" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="410948264" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.041288" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1064" name="Revive_Prices_Double_And_Stop_After_Three" fullname="MomNext.Tests.EndingTests.Revive_Prices_Double_And_Stop_After_Three" methodname="Revive_Prices_Double_And_Stop_After_Three" classname="MomNext.Tests.EndingTests" runstate="Runnable" seed="1862189524" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.002828" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1068" name="EndlessPlanTests" fullname="MomNext.Tests.EndlessPlanTests" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:57Z" duration="1.445859" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1072" name="Intense_And_Breathing_Sections_Alternate" fullname="MomNext.Tests.EndlessPlanTests.Intense_And_Breathing_Sections_Alternate" methodname="Intense_And_Breathing_Sections_Alternate" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="1885142293" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.510040" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -271,13 +271,13 @@
               <output><![CDATA[hazard cells per second: intense 1.08, breathing 0.33; time share intense 58 %
 ]]></output>
             </test-case>
-            <test-case id="1075" name="Kinematics_Follow_The_RunRules_Speed_Curve" fullname="MomNext.Tests.EndlessPlanTests.Kinematics_Follow_The_RunRules_Speed_Curve" methodname="Kinematics_Follow_The_RunRules_Speed_Curve" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="308340043" result="Passed" start-time="2026-12-17 20:45:25Z" end-time="2026-12-17 20:45:25Z" duration="0.097608" asserts="0">
+            <test-case id="1075" name="Kinematics_Follow_The_RunRules_Speed_Curve" fullname="MomNext.Tests.EndlessPlanTests.Kinematics_Follow_The_RunRules_Speed_Curve" methodname="Kinematics_Follow_The_RunRules_Speed_Curve" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="626663458" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.071906" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1074" name="Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing" fullname="MomNext.Tests.EndlessPlanTests.Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing" methodname="Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="647887325" result="Passed" start-time="2026-12-17 20:45:25Z" end-time="2026-12-17 20:45:25Z" duration="0.089861" asserts="0">
+            <test-case id="1074" name="Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing" fullname="MomNext.Tests.EndlessPlanTests.Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing" methodname="Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="1295872144" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.077609" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -285,15 +285,15 @@
               <output><![CDATA[200 seeds x 600 s: 720 restaurant shortcuts, 767 rooftop runs
 ]]></output>
             </test-case>
-            <test-case id="1073" name="Same_Seed_Same_Plan_Different_Seed_Different_Plan" fullname="MomNext.Tests.EndlessPlanTests.Same_Seed_Same_Plan_Different_Seed_Different_Plan" methodname="Same_Seed_Same_Plan_Different_Seed_Different_Plan" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="1974653405" result="Passed" start-time="2026-12-17 20:45:25Z" end-time="2026-12-17 20:45:25Z" duration="0.003384" asserts="0">
+            <test-case id="1073" name="Same_Seed_Same_Plan_Different_Seed_Different_Plan" fullname="MomNext.Tests.EndlessPlanTests.Same_Seed_Same_Plan_Different_Seed_Different_Plan" methodname="Same_Seed_Same_Plan_Different_Seed_Different_Plan" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="1817093263" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:56Z" duration="0.010769" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-suite type="ParameterizedMethod" id="1071" name="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move" fullname="MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 20:45:25Z" end-time="2026-12-17 20:45:26Z" duration="0.955774" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="ParameterizedMethod" id="1071" name="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move" fullname="MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:57Z" duration="0.773581" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1069" name="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False)" fullname="MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False)" methodname="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="9504824" result="Passed" start-time="2026-12-17 20:45:25Z" end-time="2026-12-17 20:45:26Z" duration="0.518916" asserts="0">
+              <test-case id="1069" name="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False)" fullname="MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False)" methodname="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="67809701" result="Passed" start-time="2026-12-17 21:31:56Z" end-time="2026-12-17 21:31:57Z" duration="0.337158" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
@@ -303,7 +303,7 @@ events Wedding 1551, Cat 1555, Aunt 1000, Uncle 1000, Dad 1565, School 1565, Rai
 sections Straight 23606, Bend 18513, Courtyard 9084, Rooftop 3667, Restaurant 3660, Clothesline 3658
 ]]></output>
               </test-case>
-              <test-case id="1070" name="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True)" fullname="MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True)" methodname="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="383530266" result="Passed" start-time="2026-12-17 20:45:26Z" end-time="2026-12-17 20:45:26Z" duration="0.435597" asserts="0">
+              <test-case id="1070" name="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True)" fullname="MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True)" methodname="Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move" classname="MomNext.Tests.EndlessPlanTests" runstate="Runnable" seed="777041637" result="Passed" start-time="2026-12-17 21:31:57Z" end-time="2026-12-17 21:31:57Z" duration="0.435390" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
@@ -315,9 +315,9 @@ sections Straight 23135, Bend 17709, Courtyard 9675, Rooftop 3653, Restaurant 36
               </test-case>
             </test-suite>
           </test-suite>
-          <test-suite type="TestFixture" id="1076" name="EndlessRunTests" fullname="MomNext.Tests.EndlessRunTests" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-17 20:45:26Z" end-time="2026-12-17 20:46:12Z" duration="45.285184" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1076" name="EndlessRunTests" fullname="MomNext.Tests.EndlessRunTests" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-17 21:31:57Z" end-time="2026-12-17 21:32:30Z" duration="33.242438" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1082" name="Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds" fullname="MomNext.Tests.EndlessRunTests.Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds" methodname="Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1505892302" result="Passed" start-time="2026-12-17 20:45:26Z" end-time="2026-12-17 20:45:30Z" duration="3.470697" asserts="0">
+            <test-case id="1082" name="Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds" fullname="MomNext.Tests.EndlessRunTests.Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds" methodname="Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1972092141" result="Passed" start-time="2026-12-17 21:31:57Z" end-time="2026-12-17 21:32:00Z" duration="2.445696" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -326,9 +326,9 @@ sections Straight 23135, Bend 17709, Courtyard 9675, Rooftop 3653, Restaurant 36
 normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 ]]></output>
             </test-case>
-            <test-suite type="ParameterizedMethod" id="1079" name="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds" fullname="MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 20:45:30Z" end-time="2026-12-17 20:46:11Z" duration="41.039774" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="ParameterizedMethod" id="1079" name="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds" fullname="MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 21:32:00Z" end-time="2026-12-17 21:32:30Z" duration="30.241509" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1077" name="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False)" fullname="MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False)" methodname="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1238592478" result="Passed" start-time="2026-12-17 20:45:30Z" end-time="2026-12-17 20:45:50Z" duration="20.310437" asserts="0">
+              <test-case id="1077" name="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False)" fullname="MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False)" methodname="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1653475240" result="Passed" start-time="2026-12-17 21:32:00Z" end-time="2026-12-17 21:32:14Z" duration="14.873959" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
@@ -336,7 +336,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
                 <output><![CDATA[from menu: 1000 seeds x 600 s in the director, 420624 hazards resolved as planned; closest event to a mandatory move 1.60 s
 ]]></output>
               </test-case>
-              <test-case id="1078" name="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True)" fullname="MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True)" methodname="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="2144371581" result="Passed" start-time="2026-12-17 20:45:50Z" end-time="2026-12-17 20:46:11Z" duration="20.728267" asserts="0">
+              <test-case id="1078" name="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True)" fullname="MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True)" methodname="Director_Follows_The_Plan_Ten_Minutes_1000_Seeds" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1201328255" result="Passed" start-time="2026-12-17 21:32:14Z" end-time="2026-12-17 21:32:30Z" duration="15.366627" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
@@ -345,7 +345,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 ]]></output>
               </test-case>
             </test-suite>
-            <test-case id="1083" name="Doing_Nothing_Gets_Caught_And_Hits_Are_Real" fullname="MomNext.Tests.EndlessRunTests.Doing_Nothing_Gets_Caught_And_Hits_Are_Real" methodname="Doing_Nothing_Gets_Caught_And_Hits_Are_Real" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="173685311" result="Passed" start-time="2026-12-17 20:46:11Z" end-time="2026-12-17 20:46:11Z" duration="0.124393" asserts="0">
+            <test-case id="1083" name="Doing_Nothing_Gets_Caught_And_Hits_Are_Real" fullname="MomNext.Tests.EndlessRunTests.Doing_Nothing_Gets_Caught_And_Hits_Are_Real" methodname="Doing_Nothing_Gets_Caught_And_Hits_Are_Real" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="317217281" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.075010" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -353,7 +353,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[no input: caught after 23.4 s on average
 ]]></output>
             </test-case>
-            <test-case id="1085" name="Endless_Continues_After_The_Story_With_Its_Own_Clock" fullname="MomNext.Tests.EndlessRunTests.Endless_Continues_After_The_Story_With_Its_Own_Clock" methodname="Endless_Continues_After_The_Story_With_Its_Own_Clock" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1881315309" result="Passed" start-time="2026-12-17 20:46:11Z" end-time="2026-12-17 20:46:11Z" duration="0.010699" asserts="0">
+            <test-case id="1085" name="Endless_Continues_After_The_Story_With_Its_Own_Clock" fullname="MomNext.Tests.EndlessRunTests.Endless_Continues_After_The_Story_With_Its_Own_Clock" methodname="Endless_Continues_After_The_Story_With_Its_Own_Clock" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="108032034" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.007450" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -361,7 +361,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[after story: speed 26.0 m/s, 30 s -> 780 m, score 1468, hits 0, caught False
 ]]></output>
             </test-case>
-            <test-case id="1086" name="Events_Fire_In_Rotation_And_Effects_Are_Fair" fullname="MomNext.Tests.EndlessRunTests.Events_Fire_In_Rotation_And_Effects_Are_Fair" methodname="Events_Fire_In_Rotation_And_Effects_Are_Fair" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="123346373" result="Passed" start-time="2026-12-17 20:46:11Z" end-time="2026-12-17 20:46:11Z" duration="0.025006" asserts="0">
+            <test-case id="1086" name="Events_Fire_In_Rotation_And_Effects_Are_Fair" fullname="MomNext.Tests.EndlessRunTests.Events_Fire_In_Rotation_And_Effects_Are_Fair" methodname="Events_Fire_In_Rotation_And_Effects_Are_Fair" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="2025754487" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.016099" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -369,7 +369,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[events in 600 s (seed 3): event:aunt, event:uncle, event:storm, event:hide, event:blackout, event:sister, event:storm, event:teta, event:wedding, event:football, event:neighbour, event:storm, event:dad, event:cat, event:school, event:storm, event:fruit, event:chips, event:rain, event:storm, event:teta, event:sister, event:blackout, event:storm, event:fruit, event:school, event:neighbour, event:storm, event:wedding
 ]]></output>
             </test-case>
-            <test-case id="1084" name="Powers_Are_Dealt_In_Rotation_And_Only_Help" fullname="MomNext.Tests.EndlessRunTests.Powers_Are_Dealt_In_Rotation_And_Only_Help" methodname="Powers_Are_Dealt_In_Rotation_And_Only_Help" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="871388228" result="Passed" start-time="2026-12-17 20:46:11Z" end-time="2026-12-17 20:46:11Z" duration="0.188907" asserts="0">
+            <test-case id="1084" name="Powers_Are_Dealt_In_Rotation_And_Only_Help" fullname="MomNext.Tests.EndlessRunTests.Powers_Are_Dealt_In_Rotation_And_Only_Help" methodname="Powers_Are_Dealt_In_Rotation_And_Only_Help" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1988301205" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.141771" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -377,7 +377,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[powers: 27 taken, 24 hits turned away; caught 80 with powers vs 80 without (80 runs)
 ]]></output>
             </test-case>
-            <test-case id="1087" name="Restaurant_Shortcut_Pays_Once_When_Taken_Clean" fullname="MomNext.Tests.EndlessRunTests.Restaurant_Shortcut_Pays_Once_When_Taken_Clean" methodname="Restaurant_Shortcut_Pays_Once_When_Taken_Clean" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1365676252" result="Passed" start-time="2026-12-17 20:46:11Z" end-time="2026-12-17 20:46:12Z" duration="0.373042" asserts="0">
+            <test-case id="1087" name="Restaurant_Shortcut_Pays_Once_When_Taken_Clean" fullname="MomNext.Tests.EndlessRunTests.Restaurant_Shortcut_Pays_Once_When_Taken_Clean" methodname="Restaurant_Shortcut_Pays_Once_When_Taken_Clean" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="939425581" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.293256" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -385,7 +385,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[shortcut bonuses 50 of 50 restaurant sections
 ]]></output>
             </test-case>
-            <test-case id="1080" name="Same_Seed_Same_Run_At_30_60_120_Hz" fullname="MomNext.Tests.EndlessRunTests.Same_Seed_Same_Run_At_30_60_120_Hz" methodname="Same_Seed_Same_Run_At_30_60_120_Hz" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="319068983" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.036976" asserts="0">
+            <test-case id="1080" name="Same_Seed_Same_Run_At_30_60_120_Hz" fullname="MomNext.Tests.EndlessRunTests.Same_Seed_Same_Run_At_30_60_120_Hz" methodname="Same_Seed_Same_Run_At_30_60_120_Hz" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="444118662" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.009667" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -393,7 +393,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[t14400 s4315 c168 hits0 gap100.000 d2608.636 lane1 log9fa26fb2 sections 14 events 5
 ]]></output>
             </test-case>
-            <test-case id="1081" name="Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story" fullname="MomNext.Tests.EndlessRunTests.Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story" methodname="Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="1447359373" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.013034" asserts="0">
+            <test-case id="1081" name="Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story" fullname="MomNext.Tests.EndlessRunTests.Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story" methodname="Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story" classname="MomNext.Tests.EndlessRunTests" runstate="Runnable" seed="447751341" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.009489" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -402,27 +402,27 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 ]]></output>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1088" name="EndlessSaveAndTextTests" fullname="MomNext.Tests.EndlessSaveAndTextTests" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.123605" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1088" name="EndlessSaveAndTextTests" fullname="MomNext.Tests.EndlessSaveAndTextTests" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:31Z" duration="0.086246" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1091" name="Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones" fullname="MomNext.Tests.EndlessSaveAndTextTests.Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones" methodname="Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="1381725819" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.000661" asserts="0">
+            <test-case id="1091" name="Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones" fullname="MomNext.Tests.EndlessSaveAndTextTests.Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones" methodname="Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="1850242590" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.000666" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1089" name="Best_Distance_And_Coins_Persist" fullname="MomNext.Tests.EndlessSaveAndTextTests.Best_Distance_And_Coins_Persist" methodname="Best_Distance_And_Coins_Persist" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="711049555" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.000707" asserts="0">
+            <test-case id="1089" name="Best_Distance_And_Coins_Persist" fullname="MomNext.Tests.EndlessSaveAndTextTests.Best_Distance_And_Coins_Persist" methodname="Best_Distance_And_Coins_Persist" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="1731236788" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.000545" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1092" name="Every_String_Has_Arabic_And_English" fullname="MomNext.Tests.EndlessSaveAndTextTests.Every_String_Has_Arabic_And_English" methodname="Every_String_Has_Arabic_And_English" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="359952566" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.002632" asserts="0">
+            <test-case id="1092" name="Every_String_Has_Arabic_And_English" fullname="MomNext.Tests.EndlessSaveAndTextTests.Every_String_Has_Arabic_And_English" methodname="Every_String_Has_Arabic_And_English" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="427663648" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.002004" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1093" name="Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane" fullname="MomNext.Tests.EndlessSaveAndTextTests.Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane" methodname="Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="303141535" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.102974" asserts="0">
+            <test-case id="1093" name="Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane" fullname="MomNext.Tests.EndlessSaveAndTextTests.Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane" methodname="Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="799370296" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:30Z" duration="0.071095" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -430,13 +430,13 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[200 seeds x 600 s: 1388 slipper storms
 ]]></output>
             </test-case>
-            <test-case id="1090" name="Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders" fullname="MomNext.Tests.EndlessSaveAndTextTests.Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders" methodname="Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="1073191107" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.011334" asserts="0">
+            <test-case id="1090" name="Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders" fullname="MomNext.Tests.EndlessSaveAndTextTests.Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders" methodname="Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="1294275187" result="Passed" start-time="2026-12-17 21:32:30Z" end-time="2026-12-17 21:32:31Z" duration="0.007971" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1094" name="The_Storm_Starts_And_Ends_With_A_Verdict" fullname="MomNext.Tests.EndlessSaveAndTextTests.The_Storm_Starts_And_Ends_With_A_Verdict" methodname="The_Storm_Starts_And_Ends_With_A_Verdict" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="1854459049" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.003355" asserts="0">
+            <test-case id="1094" name="The_Storm_Starts_And_Ends_With_A_Verdict" fullname="MomNext.Tests.EndlessSaveAndTextTests.The_Storm_Starts_And_Ends_With_A_Verdict" methodname="The_Storm_Starts_And_Ends_With_A_Verdict" classname="MomNext.Tests.EndlessSaveAndTextTests" runstate="Runnable" seed="1738536093" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.002465" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -445,17 +445,17 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 ]]></output>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1047" name="FairnessTests" fullname="MomNext.Tests.FairnessTests" classname="MomNext.Tests.FairnessTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.590525" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1047" name="FairnessTests" fullname="MomNext.Tests.FairnessTests" classname="MomNext.Tests.FairnessTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.406446" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1052" name="Same_Seed_Same_Course" fullname="MomNext.Tests.FairnessTests.Same_Seed_Same_Course" methodname="Same_Seed_Same_Course" classname="MomNext.Tests.FairnessTests" runstate="Runnable" seed="1721671068" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.000764" asserts="0">
+            <test-case id="1052" name="Same_Seed_Same_Course" fullname="MomNext.Tests.FairnessTests.Same_Seed_Same_Course" methodname="Same_Seed_Same_Course" classname="MomNext.Tests.FairnessTests" runstate="Runnable" seed="892114393" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.000536" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-suite type="ParameterizedMethod" id="1051" name="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" fullname="MomNext.Tests.FairnessTests.Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" classname="MomNext.Tests.FairnessTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.588698" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-suite type="ParameterizedMethod" id="1051" name="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" fullname="MomNext.Tests.FairnessTests.Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" classname="MomNext.Tests.FairnessTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.405135" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1048" name="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f)" fullname="MomNext.Tests.FairnessTests.Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f)" methodname="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" classname="MomNext.Tests.FairnessTests" runstate="Runnable" seed="514594020" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.200450" asserts="0">
+              <test-case id="1048" name="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f)" fullname="MomNext.Tests.FairnessTests.Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f)" methodname="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" classname="MomNext.Tests.FairnessTests" runstate="Runnable" seed="348207065" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.139945" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
@@ -463,7 +463,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
                 <output><![CDATA[difficulty 0: fallback rows 0 in 60000, worst seed 1 (0)
 ]]></output>
               </test-case>
-              <test-case id="1049" name="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.5f)" fullname="MomNext.Tests.FairnessTests.Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.5f)" methodname="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" classname="MomNext.Tests.FairnessTests" runstate="Runnable" seed="350057670" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.171844" asserts="0">
+              <test-case id="1049" name="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.5f)" fullname="MomNext.Tests.FairnessTests.Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.5f)" methodname="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" classname="MomNext.Tests.FairnessTests" runstate="Runnable" seed="474015687" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.142692" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
@@ -471,7 +471,7 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
                 <output><![CDATA[difficulty 0.5: fallback rows 0 in 60000, worst seed 1 (0)
 ]]></output>
               </test-case>
-              <test-case id="1050" name="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f)" fullname="MomNext.Tests.FairnessTests.Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f)" methodname="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" classname="MomNext.Tests.FairnessTests" runstate="Runnable" seed="384410232" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.215685" asserts="0">
+              <test-case id="1050" name="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f)" fullname="MomNext.Tests.FairnessTests.Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f)" methodname="Thousand_Seeded_Courses_Have_No_Unavoidable_Rows" classname="MomNext.Tests.FairnessTests" runstate="Runnable" seed="660401118" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.121888" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
@@ -481,45 +481,45 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               </test-case>
             </test-suite>
           </test-suite>
-          <test-suite type="TestFixture" id="1095" name="HeroTests" fullname="MomNext.Tests.HeroTests" classname="MomNext.Tests.HeroTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:15Z" duration="2.243344" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1095" name="HeroTests" fullname="MomNext.Tests.HeroTests" classname="MomNext.Tests.HeroTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:32Z" duration="1.480389" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1115" name="A_Hero_Run_Replays_Exactly_From_Its_Ghost" fullname="MomNext.Tests.HeroTests.A_Hero_Run_Replays_Exactly_From_Its_Ghost" methodname="A_Hero_Run_Replays_Exactly_From_Its_Ghost" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="590854841" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.006512" asserts="0">
+            <test-case id="1115" name="A_Hero_Run_Replays_Exactly_From_Its_Ghost" fullname="MomNext.Tests.HeroTests.A_Hero_Run_Replays_Exactly_From_Its_Ghost" methodname="A_Hero_Run_Replays_Exactly_From_Its_Ghost" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="2003660245" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.005126" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1099" name="Ads_Count_Only_Completed_Unique_Rewards" fullname="MomNext.Tests.HeroTests.Ads_Count_Only_Completed_Unique_Rewards" methodname="Ads_Count_Only_Completed_Unique_Rewards" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1746353680" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.001289" asserts="0">
+            <test-case id="1099" name="Ads_Count_Only_Completed_Unique_Rewards" fullname="MomNext.Tests.HeroTests.Ads_Count_Only_Completed_Unique_Rewards" methodname="Ads_Count_Only_Completed_Unique_Rewards" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="71612277" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.001080" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1096" name="Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json" fullname="MomNext.Tests.HeroTests.Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json" methodname="Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1879648580" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.003401" asserts="0">
+            <test-case id="1096" name="Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json" fullname="MomNext.Tests.HeroTests.Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json" methodname="Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="873945616" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.002502" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1110" name="Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less" fullname="MomNext.Tests.HeroTests.Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less" methodname="Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1438269845" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.000902" asserts="0">
+            <test-case id="1110" name="Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less" fullname="MomNext.Tests.HeroTests.Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less" methodname="Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1511390315" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.000736" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1098" name="Coins_Need_Confirmation_Enough_Coins_And_Never_Charge_Twice" fullname="MomNext.Tests.HeroTests.Coins_Need_Confirmation_Enough_Coins_And_Never_Charge_Twice" methodname="Coins_Need_Confirmation_Enough_Coins_And_Never_Charge_Twice" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1464984520" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.000599" asserts="0">
+            <test-case id="1098" name="Coins_Need_Confirmation_Enough_Coins_And_Never_Charge_Twice" fullname="MomNext.Tests.HeroTests.Coins_Need_Confirmation_Enough_Coins_And_Never_Charge_Twice" methodname="Coins_Need_Confirmation_Enough_Coins_And_Never_Charge_Twice" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="733107697" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.000477" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1116" name="Equal_Rules_Are_Neutral_And_Stats_Are_Honest" fullname="MomNext.Tests.HeroTests.Equal_Rules_Are_Neutral_And_Stats_Are_Honest" methodname="Equal_Rules_Are_Neutral_And_Stats_Are_Honest" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1741286117" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:12Z" duration="0.000586" asserts="0">
+            <test-case id="1116" name="Equal_Rules_Are_Neutral_And_Stats_Are_Honest" fullname="MomNext.Tests.HeroTests.Equal_Rules_Are_Neutral_And_Stats_Are_Honest" methodname="Equal_Rules_Are_Neutral_And_Stats_Are_Honest" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1123097557" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:31Z" duration="0.000452" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1114" name="Every_Hero_Keeps_The_Street_Fair" fullname="MomNext.Tests.HeroTests.Every_Hero_Keeps_The_Street_Fair" methodname="Every_Hero_Keeps_The_Street_Fair" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1242509340" result="Passed" start-time="2026-12-17 20:46:12Z" end-time="2026-12-17 20:46:14Z" duration="1.282233" asserts="0">
+            <test-case id="1114" name="Every_Hero_Keeps_The_Street_Fair" fullname="MomNext.Tests.HeroTests.Every_Hero_Keeps_The_Street_Fair" methodname="Every_Hero_Keeps_The_Street_Fair" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="121190682" result="Passed" start-time="2026-12-17 21:32:31Z" end-time="2026-12-17 21:32:32Z" duration="0.787938" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -527,43 +527,43 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[classic_b 0, sami 0, zaid 0, laith 0, karam 0, fahd 0, omar 0, rami 0, yazan 0, classic_g 0, lulu 0, noor 0, salma 0, dana 0, mira 0, jana 0, tala 0
 ]]></output>
             </test-case>
-            <test-case id="1109" name="Excuses_Buy_Time_And_Mira_Has_One_More" fullname="MomNext.Tests.HeroTests.Excuses_Buy_Time_And_Mira_Has_One_More" methodname="Excuses_Buy_Time_And_Mira_Has_One_More" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1233665488" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.000814" asserts="0">
+            <test-case id="1109" name="Excuses_Buy_Time_And_Mira_Has_One_More" fullname="MomNext.Tests.HeroTests.Excuses_Buy_Time_And_Mira_Has_One_More" methodname="Excuses_Buy_Time_And_Mira_Has_One_More" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1192477368" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000636" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1113" name="Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only" fullname="MomNext.Tests.HeroTests.Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only" methodname="Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="622775270" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.000618" asserts="0">
+            <test-case id="1113" name="Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only" fullname="MomNext.Tests.HeroTests.Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only" methodname="Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1658580420" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000468" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1106" name="Laith_Jumps_Higher_And_Karam_Switches_Faster" fullname="MomNext.Tests.HeroTests.Laith_Jumps_Higher_And_Karam_Switches_Faster" methodname="Laith_Jumps_Higher_And_Karam_Switches_Faster" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1051475042" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.000462" asserts="0">
+            <test-case id="1106" name="Laith_Jumps_Higher_And_Karam_Switches_Faster" fullname="MomNext.Tests.HeroTests.Laith_Jumps_Higher_And_Karam_Switches_Faster" methodname="Laith_Jumps_Higher_And_Karam_Switches_Faster" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="581523958" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000375" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1102" name="Legacy_Save_Migrates_Once_Even_When_Run_Twice" fullname="MomNext.Tests.HeroTests.Legacy_Save_Migrates_Once_Even_When_Run_Twice" methodname="Legacy_Save_Migrates_Once_Even_When_Run_Twice" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="39776742" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.004308" asserts="0">
+            <test-case id="1102" name="Legacy_Save_Migrates_Once_Even_When_Run_Twice" fullname="MomNext.Tests.HeroTests.Legacy_Save_Migrates_Once_Even_When_Run_Twice" methodname="Legacy_Save_Migrates_Once_Even_When_Run_Twice" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="765928842" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.003370" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1107" name="Lulu_Stays_In_The_Air_Longer" fullname="MomNext.Tests.HeroTests.Lulu_Stays_In_The_Air_Longer" methodname="Lulu_Stays_In_The_Air_Longer" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1909564007" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.000239" asserts="0">
+            <test-case id="1107" name="Lulu_Stays_In_The_Air_Longer" fullname="MomNext.Tests.HeroTests.Lulu_Stays_In_The_Air_Longer" methodname="Lulu_Stays_In_The_Air_Longer" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="820151476" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000223" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1097" name="Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once" fullname="MomNext.Tests.HeroTests.Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once" methodname="Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1967118500" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.002550" asserts="0">
+            <test-case id="1097" name="Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once" fullname="MomNext.Tests.HeroTests.Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once" methodname="Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1430005132" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.001955" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1112" name="Near_Miss_Pays_And_Jana_Pays_Double" fullname="MomNext.Tests.HeroTests.Near_Miss_Pays_And_Jana_Pays_Double" methodname="Near_Miss_Pays_And_Jana_Pays_Double" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1870873320" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.057181" asserts="0">
+            <test-case id="1112" name="Near_Miss_Pays_And_Jana_Pays_Double" fullname="MomNext.Tests.HeroTests.Near_Miss_Pays_And_Jana_Pays_Double" methodname="Near_Miss_Pays_And_Jana_Pays_Double" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="745678398" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.039968" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -571,19 +571,19 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[near misses: classic 58, Jana 58
 ]]></output>
             </test-case>
-            <test-case id="1105" name="Omar_Blocks_Only_The_First_Hit" fullname="MomNext.Tests.HeroTests.Omar_Blocks_Only_The_First_Hit" methodname="Omar_Blocks_Only_The_First_Hit" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1013573430" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.001327" asserts="0">
+            <test-case id="1105" name="Omar_Blocks_Only_The_First_Hit" fullname="MomNext.Tests.HeroTests.Omar_Blocks_Only_The_First_Hit" methodname="Omar_Blocks_Only_The_First_Hit" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="599465363" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000865" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1100" name="Purchases_Must_Be_Verified_Unique_And_Only_For_The_New_Boys" fullname="MomNext.Tests.HeroTests.Purchases_Must_Be_Verified_Unique_And_Only_For_The_New_Boys" methodname="Purchases_Must_Be_Verified_Unique_And_Only_For_The_New_Boys" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1310206270" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:14Z" duration="0.000890" asserts="0">
+            <test-case id="1100" name="Purchases_Must_Be_Verified_Unique_And_Only_For_The_New_Boys" fullname="MomNext.Tests.HeroTests.Purchases_Must_Be_Verified_Unique_And_Only_For_The_New_Boys" methodname="Purchases_Must_Be_Verified_Unique_And_Only_For_The_New_Boys" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1155989144" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000646" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1111" name="Rain_Brings_Puddles_That_Dana_Never_Slips_On" fullname="MomNext.Tests.HeroTests.Rain_Brings_Puddles_That_Dana_Never_Slips_On" methodname="Rain_Brings_Puddles_That_Dana_Never_Slips_On" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1582339066" result="Passed" start-time="2026-12-17 20:46:14Z" end-time="2026-12-17 20:46:15Z" duration="0.871817" asserts="0">
+            <test-case id="1111" name="Rain_Brings_Puddles_That_Dana_Never_Slips_On" fullname="MomNext.Tests.HeroTests.Rain_Brings_Puddles_That_Dana_Never_Slips_On" methodname="Rain_Brings_Puddles_That_Dana_Never_Slips_On" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="470603608" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.627328" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -591,286 +591,286 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[puddles seen 488, classic slips 8, Dana dry steps 14
 ]]></output>
             </test-case>
-            <test-case id="1104" name="Rami_Rides_A_Bike_For_Ten_Seconds_Instead_Of_Eight" fullname="MomNext.Tests.HeroTests.Rami_Rides_A_Bike_For_Ten_Seconds_Instead_Of_Eight" methodname="Rami_Rides_A_Bike_For_Ten_Seconds_Instead_Of_Eight" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="212655485" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000789" asserts="0">
+            <test-case id="1104" name="Rami_Rides_A_Bike_For_Ten_Seconds_Instead_Of_Eight" fullname="MomNext.Tests.HeroTests.Rami_Rides_A_Bike_For_Ten_Seconds_Instead_Of_Eight" methodname="Rami_Rides_A_Bike_For_Ten_Seconds_Instead_Of_Eight" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="600109907" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000702" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1101" name="Save_Round_Trips_Rejects_Tampering_And_Falls_Back_To_The_Backup" fullname="MomNext.Tests.HeroTests.Save_Round_Trips_Rejects_Tampering_And_Falls_Back_To_The_Backup" methodname="Save_Round_Trips_Rejects_Tampering_And_Falls_Back_To_The_Backup" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="814582453" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001151" asserts="0">
+            <test-case id="1101" name="Save_Round_Trips_Rejects_Tampering_And_Falls_Back_To_The_Backup" fullname="MomNext.Tests.HeroTests.Save_Round_Trips_Rejects_Tampering_And_Falls_Back_To_The_Backup" methodname="Save_Round_Trips_Rejects_Tampering_And_Falls_Back_To_The_Backup" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="433053596" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000965" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1108" name="Tala_Double_Jumps_Once_Then_Needs_A_Landing_And_Fifteen_Seconds" fullname="MomNext.Tests.HeroTests.Tala_Double_Jumps_Once_Then_Needs_A_Landing_And_Fifteen_Seconds" methodname="Tala_Double_Jumps_Once_Then_Needs_A_Landing_And_Fifteen_Seconds" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="215361426" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000909" asserts="0">
+            <test-case id="1108" name="Tala_Double_Jumps_Once_Then_Needs_A_Landing_And_Fifteen_Seconds" fullname="MomNext.Tests.HeroTests.Tala_Double_Jumps_Once_Then_Needs_A_Landing_And_Fifteen_Seconds" methodname="Tala_Double_Jumps_Once_Then_Needs_A_Landing_And_Fifteen_Seconds" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="767534807" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000658" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1103" name="Yazan_Earns_115_Coins_For_100_With_The_Fraction_Carried" fullname="MomNext.Tests.HeroTests.Yazan_Earns_115_Coins_For_100_With_The_Fraction_Carried" methodname="Yazan_Earns_115_Coins_For_100_With_The_Fraction_Carried" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="1388063639" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000267" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-          </test-suite>
-          <test-suite type="TestFixture" id="1117" name="LadderTests" fullname="MomNext.Tests.LadderTests" classname="MomNext.Tests.LadderTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.025706" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
-            <properties />
-            <test-case id="1119" name="Each_Neighbour_Pays_Once_A_Week_And_A_New_Week_Starts_Over" fullname="MomNext.Tests.LadderTests.Each_Neighbour_Pays_Once_A_Week_And_A_New_Week_Starts_Over" methodname="Each_Neighbour_Pays_Once_A_Week_And_A_New_Week_Starts_Over" classname="MomNext.Tests.LadderTests" runstate="Runnable" seed="1762709895" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001869" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1118" name="Every_Week_Has_Eight_Rising_Targets_Within_Reach" fullname="MomNext.Tests.LadderTests.Every_Week_Has_Eight_Rising_Targets_Within_Reach" methodname="Every_Week_Has_Eight_Rising_Targets_Within_Reach" classname="MomNext.Tests.LadderTests" runstate="Runnable" seed="316578187" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.021159" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1120" name="The_Weeks_Prizes_Double_Once_And_Every_Ad_Placement_Is_Known" fullname="MomNext.Tests.LadderTests.The_Weeks_Prizes_Double_Once_And_Every_Ad_Placement_Is_Known" methodname="The_Weeks_Prizes_Double_Once_And_Every_Ad_Placement_Is_Known" classname="MomNext.Tests.LadderTests" runstate="Runnable" seed="1324978441" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000881" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1121" name="Weeks_Start_On_Monday" fullname="MomNext.Tests.LadderTests.Weeks_Start_On_Monday" methodname="Weeks_Start_On_Monday" classname="MomNext.Tests.LadderTests" runstate="Runnable" seed="68570646" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000334" asserts="0">
+            <test-case id="1103" name="Yazan_Earns_115_Coins_For_100_With_The_Fraction_Carried" fullname="MomNext.Tests.HeroTests.Yazan_Earns_115_Coins_For_100_With_The_Fraction_Carried" methodname="Yazan_Earns_115_Coins_For_100_With_The_Fraction_Carried" classname="MomNext.Tests.HeroTests" runstate="Runnable" seed="656258042" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000230" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1122" name="MissionTests" fullname="MomNext.Tests.MissionTests" classname="MomNext.Tests.MissionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.095840" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1117" name="LadderTests" fullname="MomNext.Tests.LadderTests" classname="MomNext.Tests.LadderTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.027374" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1124" name="A_Real_Run_Can_Meet_The_First_Goals" fullname="MomNext.Tests.MissionTests.A_Real_Run_Can_Meet_The_First_Goals" methodname="A_Real_Run_Can_Meet_The_First_Goals" classname="MomNext.Tests.MissionTests" runstate="Runnable" seed="135147503" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.091730" asserts="0">
+            <test-case id="1119" name="Each_Neighbour_Pays_Once_A_Week_And_A_New_Week_Starts_Over" fullname="MomNext.Tests.LadderTests.Each_Neighbour_Pays_Once_A_Week_And_A_New_Week_Starts_Over" methodname="Each_Neighbour_Pays_Once_A_Week_And_A_New_Week_Starts_Over" classname="MomNext.Tests.LadderTests" runstate="Runnable" seed="309244512" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.002047" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1123" name="Missions_Pay_Once_Rotate_And_Persist" fullname="MomNext.Tests.MissionTests.Missions_Pay_Once_Rotate_And_Persist" methodname="Missions_Pay_Once_Rotate_And_Persist" classname="MomNext.Tests.MissionTests" runstate="Runnable" seed="59398142" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001506" asserts="0">
+            <test-case id="1118" name="Every_Week_Has_Eight_Rising_Targets_Within_Reach" fullname="MomNext.Tests.LadderTests.Every_Week_Has_Eight_Rising_Targets_Within_Reach" methodname="Every_Week_Has_Eight_Rising_Targets_Within_Reach" classname="MomNext.Tests.LadderTests" runstate="Runnable" seed="851354490" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.023326" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1125" name="Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn" fullname="MomNext.Tests.MissionTests.Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn" methodname="Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn" classname="MomNext.Tests.MissionTests" runstate="Runnable" seed="1938431273" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001585" asserts="0">
+            <test-case id="1120" name="The_Weeks_Prizes_Double_Once_And_Every_Ad_Placement_Is_Known" fullname="MomNext.Tests.LadderTests.The_Weeks_Prizes_Double_Once_And_Every_Ad_Placement_Is_Known" methodname="The_Weeks_Prizes_Double_Once_And_Every_Ad_Placement_Is_Known" classname="MomNext.Tests.LadderTests" runstate="Runnable" seed="995528586" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000606" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1121" name="Weeks_Start_On_Monday" fullname="MomNext.Tests.LadderTests.Weeks_Start_On_Monday" methodname="Weeks_Start_On_Monday" classname="MomNext.Tests.LadderTests" runstate="Runnable" seed="1367147560" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:32Z" duration="0.000247" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1126" name="MomChaseTests" fullname="MomNext.Tests.MomChaseTests" classname="MomNext.Tests.MomChaseTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.189467" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1122" name="MissionTests" fullname="MomNext.Tests.MissionTests" classname="MomNext.Tests.MissionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:33Z" duration="0.095028" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1127" name="Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still" fullname="MomNext.Tests.MomChaseTests.Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still" methodname="Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still" classname="MomNext.Tests.MomChaseTests" runstate="Runnable" seed="1117993551" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.184577" asserts="0">
+            <test-case id="1124" name="A_Real_Run_Can_Meet_The_First_Goals" fullname="MomNext.Tests.MissionTests.A_Real_Run_Can_Meet_The_First_Goals" methodname="A_Real_Run_Can_Meet_The_First_Goals" classname="MomNext.Tests.MissionTests" runstate="Runnable" seed="2035859004" result="Passed" start-time="2026-12-17 21:32:32Z" end-time="2026-12-17 21:32:33Z" duration="0.091657" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1128" name="Same_Seed_Same_Chase" fullname="MomNext.Tests.MomChaseTests.Same_Seed_Same_Chase" methodname="Same_Seed_Same_Chase" classname="MomNext.Tests.MomChaseTests" runstate="Runnable" seed="1690097140" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.003834" asserts="0">
+            <test-case id="1123" name="Missions_Pay_Once_Rotate_And_Persist" fullname="MomNext.Tests.MissionTests.Missions_Pay_Once_Rotate_And_Persist" methodname="Missions_Pay_Once_Rotate_And_Persist" classname="MomNext.Tests.MissionTests" runstate="Runnable" seed="890398778" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.001189" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1125" name="Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn" fullname="MomNext.Tests.MissionTests.Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn" methodname="Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn" classname="MomNext.Tests.MissionTests" runstate="Runnable" seed="2141115075" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.001242" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1129" name="MonetizeTests" fullname="MomNext.Tests.MonetizeTests" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.007731" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1126" name="MomChaseTests" fullname="MomNext.Tests.MomChaseTests" classname="MomNext.Tests.MomChaseTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.117487" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1140" name="A_Failing_Handler_Keeps_The_Grant_Queued" fullname="MomNext.Tests.MonetizeTests.A_Failing_Handler_Keeps_The_Grant_Queued" methodname="A_Failing_Handler_Keeps_The_Grant_Queued" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="111711459" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001905" asserts="0">
+            <test-case id="1127" name="Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still" fullname="MomNext.Tests.MomChaseTests.Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still" methodname="Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still" classname="MomNext.Tests.MomChaseTests" runstate="Runnable" seed="1241934040" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.112548" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1134" name="A_Stuck_Ad_Can_Be_Cancelled_And_A_Late_Answer_Then_Pays_Nothing" fullname="MomNext.Tests.MonetizeTests.A_Stuck_Ad_Can_Be_Cancelled_And_A_Late_Answer_Then_Pays_Nothing" methodname="A_Stuck_Ad_Can_Be_Cancelled_And_A_Late_Answer_Then_Pays_Nothing" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1723585705" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000546" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1130" name="Catalog_Matches_The_Play_Products_Of_The_Shipped_App" fullname="MomNext.Tests.MonetizeTests.Catalog_Matches_The_Play_Products_Of_The_Shipped_App" methodname="Catalog_Matches_The_Play_Products_Of_The_Shipped_App" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1750053169" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000537" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1138" name="Csv_Skips_Empty_Ids" fullname="MomNext.Tests.MonetizeTests.Csv_Skips_Empty_Ids" methodname="Csv_Skips_Empty_Ids" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="2123690552" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000278" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1131" name="Every_Hero_Product_Id_Is_A_Kept_Product" fullname="MomNext.Tests.MonetizeTests.Every_Hero_Product_Id_Is_A_Kept_Product" methodname="Every_Hero_Product_Id_Is_A_Kept_Product" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1112207943" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000243" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1139" name="Grants_Survive_A_Restart_And_Are_Delivered_Once_In_Order" fullname="MomNext.Tests.MonetizeTests.Grants_Survive_A_Restart_And_Are_Delivered_Once_In_Order" methodname="Grants_Survive_A_Restart_And_Are_Delivered_Once_In_Order" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1296723723" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000524" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1133" name="One_Ad_At_A_Time_And_Each_Answer_Counts_Once" fullname="MomNext.Tests.MonetizeTests.One_Ad_At_A_Time_And_Each_Answer_Counts_Once" methodname="One_Ad_At_A_Time_And_Each_Answer_Counts_Once" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="500901262" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000355" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1137" name="Prices_Keep_Currency_Text_As_Play_Gives_It" fullname="MomNext.Tests.MonetizeTests.Prices_Keep_Currency_Text_As_Play_Gives_It" methodname="Prices_Keep_Currency_Text_As_Play_Gives_It" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1947577904" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000438" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1136" name="Purchase_Messages_From_Java_Parse" fullname="MomNext.Tests.MonetizeTests.Purchase_Messages_From_Java_Parse" methodname="Purchase_Messages_From_Java_Parse" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="360920507" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000383" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1135" name="Reward_Messages_From_Java_Parse" fullname="MomNext.Tests.MonetizeTests.Reward_Messages_From_Java_Parse" methodname="Reward_Messages_From_Java_Parse" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1300686991" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000318" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1132" name="Rewarded_Placements_Are_Fixed_And_Unknown_Ones_Are_Refused" fullname="MomNext.Tests.MonetizeTests.Rewarded_Placements_Are_Fixed_And_Unknown_Ones_Are_Refused" methodname="Rewarded_Placements_Are_Fixed_And_Unknown_Ones_Are_Refused" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="59524253" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000287" asserts="0">
+            <test-case id="1128" name="Same_Seed_Same_Chase" fullname="MomNext.Tests.MomChaseTests.Same_Seed_Same_Chase" methodname="Same_Seed_Same_Chase" classname="MomNext.Tests.MomChaseTests" runstate="Runnable" seed="989083331" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.003964" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1141" name="RoomTests" fullname="MomNext.Tests.RoomTests" classname="MomNext.Tests.RoomTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.002165" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1129" name="MonetizeTests" fullname="MomNext.Tests.MonetizeTests" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.007121" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1143" name="Trophies_And_Cat_Follow_Progress" fullname="MomNext.Tests.RoomTests.Trophies_And_Cat_Follow_Progress" methodname="Trophies_And_Cat_Follow_Progress" classname="MomNext.Tests.RoomTests" runstate="Runnable" seed="1578212548" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000495" asserts="0">
+            <test-case id="1140" name="A_Failing_Handler_Keeps_The_Grant_Queued" fullname="MomNext.Tests.MonetizeTests.A_Failing_Handler_Keeps_The_Grant_Queued" methodname="A_Failing_Handler_Keeps_The_Grant_Queued" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1190411499" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.001550" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1142" name="Upgrades_Cost_Coins_Once_And_Persist" fullname="MomNext.Tests.RoomTests.Upgrades_Cost_Coins_Once_And_Persist" methodname="Upgrades_Cost_Coins_Once_And_Persist" classname="MomNext.Tests.RoomTests" runstate="Runnable" seed="488603462" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001045" asserts="0">
+            <test-case id="1134" name="A_Stuck_Ad_Can_Be_Cancelled_And_A_Late_Answer_Then_Pays_Nothing" fullname="MomNext.Tests.MonetizeTests.A_Stuck_Ad_Can_Be_Cancelled_And_A_Late_Answer_Then_Pays_Nothing" methodname="A_Stuck_Ad_Can_Be_Cancelled_And_A_Late_Answer_Then_Pays_Nothing" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1477767346" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000465" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1130" name="Catalog_Matches_The_Play_Products_Of_The_Shipped_App" fullname="MomNext.Tests.MonetizeTests.Catalog_Matches_The_Play_Products_Of_The_Shipped_App" methodname="Catalog_Matches_The_Play_Products_Of_The_Shipped_App" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="2117517675" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000434" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1138" name="Csv_Skips_Empty_Ids" fullname="MomNext.Tests.MonetizeTests.Csv_Skips_Empty_Ids" methodname="Csv_Skips_Empty_Ids" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1581905031" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000257" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1131" name="Every_Hero_Product_Id_Is_A_Kept_Product" fullname="MomNext.Tests.MonetizeTests.Every_Hero_Product_Id_Is_A_Kept_Product" methodname="Every_Hero_Product_Id_Is_A_Kept_Product" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1813562291" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000209" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1139" name="Grants_Survive_A_Restart_And_Are_Delivered_Once_In_Order" fullname="MomNext.Tests.MonetizeTests.Grants_Survive_A_Restart_And_Are_Delivered_Once_In_Order" methodname="Grants_Survive_A_Restart_And_Are_Delivered_Once_In_Order" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1211055112" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000455" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1133" name="One_Ad_At_A_Time_And_Each_Answer_Counts_Once" fullname="MomNext.Tests.MonetizeTests.One_Ad_At_A_Time_And_Each_Answer_Counts_Once" methodname="One_Ad_At_A_Time_And_Each_Answer_Counts_Once" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="549169642" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000304" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1137" name="Prices_Keep_Currency_Text_As_Play_Gives_It" fullname="MomNext.Tests.MonetizeTests.Prices_Keep_Currency_Text_As_Play_Gives_It" methodname="Prices_Keep_Currency_Text_As_Play_Gives_It" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="2052919079" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000371" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1136" name="Purchase_Messages_From_Java_Parse" fullname="MomNext.Tests.MonetizeTests.Purchase_Messages_From_Java_Parse" methodname="Purchase_Messages_From_Java_Parse" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="1724571997" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000299" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1135" name="Reward_Messages_From_Java_Parse" fullname="MomNext.Tests.MonetizeTests.Reward_Messages_From_Java_Parse" methodname="Reward_Messages_From_Java_Parse" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="194768657" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000255" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1132" name="Rewarded_Placements_Are_Fixed_And_Unknown_Ones_Are_Refused" fullname="MomNext.Tests.MonetizeTests.Rewarded_Placements_Are_Fixed_And_Unknown_Ones_Are_Refused" methodname="Rewarded_Placements_Are_Fixed_And_Unknown_Ones_Are_Refused" classname="MomNext.Tests.MonetizeTests" runstate="Runnable" seed="460237250" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000208" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1029" name="RulesTests" fullname="MomNext.Tests.RulesTests" classname="MomNext.Tests.RulesTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.002371" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1141" name="RoomTests" fullname="MomNext.Tests.RoomTests" classname="MomNext.Tests.RoomTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.001896" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1033" name="Early_Jump_Before_Landing_Happens_On_Landing" fullname="MomNext.Tests.RulesTests.Early_Jump_Before_Landing_Happens_On_Landing" methodname="Early_Jump_Before_Landing_Happens_On_Landing" classname="MomNext.Tests.RulesTests" runstate="Runnable" seed="1625152184" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000610" asserts="0">
+            <test-case id="1143" name="Trophies_And_Cat_Follow_Progress" fullname="MomNext.Tests.RoomTests.Trophies_And_Cat_Follow_Progress" methodname="Trophies_And_Cat_Follow_Progress" classname="MomNext.Tests.RoomTests" runstate="Runnable" seed="1096026613" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000386" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1032" name="InputBuffer_Keeps_A_Gesture_For_120ms_Only" fullname="MomNext.Tests.RulesTests.InputBuffer_Keeps_A_Gesture_For_120ms_Only" methodname="InputBuffer_Keeps_A_Gesture_For_120ms_Only" classname="MomNext.Tests.RulesTests" runstate="Runnable" seed="15121075" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000491" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1031" name="Jump_Lasts_066s_And_FastDrop_Lands_In_013s" fullname="MomNext.Tests.RulesTests.Jump_Lasts_066s_And_FastDrop_Lands_In_013s" methodname="Jump_Lasts_066s_And_FastDrop_Lands_In_013s" classname="MomNext.Tests.RulesTests" runstate="Runnable" seed="1217675076" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000242" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1030" name="Lanes_Speed_Jump_Match_ThePortMap" fullname="MomNext.Tests.RulesTests.Lanes_Speed_Jump_Match_ThePortMap" methodname="Lanes_Speed_Jump_Match_ThePortMap" classname="MomNext.Tests.RulesTests" runstate="Runnable" seed="4514268" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000229" asserts="0">
+            <test-case id="1142" name="Upgrades_Cost_Coins_Once_And_Persist" fullname="MomNext.Tests.RoomTests.Upgrades_Cost_Coins_Once_And_Persist" methodname="Upgrades_Cost_Coins_Once_And_Persist" classname="MomNext.Tests.RoomTests" runstate="Runnable" seed="1173760700" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000927" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1144" name="ShopTests" fullname="MomNext.Tests.ShopTests" classname="MomNext.Tests.ShopTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.017395" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1029" name="RulesTests" fullname="MomNext.Tests.RulesTests" classname="MomNext.Tests.RulesTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.002332" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1148" name="Daily_Cap_Counts_Per_Day" fullname="MomNext.Tests.ShopTests.Daily_Cap_Counts_Per_Day" methodname="Daily_Cap_Counts_Per_Day" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="1224067339" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000578" asserts="0">
+            <test-case id="1033" name="Early_Jump_Before_Landing_Happens_On_Landing" fullname="MomNext.Tests.RulesTests.Early_Jump_Before_Landing_Happens_On_Landing" methodname="Early_Jump_Before_Landing_Happens_On_Landing" classname="MomNext.Tests.RulesTests" runstate="Runnable" seed="144119720" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000608" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1145" name="Daily_Gift_Walks_Seven_Days_And_Starts_Again_After_A_Missed_Day" fullname="MomNext.Tests.ShopTests.Daily_Gift_Walks_Seven_Days_And_Starts_Again_After_A_Missed_Day" methodname="Daily_Gift_Walks_Seven_Days_And_Starts_Again_After_A_Missed_Day" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="2036629607" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001194" asserts="0">
+            <test-case id="1032" name="InputBuffer_Keeps_A_Gesture_For_120ms_Only" fullname="MomNext.Tests.RulesTests.InputBuffer_Keeps_A_Gesture_For_120ms_Only" methodname="InputBuffer_Keeps_A_Gesture_For_120ms_Only" classname="MomNext.Tests.RulesTests" runstate="Runnable" seed="448793908" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000476" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1150" name="Gems_Turn_Into_Coins_Five_For_Six_Hundred" fullname="MomNext.Tests.ShopTests.Gems_Turn_Into_Coins_Five_For_Six_Hundred" methodname="Gems_Turn_Into_Coins_Five_For_Six_Hundred" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="1674195933" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000686" asserts="0">
+            <test-case id="1031" name="Jump_Lasts_066s_And_FastDrop_Lands_In_013s" fullname="MomNext.Tests.RulesTests.Jump_Lasts_066s_And_FastDrop_Lands_In_013s" methodname="Jump_Lasts_066s_And_FastDrop_Lands_In_013s" classname="MomNext.Tests.RulesTests" runstate="Runnable" seed="485376009" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000207" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1151" name="Menu_Strings_Exist_In_All_Five_Languages" fullname="MomNext.Tests.ShopTests.Menu_Strings_Exist_In_All_Five_Languages" methodname="Menu_Strings_Exist_In_All_Five_Languages" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="1139367328" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.007983" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1149" name="Upgrades_Cost_More_Each_Level_And_Stop_At_The_Top" fullname="MomNext.Tests.ShopTests.Upgrades_Cost_More_Each_Level_And_Stop_At_The_Top" methodname="Upgrades_Cost_More_Each_Level_And_Stop_At_The_Top" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="1577801480" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000389" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1146" name="Wheel_Gives_One_Free_And_Two_Ad_Spins_A_Day" fullname="MomNext.Tests.ShopTests.Wheel_Gives_One_Free_And_Two_Ad_Spins_A_Day" methodname="Wheel_Gives_One_Free_And_Two_Ad_Spins_A_Day" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="384786572" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.000994" asserts="0">
-              <properties>
-                <property name="retryIteration" value="0" />
-                <property name="repeatIteration" value="0" />
-              </properties>
-            </test-case>
-            <test-case id="1147" name="Wheel_Picks_By_Weight_And_Every_Prize_Pays" fullname="MomNext.Tests.ShopTests.Wheel_Picks_By_Weight_And_Every_Prize_Pays" methodname="Wheel_Picks_By_Weight_And_Every_Prize_Pays" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="1822304241" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.004381" asserts="0">
+            <test-case id="1030" name="Lanes_Speed_Jump_Match_ThePortMap" fullname="MomNext.Tests.RulesTests.Lanes_Speed_Jump_Match_ThePortMap" methodname="Lanes_Speed_Jump_Match_ThePortMap" classname="MomNext.Tests.RulesTests" runstate="Runnable" seed="249508128" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000189" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1038" name="StoryTests" fullname="MomNext.Tests.StoryTests" classname="MomNext.Tests.StoryTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.200011" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1144" name="ShopTests" fullname="MomNext.Tests.ShopTests" classname="MomNext.Tests.ShopTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.028343" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1044" name="Bell_Adds_20_Anger_Once_And_Skills_Calm_Her" fullname="MomNext.Tests.StoryTests.Bell_Adds_20_Anger_Once_And_Skills_Calm_Her" methodname="Bell_Adds_20_Anger_Once_And_Skills_Calm_Her" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1209816945" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.002750" asserts="0">
+            <test-case id="1148" name="Daily_Cap_Counts_Per_Day" fullname="MomNext.Tests.ShopTests.Daily_Cap_Counts_Per_Day" methodname="Daily_Cap_Counts_Per_Day" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="1523871048" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000680" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-suite type="ParameterizedMethod" id="1042" name="Branch_Left_Middle_Right" fullname="MomNext.Tests.StoryTests.Branch_Left_Middle_Right" classname="MomNext.Tests.StoryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.010647" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <test-case id="1145" name="Daily_Gift_Walks_Seven_Days_And_Starts_Again_After_A_Missed_Day" fullname="MomNext.Tests.ShopTests.Daily_Gift_Walks_Seven_Days_And_Starts_Again_After_A_Missed_Day" methodname="Daily_Gift_Walks_Seven_Days_And_Starts_Again_After_A_Missed_Day" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="1055648315" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.001327" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1150" name="Gems_Turn_Into_Coins_Five_For_Six_Hundred" fullname="MomNext.Tests.ShopTests.Gems_Turn_Into_Coins_Five_For_Six_Hundred" methodname="Gems_Turn_Into_Coins_Five_For_Six_Hundred" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="368839964" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000660" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1151" name="Menu_Strings_Exist_In_All_Five_Languages" fullname="MomNext.Tests.ShopTests.Menu_Strings_Exist_In_All_Five_Languages" methodname="Menu_Strings_Exist_In_All_Five_Languages" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="2089984846" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.017944" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1149" name="Upgrades_Cost_More_Each_Level_And_Stop_At_The_Top" fullname="MomNext.Tests.ShopTests.Upgrades_Cost_More_Each_Level_And_Stop_At_The_Top" methodname="Upgrades_Cost_More_Each_Level_And_Stop_At_The_Top" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="24042262" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000303" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1146" name="Wheel_Gives_One_Free_And_Two_Ad_Spins_A_Day" fullname="MomNext.Tests.ShopTests.Wheel_Gives_One_Free_And_Two_Ad_Spins_A_Day" methodname="Wheel_Gives_One_Free_And_Two_Ad_Spins_A_Day" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="2001303189" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000784" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1147" name="Wheel_Picks_By_Weight_And_Every_Prize_Pays" fullname="MomNext.Tests.ShopTests.Wheel_Picks_By_Weight_And_Every_Prize_Pays" methodname="Wheel_Picks_By_Weight_And_Every_Prize_Pays" classname="MomNext.Tests.ShopTests" runstate="Runnable" seed="1637975701" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.003364" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1038" name="StoryTests" fullname="MomNext.Tests.StoryTests" classname="MomNext.Tests.StoryTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.123421" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1044" name="Bell_Adds_20_Anger_Once_And_Skills_Calm_Her" fullname="MomNext.Tests.StoryTests.Bell_Adds_20_Anger_Once_And_Skills_Calm_Her" methodname="Bell_Adds_20_Anger_Once_And_Skills_Calm_Her" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1927560145" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.002032" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1042" name="Branch_Left_Middle_Right" fullname="MomNext.Tests.StoryTests.Branch_Left_Middle_Right" classname="MomNext.Tests.StoryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.008038" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
               <properties />
-              <test-case id="1039" name="Branch_Left_Middle_Right(0,&quot;stairs&quot;)" fullname="MomNext.Tests.StoryTests.Branch_Left_Middle_Right(0,&quot;stairs&quot;)" methodname="Branch_Left_Middle_Right" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1709024007" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.003651" asserts="0">
+              <test-case id="1039" name="Branch_Left_Middle_Right(0,&quot;stairs&quot;)" fullname="MomNext.Tests.StoryTests.Branch_Left_Middle_Right(0,&quot;stairs&quot;)" methodname="Branch_Left_Middle_Right" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="2034818871" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.002764" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1040" name="Branch_Left_Middle_Right(1,&quot;market&quot;)" fullname="MomNext.Tests.StoryTests.Branch_Left_Middle_Right(1,&quot;market&quot;)" methodname="Branch_Left_Middle_Right" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1607048016" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.003219" asserts="0">
+              <test-case id="1040" name="Branch_Left_Middle_Right(1,&quot;market&quot;)" fullname="MomNext.Tests.StoryTests.Branch_Left_Middle_Right(1,&quot;market&quot;)" methodname="Branch_Left_Middle_Right" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="870270562" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.002484" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
-              <test-case id="1041" name="Branch_Left_Middle_Right(2,&quot;market&quot;)" fullname="MomNext.Tests.StoryTests.Branch_Left_Middle_Right(2,&quot;market&quot;)" methodname="Branch_Left_Middle_Right" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1512660882" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.003236" asserts="0">
+              <test-case id="1041" name="Branch_Left_Middle_Right(2,&quot;market&quot;)" fullname="MomNext.Tests.StoryTests.Branch_Left_Middle_Right(2,&quot;market&quot;)" methodname="Branch_Left_Middle_Right" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="770021191" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.002381" asserts="0">
                 <properties>
                   <property name="retryIteration" value="0" />
                   <property name="repeatIteration" value="0" />
                 </properties>
               </test-case>
             </test-suite>
-            <test-case id="1045" name="Frame_Rate_Does_Not_Change_The_Outcome" fullname="MomNext.Tests.StoryTests.Frame_Rate_Does_Not_Change_The_Outcome" methodname="Frame_Rate_Does_Not_Change_The_Outcome" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="664193576" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.014945" asserts="0">
+            <test-case id="1045" name="Frame_Rate_Does_Not_Change_The_Outcome" fullname="MomNext.Tests.StoryTests.Frame_Rate_Does_Not_Change_The_Outcome" methodname="Frame_Rate_Does_Not_Change_The_Outcome" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1559522309" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.010893" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1043" name="Full_Demo_Reaches_Grandma_And_Result" fullname="MomNext.Tests.StoryTests.Full_Demo_Reaches_Grandma_And_Result" methodname="Full_Demo_Reaches_Grandma_And_Result" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1834970370" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.003634" asserts="0">
+            <test-case id="1043" name="Full_Demo_Reaches_Grandma_And_Result" fullname="MomNext.Tests.StoryTests.Full_Demo_Reaches_Grandma_And_Result" methodname="Full_Demo_Reaches_Grandma_And_Result" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1549941567" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.002678" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
@@ -878,28 +878,28 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
               <output><![CDATA[score 620 coins 3 hits 0 bestCombo 20 real 90.0s
 ]]></output>
             </test-case>
-            <test-case id="1046" name="Retry_50_Times_Does_Not_Grow" fullname="MomNext.Tests.StoryTests.Retry_50_Times_Does_Not_Grow" methodname="Retry_50_Times_Does_Not_Grow" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="1243544599" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.166853" asserts="0">
+            <test-case id="1046" name="Retry_50_Times_Does_Not_Grow" fullname="MomNext.Tests.StoryTests.Retry_50_Times_Does_Not_Grow" methodname="Retry_50_Times_Does_Not_Grow" classname="MomNext.Tests.StoryTests" runstate="Runnable" seed="106995433" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.098835" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
           </test-suite>
-          <test-suite type="TestFixture" id="1034" name="TrainingTests" fullname="MomNext.Tests.TrainingTests" classname="MomNext.Tests.TrainingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.007064" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <test-suite type="TestFixture" id="1034" name="TrainingTests" fullname="MomNext.Tests.TrainingTests" classname="MomNext.Tests.TrainingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.003907" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
             <properties />
-            <test-case id="1035" name="NoInput_60s_IsSafe_And_Holds_The_First_Step" fullname="MomNext.Tests.TrainingTests.NoInput_60s_IsSafe_And_Holds_The_First_Step" methodname="NoInput_60s_IsSafe_And_Holds_The_First_Step" classname="MomNext.Tests.TrainingTests" runstate="Runnable" seed="750900661" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.002861" asserts="0">
+            <test-case id="1035" name="NoInput_60s_IsSafe_And_Holds_The_First_Step" fullname="MomNext.Tests.TrainingTests.NoInput_60s_IsSafe_And_Holds_The_First_Step" methodname="NoInput_60s_IsSafe_And_Holds_The_First_Step" classname="MomNext.Tests.TrainingTests" runstate="Runnable" seed="1839743159" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.001630" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1037" name="Training_Completes_After_Four_Successes_And_20s" fullname="MomNext.Tests.TrainingTests.Training_Completes_After_Four_Successes_And_20s" methodname="Training_Completes_After_Four_Successes_And_20s" classname="MomNext.Tests.TrainingTests" runstate="Runnable" seed="1794555631" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001558" asserts="0">
+            <test-case id="1037" name="Training_Completes_After_Four_Successes_And_20s" fullname="MomNext.Tests.TrainingTests.Training_Completes_After_Four_Successes_And_20s" methodname="Training_Completes_After_Four_Successes_And_20s" classname="MomNext.Tests.TrainingTests" runstate="Runnable" seed="1982632976" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000811" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
               </properties>
             </test-case>
-            <test-case id="1036" name="Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes" fullname="MomNext.Tests.TrainingTests.Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes" methodname="Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes" classname="MomNext.Tests.TrainingTests" runstate="Runnable" seed="1372288356" result="Passed" start-time="2026-12-17 20:46:15Z" end-time="2026-12-17 20:46:15Z" duration="0.001121" asserts="0">
+            <test-case id="1036" name="Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes" fullname="MomNext.Tests.TrainingTests.Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes" methodname="Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes" classname="MomNext.Tests.TrainingTests" runstate="Runnable" seed="1457706122" result="Passed" start-time="2026-12-17 21:32:33Z" end-time="2026-12-17 21:32:33Z" duration="0.000601" asserts="0">
               <properties>
                 <property name="retryIteration" value="0" />
                 <property name="repeatIteration" value="0" />
