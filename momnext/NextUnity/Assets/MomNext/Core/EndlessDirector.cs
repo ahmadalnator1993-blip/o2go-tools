@@ -135,7 +135,7 @@ namespace MomNext.Core
         /// Advance by real frame time; runs as many fixed ticks as fit.
         public void Update(float dt)
         {
-            _accum += Math.Min(dt, 0.25) * Mods.TimeScale;   // a faster hero lives the same street a little faster
+            _accum += Math.Min(dt, 0.25) * Mods.SpeedAt(Clock);   // a faster hero lives the same street a little faster; Fahd starts faster
             while (_accum >= 1.0 / 120.0 - 1e-9 && !Finished) { _accum -= 1.0 / 120.0; Tick1(); }
         }
 

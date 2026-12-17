@@ -217,6 +217,7 @@ namespace MomNext.Core
             { "herodesc_zaid", new[] { "Corre un 7% más rápido", "Court 7 % plus vite", "%7 daha hızlı koşar" } },
             { "herodesc_laith", new[] { "Salta un 18% más alto", "Saute 18 % plus haut", "%18 daha yükseğe zıplar" } },
             { "herodesc_karam", new[] { "Cambia de carril un 20% más rápido", "Change de voie 20 % plus vite", "%20 daha hızlı şerit değiştirir" } },
+            { "herodesc_fahd", new[] { "Arranca un 15% más rápido los primeros 8 segundos", "Démarre 15 % plus vite les 8 premières secondes", "İlk 8 saniyede %15 daha hızlı başlar" } },
             { "herodesc_omar", new[] { "Bloquea el primer golpe", "Bloque le premier choc", "İlk çarpmayı savuşturur" } },
             { "herodesc_rami", new[] { "Monta un 25% más de tiempo", "Roule 25 % plus longtemps", "Araçlara %25 daha uzun biner" } },
             { "herodesc_yazan", new[] { "Gana un 15% más de monedas", "Gagne 15 % de pièces en plus", "Koşuda %15 fazla altın kazanır" } },

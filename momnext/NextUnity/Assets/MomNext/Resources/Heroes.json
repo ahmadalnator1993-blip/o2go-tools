@@ -69,6 +69,25 @@
       ]
     },
     {
+      "id": "fahd",
+      "nameAr": "فهد",
+      "nameEn": "Felix",
+      "descriptionAr": "انطلاقة أسرع ١٥٪ بأول ٨ ثواني من كل جولة",
+      "descriptionEn": "15% faster start for the first 8 seconds of every run",
+      "sheet": "Fahd.png",
+      "stat": "startBoost",
+      "value": 1.15,
+      "lifetimeMeters": 6000,
+      "coinCost": 1900,
+      "rewardedCompletions": 5,
+      "gender": "b",
+      "unlockMethods": [
+        "lifetimeMeters",
+        "coinCost",
+        "rewardedCompletions"
+      ]
+    },
+    {
       "id": "omar",
       "nameAr": "عمر",
       "nameEn": "Oliver",

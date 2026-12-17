@@ -1,4 +1,4 @@
-// V3 heroes (reference/V3/Heroes.json, Claude-V3.txt): 8 boys and 8 girls, each with one honest ability, and the ways to own
+// V3 heroes (reference/V3/Heroes.json, Claude-V3.txt): 9 boys (Fahd added 17 Dec) and 8 girls, each with one honest ability, and the ways to own
 // them. Data-driven: Resources/Heroes.json is read through HeroCatalog.Load; the table below is the same data, kept so the core
 // and its tests never depend on the engine. Nothing here touches a store, an ad network or the device.
 // Unlock routes (any one is enough, ownership is permanent): lifetime eligible metres, coins (confirmed, atomic), completed
@@ -14,7 +14,7 @@ namespace MomNext.Core
     public enum HeroStat
     {
         None, RunSpeed, JumpHeight, LaneDuration, ObstacleShield, RideDuration, RunCoins,
-        WarningLead, StunDuration, PuddleImmunity, ExtraExcuses, NearMissScore, DoubleJump, Magnet, AirTime,
+        WarningLead, StunDuration, PuddleImmunity, ExtraExcuses, NearMissScore, DoubleJump, Magnet, AirTime, StartBoost,
     }
 
     public sealed class HeroDef
@@ -36,13 +36,14 @@ namespace MomNext.Core
     /// always use Neutral.
     public struct HeroMods
     {
-        public float TimeScale, JumpHeightMul, AirMul, LaneMul, RideMul, CoinMul, WarnLead, StunMul, NearMissMul, DoubleJumpCooldown;
+        public const float StartBoostSeconds = 8f;   // Fahd's launch: the first seconds of a run only
+        public float TimeScale, StartBoost, JumpHeightMul, AirMul, LaneMul, RideMul, CoinMul, WarnLead, StunMul, NearMissMul, DoubleJumpCooldown;
         public int Shields, ExtraExcuses, MagnetLanes;
         public bool PuddleImmune;
 
         public static HeroMods Neutral => new HeroMods
         {
-            TimeScale = 1, JumpHeightMul = 1, AirMul = 1, LaneMul = 1, RideMul = 1, CoinMul = 1, StunMul = 1, NearMissMul = 1,
+            TimeScale = 1, StartBoost = 1, JumpHeightMul = 1, AirMul = 1, LaneMul = 1, RideMul = 1, CoinMul = 1, StunMul = 1, NearMissMul = 1,
         };
 
         public static HeroMods For(HeroDef h)
@@ -65,9 +66,13 @@ namespace MomNext.Core
                 case HeroStat.DoubleJump: m.DoubleJumpCooldown = h.Value; break;
                 case HeroStat.Magnet: m.MagnetLanes = (int)Math.Round(h.Value); break;
                 case HeroStat.AirTime: m.AirMul = h.Value; break;
+                case HeroStat.StartBoost: m.StartBoost = h.Value; break;
             }
             return m;
         }
+
+        /// How fast the street goes at this moment of the run: the hero's pace, plus Fahd's launch in the first seconds.
+        public float SpeedAt(double runSeconds) => TimeScale * (StartBoost > 0 && runSeconds < StartBoostSeconds ? StartBoost : 1f);
 
         /// The runner's own numbers (used by both the story and endless runners).
         public void ApplyTo(RunnerSim r)
@@ -107,6 +112,7 @@ namespace MomNext.Core
             D("zaid", false, "زيد", "Zack", "ركض أسرع ٧٪", "Run 7% faster", HeroStat.RunSpeed, 1.07f, 1000, 800, 3, "mom.hero.zaid"),
             D("laith", false, "ليث", "Leo", "قفزة أعلى ١٨٪", "Jump 18% higher", HeroStat.JumpHeight, 1.18f, 2500, 1200, 4, "mom.hero.laith"),
             D("karam", false, "كرم", "Kevin", "وقت تغيير المسرب أقل ٢٠٪", "Switch lanes in 20% less time", HeroStat.LaneDuration, .8f, 4500, 1600, 5, "mom.hero.karam"),
+            D("fahd", false, "فهد", "Felix", "انطلاقة أسرع ١٥٪ بأول ٨ ثواني من كل جولة", "15% faster start for the first 8 seconds of every run", HeroStat.StartBoost, 1.15f, 6000, 1900, 5, null),
             D("omar", false, "عمر", "Oliver", "حماية من أول اصطدام بعائق", "Block the first obstacle hit", HeroStat.ObstacleShield, 1, 7500, 2200, 6, "mom.hero.omar"),
             D("rami", false, "رامي", "Ryan", "مدة الركوب أطول ٢٥٪", "Ride 25% longer", HeroStat.RideDuration, 1.25f, 11000, 2800, 7, "mom.hero.rami"),
             D("yazan", false, "يزن", "Jason", "كوينز الجولة أكثر ١٥٪", "Earn 15% more run coins", HeroStat.RunCoins, 1.15f, 16000, 3500, 8, "mom.hero.yazan"),
@@ -169,6 +175,7 @@ namespace MomNext.Core
                 case "extraExcuses": return HeroStat.ExtraExcuses;
                 case "nearMissScore": return HeroStat.NearMissScore;
                 case "doubleJumpCooldownSeconds": return HeroStat.DoubleJump;
+                case "startBoost": return HeroStat.StartBoost;
                 default: return def;
             }
         }

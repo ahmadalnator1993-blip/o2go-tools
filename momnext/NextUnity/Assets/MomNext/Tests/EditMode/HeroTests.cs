@@ -31,9 +31,9 @@ namespace MomNext.Tests
             throw new FileNotFoundException("Heroes.json not found from " + Environment.CurrentDirectory);
         }
 
-        [Test] public void Catalog_Has_Eight_Boys_And_Eight_Girls_And_Matches_The_Json()
+        [Test] public void Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json()
         {
-            Assert.AreEqual(8, HeroCatalog.Of(false).Count); Assert.AreEqual(8, HeroCatalog.Of(true).Count);
+            Assert.AreEqual(9, HeroCatalog.Of(false).Count); Assert.AreEqual(8, HeroCatalog.Of(true).Count);
             var before = HeroCatalog.All.Select(h => $"{h.Id}|{h.Girl}|{h.Stat}|{h.Value:0.###}|{h.LifetimeMetres}|{h.CoinCost}|{h.Rewarded}|{h.ProductId}").ToList();
             HeroCatalog.Load(File.ReadAllText(HeroesJsonPath()));
             var after = HeroCatalog.All.Select(h => $"{h.Id}|{h.Girl}|{h.Stat}|{h.Value:0.###}|{h.LifetimeMetres}|{h.CoinCost}|{h.Rewarded}|{h.ProductId}").ToList();
@@ -297,6 +297,20 @@ namespace MomNext.Tests
             Assert.Greater(n, 0, "late dodges count as near misses");
             Assert.AreEqual(25 * 1f, EndlessDirector.NearMissBase * With(HeroCatalog.ClassicGirl).Mods.NearMissMul, 1e-4);
             Assert.AreEqual(50 * 1f, EndlessDirector.NearMissBase * With("jana").Mods.NearMissMul, 1e-4, "Jana's near miss pays 50");
+        }
+
+        [Test] public void Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only()
+        {
+            var m = HeroMods.For(HeroCatalog.Find("fahd"));
+            Assert.AreEqual(1.15f, m.SpeedAt(0), 1e-4);
+            Assert.AreEqual(1.15f, m.SpeedAt(7.99), 1e-4);
+            Assert.AreEqual(1f, m.SpeedAt(8), 1e-4, "the launch ends after 8 seconds");
+            Assert.AreEqual(1f, HeroMods.Neutral.SpeedAt(0), 1e-4, "the classic kid starts at the normal pace");
+            Assert.AreEqual("Felix", HeroCatalog.Find("fahd").Name(Lang.Es));
+            Assert.AreEqual("فهد", HeroCatalog.Find("fahd").Name(Lang.Ar));
+            var f = With("fahd", 3); var c = With(HeroCatalog.ClassicBoy, 3);
+            for (int i = 0; i < 2 * 60; i++) { f.Update(1 / 60f); c.Update(1 / 60f); }
+            Assert.Greater(f.Ticks, c.Ticks, "after 2 real seconds Fahd has lived more of the street");
         }
 
         [Test] public void Every_Hero_Keeps_The_Street_Fair()

@@ -311,6 +311,7 @@ namespace MomNext
                 case HeroStat.NearMissScore: return "x2";
                 case HeroStat.Magnet: return "U";
                 case HeroStat.AirTime: return "^^";
+                case HeroStat.StartBoost: return ">>!";
             }
             return "";
         }
