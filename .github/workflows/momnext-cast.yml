@@ -1,5 +1,8 @@
 name: MomNext Blender cast
 on:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['momnext/Blender/cast_sets.json', '.github/workflows/momnext-cast.yml']
   workflow_dispatch:
     inputs:
       sets:
@@ -12,13 +15,25 @@ permissions:
   contents: write
 concurrency: { group: momnext-cast, cancel-in-progress: true }
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      sets: ${{ steps.p.outputs.sets }}
+      keep: ${{ steps.p.outputs.keep }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          if [ -n "${{ github.event.inputs.sets }}" ]; then echo 'sets=${{ github.event.inputs.sets }}' >> $GITHUB_OUTPUT; echo "keep=${{ github.event.inputs.keep }}" >> $GITHUB_OUTPUT
+          else echo "sets=$(jq -c .sets momnext/Blender/cast_sets.json)" >> $GITHUB_OUTPUT; echo "keep=$(jq -r .keep momnext/Blender/cast_sets.json)" >> $GITHUB_OUTPUT; fi
   build:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        set: ${{ fromJSON(github.event.inputs.sets) }}
+        set: ${{ fromJSON(needs.plan.outputs.sets) }}
     steps:
       - uses: actions/checkout@v4
       - name: Get Blender 4.2 LTS
@@ -39,7 +54,7 @@ jobs:
           path: ${{ env.OUT }}
           retention-days: 30
       - name: Keep the fbx and previews
-        if: github.event.inputs.keep == 'yes'
+        if: needs.plan.outputs.keep == 'yes'
         run: |
           D=momnext/Blender/out/cast; mkdir -p $D/previews
           cp $OUT/*.fbx $D/ 2>/dev/null || true
