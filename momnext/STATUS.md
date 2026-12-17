@@ -11,8 +11,8 @@ Only what was run is marked PASS.
 | Hero select screen, 360° drag, swipe, stats vs classic, requirements, coin and gem confirm, test ad, celebration | PASS on Linux capture | `STATUS-evidence/capture/heroes.mp4` |
 | Run HUD (excuse, double jump, ride, shield), ride models, puddles, event cast on the pavement | Built into the APK; seen only through the autopilot capture | `STATUS-evidence/capture/endless.mp4` |
 | Five languages (Arabic, English, Spanish, French, Turkish), language screen with the logo on first launch and from the menu; Arab hero names in Arabic, English names in the others | PASS (text tests) | core tests `Spanish_French_And_Turkish_...`, `Arabic_Keeps_Arab_Hero_Names_...` |
-| Real in-app purchases | NOT BUILT | no store SDK; Buy and Restore show "store not available" |
-| Real ads | NOT BUILT | debug test-ad overlay only |
+| Real in-app purchases (Play Billing 8: no_ads, coins_1000/3000/8000, season_pass, hero products when they exist on Play) | BUILT, Unity/Gradle compile PENDING | `Runtime/Monetize.cs`, `Plugins/Android/MomMonetize.java`, `Editor/MonetizeAndroid.cs`; rules in `Core/Monetization.cs`, 11 core tests PASS (core CI run 50101938728, 83/83). Works only in a build installed from Play under com.techevo.runfromyourmom; the debug APK answers "store not available" |
+| Real ads (AdMob rewarded + UMP consent) | BUILT, Unity/Gradle compile PENDING | debug APK uses Google test ids; `AndroidBuild.BuildReleaseAab` uses the real ids (MOM_REAL_ADS); Editor/Linux shows a fake test ad. Plugin Java compiled locally against hand-written API stubs only |
 | Phone test on a real device | NOT RUN | |
 
 Gaps: Generic rig (no foot IK); faces use bones, not blend shapes; heroes share motion types; the old web game's save can't be read from the WebView.
