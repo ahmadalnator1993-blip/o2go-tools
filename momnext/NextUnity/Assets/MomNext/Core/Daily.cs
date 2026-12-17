@@ -62,7 +62,10 @@ namespace MomNext.Core
         public readonly List<int> At = new List<int>();
         public readonly List<Act> Acts = new List<Act>();
 
+        public readonly List<int> ReviveAt = new List<int>();   // ticks on which a caught run was revived (EndlessRevive.cs)
+
         public void Add(int tick, Act a) { At.Add(tick); Acts.Add(a); }
+        public void AddRevive(int tick) { ReviveAt.Add(tick); }
 
         public string Serialize()
         {
@@ -70,6 +73,11 @@ namespace MomNext.Core
             sb.Append(string.Format(CultureInfo.InvariantCulture, "g{0};{1};{2};{3};{4};", Version, Seed, Powers ? 1 : 0, Distance, Ticks));
             for (int i = 0; i < At.Count; i++) { if (i > 0) sb.Append(','); sb.Append(At[i].ToString(CultureInfo.InvariantCulture)).Append((char)('a' + (int)Acts[i])); }
             sb.Append(';').Append(Hero ?? "");
+            if (ReviveAt.Count > 0)
+            {   // an extra field, written only when used, so records without revives read as before
+                sb.Append(";r");
+                for (int i = 0; i < ReviveAt.Count; i++) { if (i > 0) sb.Append(','); sb.Append(ReviveAt[i].ToString(CultureInfo.InvariantCulture)); }
+            }
             return sb.ToString();
         }
 
@@ -92,6 +100,12 @@ namespace MomNext.Core
                     g.Add(t, (Act)a);
                 }
             if (p.Length > 6 && HeroCatalog.Find(p[6]) != null) g.Hero = p[6];
+            if (p.Length > 7 && p[7].Length > 1 && p[7][0] == 'r')
+                foreach (var e in p[7].Substring(1).Split(','))
+                {
+                    if (!int.TryParse(e, NumberStyles.Integer, CultureInfo.InvariantCulture, out int t) || t < 0) return null;
+                    g.ReviveAt.Add(t);
+                }
             return g;
         }
 
@@ -99,7 +113,12 @@ namespace MomNext.Core
         public bool Verify(int maxTicks = 120 * 60 * 30)
         {
             var r = new GhostRunner(this);
-            while (!r.Director.Finished && r.Director.Ticks < Math.Min(Ticks, maxTicks)) r.StepTo(r.Director.Ticks + 1);
+            int lim = Math.Min(Ticks, maxTicks);
+            while (r.Director.Ticks < lim)
+            {   // StepTo revives a recorded catch itself; a catch with no revive stops the run
+                int before = r.Director.Ticks; r.StepTo(before + 1);
+                if (r.Director.Ticks == before) break;
+            }
             return r.Director.Ticks == Ticks && r.Director.DistanceMetres == Distance;
         }
     }
@@ -107,13 +126,18 @@ namespace MomNext.Core
     /// Drives a second EndlessDirector from a ghost record, tick by tick in step with the live run.
     public sealed class GhostRunner
     {
-        public readonly EndlessDirector Director; readonly GhostRecord _g; int _next;
+        public readonly EndlessDirector Director; readonly GhostRecord _g; int _next, _rev;
         public GhostRunner(GhostRecord g) { _g = g; Director = new EndlessDirector(g.Seed) { PowersOn = g.Powers }; if (g.Hero.Length > 0) Director.ApplyHero(HeroCatalog.Find(g.Hero)); }
 
         public void StepTo(int tick)
         {
-            while (Director.Ticks < tick && !Director.Finished)
+            while (Director.Ticks < tick)
             {
+                if (Director.Finished)
+                {   // the recorded run was revived here
+                    if (_rev < _g.ReviveAt.Count && _g.ReviveAt[_rev] == Director.Ticks && Director.Revive()) _rev++;
+                    else break;
+                }
                 while (_next < _g.At.Count && _g.At[_next] <= Director.Ticks) Director.Input(_g.Acts[_next++]);
                 Director.Step();
                 Director.Events.Clear();
