@@ -77,6 +77,12 @@ jobs:
           H=$(readlink -f /usr/bin/unityhub); D=$(dirname "$H"); echo "hub: $H"; ls "$D/resources/app.asar"
           [ -e /opt/unityhub ] || sudo ln -sfn "$D" /opt/unityhub
           echo "UNITY_HUB_PATH=$H" >> $GITHUB_ENV
+          sudo sh -c 'dbus-uuidgen >/etc/machine-id && mkdir -p /var/lib/dbus/ && ln -sf /etc/machine-id /var/lib/dbus/machine-id'
+          sudo apt-get install -y -q --no-install-recommends xvfb libgtk2.0-0 libglu1-mesa pulseaudio || true
+          sudo sed -i 's/^\(.*DISPLAY=:.*XAUTHORITY=.*\)\( "\$@" \)2>&1$/\1\2/' /usr/bin/xvfb-run
+          printf '#!/bin/bash\nxvfb-run --auto-servernum %s "$@" 2>/dev/null\n' "$H" | sudo tee /usr/bin/unity-hub
+          sudo chmod 777 /usr/bin/unity-hub
+          unity-hub --headless help | head -5 || true
       - uses: buildalon/unity-setup@v2
         with:
           unity-version: 6000.0.32f1
