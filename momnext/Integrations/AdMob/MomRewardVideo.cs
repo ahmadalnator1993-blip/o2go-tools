@@ -23,12 +23,19 @@ namespace MomNext.Ads
         readonly SynchronizationContext unity;
         bool stopped;
         Action cancel;
-        public MomRewardVideo(string hero,string shield,string coins)
+        public MomRewardVideo(string hero,string shield,string coins,
+            string revive=null,string magnet=null,string rideTrial=null,
+            string dailyChest=null,string bonusMission=null)
         {
             unity=SynchronizationContext.Current ?? throw new InvalidOperationException("Install from Unity main thread");
             Add(Placement.HeroStep,hero);
             Add(Placement.StartShield,shield);
             Add(Placement.DoubleRunCoins,coins);
+            Add(Placement.Revive,revive);
+            Add(Placement.Magnet,magnet);
+            Add(Placement.RideTrial,rideTrial);
+            Add(Placement.DailyChest,dailyChest);
+            Add(Placement.BonusMission,bonusMission);
         }
         void Add(Placement key,string id)
         {
