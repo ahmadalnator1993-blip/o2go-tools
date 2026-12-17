@@ -9,7 +9,7 @@ namespace MomNext
     {
         public Transform Runner;
         public HaraHud Hud;
-        public float Length = 600f;
+        public float Length = Core.EndlessDirector.StageMetres;
 
         struct Look { public Color Plaster, Shutter, Awning, Stone; }
         static readonly Look[] Looks =
@@ -17,11 +17,17 @@ namespace MomNext
             new Look { Plaster = Color.white, Shutter = Color.white, Awning = Color.white, Stone = Color.white },                           // the old lane
             new Look { Plaster = new Color(.92f, 1f, 1.12f), Shutter = new Color(.45f, .7f, 1.15f), Awning = new Color(.55f, 1f, 1f), Stone = new Color(.95f, .98f, 1.05f) },   // the seaside quarter
             new Look { Plaster = new Color(1.08f, .86f, .66f), Shutter = new Color(.62f, .95f, .55f), Awning = new Color(1.1f, .7f, .55f), Stone = new Color(1.05f, .92f, .8f) }, // the green market
+            new Look { Plaster = new Color(.78f, .74f, 1f), Shutter = new Color(1.15f, .8f, .35f), Awning = new Color(1.2f, .45f, .4f), Stone = new Color(.85f, .82f, .95f) },     // the lantern bazaar
+            new Look { Plaster = new Color(1.1f, .9f, .95f), Shutter = new Color(.75f, .55f, .95f), Awning = new Color(1.15f, .75f, .95f), Stone = new Color(1.05f, .97f, 1f) },  // jasmine quarter
+            new Look { Plaster = new Color(1.02f, .93f, .78f), Shutter = new Color(.5f, .75f, .7f), Awning = new Color(.85f, 1.05f, .75f), Stone = new Color(.95f, .88f, .75f) },   // the stone steps
         };
+        /// World z where the endless run's metre 0 is (HaraGame sets it), so the looks change where the stages do.
+        public float Origin;
 
-        float[] _painted; MaterialPropertyBlock _mpb; int _shown = -1;
+        float[] _painted; MaterialPropertyBlock _mpb;
 
         public static int Index(float z, float length) => z < 0 ? 0 : (int)(z / length) % Looks.Length;
+        public static int Count => Looks.Length;
 
         void Start()
         {
@@ -38,11 +44,9 @@ namespace MomNext
                 var c = transform.GetChild(i);
                 if (c.position.z == _painted[i]) continue;
                 _painted[i] = c.position.z;
-                Paint(c, Looks[Index(c.position.z + 15f, Length)]);
+                Paint(c, Looks[Index(c.position.z + 15f - Origin, Length)]);
             }
-            if (Runner == null || Hud == null) return;
-            int d = Index(Runner.position.z, Length);
-            if (d != _shown) { if (_shown >= 0) Hud.CueKey("district_" + d, 2.2f); _shown = d; }
+            // the banner comes from the director's "stage:N" (HaraGame), with the stage's reward
         }
 
         void Paint(Transform chunk, Look look)

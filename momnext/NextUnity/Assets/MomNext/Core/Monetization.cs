@@ -29,8 +29,10 @@ namespace MomNext.Core
     public static class RewardPlacements
     {
         public const string HeroUnlock = "hero_unlock", Revive = "revive", DoubleCoins = "double_coins", DailyGift = "daily_gift", Wheel = "wheel", Chest = "chest",
-            DailyDouble = "daily_x2", MissionSwap = "mission_swap";
-        public static readonly string[] All = { HeroUnlock, Revive, DoubleCoins, DailyGift, Wheel, Chest, DailyDouble, MissionSwap };
+            DailyDouble = "daily_x2", MissionSwap = "mission_swap",
+            SuperRun = "super_run", HeroTrial = "hero_trial", PetTrial = "pet_trial", FreeGems = "free_gems", LadderDouble = "ladder_x2";
+        public static readonly string[] All = { HeroUnlock, Revive, DoubleCoins, DailyGift, Wheel, Chest, DailyDouble, MissionSwap,
+            SuperRun, HeroTrial, PetTrial, FreeGems, LadderDouble };
         public static bool IsKnown(string p) => Array.IndexOf(All, p) >= 0;
     }
 

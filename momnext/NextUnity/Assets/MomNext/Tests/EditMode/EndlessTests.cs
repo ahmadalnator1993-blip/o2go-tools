@@ -454,5 +454,40 @@ namespace MomNext.Tests
             foreach (HazType h in Enum.GetValues(typeof(HazType)))
                 if (!Moves.Harmless(h)) Assert.AreNotEqual("haz_" + h, UiText.Get("haz_" + h, Lang.En), "no name for " + h);
         }
+    
+        [Test] public void Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane()
+        {
+            int storms = 0;
+            for (uint seed = 1; seed <= 200; seed++)
+            {
+                var p = Planner(seed, seed % 2 == 0); p.PlanUntil(TenMinutes);
+                var list = p.Events.Where(e => e.Kind == EventKind.Storm && e.T0 < TenMinutes).ToList();
+                Assert.GreaterOrEqual(list.Count, 3, $"seed {seed}: the storm should come back during a long run");
+                for (int k = 1; k < list.Count; k++) Assert.GreaterOrEqual(list[k].T0 - list[k - 1].T0, EndlessPlanner.StormEvery - 1e-6);
+                foreach (var e in list)
+                {
+                    storms++;
+                    var rows = p.Rows.Where(r => r.Tag == "storm" && r.T >= e.T0 && r.T <= e.T1).ToList();
+                    Assert.GreaterOrEqual(rows.Count, 4, $"seed {seed}: storm at {e.T0:0.0}s lost its slippers");
+                    foreach (var r in rows) { Assert.IsFalse(r.Mandatory); Assert.Greater(r.Warn, 1.2f); }
+                }
+            }
+            TestContext.WriteLine($"200 seeds x 600 s: {storms} slipper storms");
+        }
+
+        [Test] public void The_Storm_Starts_And_Ends_With_A_Verdict()
+        {
+            var d = new EndlessDirector(7) { Invulnerable = true };
+            bool start = false, end = false;
+            while (d.Clock < 240 && !end)
+            {
+                d.Step();
+                foreach (var e in d.Events) { if (e == "storm_start") start = true; if (start && (e == "storm_survived" || e == "storm_over")) end = true; }
+                d.Events.Clear();
+            }
+            Assert.IsTrue(start && end, "the storm starts and ends with its verdict");
+            Assert.AreEqual(d.StormsSurvived * EndlessDirector.StormBonus > 0, d.StormsSurvived > 0);
+            TestContext.WriteLine($"storms planned {d.Plan.Storms}, survived {d.StormsSurvived}, hits {d.Hits}");
+        }
     }
 }

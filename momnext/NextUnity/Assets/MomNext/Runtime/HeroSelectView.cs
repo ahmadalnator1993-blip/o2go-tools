@@ -121,7 +121,11 @@ namespace MomNext
             _tabB.onClick.AddListener(() => Tab(false)); _tabG.onClick.AddListener(() => Tab(true));
             _prev.onClick.AddListener(() => Step(-1)); _next.onClick.AddListener(() => Step(1));
             _equip.onClick.AddListener(EquipShown);
-            _play.onClick.AddListener(() => { if (HeroStore.Book.Owns(Shown.Id)) EquipShown(); HeroStore.PlayGirl = _girl; Show(false, _lang); Play?.Invoke(_girl); });
+            _play.onClick.AddListener(() =>
+            {
+                if (Shown != null && !HeroStore.Book.Owns(Shown.Id)) { TryWithAd(); return; }   // a locked hero: one run to try it, for an ad
+                if (HeroStore.Book.Owns(Shown.Id)) EquipShown(); HeroStore.PlayGirl = _girl; Show(false, _lang); Play?.Invoke(_girl);
+            });
             _coins.onClick.AddListener(AskCoins); _gems.onClick.AddListener(AskGems);
             _adBtn.onClick.AddListener(StartTestAd);
             _buy.onClick.AddListener(BuyShown);
@@ -285,7 +289,7 @@ namespace MomNext
             UiKit.Label(_restore, UiText.Get("restore", _lang));
             _equip.gameObject.SetActive(owns);
             UiKit.Label(_equip, UiText.Get(on ? "equipped" : "equip", _lang)); _equip.interactable = owns && !on;
-            UiKit.Label(_play, UiText.Get("play", _lang));
+            UiKit.Label(_play, UiText.Get(owns ? "play" : "m_try_hero", _lang));
             _play.interactable = true;
             if (!owns && !string.IsNullOrEmpty(_noteText) && Time.unscaledTime < _noteUntil) ArabicLabel.Set(_note, _noteText);
             else { ArabicLabel.Set(_note, owns ? "" : b.NextUnlockLine(_lang)); _noteText = ""; }
@@ -352,6 +356,22 @@ namespace MomNext
                 if (r == BuyResult.Ok) { HeroStore.Save(); Won(h.Id); }
                 else Note(UiText.Get("not_enough", _lang));
                 Refresh();
+            });
+        }
+
+        // ---------- try a locked hero for one run (RunBoost), for a rewarded ad ----------
+        void TryWithAd()
+        {
+            var h = Shown; if (h == null || !string.IsNullOrEmpty(_adHero)) return;
+            if (!Monetize.RewardedReady) { Note(UiText.Get("ads_off", _lang)); return; }
+            _adHero = "#trial";
+            Monetize.ShowRewarded(RewardPlacements.HeroTrial, ok =>
+            {
+                _adHero = null;
+                if (!this) return;
+                if (!ok) { Note(UiText.Get(Monetize.LastRewardError == "closed" ? "ad_closed_early" : "ads_off", _lang)); return; }
+                RunBoost.TrialHero = h.Id;
+                Show(false, _lang); Play?.Invoke(h.Girl);
             });
         }
 

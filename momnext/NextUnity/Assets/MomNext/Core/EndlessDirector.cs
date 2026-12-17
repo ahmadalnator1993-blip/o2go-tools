@@ -54,6 +54,13 @@ namespace MomNext.Core
         public int Shields, ShieldBlocks;
         public const int NearMissBase = 25, NearMissCoins = 5; public const float NearMissWindow = .3f;
         public int NearMisses;
+        /// Mom's flying-slipper storm (EventKind.Storm): coins and score for getting through it without a hit.
+        public const int StormBonus = 200, StormCoins = 40; public int StormsSurvived; int _stormHits;
+        /// Stages: every StageMetres the street becomes another quarter (Districts paints it); reaching one pays a little,
+        /// more the deeper the run goes, and the banner names it.
+        public const float StageMetres = 600; public int Stage;
+        public static int StageCoins(int stage) => Math.Min(60, 10 * stage);
+        public static int StageScore(int stage) => 250 * stage;
         /// After a hit the kid stumbles and Mom gains during it; the classic total stays RunRules.HitGapLoss.
         public const float StunBase = .5f, StunDrain = 10f, SlipGapLoss = 6f, RideCrashLoss = 6f;
         public float Stun;
@@ -178,6 +185,8 @@ namespace MomNext.Core
             }
             Distance = Plan.Kin.Dist(now);
             Plan.PlanUntil(now + PlanAhead);
+            int st = (int)Math.Floor(Distance / StageMetres);
+            while (Stage < st) { Stage++; GainCoins(StageCoins(Stage)); Score += StageScore(Stage); Fire("stage:" + Stage); }
 
             while (_secCur < Plan.Sections.Count && Plan.Sections[_secCur].T0 <= now) EnterSection(Plan.Sections[_secCur++]);
             if (ActiveEvent != null && now >= ActiveEvent.T1) EndEvent(now);
@@ -269,6 +278,7 @@ namespace MomNext.Core
                 case EventKind.Rain: Rain = true; break;
                 case EventKind.Blackout: Blackout = true; foreach (var h in Hazards) h.Lit = true; break;
             }
+            if (e.Kind == EventKind.Storm) { _stormHits = Hits; Fire("storm_start"); }
             Fire("event:" + e.Id);
             CastStart(e);
         }
@@ -279,6 +289,11 @@ namespace MomNext.Core
             if (e.Kind == EventKind.Rain) Rain = false;
             if (e.Kind == EventKind.Blackout) { Blackout = false; foreach (var h in Hazards) h.Lit = false; }
             EventWindows.Add(new[] { _evStart, now });
+            if (e.Kind == EventKind.Storm && !Caught)
+            {
+                if (Hits == _stormHits) { StormsSurvived++; Score += StormBonus; GainCoins(StormCoins); Anger = Math.Max(0, Anger - 20); Fire("storm_survived"); }
+                else Fire("storm_over");
+            }
             Fire("event_end:" + e.Id);
         }
 

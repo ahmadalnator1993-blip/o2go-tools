@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MomNext.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -69,13 +70,14 @@ namespace MomNext
             GameObject pop = null;
             pop = UiKit.Popup(hub.Root, "Modes", hub.T("m_modes"), UiKit.Purple, new Vector2(.04f, .1f), new Vector2(.96f, .78f), () => hub.Close(pop), out var body);
             bool skip = g.TutorialDone;
-            int n = skip ? 5 : 4; float h = 1f / n;
+            int n = skip ? 6 : 5; float h = 1f / n;
             int i = 0;
             System.Func<float> y = () => 1 - h * (i + 1) + .012f;
             MenuRow.Big(body, "Endless", y(), y() + h - .024f, UiKit.Sun, "play", hub.T("start_endless"), hub.T("m_sub_endless"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayEndless)); i++;
             MenuRow.Big(body, "Story", y(), y() + h - .024f, UiKit.Leaf, "book", hub.T("m_story"), hub.T("m_sub_story"), rtl).onClick.AddListener(() => hub.Go(() => g.MenuPlayStory(false))); i++;
             if (skip) { MenuRow.Big(body, "Skip", y(), y() + h - .024f, UiKit.Sky, "replay", hub.T("start_skip"), hub.T("m_sub_skip"), rtl).onClick.AddListener(() => hub.Go(() => g.MenuPlayStory(true))); i++; }
             MenuRow.Big(body, "Daily", y(), y() + h - .024f, UiKit.Purple, "flag", hub.T("start_daily"), hub.T("m_sub_daily"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayDaily)); i++;
+            MenuRow.Big(body, "Ladder", y(), y() + h - .024f, UiKit.Orange, "trophy", hub.T("m_ladder"), hub.T("m_sub_ladder"), rtl).onClick.AddListener(() => hub.Push(LadderView.Open(hub))); i++;
             MenuRow.Big(body, "Mom", y(), y() + h - .024f, UiKit.Pink, "heart", hub.T("start_mom"), hub.T("m_sub_mom"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayMom));
             int k = 0; foreach (Transform t in body) UiTween.Pop(t, .05f + .045f * k++, .6f);
             return pop;
@@ -105,7 +107,7 @@ namespace MomNext
     /// 100 coins or a rewarded ad (placement "mission_swap"). Goals are paid at the end of a run, as before.
     public static class MissionsView
     {
-        static readonly string[] Icons = { "shoe", "coin", "star", "sparkle", "chat", "heart" };   // MissionKind order
+        static readonly string[] Icons = { "shoe", "coin", "star", "sparkle", "chat", "heart", "shoe", "flag" };   // MissionKind order
 
         public static GameObject Open(MenuHub hub)
         {
@@ -152,6 +154,62 @@ namespace MomNext
             if (hub.Game.MenuMissions == book) hub.Game.SaveMissions();
             else { PlayerPrefs.SetString(BedroomView.MissionKey, book.Serialize()); PlayerPrefs.Save(); }
             hub.Sfx("pick", .6f);
+        }
+    }
+
+    /// Street Legends (Core/WeeklyLadder.cs): this week's eight people of the neighbourhood and the player, highest first.
+    public static class LadderView
+    {
+        public static GameObject Open(MenuHub hub)
+        {
+            GameObject pop = null;
+            pop = UiKit.Popup(hub.Root, "Ladder", hub.T("m_ladder"), UiKit.Orange, new Vector2(.04f, .08f), new Vector2(.96f, .9f), () => hub.Close(pop), out var body);
+            bool rtl = hub.Rtl; var l = hub.Lang;
+            var lad = WeeklyLadder.Parse(PlayerPrefs.GetString(WeeklyLadder.Key, ""));
+            lad.Roll(WeeklyLadder.ThisWeek());
+            var head = UiKit.Dark(body, "Rank", new Vector2(0, .93f), new Vector2(1, .995f), 32);
+            ArabicLabel.Set(head, UiText.Format("ladder_rank", l, lad.Rank, WeeklyLadder.Count + 1));
+            string[] icons = { "cat", "heart", "home", "food", "hand", "heart", "dad", "crown" };
+            var rows = new List<(int metres, string name, string sub, bool you, string icon)>();
+            foreach (var r in lad.Rivals) rows.Add((r.Metres, UiText.Get(r.NameKey, l), UiText.Format("ladder_reward", l, r.Metres, r.Coins), false, r.Index < lad.Beaten ? "check" : icons[r.Index]));
+            rows.Add((lad.Best, hub.T("ladder_you"), UiText.Format("ladder_m", l, lad.Best), true, "hero"));
+            rows.Sort((a, b) => b.metres != a.metres ? b.metres.CompareTo(a.metres) : (a.you ? -1 : 1));
+            float top = .92f, step = .75f / rows.Count;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var r = rows[i];
+                var card = MenuRow.Card(body, "Row" + i, top - (i + 1) * step + .006f, top - i * step - .006f, r.icon, (i + 1) + ".  " + r.name, r.sub, rtl, .95f);
+                var bg = card.GetComponent<Image>();
+                if (bg && r.you) bg.color = new Color(1f, .93f, .55f);
+                UiTween.Pop(card, .04f + .035f * i, .6f);
+            }
+            if (lad.CanDouble)
+            {   // the week's prizes once more, for a rewarded ad
+                int extra = lad.EarnedCoins;
+                var x2 = UiKit.Btn(body, "Double", new Vector2(.1f, .085f), new Vector2(.9f, .16f), UiKit.Purple, 32);
+                UiKit.Icon(x2.transform, "Icon", "tv", new Vector2(.03f, .15f), new Vector2(.13f, .85f));
+                ArabicLabel.Set(x2.GetComponentInChildren<Text>(), UiText.Format("ladder_double", l, extra));
+                x2.gameObject.AddComponent<UiPulse>().Amount = .04f;
+                x2.onClick.AddListener(() =>
+                {
+                    if (!Money.AdReady) { hub.Toast(hub.T("m_ad_not_ready")); return; }
+                    Money.Rewarded(RewardPlacements.LadderDouble, ok =>
+                    {
+                        if (!ok) return;
+                        var now = WeeklyLadder.Parse(PlayerPrefs.GetString(WeeklyLadder.Key, ""));
+                        now.Roll(WeeklyLadder.ThisWeek());
+                        if (!now.CanDouble) return;
+                        int c = now.EarnedCoins; now.Doubled = true;
+                        PlayerPrefs.SetString(WeeklyLadder.Key, now.Serialize()); PlayerPrefs.Save();
+                        Wallet.AddCoins(c);
+                        hub.Sfx("yay", .7f); hub.Toast(hub.F("m_got_coins", UiKit.Num(c)));
+                        if (pop) x2.gameObject.SetActive(false);
+                    });
+                });
+            }
+            var note = UiKit.Dark(body, "Note", new Vector2(0, 0), new Vector2(1, .075f), 24); note.font = ArabicLabel.Font;
+            ArabicLabel.Set(note, hub.T("ladder_note"));
+            return pop;
         }
     }
 }

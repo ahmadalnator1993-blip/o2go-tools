@@ -7,7 +7,7 @@ using System.Globalization;
 
 namespace MomNext.Core
 {
-    public enum MissionKind { Metres, Coins, Combo, Powers, Mischief, Clean }
+    public enum MissionKind { Metres, Coins, Combo, Powers, Mischief, Clean, Storms, Stage }
 
     public sealed class Mission
     {
@@ -18,17 +18,19 @@ namespace MomNext.Core
     /// What one finished run achieved, as the missions see it.
     public struct RunStats
     {
-        public int Metres, Coins, BestCombo, Powers, Mischief, CleanMetres;
+        public int Metres, Coins, BestCombo, Powers, Mischief, CleanMetres, Storms, Stage;
         public static RunStats From(EndlessDirector e) => new RunStats
         {
-            Metres = e.DistanceMetres, Coins = e.Coins, BestCombo = e.BestCombo, Powers = e.PowersTaken, Mischief = e.Mischief, CleanMetres = e.CleanMetres
+            Metres = e.DistanceMetres, Coins = e.Coins, BestCombo = e.BestCombo, Powers = e.PowersTaken, Mischief = e.Mischief, CleanMetres = e.CleanMetres,
+            Storms = e.StormsSurvived, Stage = e.Stage
         };
     }
 
     public sealed class MissionBook
     {
         public const int Version = 1, Slots = 3;
-        static readonly MissionKind[] Order = { MissionKind.Metres, MissionKind.Coins, MissionKind.Combo, MissionKind.Powers, MissionKind.Mischief, MissionKind.Clean };
+        static readonly MissionKind[] Order = { MissionKind.Metres, MissionKind.Coins, MissionKind.Combo, MissionKind.Powers, MissionKind.Mischief, MissionKind.Clean, MissionKind.Storms, MissionKind.Stage };
+        public static int Kinds => Order.Length;
 
         public readonly int[] Active = new int[Slots];   // sequence indexes in the slots
         public int Next = Slots, Done;
@@ -47,6 +49,8 @@ namespace MomNext.Core
                 case MissionKind.Combo: target = 10 + tier * 5; break;
                 case MissionKind.Powers: target = 1 + tier; break;
                 case MissionKind.Mischief: target = 1 + tier; break;
+                case MissionKind.Storms: target = 1 + tier; break;
+                case MissionKind.Stage: target = 1 + tier; break;
                 default: target = 150 + tier * 150; break;   // Clean: metres in a row without a hit
             }
             return new Mission { Kind = k, Target = target, Reward = 40 + tier * 20, Index = i };
@@ -63,6 +67,8 @@ namespace MomNext.Core
                 case MissionKind.Combo: return r.BestCombo;
                 case MissionKind.Powers: return r.Powers;
                 case MissionKind.Mischief: return r.Mischief;
+                case MissionKind.Storms: return r.Storms;
+                case MissionKind.Stage: return r.Stage;
                 default: return r.CleanMetres;
             }
         }

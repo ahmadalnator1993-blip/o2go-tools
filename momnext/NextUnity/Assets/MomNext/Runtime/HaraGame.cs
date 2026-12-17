@@ -272,7 +272,23 @@ namespace MomNext
             _e = new EndlessDirector(seed) { Girl = Girl, Recording = new GhostRecord { Seed = seed } };
             // the hero's ability only in a normal endless run; daily routes and challenge codes are equal rules for everyone
             _heroRun = !_daily && !_seededRun;
-            if (_heroRun) { var h = HeroStore.Playing; _e.ApplyHero(h); _e.Recording.Hero = h != null && !h.Free ? h.Id : ""; }
+            if (_heroRun)
+            {
+                var h = HeroStore.Playing;
+                var trial = RunBoost.TakeTrialHero();   // a locked hero tried for one run with a rewarded ad
+                if (trial != null)
+                {
+                    h = trial; Girl = _e.Girl = trial.Girl; _trialModel = true;
+                    if (!HeroModels.Swap(Kid, KidRig, trial.Id)) HeroModels.Restore(Kid, KidRig);
+                    Hud.CueKey("trial_on", 2f);
+                }
+                else if (_trialModel)
+                {   // back to the equipped hero after a trial
+                    _trialModel = false; Girl = _e.Girl = HeroStore.PlayGirl;
+                    if (!(h != null && HeroModels.Swap(Kid, KidRig, h.Id))) HeroModels.Restore(Kid, KidRig);
+                }
+                _e.ApplyHero(h); _e.Recording.Hero = h != null && !h.Free ? h.Id : "";
+            }
             if (_heroRun) CastSetup();   // the shop's upgrades and pet (HaraGame.Cast.cs)
             StartEndless();
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
@@ -347,6 +363,8 @@ namespace MomNext
             ShowRide(RideKind.None);
             _running = true; _shown = false; _input.Reset();
             _zBase = _z;
+            if (_districts == null) _districts = FindFirstObjectByType<Districts>();
+            if (_districts) _districts.Origin = _zBase;
             ReleaseAllViews();
             if (Street) Street.Clear();
             KidRig.Play("Run"); MomRig.Play("Run");
@@ -536,7 +554,7 @@ namespace MomNext
             foreach (var h in list)
             {
                 live.Add(h.Id);
-                if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type); _views[h.Id] = g; }
+                if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type, HaraPalette.Variant(h.Type, _e != null ? _e.Distance + h.Dist : 0, h.Id)); _views[h.Id] = g; }
                 float x = h.AllLanes ? 0 : RunRules.LaneX(h.Lane);
                 float y = baseY == null ? 0 : baseY(h);
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
@@ -603,8 +621,7 @@ namespace MomNext
         void Drop(int id)
         {
             var g = _views[id]; _views.Remove(id);
-            var t = (HazType)System.Enum.Parse(typeof(HazType), g.name);
-            Art.Release(t, g);
+            Art.Release(g.name, g);
         }
 
         void ReleaseAllViews()
@@ -677,10 +694,23 @@ namespace MomNext
                 case "power_pass": Sfx("near", .5f); break;
                 case "mischief": Hud.CueKey("mischief_" + arg, 1.6f); Sfx(arg == "doorbell" ? "ring" : arg == "splash" ? "crunch" : "thump", .8f); if (Fx) Fx.Coin(Kid.position); break;
                 case "boil_over": Hud.CueKey("boil_over", 2f); Sfx("warn", .9f); MomRig.Play("Throw"); break;
+                case "storm_start": Sfx("warn", 1f); CamRig.Shake(.35f); MomRig.Play("Throw"); break;
+                case "storm_survived": Hud.CueKey("storm_survived", 2.4f); Sfx("yay", 1f); if (Fx) { Fx.Coin(Kid.position); Fx.Coin(Kid.position + Vector3.up * .4f); } break;
+                case "storm_over": Hud.CueKey("storm_over", 1.8f); break;
+                case "stage":
+                    {
+                        int n = int.Parse(arg, System.Globalization.CultureInfo.InvariantCulture);
+                        Hud.SetCue(UiText.Format("stage_reached", _lang, n + 1, UiText.Get("district_" + (n % Districts.Count), _lang), EndlessDirector.StageCoins(n)), 2.6f);
+                        Sfx("yay", .9f); if (Fx) Fx.Coin(Kid.position); CamRig.Shake(.12f);
+                        break;
+                    }
                 case "endless_start": if (arg == "story") Hud.CueKey("story_done", 3f); break;
                 case "caught": Sfx("lose", 1f); break;
             }
         }
+
+        Districts _districts;
+        bool _trialModel;   // the runner wears a hero tried for one run (RunBoost)
 
         static Color PowerColor(string kind)
         {
@@ -789,6 +819,13 @@ namespace MomNext
                 var met = Bedroom.ApplyRun(RunStats.From(_e));
                 foreach (var m in met) Hud.AppendResult(string.Format(UiText.Get("mission_met", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward));
                 if (met.Count > 0) { HeroStore.AddGems(met.Count * HeroStore.GemsPerMission); Hud.AppendResult(UiText.Format("mission_gems", _lang, met.Count * HeroStore.GemsPerMission)); }
+            }
+            {   // Street Legends: each neighbour passed for the first time this week pays once
+                var lad = WeeklyLadder.Parse(PlayerPrefs.GetString(WeeklyLadder.Key, ""));
+                var won = lad.Apply(_e.DistanceMetres, WeeklyLadder.ThisWeek());
+                PlayerPrefs.SetString(WeeklyLadder.Key, lad.Serialize()); PlayerPrefs.Save();
+                foreach (var r in won) { Wallet.AddCoins(r.Coins); Hud.AppendResult(UiText.Format("ladder_beat", _lang, UiText.Get(r.NameKey, _lang), r.Coins)); }
+                if (won.Count > 0) Hud.AppendResult(UiText.Format("ladder_rank", _lang, lad.Rank, WeeklyLadder.Count + 1));
             }
             Hud.AppendResult(HeroStore.Book.NextUnlockLine(_lang));
             if (_unlocked.Count > 0 && _heroes) _heroes.Celebrate(new List<string>(_unlocked), _lang);

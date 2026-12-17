@@ -43,6 +43,7 @@ namespace MomNext
                 case "Laugh": case "Tease": case "LookBack": return "LookBackLaugh";
                 case "Fall": case "Defeat": case "Ride_Crash": return "Stumble";
                 case "Victory": case "Select": return "LookBackLaugh";
+                case "Role": case "Sit": case "Wave": return "Idle";
             }
             return s.StartsWith("Ride_") ? "Run" : null;
         }

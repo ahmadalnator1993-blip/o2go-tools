@@ -15,8 +15,8 @@ namespace MomNext.Tests
             var back = MissionBook.Parse(b.Serialize());
             CollectionAssert.AreEqual(b.Active, back.Active); Assert.AreEqual(b.Next, back.Next); Assert.AreEqual(1, back.Done);
             Assert.AreEqual(0, MissionBook.Parse("m7;1,2,3;9;4").Done, "another version starts fresh");
-            Assert.Greater(MissionBook.At(6).Target, MissionBook.At(0).Target, "the second round asks more");
-            Assert.Greater(MissionBook.At(6).Reward, MissionBook.At(0).Reward);
+            Assert.Greater(MissionBook.At(MissionBook.Kinds).Target, MissionBook.At(0).Target, "the second round asks more");
+            Assert.Greater(MissionBook.At(MissionBook.Kinds).Reward, MissionBook.At(0).Reward);
             foreach (MissionKind k in System.Enum.GetValues(typeof(MissionKind)))
                 Assert.AreNotEqual("mission_" + k, UiText.Get("mission_" + k, Lang.Ar), "every goal has its words");
         }

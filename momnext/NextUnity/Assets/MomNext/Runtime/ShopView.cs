@@ -11,6 +11,7 @@ namespace MomNext
     public sealed class ShopView : MonoBehaviour
     {
         public const string ChestKey = "momnext_chest";
+        public const string GemsAdKey = "momnext_gems_ad"; public const int GemsAdCap = 5, GemsPerAd = 5;
         static readonly string[] TabIcons = { "coin", "gem", "arrow_up", "paw", "tv" };
         static readonly string[] TabKeys = { "m_tab_coins", "m_tab_gems", "m_tab_upgrades", "m_tab_pets", "m_tab_free" };
         static readonly string[] UpIcons = { "magnet", "pillow", "scooter", "chat", "food", "dad" };   // Economy.Upgrades order
@@ -159,14 +160,30 @@ namespace MomNext
             for (int i = 0; i < pets.Length; i++)
             {
                 var id = pets[i]; bool owned = Loadout.OwnsPet(id), chosen = Loadout.Pet == id;
-                var card = MenuRow.Card(_content, id, 1 - h * (i + 1) + .008f, 1 - h * i - .008f, icons[i], _hub.T("m_pet_" + id), i == 0 ? null : _hub.T("m_pet_sub"), rtl);
+                var card = MenuRow.Card(_content, id, 1 - h * (i + 1) + .008f, 1 - h * i - .008f, icons[i], _hub.T("m_pet_" + id), i == 0 ? null : _hub.T("m_pet_sub"), rtl, .5f);
                 if (chosen) { var b = MenuRow.End(card, "Chosen", UiKit.Sky, _hub.T("m_chosen"), "check", rtl, .3f); b.interactable = false; continue; }
                 if (owned) { MenuRow.End(card, "Choose", UiKit.Leaf, _hub.T("m_choose"), null, rtl, .3f).onClick.AddListener(() => { Loadout.ChoosePet(id); _hub.Sfx("pick", .6f); }); continue; }
                 int price = Economy.PetPrice(id);
-                MenuRow.End(card, "Buy", Wallet.Coins >= price ? UiKit.Leaf : UiKit.Slate, UiKit.Num(price), "coin", rtl, .3f).onClick.AddListener(() =>
+                var buy = MenuRow.End(card, "Buy", Wallet.Coins >= price ? UiKit.Leaf : UiKit.Slate, UiKit.Num(price), "coin", rtl, .22f, 30);
+                buy.onClick.AddListener(() =>
                 {
                     if (!Loadout.BuyPet(id)) { _hub.Toast(_hub.T("m_need_coins")); return; }
                     _hub.Sfx("yay", .6f); Haptics.Buzz();
+                });
+                // one run with this pet, for a rewarded ad (RunBoost)
+                bool trying = RunBoost.TrialPet == id;
+                var tryBtn = MenuRow.End(card, "Try", trying ? UiKit.Sky : UiKit.Purple, _hub.T(trying ? "m_try_ready" : "m_try"), "tv", rtl, .22f, 26);
+                UiKit.At((RectTransform)tryBtn.transform, new Vector2(.52f, .12f), new Vector2(.74f, .9f), rtl);
+                tryBtn.interactable = !trying;
+                tryBtn.onClick.AddListener(() =>
+                {
+                    if (!Money.AdReady) { _hub.Toast(_hub.T("m_ad_not_ready")); return; }
+                    Money.Rewarded(RewardPlacements.PetTrial, ok =>
+                    {
+                        if (!ok) return;
+                        RunBoost.TrialPet = id; _dirty = true;
+                        if (_hub) { _hub.Sfx("yay", .6f); _hub.Toast(_hub.F("m_pet_trial_set", _hub.T("m_pet_" + id))); }
+                    });
                 });
             }
         }
@@ -176,7 +193,7 @@ namespace MomNext
             bool rtl = _hub.Rtl; int today = Loadout.Today;
             var cap = DailyCap.Parse(PlayerPrefs.GetString(ChestKey, ""));
             int left = cap.Left(today, Economy.ChestCap);
-            var chest = MenuRow.Card(_content, "Chest", .52f, .98f, "coins_pile", _hub.T("m_free_title"), _hub.F("m_free_sub", UiKit.Num(Economy.ChestCoins)) + "\n" + _hub.F("m_left_today", left), rtl);
+            var chest = MenuRow.Card(_content, "Chest", .66f, .98f, "coins_pile", _hub.T("m_free_title"), _hub.F("m_free_sub", UiKit.Num(Economy.ChestCoins)) + "\n" + _hub.F("m_left_today", left), rtl);
             var w = MenuRow.End(chest, "Watch", left > 0 ? UiKit.Purple : UiKit.Slate, _hub.T("m_watch"), "tv", rtl, .34f, 38);
             w.interactable = left > 0;
             if (left > 0) w.gameObject.AddComponent<UiPulse>().Amount = .04f;
@@ -193,9 +210,28 @@ namespace MomNext
                     if (_hub) { _hub.Sfx("yay", .6f); _hub.Toast(_hub.F("m_got_coins", UiKit.Num(Economy.ChestCoins))); }
                 });
             });
-            var gift = MenuRow.Card(_content, "Daily", .27f, .5f, "gift", _hub.T("m_daily_gift"), null, rtl);
+            // free gems: a rewarded ad for a few gems, a few times a day
+            var gcap = DailyCap.Parse(PlayerPrefs.GetString(GemsAdKey, ""));
+            int gleft = gcap.Left(today, GemsAdCap);
+            var gemsCard = MenuRow.Card(_content, "FreeGems", .44f, .64f, "gem", _hub.F("m_free_gems", GemsPerAd), _hub.F("m_left_today", gleft), rtl);
+            var gw = MenuRow.End(gemsCard, "Watch", gleft > 0 ? UiKit.Purple : UiKit.Slate, _hub.T("m_watch"), "tv", rtl, .34f, 38);
+            gw.interactable = gleft > 0;
+            gw.onClick.AddListener(() =>
+            {
+                if (!Money.AdReady) { _hub.Toast(_hub.T("m_ad_not_ready")); return; }
+                Money.Rewarded(RewardPlacements.FreeGems, ok =>
+                {
+                    if (!ok) return;
+                    var c = DailyCap.Parse(PlayerPrefs.GetString(GemsAdKey, ""));
+                    if (!c.Use(Loadout.Today, GemsAdCap)) return;
+                    PlayerPrefs.SetString(GemsAdKey, c.Serialize()); PlayerPrefs.Save();
+                    Wallet.AddGems(GemsPerAd); _dirty = true;
+                    if (_hub) { _hub.Sfx("yay", .6f); _hub.Toast(_hub.F("m_got_gems", GemsPerAd)); }
+                });
+            });
+            var gift = MenuRow.Card(_content, "Daily", .23f, .42f, "gift", _hub.T("m_daily_gift"), null, rtl);
             MenuRow.End(gift, "Open", UiKit.Sun, _hub.T("m_open"), null, rtl, .3f).onClick.AddListener(_hub.OpenDaily);
-            var wheel = MenuRow.Card(_content, "Wheel", .02f, .25f, "wheel", _hub.T("m_wheel"), null, rtl);
+            var wheel = MenuRow.Card(_content, "Wheel", .02f, .21f, "wheel", _hub.T("m_wheel"), null, rtl);
             MenuRow.End(wheel, "Open", UiKit.Sun, _hub.T("m_open"), null, rtl, .3f).onClick.AddListener(_hub.OpenWheel);
         }
 

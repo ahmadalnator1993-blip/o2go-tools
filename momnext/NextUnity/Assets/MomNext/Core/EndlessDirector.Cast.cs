@@ -280,7 +280,7 @@ namespace MomNext.Core
             if (DadLeft > 0) return true;
             if (who == "aunt") return AuntDown > 0;
             if (who == "uncle") return UncleDown > 0;
-            if (who == "mom") return MomDown > 0 || MomStop > 0 || ExcuseLeft > 0;
+            if (who == "mom" || who == "storm") return MomDown > 0 || MomStop > 0 || ExcuseLeft > 0;
             return false;
         }
 

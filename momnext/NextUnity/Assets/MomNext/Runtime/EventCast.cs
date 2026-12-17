@@ -22,8 +22,8 @@ namespace MomNext
             switch (arg)
             {
                 case "wedding": return new[] { "guest_man2", "guest_woman2" };
-                case "school": return new[] { "football_kid1", "football_kid2" };
-                case "football": return new[] { "football_kid1", "football_kid2" };
+                case "school": return new[] { "football_kid2", "kaak_seller" };   // football_kid1 was declined by the 3D service's check, so it stays out of the street
+                case "football": return new[] { "shopkeeper", "football_kid2" };
                 case "fruit": return new[] { "shopkeeper" };
                 case "chips": return new[] { "shopkeeper" };
                 case "blackout": return new[] { "neighbor" };

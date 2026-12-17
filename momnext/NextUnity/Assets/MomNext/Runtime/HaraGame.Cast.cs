@@ -25,6 +25,11 @@ namespace MomNext
             for (int i = 0; i < Upgrades.Ids.Length; i++) u[i] = PlayerPrefs.GetInt(Upgrades.KeyPrefix + Upgrades.Ids[i], 0);
             var pet = Cast.ParsePet(PlayerPrefs.GetString(Cast.PetKey, ""));
             if (pet != PetKind.None && PlayerPrefs.GetInt(Cast.PetOwnedKeyPrefix + Cast.PetId(pet), 0) != 1) pet = PetKind.None;   // only a pet that was bought
+            if (_heroRun)
+            {   // one-run rewards from a rewarded ad (RunBoost): every upgrade at the top, or a pet to try
+                if (RunBoost.TakeSuperRun()) { u = RunBoost.Max(); Hud.CueKey("super_on", 2.2f); }
+                var tp = RunBoost.TakeTrialPet(); if (tp != PetKind.None) pet = tp;
+            }
             if (!u.Equals(default(Upgrades))) _e.ApplyUpgrades(u);
             if (pet != PetKind.None) _e.SetPet(pet);
             if (_e.Recording != null) { _e.Recording.Upg = u; _e.Recording.Pet = pet; }

@@ -13,7 +13,7 @@ namespace MomNext
     {
         MenuHub _hub;
         Text _coins, _gems, _best, _tap, _hero, _modesLabel, _heroesLabel;
-        Button _shop, _room, _missions, _daily, _wheel, _settings, _modes, _heroes, _play;
+        Button _shop, _room, _missions, _daily, _wheel, _settings, _modes, _heroes, _play, _super, _legends;
         GameObject _dailyBadge, _wheelBadge;
         readonly List<Transform> _anim = new List<Transform>();
         int _lastCoins = -1, _lastGems = -1, _lastBest = -1; string _lastHero;
@@ -74,6 +74,10 @@ namespace MomNext
             _daily = Side(root, "Daily", "gift", .56f, true, UiKit.Pink, _hub.OpenDaily);
             _wheel = Side(root, "Wheel", "wheel", .44f, true, UiKit.Sun, _hub.OpenWheel);
             _heroes = Side(root, "Heroes", "hero", .32f, true, UiKit.Leaf, () => _hub.Go(g.MenuHeroes));
+            // a super run for a rewarded ad (every shop upgrade at the top for one run), and the week's street legends
+            _super = Side(root, "Super", "flame", .155f, false, UiKit.Pink, SuperRun);
+            _super.gameObject.AddComponent<UiPulse>().Amount = .05f;
+            _legends = Side(root, "Legends", "crown", .155f, true, UiKit.Orange, () => _hub.Push(LadderView.Open(_hub)));
             _dailyBadge = UiKit.Badge(_daily.transform); _wheelBadge = UiKit.Badge(_wheel.transform);
 
             // hero name (tap: the heroes screen)
@@ -103,7 +107,7 @@ namespace MomNext
             heroesBig.onClick.AddListener(() => _hub.Go(g.MenuHeroes));
 
             _anim.AddRange(new Transform[] { _settings.transform.parent, _coins.transform.parent, _gems.transform.parent, _best.transform.parent,
-                _shop.transform.parent, _room.transform.parent, _missions.transform.parent, _daily.transform.parent, _wheel.transform.parent, _heroes.transform.parent,
+                _shop.transform.parent, _room.transform.parent, _missions.transform.parent, _daily.transform.parent, _wheel.transform.parent, _heroes.transform.parent, _super.transform.parent, _legends.transform.parent,
                 _modes.transform, _play.transform.parent, heroesBig.transform, heroPill });
         }
 
@@ -123,6 +127,22 @@ namespace MomNext
             var i = UiKit.Icon(b.transform, "Icon", icon, new Vector2(.04f, .16f), new Vector2(.3f, .94f));
             var t = b.GetComponentInChildren<Text>();
             if (t) { t.rectTransform.anchorMin = new Vector2(.28f, .14f); t.rectTransform.anchorMax = new Vector2(.96f, .96f); }
+        }
+
+        /// Watch a rewarded ad, then the run starts with every shop upgrade at the top level (RunBoost).
+        void SuperRun()
+        {
+            var g = _hub.Game;
+            if (!g || !g.MenuOnMenu || _hub.AnyOpen) return;
+            if (RunBoost.SuperRun) { Play(); return; }
+            if (!Money.AdReady) { _hub.Toast(_hub.T("m_ad_not_ready")); return; }
+            Money.Rewarded(RewardPlacements.SuperRun, ok =>
+            {
+                if (!ok || !this) return;
+                RunBoost.SuperRun = true;
+                _hub.Toast(_hub.T("m_super_ready"));
+                Play();
+            });
         }
 
         void Play()
@@ -149,10 +169,11 @@ namespace MomNext
             ArabicLabel.Set(_heroesLabel, UiText.Get("heroes", l));
             Cap(_shop, "m_shop"); Cap(_room, "start_room"); Cap(_missions, "m_missions");
             Cap(_daily, "m_daily_gift"); Cap(_wheel, "m_wheel"); Cap(_heroes, "heroes");
-            foreach (var b in new[] { _shop, _room, _missions, _daily, _wheel, _heroes })
+            Cap(_super, "m_super"); Cap(_legends, "m_ladder");
+            foreach (var b in new[] { _shop, _room, _missions, _daily, _wheel, _heroes, _super, _legends })
             {
                 var r = (RectTransform)b.transform.parent;
-                bool end = b == _daily || b == _wheel || b == _heroes;
+                bool end = b == _daily || b == _wheel || b == _heroes || b == _legends;
                 bool right = end != rtl;
                 r.anchorMin = new Vector2(right ? .815f : .025f, r.anchorMin.y); r.anchorMax = new Vector2(right ? .975f : .185f, r.anchorMax.y);
             }

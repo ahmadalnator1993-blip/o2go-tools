@@ -8,7 +8,7 @@ namespace MomNext.Core
     public enum SectionKind { Straight, Bend, Courtyard, Rooftop, Restaurant, Clothesline }
     public enum Intensity { Breathing, Intense }
     /// Aunt and Uncle are not in the rotation: they join the chase once (aunt from 26 s, uncle from 42 s) and stay behind Mom.
-    public enum EventKind { None, Wedding, Cat, Aunt, Uncle, Dad, School, Rain, Blackout, Fruit, Hide, Sister, Chips, Football, Neighbour, Teta }
+    public enum EventKind { None, Wedding, Cat, Aunt, Uncle, Dad, School, Rain, Blackout, Fruit, Hide, Sister, Chips, Football, Neighbour, Teta, Storm }
 
     /// Speed and distance on the endless clock in closed form (the RunRules speed curve), so a planned arrival time maps
     /// to one exact spot on the street at every frame rate.
@@ -135,6 +135,11 @@ namespace MomNext.Core
         /// Mom's throws in plain intense streets: thrower and weapon chances (web game: weapons 22 % after 25 s).
         public const float AuntThrows = 0.25f, UncleThrows = 0.2f, WeaponChance = 0.22f; public const double WeaponsFrom = 25;
         public int MomThrows;
+        /// The flying-slipper storm: Mom's boss moment. From 70 s (or the second event after the story), then every 75 s or so,
+        /// she throws five marked slippers in a row and a double one at the end; one lane is always clear. Get through it
+        /// untouched and the run pays a bonus (EndlessDirector.StormBonus).
+        public const double StormFrom = 70, StormEvery = 75, StormLength = 7.5;
+        public double LastStormAt = -1; public int Storms;
 
         public EndlessPlanner(uint seed, double carryT, int startLane, bool hold = false, bool afterStory = false)
         {
@@ -174,6 +179,7 @@ namespace MomNext.Core
                 case EventKind.Football: return 4;
                 case EventKind.Neighbour: return 5;
                 case EventKind.Teta: return 4;
+                case EventKind.Storm: return StormLength;
             }
             return 0;
         }
@@ -328,6 +334,19 @@ namespace MomNext.Core
                             slots.Add(Authored(e0 + 2.2, One(_rng.Range(0, 3), HazType.Throw), "sandal", warn: 1.5f));
                             break;
                         }
+                    case EventKind.Storm:
+                        {   // five single slippers, each in a new lane, then two at once with one lane left; all marked 1.3 s ahead
+                            int lane = _rng.Range(0, 3);
+                            for (int k = 0; k < 5; k++)
+                            {
+                                slots.Add(Authored(e0 + 1.1 + 1.05 * k, One(lane, HazType.Throw), "storm", warn: 1.3f));
+                                lane = (lane + 1 + _rng.Range(0, 2)) % 3;
+                            }
+                            int free = _rng.Range(0, 3); pe.Variant = free;
+                            var r = new Row(); for (int l = 0; l < 3; l++) if (l != free) r.Lanes[l] = HazType.Throw;
+                            slots.Add(Authored(e0 + 6.6, r, "storm", warn: 1.4f));
+                            break;
+                        }
                     case EventKind.Sister:
                     case EventKind.Neighbour:
                         pe.Variant = _rng.Value() < 0.5f ? 0 : 2;   // the side she comes from (picture only)
@@ -447,6 +466,10 @@ namespace MomNext.Core
             if (!AfterStory && e0 < FirstEventAt) return EventKind.None;
             if (AuntAt < 0) return EventKind.Aunt;
             if (UncleAt < 0 && (AfterStory || e0 >= UncleFrom)) return EventKind.Uncle;
+            if (e0 >= (AfterStory ? 0 : StormFrom) && (LastStormAt < 0 || e0 - LastStormAt >= StormEvery) && _lastEvent != EventKind.Storm)
+            {   // the storm never follows itself and never steals the first two events (aunt, uncle)
+                LastStormAt = e0; Storms++; _lastEvent = EventKind.Storm; return EventKind.Storm;
+            }
             return NextEvent();
         }
 
