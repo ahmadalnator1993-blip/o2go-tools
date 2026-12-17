@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.AssetImporters;
 using UnityEngine;
 
 namespace MomNext.EditorTools
@@ -58,6 +59,31 @@ namespace MomNext.EditorTools
 
         /// Cycles that repeat; one-shots (Jump, Slide, Land, Victory once through ...) play and hold.
         public static bool Loops(string n) => n == "Run" || n == "Idle" || n == "Walk" || n == "Sprint" || n == "Select" || n == "Victory" || n == "Role" || n == "Roll" || n == "Spin" || n == "Meow" || n == "Pant" || n.StartsWith("Ride_") && n != "Ride_Crash";
+
+        /// Runs after the built-in material importers, so the colours set here are the ones that stay.
+        public override int GetPostprocessOrder() => 100;
+
+        /// Blender writes its (linear) base colours into the FBX and Unity reads FBX colours as sRGB, linearizing them a
+        /// second time: every Blender character came out dark and muddy. Hand Unity the sRGB value so one conversion
+        /// lands on the colour Blender had. Textured models (Meshy) keep their texture with a white tint.
+        void OnPreprocessMaterialDescription(MaterialDescription d, Material m, AnimationClip[] clips)
+        {
+            if (!Ours || m == null) return;
+            bool textured = d.TryGetProperty("DiffuseColor", out TexturePropertyDescription tex) && tex.texture != null;
+            if (textured)
+            {
+                if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex.texture);
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+            }
+            else if (d.TryGetProperty("DiffuseColor", out Vector4 c))
+            {
+                float f = d.TryGetProperty("DiffuseFactor", out float df) && df > 0 ? df : 1f;
+                var lin = new Color(c.x * f, c.y * f, c.z * f, 1f);
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", lin.gamma);
+            }
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", .22f);
+            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+        }
 
         public static string Short(string clip) { int i = clip.LastIndexOf('|'); return i >= 0 ? clip.Substring(i + 1) : clip; }
     }

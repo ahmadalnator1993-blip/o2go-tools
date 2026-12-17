@@ -7,7 +7,7 @@ namespace MomNext
 {
     /// Ported from the web game: the ten capture endings (EndingShots), the "Why is Mom chasing you?" intro before an
     /// endless run, the second-chance offer (rewarded ad or coins) and the slow-motion near miss.
-    /// Hooks in HaraGame.cs: EndingScene replaces CaughtScene, OnCaughtEndless is called when endless is caught,
+    /// Hooks in HaraGame.cs: EndingScene plays when Mom catches the kid, OnCaughtEndless is called when endless is caught,
     /// OnRunStart at the end of StartEndless.
     public sealed partial class HaraGame : MonoBehaviour
     {

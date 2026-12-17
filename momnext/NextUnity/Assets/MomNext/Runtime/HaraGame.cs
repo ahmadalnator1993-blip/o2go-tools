@@ -154,6 +154,8 @@ namespace MomNext
             _heroesBtn.onClick.AddListener(() => { Hud.StartPanel.SetActive(false); _heroes.Show(true, _lang); });
             UiKit.Label(_heroesBtn, UiText.Get("heroes", _lang));
             ApplyHeroModel();
+            // the family cast (when it is in the build) replaces the scene's mom stand-in for grandma
+            if (Grandma && HeroModels.Has("grandma")) HeroModels.Swap(Grandma, Grandma.GetComponent<CharacterRig>(), "grandma");
         }
 
         /// The runner wears the equipped hero of the tab last played (its own model when the cast is in the build);
@@ -728,35 +730,6 @@ namespace MomNext
             if (string.IsNullOrEmpty(name)) return;
             var c = Resources.Load<AudioClip>("Audio/sfx/" + name);
             if (c) _sfx.PlayOneShot(c, vol);
-        }
-
-        /// The comic ending when Mom catches the kid: she closes in, the camera swings round to face them, the slipper comes out,
-        /// then the result. About 2.4 seconds; a tap skips it.
-        System.Collections.IEnumerator CaughtScene(System.Action then)
-        {
-            _cine = true; _running = false;
-            var cam = CamRig.transform;
-            Vector3 kid = Kid.position, momFrom = Mom.position, camFrom = cam.position; Quaternion camRotFrom = cam.rotation;
-            var momTo = kid + new Vector3(.9f, 0, -1.1f);
-            var camTo = kid + new Vector3(-2.6f, 2.2f, 4.2f);
-            KidRig.Play("Stumble"); MomRig.Play("Run");
-            float t = 0;
-            while (t < 2.4f)
-            {
-                t += Time.deltaTime;
-                float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / .9f));
-                Mom.position = Vector3.Lerp(momFrom, momTo, k);
-                Mom.rotation = Quaternion.Slerp(Mom.rotation, Quaternion.LookRotation(kid - Mom.position + Vector3.forward * .01f), Time.deltaTime * 6);
-                if (t > .9f) MomRig.Play("Throw");
-                float c = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / 1.4f));
-                cam.position = Vector3.Lerp(camFrom, camTo, c);
-                cam.rotation = Quaternion.Slerp(camRotFrom, Quaternion.LookRotation((kid + momTo) * .5f + Vector3.up * 1.1f - cam.position), c);
-                KidRig.Tick(Time.deltaTime, 0, 0, false); MomRig.Tick(Time.deltaTime, 0, 0, false);
-                if (t > .5f && (Input.touchCount > 0 || Input.GetMouseButtonDown(0))) break;
-                yield return null;
-            }
-            then();
-            _cine = false;
         }
 
         /// The comic ending of the story chapter when the kid gets away: the camera runs ahead and turns round, the kid

@@ -145,13 +145,28 @@ namespace MomNext
             return w;
         }
 
+        /// Sizes a held prop to `length` metres whatever the bone's own scale (Blender bones are 1, Meshy's Mixamo
+        /// skeleton can carry centimetre scales), and lays it along the fingers.
+        static void FitInHand(Transform prop, Transform hand, float length)
+        {
+            foreach (var a in prop.GetComponentsInChildren<Animator>(true)) a.enabled = false;
+            prop.localScale = Vector3.one; prop.localPosition = Vector3.zero; prop.localRotation = Quaternion.identity;
+            var rs = prop.GetComponentsInChildren<Renderer>(true); if (rs.Length == 0) return;
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            float longest = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+            var ls = hand.lossyScale; float bone = Mathf.Max(1e-4f, (Mathf.Abs(ls.x) + Mathf.Abs(ls.y) + Mathf.Abs(ls.z)) / 3f);
+            if (longest > 1e-4f) prop.localScale = Vector3.one * (length / longest);
+            prop.localPosition = new Vector3(0, .08f / bone, .02f / bone);
+            prop.localRotation = Quaternion.Euler(0, 0, -90);
+        }
+
         /// What Mom holds in her right hand: the turquoise slipper from the cast (or a palette one), a spoon, a pot or a broom.
         public GameObject HandProp(string what, Transform hand)
         {
             if (what == "slipper")
             {
                 var m = HeroModels.Spawn("slipper", hand, Vector3.zero);
-                if (m != null) { m.transform.localScale = Vector3.one * .8f; return m; }
+                if (m != null) { FitInHand(m.transform, hand, .27f); return m; }
                 var s = Prim(PrimitiveType.Capsule, hand, Vector3.zero, new Vector3(.12f, .06f, .26f), Or(Slipper, Pickup), new Vector3(90, 0, 0));
                 Tint(s, new Color(.2f, .8f, .78f));
                 return s;
