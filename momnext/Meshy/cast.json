@@ -8,7 +8,8 @@
    "Jump": 466,
    "Throw": 421,
    "Stumble": 519,
-   "LookBackLaugh": 26
+   "LookBackLaugh": 26,
+   "Victory": 59
   }
  },
  "boy": {
@@ -21,7 +22,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "girl": {
@@ -34,7 +37,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "fahd": {
@@ -47,7 +52,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "sami": {
@@ -60,7 +67,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "lulu": {
@@ -73,7 +82,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "karam": {
@@ -86,7 +97,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "omar": {
@@ -99,7 +112,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "rami": {
@@ -112,7 +127,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "yazan": {
@@ -125,7 +142,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "zaid": {
@@ -138,7 +157,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "laith": {
@@ -151,7 +172,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "noor": {
@@ -164,7 +187,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "salma": {
@@ -177,7 +202,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "dana": {
@@ -190,7 +217,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "mira": {
@@ -203,7 +232,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "jana": {
@@ -216,7 +247,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "tala": {
@@ -229,7 +262,9 @@
    "Slide": 516,
    "Roll": 158,
    "Stumble": 519,
-   "LookBackLaugh": 59
+   "LookBackLaugh": 59,
+   "Victory": 59,
+   "Defeat": 366
   }
  },
  "dad": {
