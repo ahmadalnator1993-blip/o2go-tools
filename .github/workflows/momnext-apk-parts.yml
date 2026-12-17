@@ -1,0 +1,44 @@
+name: MomNext APK parts
+# The debug APK is over GitHub's 100 MB file limit, so after each Unity build this keeps it in git as 90 MB parts
+# (apk/MomNext-debug.apk.part-aa, -ab ...). Join them with: cat apk/MomNext-debug.apk.part-* > MomNext-debug.apk
+on:
+  workflow_run:
+    workflows: ["MomNext Unity Android build"]
+    types: [completed]
+  push:
+    branches: [run-from-your-mom]
+    paths: [".github/workflows/momnext-apk-parts.yml", "momnext/apk-run.txt"]
+permissions:
+  contents: write
+  actions: read
+concurrency: { group: momnext-apk-parts, cancel-in-progress: false }
+jobs:
+  parts:
+    if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: run-from-your-mom }
+      - name: Which run
+        id: run
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then echo "id=${{ github.event.workflow_run.id }}" >> $GITHUB_OUTPUT
+          else echo "id=$(tr -dc 0-9 < momnext/apk-run.txt)" >> $GITHUB_OUTPUT; fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: momnext-debug
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+          path: got
+      - name: Split and keep
+        run: |
+          f=$(find got -name MomNext-debug.apk | head -1); [ -n "$f" ] || { echo "no APK in run ${{ steps.run.outputs.id }}"; exit 1; }
+          ls -la "$f"; sha256sum "$f" | tee apk/MomNext-debug.apk.sha256
+          rm -f apk/MomNext-debug.apk.part-*
+          split -b 90000000 "$f" apk/MomNext-debug.apk.part-
+          echo "run ${{ steps.run.outputs.id }}" >> apk/MomNext-debug.apk.sha256
+          ls -la apk/MomNext-debug.apk.part-*
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A apk/MomNext-debug.apk.part-* apk/MomNext-debug.apk.sha256
+          git commit -m "MomNext debug APK in parts (run ${{ steps.run.outputs.id }}) [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
