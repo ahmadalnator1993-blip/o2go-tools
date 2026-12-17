@@ -27,17 +27,27 @@ namespace MomNext.Core
 
         public static readonly PowerKind[] All = { PowerKind.Grandma, PowerKind.Phone, PowerKind.Shawarma, PowerKind.Carpet, PowerKind.Backpack, PowerKind.Soap, PowerKind.Cat };
 
-        /// Which coin pickups become a power box: one every 34 to 48 coins, the kind from a bag so the same one never repeats.
+        /// Which coin pickups become a power box: one every 24 to 36 coins, the kind from a bag so the same one never repeats.
         public sealed class Dealer
         {
             readonly Rng _rng; int _until; readonly PowerKind[] _bag = (PowerKind[])All.Clone(); int _bagPos = 99; PowerKind _last;
-            public Dealer(uint seed) { _rng = new Rng(seed ^ 0x5EEDu); _until = 20 + _rng.Range(0, 10); }
+            public Dealer(uint seed) { _rng = new Rng(seed ^ 0x5EEDu); _until = 8 + _rng.Range(0, 6); }
+
+            int _mis = 9;
+            static readonly string[] Kinds = { "football", "splash", "doorbell" };
+            /// Called once per planned coin after Next(); every 15 to 25 coins an optional mischief on the other outside lane.
+            public string Mischief()
+            {
+                if (--_mis > 0) return null;
+                _mis = 15 + _rng.Range(0, 11);
+                return Kinds[_rng.Range(0, Kinds.Length)];
+            }
 
             /// Called once per planned coin; returns the power that rides on it, or None.
             public PowerKind Next()
             {
                 if (--_until > 0) return PowerKind.None;
-                _until = 34 + _rng.Range(0, 15);
+                _until = 24 + _rng.Range(0, 13);
                 if (_bagPos >= _bag.Length)
                 {
                     for (int i = _bag.Length - 1; i > 0; i--) { int j = _rng.Range(0, i + 1); var t = _bag[i]; _bag[i] = _bag[j]; _bag[j] = t; }

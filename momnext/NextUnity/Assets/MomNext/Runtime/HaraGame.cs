@@ -19,6 +19,11 @@ namespace MomNext
         public Weather Weather;
         public Fx Fx;
         public GameObject Shield, Carpet;   // power visuals on the runner
+        public QualityTiers Tiers;
+        // daily route, challenge codes and the local ghost (Core/Daily.cs)
+        uint _runSeed; bool _daily, _seededRun, _ghostCaughtShown; static bool _retryDaily;
+        GhostRunner _ghost; Transform _ghostView; CharacterRig _ghostRig;
+        const string GhostKey = "momnext_ghost_", DailyBestKey = "momnext_daily_";
         MaterialPropertyBlock _mpb;
         public bool Girl;
         public uint Seed = 2026;
@@ -29,7 +34,7 @@ namespace MomNext
         VoiceTable _voices; readonly SwipeInput _input = new SwipeInput();
         readonly Dictionary<int, GameObject> _views = new Dictionary<int, GameObject>();
         AudioSource _sfx, _music, _voice;
-        float _z, _zBase, _carpetLift; bool _running, _shown, _momOnPhone;
+        float _z, _zBase, _carpetLift; bool _running, _shown, _momOnPhone, _cine; int _milestone;
         Lang _lang;
         static bool _retryEndless;   // one-tap retry goes straight back into endless
         /// Set by the CI capture (and later the menu's attract mode). A person's swipe always wins over it.
@@ -58,9 +63,13 @@ namespace MomNext
             Hud.Skip.onClick.AddListener(() => Begin(true));
             if (Hud.Endless) Hud.Endless.onClick.AddListener(BeginEndless);
             if (Hud.LangToggle) Hud.LangToggle.onClick.AddListener(ToggleLang);
-            Hud.Retry.onClick.AddListener(() => { _retryEndless = _e != null; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
+            if (Hud.Daily) Hud.Daily.onClick.AddListener(BeginDaily);
+            if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
+            Hud.SetQuality(QualityTiers.Tier);
+            Hud.Retry.onClick.AddListener(() => { _retryEndless = _e != null && !_daily; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
             KidRig.Play("Idle"); MomRig.Play("Idle");
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }
+            else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
         }
 
         void ToggleLang()
@@ -83,13 +92,58 @@ namespace MomNext
         /// Endless straight from the menu.
         void BeginEndless()
         {
-            _e = new EndlessDirector(Seed + (uint)Random.Range(0, 100000)) { Girl = Girl };
+            uint seed = Seed + (uint)Random.Range(0, 100000);
+            var code = Hud.Code ? Hud.Code.text : "";
+            if (!string.IsNullOrWhiteSpace(code))
+            {
+                if (!ChallengeCode.TryDecode(code, out seed)) { Hud.CueKey("code_bad", 2f); return; }
+                LoadGhost(seed); _seededRun = true;
+            }
+            StartSeeded(seed);
+        }
+
+        /// Today's street, the same for everyone; the best local run of it comes back as a ghost.
+        void BeginDaily()
+        {
+            uint seed = DailyRoute.Today();
+            _daily = _seededRun = true; LoadGhost(seed);
+            StartSeeded(seed);
+        }
+
+        void StartSeeded(uint seed)
+        {
+            _runSeed = seed;
+            _e = new EndlessDirector(seed) { Girl = Girl, Recording = new GhostRecord { Seed = seed } };
             StartEndless();
+            if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             Hud.CueKey("countdown", 1.5f);
         }
 
         /// Endless after the story finale: same speed, gap, score and coins; a new clock and street plan.
+        void LoadGhost(uint seed)
+        {
+            _ghost = null;
+            var g = GhostRecord.Parse(PlayerPrefs.GetString(GhostKey + seed, ""));
+            if (g == null || g.Seed != seed || !g.Verify()) return;   // only a ghost that replays to its own result is shown
+            _ghost = new GhostRunner(g);
+            if (_ghostView == null)
+            {
+                var v = Instantiate(Kid.gameObject); v.name = "Ghost";
+                foreach (var t in v.GetComponentsInChildren<Transform>(true))
+                    if (t != v.transform && (t.name == "BlobShadow" || t.name == "ShieldBubble" || t.name == "Carpet")) t.gameObject.SetActive(false);
+                foreach (var bs in v.GetComponentsInChildren<BlobShadow>(true)) Destroy(bs);
+                foreach (var r in v.GetComponentsInChildren<Renderer>(true))
+                {
+                    var mats = new Material[r.sharedMaterials.Length];
+                    for (int i = 0; i < mats.Length; i++) mats[i] = Art.Bubble;
+                    r.sharedMaterials = mats; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                _ghostView = v.transform; _ghostRig = v.GetComponent<CharacterRig>();
+            }
+            _ghostView.gameObject.SetActive(true); _ghostCaughtShown = false;
+        }
+
         void ContinueAfterStory()
         {
             _e = EndlessDirector.ContinueFrom(_d);
@@ -109,6 +163,7 @@ namespace MomNext
         void Update()
         {
             float dt = Time.deltaTime;
+            if (_cine) return;   // the caught scene moves the camera itself
             if (!_running) { CamRig.Follow(0, 100, dt, true); return; }
             if (_e != null) { UpdateEndless(dt); return; }
 
@@ -138,6 +193,7 @@ namespace MomNext
             if (_d.Finished && !_shown)
             {
                 if (!_d.Caught && ContinueEndless) ContinueAfterStory();
+                else if (_d.Caught) { _shown = true; StartCoroutine(CaughtScene(Finish)); }
                 else Finish();
             }
         }
@@ -165,6 +221,16 @@ namespace MomNext
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
             Animate(r, v, _e.Finished, dt);
+            if (_ghost != null && _ghostView)
+            {
+                _ghost.StepTo(_e.Ticks);
+                var gd = _ghost.Director; var gr = gd.Runner;
+                float gz = _zBase + (float)gd.Distance;
+                _ghostView.position = new Vector3(gr.X, gr.Y + plan.VisualHeightAt(gd.Distance), gz);
+                if (_ghostRig) { _ghostRig.Play(gr.Airborne ? "Jump" : gr.Sliding ? "Slide" : gd.Finished ? "Stumble" : "Run"); _ghostRig.Tick(dt, gd.Finished ? 0 : v, gr.Y, gr.Sliding); }
+                if (gd.Finished && !_ghostCaughtShown) { _ghostCaughtShown = true; Hud.CueKey("ghost_caught", 2f); }
+                if (gd.Finished && gz < _z - 15) _ghostView.gameObject.SetActive(false);
+            }
             bool phone = _e.Power == PowerKind.Phone;
             if (phone != _momOnPhone) { _momOnPhone = phone; MomRig.Play(phone ? "Idle" : "Run"); }
             if (Street) Street.Sync(plan, _e.Distance, _zBase);
@@ -178,7 +244,9 @@ namespace MomNext
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
 
-            if (_e.Finished && !_shown) FinishEndless();
+            int ms = _e.DistanceMetres / 500;
+            if (ms > _milestone) { _milestone = ms; Hud.SetCue(UiText.Format("milestone", _lang, ms * 500), 1.8f); Sfx("yay", .6f); }
+            if (_e.Finished && !_shown) { _shown = true; StartCoroutine(CaughtScene(FinishEndless)); }
         }
 
         void Animate(RunnerSim r, float v, bool finished, float dt)
@@ -230,6 +298,13 @@ namespace MomNext
                         c.localPosition = new Vector3(Mathf.Lerp(from, 0, k), 0, 0);
                         c.localRotation = Quaternion.Euler(0, from < 0 ? 0 : 180, 0);
                     }
+                }
+                if (h.Type == HazType.Bell)
+                {
+                    string want = h.Tag == "football" || h.Tag == "splash" ? h.Tag : "door";
+                    foreach (var n in new[] { "door", "football", "splash" }) { var c = g.transform.Find(n); if (c && c.gameObject.activeSelf != (n == want)) c.gameObject.SetActive(n == want); }
+                    var fb = g.transform.Find("football");
+                    if (fb) fb.localPosition = h.Resolved && h.Tag == "football" && h.Dist < 0 ? new Vector3(0, -h.Dist * .3f, -h.Dist * 1.6f) : Vector3.zero;   // kicked down the street
                 }
                 var gl = g.transform.Find("glow");
                 if (gl && gl.gameObject.activeSelf != h.Lit) gl.gameObject.SetActive(h.Lit);
@@ -299,6 +374,8 @@ namespace MomNext
                 case "power": Hud.CueKey("power_" + arg, 2.2f); Sfx("yay", .8f); if (Fx) Fx.Coin(Kid.position); break;
                 case "power_block": Hud.CueKey("power_block", 1.2f); Sfx("near", .8f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
                 case "power_pass": Sfx("near", .5f); break;
+                case "mischief": Hud.CueKey("mischief_" + arg, 1.6f); Sfx(arg == "doorbell" ? "ring" : arg == "splash" ? "crunch" : "thump", .8f); if (Fx) Fx.Coin(Kid.position); break;
+                case "boil_over": Hud.CueKey("boil_over", 2f); Sfx("warn", .9f); MomRig.Play("Throw"); break;
                 case "endless_start": if (arg == "story") Hud.CueKey("story_done", 3f); break;
                 case "caught": Sfx("lose", 1f); break;
             }
@@ -351,6 +428,35 @@ namespace MomNext
             if (c) _sfx.PlayOneShot(c, vol);
         }
 
+        /// The comic ending when Mom catches the kid: she closes in, the camera swings round to face them, the slipper comes out,
+        /// then the result. About 2.4 seconds; a tap skips it.
+        System.Collections.IEnumerator CaughtScene(System.Action then)
+        {
+            _cine = true; _running = false;
+            var cam = CamRig.transform;
+            Vector3 kid = Kid.position, momFrom = Mom.position, camFrom = cam.position; Quaternion camRotFrom = cam.rotation;
+            var momTo = kid + new Vector3(.9f, 0, -1.1f);
+            var camTo = kid + new Vector3(-2.6f, 2.2f, 4.2f);
+            KidRig.Play("Stumble"); MomRig.Play("Run");
+            float t = 0;
+            while (t < 2.4f)
+            {
+                t += Time.deltaTime;
+                float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / .9f));
+                Mom.position = Vector3.Lerp(momFrom, momTo, k);
+                Mom.rotation = Quaternion.Slerp(Mom.rotation, Quaternion.LookRotation(kid - Mom.position + Vector3.forward * .01f), Time.deltaTime * 6);
+                if (t > .9f) MomRig.Play("Throw");
+                float c = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / 1.4f));
+                cam.position = Vector3.Lerp(camFrom, camTo, c);
+                cam.rotation = Quaternion.Slerp(camRotFrom, Quaternion.LookRotation((kid + momTo) * .5f + Vector3.up * 1.1f - cam.position), c);
+                KidRig.Tick(Time.deltaTime, 0, 0, false); MomRig.Tick(Time.deltaTime, 0, 0, false);
+                if (t > .5f && (Input.touchCount > 0 || Input.GetMouseButtonDown(0))) break;
+                yield return null;
+            }
+            then();
+            _cine = false;
+        }
+
         void Finish()
         {
             _shown = true; _running = false;
@@ -371,6 +477,19 @@ namespace MomNext
             if (Weather) Weather.Tick(10f, false, false);   // full light for the result screen
             KidRig.Play("Stumble"); MomRig.Play("Idle");
             Hud.ShowEndlessResult(_e.Score, _e.DistanceMetres, _progress.BestDistance, newBest, _e.Coins, _progress.BankedCoins, _e.LossCause);
+            if (_e.Recording != null)
+            {
+                var rec = _e.Recording; rec.Distance = _e.DistanceMetres; rec.Ticks = _e.Ticks;
+                var old = GhostRecord.Parse(PlayerPrefs.GetString(GhostKey + _runSeed, ""));
+                if (_seededRun && (old == null || rec.Distance > old.Distance)) { PlayerPrefs.SetString(GhostKey + _runSeed, rec.Serialize()); PlayerPrefs.Save(); }
+                if (_daily)
+                {
+                    int best = Mathf.Max(PlayerPrefs.GetInt(DailyBestKey + _runSeed, 0), _e.DistanceMetres);
+                    PlayerPrefs.SetInt(DailyBestKey + _runSeed, best); PlayerPrefs.Save();
+                    Hud.AppendResult(UiText.Format("daily_best", _lang, best));
+                }
+                Hud.AppendResult(UiText.Format("challenge_code", _lang, ChallengeCode.Encode(_runSeed)));
+            }
             int from = Mathf.Max(0, _e.Log.Count - 200);
             Debug.Log("[MomNext] endless result " + _e.Digest() + "\n" + string.Join("\n", _e.Log.GetRange(from, _e.Log.Count - from)));
         }

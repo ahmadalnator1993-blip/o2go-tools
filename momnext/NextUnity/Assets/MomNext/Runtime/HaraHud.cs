@@ -12,7 +12,8 @@ namespace MomNext
         public Text Distance, Best, Title;                 // endless
         public Image GapFill, AngerFill;
         public GameObject ResultPanel, StartPanel, SkipButton;
-        public Button Retry, Start, Skip, Endless, LangToggle;
+        public Button Retry, Start, Skip, Endless, LangToggle, Daily, Quality;
+        public InputField Code;
         public Lang Lang;
         float _bubbleT, _cueT;
 
@@ -26,8 +27,21 @@ namespace MomNext
             Lang = lang;
             ArabicLabel.Set(Title, UiText.Get("title", lang));
             Label(Start, "start_story"); Label(Skip, "start_skip"); Label(Endless, "start_endless");
-            Label(Retry, "retry"); Label(LangToggle, "lang_toggle");
+            Label(Retry, "retry"); Label(LangToggle, "lang_toggle"); Label(Daily, "start_daily");
+            if (Code && Code.placeholder is Text ph) ArabicLabel.Set(ph, UiText.Get("code_hint", lang));
+            SetQuality(QualityTiers.Tier);
         }
+
+        public void SetQuality(int tier)
+        {
+            if (Quality == null) return;
+            var t = Quality.GetComponentInChildren<Text>(true);
+            if (t) { var st = t.GetComponent<ArabicStatic>(); var s = UiText.Format("quality", Lang, UiText.Get("quality_" + tier, Lang)); if (st) st.Logical = s; ArabicLabel.Set(t, s); }
+        }
+
+        /// Extra lines under the endless result (daily best, challenge code), already in the chosen language.
+        public void AppendResult(string line) { if (ResultBody && !string.IsNullOrEmpty(line)) ArabicLabel.Set(ResultBody, _lastBody = _lastBody + "\n" + line); }
+        string _lastBody = "";
 
         void Label(Button b, string key)
         {
@@ -89,7 +103,7 @@ namespace MomNext
             var body = UiText.Format("distance", Lang, metres) + "\n" + UiText.Format("best_distance", Lang, best)
                      + "\n" + UiText.Format("score", Lang, score) + "\n" + UiText.Format("coins", Lang, coins) + "   " + UiText.Format("banked", Lang, banked);
             if (cause.Length > 0) body += "\n" + UiText.Format("last_hit", Lang, UiText.Get("haz_" + cause, Lang));
-            ArabicLabel.Set(ResultBody, body);
+            ArabicLabel.Set(ResultBody, _lastBody = body);
         }
     }
 }

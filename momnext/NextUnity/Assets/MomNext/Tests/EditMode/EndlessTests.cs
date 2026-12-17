@@ -290,7 +290,7 @@ namespace MomNext.Tests
                 Assert.AreNotEqual(last, p, "the same power never twice running"); last = p; seen.Add(p); dealt++;
             }
             Assert.AreEqual(Powers.All.Length, seen.Count, "every power comes up");
-            Assert.That(dealt, Is.InRange(2000 / 48, 2000 / 34 + 1), "one power every 34 to 48 coins");
+            Assert.That(dealt, Is.InRange(2000 / 36, 2000 / 24 + 1), "one power every 24 to 36 coins");
             foreach (var p in Powers.All) Assert.AreNotEqual("power_" + p, UiText.Get("power_" + p, Lang.En), "banner for " + p);
 
             int taken = 0, saves = 0, caughtOn = 0, caughtOff = 0;

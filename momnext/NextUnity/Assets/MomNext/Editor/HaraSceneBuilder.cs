@@ -196,7 +196,7 @@ namespace MomNext.EditorTools
             game.Shield = Bubble(kid, pal.Bubble);
             game.Carpet = CarpetUnder(kid);
             var tiers = new GameObject("QualityTiers").AddComponent<QualityTiers>();
-            tiers.Cam = cam; tiers.Sun = sun; tiers.Fx = fx; tiers.Post = post;
+            tiers.Cam = cam; tiers.Sun = sun; tiers.Fx = fx; tiers.Post = post; game.Tiers = tiers;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -490,6 +490,10 @@ namespace MomNext.EditorTools
             hud.SkipButton = hud.Skip.gameObject;
             hud.Endless = Btn(hud.StartPanel.transform, "Endless", "جري بلا نهاية", new Vector2(.15f, .30f), new Vector2(.85f, .37f), new Color(.13f, .83f, .93f));
             hud.LangToggle = Btn(hud.StartPanel.transform, "Lang", "English", new Vector2(.68f, .86f), new Vector2(.95f, .91f), new Color(.95f, .95f, .95f));
+            hud.Daily = Btn(hud.StartPanel.transform, "Daily", "تحدي اليوم", new Vector2(.15f, .39f), new Vector2(.85f, .46f), new Color(.62f, .45f, .85f));
+            hud.Quality = Btn(hud.StartPanel.transform, "Quality", "الرسم", new Vector2(.05f, .86f), new Vector2(.42f, .91f), new Color(.95f, .95f, .95f));
+            hud.Quality.GetComponentInChildren<Text>().fontSize = 40;
+            hud.Code = CodeField(hud.StartPanel.transform, new Vector2(.2f, .48f), new Vector2(.8f, .54f));
             hud.Distance = Txt(safe, "Distance", new Vector2(.25f, .93f), new Vector2(.75f, .99f), 40, TextAnchor.MiddleCenter);
             hud.Best = Txt(safe, "Best", new Vector2(.03f, .765f), new Vector2(.97f, .805f), 32, TextAnchor.MiddleLeft);
 
@@ -512,6 +516,17 @@ namespace MomNext.EditorTools
             t.fontSize = size; t.alignment = a; t.color = Color.white; t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false;
             return t;
         }
+        static InputField CodeField(Transform p, Vector2 min, Vector2 max)
+        {
+            var img = Rect("Code", p, min, max).gameObject.AddComponent<Image>(); img.color = new Color(1, 1, 1, .9f);
+            var f = img.gameObject.AddComponent<InputField>();
+            var txt = Txt(img.transform, "Text", new Vector2(.04f, 0), new Vector2(.96f, 1), 44, TextAnchor.MiddleCenter); txt.color = new Color(.1f, .1f, .12f); txt.raycastTarget = true;
+            var ph = Txt(img.transform, "Placeholder", new Vector2(.04f, 0), new Vector2(.96f, 1), 36, TextAnchor.MiddleCenter); ph.color = new Color(.35f, .35f, .4f);
+            f.textComponent = txt; f.placeholder = ph; f.characterLimit = 14; f.contentType = InputField.ContentType.Alphanumeric;
+            f.characterValidation = InputField.CharacterValidation.None; f.lineType = InputField.LineType.SingleLine;
+            return f;
+        }
+
         static Image Panel(Transform p, string name, Color c) { var i = Rect(name, p, Vector2.zero, Vector2.one).gameObject.AddComponent<Image>(); i.color = c; return i; }
         static Image Bar(Transform p, string name, float y, Color c)
         {

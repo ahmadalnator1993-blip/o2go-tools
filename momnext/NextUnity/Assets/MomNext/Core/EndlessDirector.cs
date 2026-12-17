@@ -37,6 +37,9 @@ namespace MomNext.Core
         public bool Invulnerable;                // tests only: hits are counted but never close the gap
         public string LossCause = "";
         /// The power running now and its seconds left (Powers.cs). Off for the test bots' fairness measures unless asked for.
+        /// Optional mischief on the outside lanes (a football, a water bucket, a doorbell): points, but Mom gets angrier.
+        public bool MischiefOn = true; public int Mischief;
+        public const int MischiefScore = 25; public const float MischiefAnger = 12;
         public PowerKind Power; public float PowerLeft; public bool PowersOn = true; public int PowersTaken, PowerSaves;
         public float PowerFraction => Power == PowerKind.None ? 0 : PowerLeft / Powers.Duration(Power);
         public Section Current;
@@ -88,6 +91,7 @@ namespace MomNext.Core
         {
             if (a == Act.None || Finished) return;
             Buffer.Push(a, Real);
+            Recording?.Add(Ticks, a);
             Log.Add(string.Format(CultureInfo.InvariantCulture, "in {0:0.000} {1}", Real, a));
         }
 
@@ -97,6 +101,12 @@ namespace MomNext.Core
             _accum += Math.Min(dt, 0.25);
             while (_accum >= 1.0 / 120.0 - 1e-9 && !Finished) { _accum -= 1.0 / 120.0; Tick1(); }
         }
+
+        /// One fixed tick, for ghost replays that must step in lockstep with the live run.
+        public void Step() { if (!Finished) Tick1(); }
+
+        /// Inputs with the tick they arrived on, so a good run can be kept as a ghost (Daily.cs).
+        public GhostRecord Recording;
 
         void Tick1()
         {
@@ -118,6 +128,9 @@ namespace MomNext.Core
                 var p = Plan.Pickups[_pickCur++];
                 Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout });
                 var pw = _dealer.Next();   // dealt for every coin so the sequence never depends on PowersOn
+                var mk = _dealer.Mischief();
+                if (mk != null && MischiefOn && p.Lane != 1)
+                    Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Bell, Lane = p.Lane == 0 ? 2 : 0, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout, Tag = mk });
                 if (pw != PowerKind.None && PowersOn)
                     Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Power, Lane = p.Lane, T = p.T + .01, At = p.M + .25, Dist = (float)(p.M + .25 - Distance), Lit = Blackout, Tag = pw.ToString() });
             }
@@ -233,7 +246,16 @@ namespace MomNext.Core
                 }
                 return;
             }
-            if (h.Type == HazType.Bell) return;
+            if (h.Type == HazType.Bell)
+            {
+                if (inLane && h.Tag.Length > 0)
+                {
+                    Mischief++; Score += MischiefScore; Anger = Math.Min(100, Anger + MischiefAnger);
+                    Fire("mischief:" + h.Tag);
+                    if (Anger >= 100) Fire("boil_over");
+                }
+                return;
+            }
             ResolvedHazards++;
             bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear

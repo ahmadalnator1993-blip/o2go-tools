@@ -88,9 +88,19 @@ namespace MomNext
                 case HazType.Pickup:
                     Prim(PrimitiveType.Cylinder, r, new Vector3(0, .9f, 0), new Vector3(.45f, .04f, .45f), Pickup, new Vector3(90, 0, 0)).name = "spin";
                     break;
-                case HazType.Bell:      // a neighbour's door with a bell on the outside lane
-                    Prim(PrimitiveType.Cube, r, new Vector3(1.4f, 1.2f, 0), new Vector3(.2f, 2.4f, 1.3f), Door);
-                    Prim(PrimitiveType.Sphere, r, new Vector3(1.25f, 1.35f, -.4f), Vector3.one * .16f, AmberBox).name = "bell";
+                case HazType.Bell:      // optional mischief: a neighbour's doorbell, a football, a bucket of water (HaraGame shows one by tag)
+                    {
+                        var door = new GameObject("door").transform; door.SetParent(r, false);
+                        Prim(PrimitiveType.Cube, door, new Vector3(1.4f, 1.2f, 0), new Vector3(.2f, 2.4f, 1.3f), Door);
+                        Prim(PrimitiveType.Sphere, door, new Vector3(1.25f, 1.35f, -.4f), Vector3.one * .16f, AmberBox).name = "bell";
+                        var ball = new GameObject("football").transform; ball.SetParent(r, false);
+                        Prim(PrimitiveType.Sphere, ball, new Vector3(0, .22f, 0), Vector3.one * .44f, Limestone).name = "ball";
+                        for (int i = 0; i < 3; i++) Prim(PrimitiveType.Sphere, ball, new Vector3(0, .22f, 0) + Quaternion.Euler(i * 60, i * 120, 0) * new Vector3(0, 0, .19f), Vector3.one * .12f, Asphalt);
+                        var bucket = new GameObject("splash").transform; bucket.SetParent(r, false);
+                        Prim(PrimitiveType.Cylinder, bucket, new Vector3(0, .3f, 0), new Vector3(.5f, .3f, .5f), Or(Uniform, Awning));
+                        Prim(PrimitiveType.Cylinder, bucket, new Vector3(0, .58f, 0), new Vector3(.44f, .02f, .44f), Glass);
+                        ball.gameObject.SetActive(false); bucket.gameObject.SetActive(false);
+                    }
                     break;
                 case HazType.RoofGap:   // full width: the drop between two roofs, striped edges, and the landing preview on the far roof
                     Prim(PrimitiveType.Cube, r, new Vector3(0, -.6f, 0), new Vector3(6.4f, 1.2f, 2.2f), Or(Void, Wall));
