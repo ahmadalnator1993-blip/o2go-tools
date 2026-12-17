@@ -238,7 +238,8 @@
    "Idle": 0,
    "Run": 15,
    "Stumble": 366,
-   "LookBackLaugh": 303
+   "LookBackLaugh": 303,
+   "Role": 313
   }
  },
  "aunt": {
@@ -247,7 +248,8 @@
    "Idle": 0,
    "Run": 15,
    "Stumble": 366,
-   "LookBackLaugh": 303
+   "LookBackLaugh": 303,
+   "Role": 421
   }
  },
  "grandma": {
@@ -256,7 +258,9 @@
    "Idle": 0,
    "Run": 15,
    "Stumble": 366,
-   "LookBackLaugh": 303
+   "LookBackLaugh": 303,
+   "Role": 28,
+   "Throw": 421
   }
  },
  "pet_cat": {
@@ -266,7 +270,8 @@
    "Idle": 1055,
    "Run": 1058,
    "Jump": 1115,
-   "LookBackLaugh": 1059
+   "LookBackLaugh": 1059,
+   "Sit": 1060
   }
  },
  "pet_dog": {
@@ -276,7 +281,8 @@
    "Idle": 1097,
    "Run": 1106,
    "Jump": 1115,
-   "LookBackLaugh": 1108
+   "LookBackLaugh": 1108,
+   "Sit": 1095
   }
  },
  "classic_b": {
@@ -284,5 +290,163 @@
  },
  "classic_g": {
   "same_as": "girl"
+ },
+ "uncle": {
+  "height": 1.8,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 421
+  }
+ },
+ "neighbor": {
+  "height": 1.65,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 290
+  }
+ },
+ "guest_man1": {
+  "height": 1.8,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 64
+  }
+ },
+ "guest_man2": {
+  "height": 1.8,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 64
+  }
+ },
+ "guest_woman1": {
+  "height": 1.68,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 64
+  }
+ },
+ "guest_woman2": {
+  "height": 1.68,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 64
+  }
+ },
+ "shopkeeper": {
+  "height": 1.78,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 290
+  }
+ },
+ "grandpa": {
+  "height": 1.72,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 28
+  }
+ },
+ "kaak_seller": {
+  "height": 1.75,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 290
+  }
+ },
+ "taxi_driver": {
+  "height": 1.8,
+  "clips": {
+   "Idle": 0,
+   "Run": 15,
+   "Stumble": 366,
+   "LookBackLaugh": 303,
+   "Role": 313
+  }
+ },
+ "football_kid1": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59,
+   "Role": 103
+  }
+ },
+ "football_kid2": {
+  "height": 1.35,
+  "clips": {
+   "Idle": 0,
+   "Run": 14,
+   "Sprint": 509,
+   "Jump": 466,
+   "Slide": 516,
+   "Roll": 158,
+   "Stumble": 519,
+   "LookBackLaugh": 59,
+   "Role": 103
+  }
+ },
+ "ride_bike": {
+  "type": "static",
+  "height": 1.6,
+  "polycount": 12000
+ },
+ "ride_scooter": {
+  "type": "static",
+  "height": 1.0,
+  "polycount": 12000
+ },
+ "ride_escooter": {
+  "type": "static",
+  "height": 1.1,
+  "polycount": 12000
+ },
+ "ride_cart": {
+  "type": "static",
+  "height": 1.5,
+  "polycount": 12000
+ },
+ "ride_skate": {
+  "type": "static",
+  "height": 0.8,
+  "polycount": 12000
+ },
+ "ride_roller": {
+  "type": "static",
+  "height": 0.3,
+  "polycount": 12000
  }
 }

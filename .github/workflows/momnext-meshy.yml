@@ -64,6 +64,11 @@ jobs:
           for d in $RUNNER_TEMP/meshy/*/; do
             id=$(basename $d)
             [ -f "$d/thumb.png" ] && cp "$d/thumb.png" momnext/Meshy/thumbs/$id.png
+            if [ -f "$d/model.glb" ] && [ -f "momnext/Blender/out/cast/$id.fbx" ]; then   # a ride: the Meshy look on the Blender ride's skeleton and clips
+              mode=one; [ "$id" = ride_roller ] && mode=pair
+              /opt/blender/blender -b --factory-startup -P momnext/Blender/fit_ride.py -- "$d/model.glb" "momnext/Blender/out/cast/$id.fbx" "momnext/Meshy/out/$id.fbx" $mode 2>&1 | grep -E "RIDE|Error|Traceback" || true
+              continue
+            fi
             [ -f "$d/rig.fbx" ] || continue
             /opt/blender/blender -b --factory-startup -P momnext/Blender/merge_meshy.py -- "$d" "momnext/Meshy/out/$id.fbx" 2>&1 | grep -E "CAST|Error|Traceback" || true
           done

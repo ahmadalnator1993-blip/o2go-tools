@@ -117,7 +117,8 @@ def make_one(cid, c, imgdir, out, done):
             body = {"image_urls": [data_uri(p) for p in pics], "ai_model": "latest", "should_texture": True,
                     "texture_resolution": "2k", "enable_pbr": False, "should_remesh": True, "topology": "triangle",
                     "target_polycount": int(c.get("polycount", 30000)), "image_enhancement": True}
-            if not quad: body["pose_mode"] = "a-pose"
+            if c.get("type") == "static": body["origin_at"] = "bottom"
+            if c.get("type", "biped") == "biped": body["pose_mode"] = "a-pose"
             rec["model"] = task_id(call("POST", "/multi-image-to-3d", body)); save_done(cid, rec)
             log(f"{cid}: model task started from {len(pics)} pictures")
         mt = wait("multi-image-to-3d", rec["model"], f"{cid} model")
@@ -125,6 +126,11 @@ def make_one(cid, c, imgdir, out, done):
         if thumb:
             try: fetch(thumb, os.path.join(d, "thumb.png"))
             except Exception: pass  # noqa
+        if c.get("type") == "static":   # a ride or prop: no rig, the GLB goes on the Blender ride's skeleton (fit_ride.py)
+            mo = mt.get("model_urls") or outputs(mt).get("model_urls") or {}
+            if not mo.get("glb"): raise RuntimeError(f"{cid}: the model has no GLB ({sorted(mo)})")
+            log(f"  {cid} model glb", fetch(mo["glb"], os.path.join(d, "model.glb")), "bytes")
+            rec["ok"] = True; save_done(cid, rec); log(f"MESHY {cid}: ready"); return True
         if not rec.get("rig"):
             rb = {"input_task_id": rec["model"], "animation_type": "quadruped" if quad else "biped"}
             if c.get("height"): rb["height_meters"] = float(c["height"])
