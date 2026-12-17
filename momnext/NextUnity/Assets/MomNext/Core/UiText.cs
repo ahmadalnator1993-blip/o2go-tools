@@ -3,11 +3,11 @@ using System.Globalization;
 
 namespace MomNext.Core
 {
-    public enum Lang { Ar, En }
+    public enum Lang { Ar, En, Es, Fr, Tr }
 
     /// Arabic and English UI strings for the endless mode and the menu (shown through ArabicLabel, which joins Arabic
     /// and leaves English lines as they are). Original neighbourhood comedy wording; no real place names.
-    public static class UiText
+    public static partial class UiText
     {
         static readonly Dictionary<string, string[]> T = new Dictionary<string, string[]>
         {
@@ -27,7 +27,8 @@ namespace MomNext.Core
             { "quality_0", new[] { "خفيف", "light" } },
             { "quality_1", new[] { "متوسط", "medium" } },
             { "quality_2", new[] { "عالي", "high" } },
-            { "lang_toggle", new[] { "English", "عربي" } },
+            { "lang_toggle", new[] { "اللغة", "Language" } },
+            { "pick_language", new[] { "اختر اللغة", "Choose your language" } },
             { "retry", new[] { "مرة كمان", "Again" } },
             { "caught", new[] { "مسكتك!", "Gotcha!" } },
             { "new_best", new[] { "رقم جديد!", "New best!" } },
@@ -195,7 +196,7 @@ namespace MomNext.Core
             { "near_miss", new[] { "بآخر لحظة!", "Close call!" } },
             { "slip", new[] { "تزحلقت بالمي!", "Slipped in a puddle!" } },
             { "hero_dry", new[] { "جزمة المطر! ما تزحلقت", "Rain boots! No slip" } },
-            { "hero_shield", new[] { "درع عمر صدّ الضربة!", "Omar's shield took the hit!" } },
+            { "hero_shield", new[] { "درع عمر صدّ الضربة!", "Oliver's shield took the hit!" } },
             { "double_jump", new[] { "قفزة مزدوجة!", "Double jump!" } },
             { "double_ready", new[] { "القفزة المزدوجة جاهزة", "Double jump ready" } },
             { "stumble", new[] { "تعثّرت!", "Stumbled!" } },
@@ -217,12 +218,27 @@ namespace MomNext.Core
         };
 
         public static IEnumerable<string> Keys => T.Keys;
+        public static IEnumerable<string> MoreKeys => X.Keys;
 
         public static string Get(string key, Lang lang)
         {
+            if (lang >= Lang.Es && X.TryGetValue(key, out var x)) return x[lang - Lang.Es];
             if (!T.TryGetValue(key, out var v)) return key;
-            return v[lang == Lang.En ? 1 : 0];
+            return v[lang == Lang.Ar ? 0 : 1];
         }
+
+        /// True when the key has its own text in that language (Arabic and English always do for UiText keys).
+        public static bool Has(string key, Lang lang) => lang >= Lang.Es ? X.ContainsKey(key) : T.ContainsKey(key);
+
+        public static readonly Lang[] AllLangs = { Lang.Ar, Lang.En, Lang.Es, Lang.Fr, Lang.Tr };
+
+        /// Each language's own name, for the language picker.
+        public static string NativeName(Lang l) => l switch
+        {
+            Lang.Ar => "العربية", Lang.En => "English", Lang.Es => "Español", Lang.Fr => "Français", _ => "Türkçe",
+        };
+
+        public static bool RightToLeft(Lang l) => l == Lang.Ar;
 
         public static string Format(string key, Lang lang, params object[] args) => string.Format(CultureInfo.InvariantCulture, Get(key, lang), args);
 

@@ -399,6 +399,36 @@ namespace MomNext.Tests
             Assert.AreEqual(7, EndlessProgress.Parse("v2;best=7;future=1").BestDistance, "a newer save keeps the fields it shares");
         }
 
+        [Test] public void Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders()
+        {
+            var ph = new System.Text.RegularExpressions.Regex(@"\{\d+\}");
+            foreach (var l in new[] { Lang.Es, Lang.Fr, Lang.Tr })
+            {
+                foreach (var k in UiText.Keys)
+                {
+                    Assert.IsTrue(UiText.Has(k, l), $"{l} missing {k}");
+                    string en = UiText.Get(k, Lang.En), t = UiText.Get(k, l);
+                    Assert.IsFalse(string.IsNullOrWhiteSpace(t), $"{l} empty {k}");
+                    Assert.IsFalse(t.Any(ArabicText.IsRtl), $"{l} has Arabic letters in {k}");
+                    Assert.AreEqual(t, ArabicText.Display(t), $"{l} line reordered: {k}");
+                    CollectionAssert.AreEquivalent(ph.Matches(en).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value),
+                        ph.Matches(t).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value), $"{l} placeholders differ in {k}");
+                }
+                Assert.DoesNotThrow(() => UiText.Format("distance", l, 120));
+            }
+            Assert.AreEqual("Türkçe", UiText.NativeName(Lang.Tr));
+            Assert.AreEqual(5, UiText.AllLangs.Length);
+        }
+
+        [Test] public void Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones()
+        {
+            var zaid = HeroCatalog.Find("zaid");
+            Assert.AreEqual("زيد", zaid.Name(Lang.Ar));
+            foreach (var l in new[] { Lang.En, Lang.Es, Lang.Fr, Lang.Tr }) Assert.AreEqual("Zack", zaid.Name(l), l.ToString());
+            Assert.AreEqual("Tina", HeroCatalog.Find("tala").Name(Lang.Fr));
+            Assert.AreNotEqual(zaid.Desc(Lang.En), zaid.Desc(Lang.Es), "Spanish description is translated");
+        }
+
         [Test] public void Every_String_Has_Arabic_And_English()
         {
             foreach (var k in UiText.Keys)

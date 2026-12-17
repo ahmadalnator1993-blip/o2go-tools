@@ -13,6 +13,9 @@ namespace MomNext
 
         static string Arg(string[] a, string k) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
+        /// True when the game was started for a gameplay capture (no first-launch language screen then).
+        public static bool Capturing => Array.IndexOf(Environment.GetCommandLineArgs(), "-momCapture") >= 0;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
@@ -57,6 +60,14 @@ namespace MomNext
             /// The character screen: every boy and girl on the stage, one still each, a short turning clip, then the celebration.
         System.Collections.IEnumerator Heroes()
         {
+            // the opening language screen first, as a new player sees it
+            if (_game.LanguageForCapture())
+            {
+                for (int f = 0; f < 10; f++) yield return null;
+                ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "language.png"));
+                yield return null; yield return null;
+                _game.CloseLanguageForCapture();
+            }
             var v = _game.HeroesForCapture(); if (v == null) { Application.Quit(0); yield break; }
             foreach (var girl in new[] { false, true })
                 for (int i = 0; i < 8; i++)
@@ -66,6 +77,14 @@ namespace MomNext
                     ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"hero-{(girl ? "g" : "b")}{i}.png"));
                     for (int f = 0; f < 12; f++) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png")); yield return null; }
                 }
+            foreach (var l in new[] { MomNext.Core.Lang.En, MomNext.Core.Lang.Tr })
+            {
+                _game.SetLanguageForCapture(l); v.ShowFor(true, 7);
+                for (int f = 0; f < 18; f++) yield return null;
+                ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"hero-g7-{l.ToString().ToLowerInvariant()}.png"));
+                yield return null;
+            }
+            _game.SetLanguageForCapture(MomNext.Core.Lang.Ar);
             v.Celebrate(new System.Collections.Generic.List<string> { "tala" }, MomNext.Core.Lang.Ar);
             for (int f = 0; f < 30; f++) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png")); yield return null; }
             ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "hero-unlocked.png"));
