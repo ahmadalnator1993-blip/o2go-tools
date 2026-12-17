@@ -7,7 +7,7 @@ using System.Globalization;
 
 namespace MomNext.Core
 {
-    public sealed class EndlessDirector
+    public sealed partial class EndlessDirector
     {
         public const float Tick = 1f / 120f;
         public const double ViewAhead = 95;      // metres: the street is in view (and readable) this far ahead
@@ -153,6 +153,7 @@ namespace MomNext.Core
             if (a != Act.None) Runner.Do(a);
             Runner.Step(Tick);
             if (Runner.DoubleJumps != _dj) { _dj = Runner.DoubleJumps; Fire("double_jump"); }
+            if (Grace > 0) Grace = Math.Max(0, Grace - Tick);   // after a revive (EndlessRevive.cs)
             if (_excusePending)
             {
                 _excusePending = false;
@@ -322,7 +323,7 @@ namespace MomNext.Core
             }
             if (h.Type == HazType.Puddle)
             {
-                if (!inLane || Runner.FeetY > .05f || Ride != RideKind.None) return;
+                if (!inLane || Runner.FeetY > .05f || Ride != RideKind.None || Grace > 0) return;
                 if (Mods.PuddleImmune) { DrySteps++; Fire("hero_dry"); return; }
                 Slips++; Hits++; Combo = 0; ComboIdle = 0; _cleanBest = CleanMetres; _cleanFrom = Distance; LossCause = "Puddle";
                 Runner.FromLane = Runner.Lane; Runner.SinceLane = 0;
@@ -356,6 +357,7 @@ namespace MomNext.Core
             bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;
+            if (!clear && Grace > 0) { h.Cleared = true; Fire("grace_pass"); return; }   // just revived: nothing hits, nothing is earned
             if (!clear && Power != PowerKind.None)
             {   // powers that turn a hit into a pass; each says so, so the player sees why
                 bool soapPass = Power == PowerKind.Soap && (Moves.Slide(h.Type) || h.Type == HazType.Box);
