@@ -118,7 +118,7 @@ namespace MomNext
             _z += v * dt;
             var r = _d.Runner;
             Kid.position = new Vector3(r.X, r.Y, _z);
-            Kid.localScale = r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;
+            Kid.localScale = !KidRig.HasClips && r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;   // the Slide clip does the ducking when the model is in
             float momBack = 4f + _d.Gap * .12f;
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), 0, _z - momBack);
 
@@ -128,7 +128,7 @@ namespace MomNext
             _d.Events.Clear();
 
             Hud.Tick(dt, _d.Score, _d.Coins, _d.Gap, _d.Anger, _d.AngerBand, _d.Clock);
-            CamRig.BaseY = 0;
+            CamRig.BaseY = 0; BlobShadow.Ground = 0;
             CamRig.Follow(v, _d.Gap, dt, _d.Phase == Phase.Training);
 
             if (_d.Finished && !_shown)
@@ -151,7 +151,7 @@ namespace MomNext
             float baseY = plan.VisualHeightAt(_e.Distance);          // rooftops lift the picture, never the rules
             var r = _e.Runner;
             Kid.position = new Vector3(r.X, r.Y + baseY, _z);
-            Kid.localScale = r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;
+            Kid.localScale = !KidRig.HasClips && r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;   // the Slide clip does the ducking when the model is in
             float momBack = 4f + _e.Gap * .12f;
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
@@ -163,7 +163,7 @@ namespace MomNext
             _e.Events.Clear();
 
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
-            CamRig.BaseY = baseY;
+            CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
 
             if (_e.Finished && !_shown) FinishEndless();
@@ -190,7 +190,7 @@ namespace MomNext
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
-                if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 0, 360 * Time.deltaTime, Space.Self); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
+                if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 200 * Time.deltaTime, 0, Space.World); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
                 if (h.Type == HazType.Melon) { var m = g.transform.Find("melon"); if (m) m.Rotate(-400 * Time.deltaTime, 0, 0, Space.World); }
                 if (h.Type == HazType.Throw)
                 {

@@ -8,8 +8,20 @@ namespace MomNext.EditorTools
     {
         bool Ours => assetPath.Replace('\\', '/').Contains("/MomNext/Characters/");
 
+        bool Env => assetPath.Replace('\\', '/').Contains("/MomNext/Environment/");
+
         void OnPreprocessModel()
         {
+            if (Env)
+            {   // street kit: static meshes, no rig or clips; KitBuilder swaps the materials by name
+                var em = (ModelImporter)assetImporter;
+                em.animationType = ModelImporterAnimationType.None; em.importAnimation = false;
+                em.importCameras = false; em.importLights = false; em.globalScale = 1f;
+                em.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+                em.meshCompression = ModelImporterMeshCompression.Low; em.isReadable = false;
+                em.importNormals = ModelImporterNormals.Import;
+                return;
+            }
             if (!Ours) return;
             var mi = (ModelImporter)assetImporter;
             mi.animationType = ModelImporterAnimationType.Generic;

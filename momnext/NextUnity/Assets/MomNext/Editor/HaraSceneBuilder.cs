@@ -27,6 +27,8 @@ namespace MomNext.EditorTools
             AssetDatabase.Refresh();
             EnsureUrp();
             SetInputBoth();
+            KitBuilder.Reset();
+            bool kit = KitBuilder.Available;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // ---- materials (Design/03-Art-Audio.md) ----
@@ -62,12 +64,21 @@ namespace MomNext.EditorTools
             sun.transform.rotation = Quaternion.Euler(48, -32, 0);
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(.72f, .82f, .95f); RenderSettings.ambientEquatorColor = new Color(.86f, .8f, .7f); RenderSettings.ambientGroundColor = new Color(.45f, .4f, .34f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.84f, .88f, .92f); RenderSettings.fogStartDistance = 45; RenderSettings.fogEndDistance = 150;
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.86f, .87f, .86f); RenderSettings.fogStartDistance = 55; RenderSettings.fogEndDistance = 170;
+            var sky = Mat("SkyProcedural", Color.white, 0); sky.shader = Shader.Find("Skybox/Procedural");
+            sky.SetFloat("_SunSize", .045f); sky.SetFloat("_SunSizeConvergence", 6f); sky.SetFloat("_AtmosphereThickness", .75f);
+            sky.SetColor("_SkyTint", new Color(.48f, .62f, .86f)); sky.SetColor("_GroundColor", new Color(.66f, .6f, .53f)); sky.SetFloat("_Exposure", 1.25f);
+            RenderSettings.skybox = sky; RenderSettings.sun = sun;
+            sun.shadowStrength = .78f; sun.shadowBias = .04f; sun.shadowNormalBias = .3f;
+            var fill = new GameObject("Fill").AddComponent<Light>(); fill.type = LightType.Directional; fill.color = new Color(.62f, .74f, 1f); fill.intensity = .25f; fill.shadows = LightShadows.None;
+            fill.transform.rotation = Quaternion.Euler(25, 150, 0);
+            PostFx();
 
             // ---- camera ----
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
-            var cam = camGo.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.62f, .8f, .93f); cam.fieldOfView = 60; cam.farClipPlane = 160;
-            camGo.AddComponent<UniversalAdditionalCameraData>();
+            var cam = camGo.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.Skybox; cam.backgroundColor = new Color(.62f, .8f, .93f); cam.fieldOfView = 60; cam.farClipPlane = 180;
+            var camData = camGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true; camData.antialiasing = AntialiasingMode.FastApproximateAntialiasing; camData.renderShadows = true;
             camGo.AddComponent<AudioListener>();
             var rig = camGo.AddComponent<CameraRig>();
             camGo.transform.position = new Vector3(0, 6.2f, -9.5f);
@@ -77,9 +88,22 @@ namespace MomNext.EditorTools
             var rnd = new System.Random(7);
             var font = Resources.Load<Font>("MomNextArabic");
             string[] shopNames = { "مخبز", "فلافل", "خضار وفواكه", "بقالة", "حلويات", "عصير طازج", "حلّاق", "صيدلية" };
+            var roadMat = kit ? KitBuilder.RoadMaterial() : null;
+            var kerbMat = Mat("Kerb", new Color32(0xC9, 0xB5, 0x93, 255), .8f);
             for (int i = 0; i < 8; i++)
             {
                 var chunk = new GameObject("Chunk" + i).transform; chunk.SetParent(street.transform); chunk.position = new Vector3(0, 0, i * 30f);
+                if (kit)
+                {
+                    KitBuilder.Slab(chunk, "Road", new Vector3(0, -.05f, 15), new Vector3(6.4f, .1f, 30), roadMat);
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        KitBuilder.Slab(chunk, "Walk", new Vector3(side * 4.35f, .08f, 15), new Vector3(2.3f, .16f, 30), roadMat);
+                        KitBuilder.Slab(chunk, "Kerb", new Vector3(side * 3.28f, .09f, 15), new Vector3(.22f, .18f, 30), kerbMat);
+                    }
+                    KitBuilder.FillChunk(chunk, rnd, i, font, shopNames, pal.Fade, pal.Limestone);
+                    continue;
+                }
                 Box(chunk, "Road", new Vector3(0, -.05f, 15), new Vector3(6.4f, .1f, 30), pal.Limestone);
                 Box(chunk, "Gutter", new Vector3(0, -.04f, 15), new Vector3(.25f, .1f, 30), pal.Asphalt);
                 foreach (int side in new[] { -1, 1 })
@@ -135,6 +159,9 @@ namespace MomNext.EditorTools
             var mom = Character("Mom", "mom", new Color(.97f, .97f, .95f)); mom.position = new Vector3(0, 0, -12);
             var grandma = Character("Grandma", "mom", new Color(.35f, .3f, .45f)); grandma.position = new Vector3(0, 0, 999);
             rig.Target = kid; street.Runner = kid;
+            var blob = KitBuilder.BlobShadow();
+            foreach (var c in new[] { kid, mom, grandma }) Blob(c, blob, 1.1f);
+            if (kit) KitHazards(pal);
 
             // ---- game + UI ----
             var game = new GameObject("HaraGame").AddComponent<HaraGame>();
@@ -296,6 +323,48 @@ namespace MomNext.EditorTools
             }
         }
 
+        static void Blob(Transform owner, Material m, float size)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(q.GetComponent<Collider>());
+            q.name = "BlobShadow"; q.transform.SetParent(owner, false); q.transform.localPosition = new Vector3(0, .03f, 0);
+            q.transform.localRotation = Quaternion.Euler(90, 0, 0); q.transform.localScale = new Vector3(size, size, 1);
+            var r = q.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+            q.AddComponent<BlobShadow>();
+        }
+
+        /// Kit models for the obstacles; HaraPalette falls back to its primitive shapes for anything missing.
+        static void KitHazards(HaraPalette pal)
+        {
+            pal.MBox = KitBuilder.Prefab("haz_box", Vector3.back);
+            pal.MRug = KitBuilder.Prefab("haz_rug", Vector3.back);
+            pal.MWall = KitBuilder.Prefab("haz_wall", Vector3.back);
+            pal.MMelon = KitBuilder.Prefab("haz_melon", Vector3.back);
+            pal.MSlipper = KitBuilder.Prefab("haz_slipper", Vector3.back, 2.2f);   // larger than life so it reads in flight
+            pal.MCoin = KitBuilder.Prefab("coin", Vector3.back);
+            pal.MStall = KitBuilder.Prefab("haz_stall", Vector3.back);
+            pal.MCat = KitBuilder.Prefab("cat_sitting", Vector3.right, 1.4f);   // faces +x; HaraGame turns it to face its run
+            pal.MFruitStand = KitBuilder.Prefab("fruit_stand", Vector3.back);
+            pal.Shadow = KitBuilder.BlobShadow();
+            EditorUtility.SetDirty(pal);
+        }
+
+        static void PostFx()
+        {
+            var path = Root + "/Settings/MomNextPost.asset";
+            AssetDatabase.DeleteAsset(path);
+            var prof = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(prof, path);
+            T Add<T>() where T : VolumeComponent { var c = prof.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, prof); return c; }
+            var tone = Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
+            var bloom = Add<Bloom>(); bloom.threshold.Override(1.05f); bloom.intensity.Override(.45f); bloom.scatter.Override(.6f); bloom.tint.Override(new Color(1f, .92f, .8f));
+            var col = Add<ColorAdjustments>(); col.postExposure.Override(.15f); col.contrast.Override(14f); col.saturation.Override(16f);
+            var wb = Add<WhiteBalance>(); wb.temperature.Override(8f); wb.tint.Override(2f);
+            var vig = Add<Vignette>(); vig.intensity.Override(.2f); vig.smoothness.Override(.45f);
+            var sm = Add<ShadowsMidtonesHighlights>(); sm.shadows.Override(new Vector4(.95f, .97f, 1.08f, 0f)); sm.highlights.Override(new Vector4(1.04f, 1.01f, .95f, 0f));
+            EditorUtility.SetDirty(prof); AssetDatabase.SaveAssets();
+            var go = new GameObject("PostFx"); var vol = go.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 0; vol.sharedProfile = prof;
+        }
+
         // ---------- characters ----------
         static Transform Character(string name, string model, Color placeholder)
         {
@@ -406,7 +475,7 @@ namespace MomNext.EditorTools
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(g.GetComponent<Collider>());
             g.name = name; g.transform.SetParent(parent, false); g.transform.localPosition = pos; g.transform.localScale = scale;
-            g.GetComponent<Renderer>().sharedMaterial = m; g.isStatic = true; return g;
+            g.GetComponent<Renderer>().sharedMaterial = m; return g;   // not static: chunks and set pieces move
         }
 
         static Material Mat(string name, Color c, float rough, Texture2D tex = null, Color emission = default, bool transparent = false)
@@ -477,6 +546,15 @@ namespace MomNext.EditorTools
                 asset.shadowDistance = 45; asset.msaaSampleCount = 2; asset.renderScale = 1f;
                 AssetDatabase.CreateAsset(asset, path);
             }
+            var so = new SerializedObject(asset);
+            void SetP(string n, System.Action<SerializedProperty> f) { var p = so.FindProperty(n); if (p != null) f(p); else Debug.Log("[MomNext] URP setting not found: " + n); }
+            SetP("m_SupportsHDR", p => p.boolValue = true);
+            SetP("m_MainLightShadowmapResolution", p => p.intValue = 2048);
+            SetP("m_ShadowCascadeCount", p => p.intValue = 2);
+            SetP("m_SoftShadowsSupported", p => p.boolValue = true);
+            SetP("m_ShadowDistance", p => p.floatValue = 60f);
+            SetP("m_MSAA", p => p.intValue = 1);   // FXAA on the camera instead: cheaper on phones with post-processing on
+            so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(asset);
             GraphicsSettings.defaultRenderPipeline = asset;
             for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = asset; }
         }

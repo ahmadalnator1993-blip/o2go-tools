@@ -11,6 +11,9 @@ namespace MomNext
         public Material Limestone, Asphalt, Awning, Pickup, AmberBox, PlumRug, Wall, Melon, Slipper, Warning, Door, Glass, Fade;
         // endless: void between roofs, cat fur, wedding stall cloth, school uniform, and the blackout glow that keeps obstacles readable
         public Material Void, CatFur, Festive, Uniform, Glow;
+        // Blender street kit models (Prefabs/Kit); when one is missing the primitive shape below is used instead
+        public GameObject MBox, MRug, MWall, MMelon, MSlipper, MCoin, MStall, MCat, MFruitStand;
+        public Material Shadow;
 
         readonly Dictionary<HazType, Stack<GameObject>> _pool = new Dictionary<HazType, Stack<GameObject>>();
         Transform _root;
@@ -40,9 +43,24 @@ namespace MomNext
             return g;
         }
 
+        static GameObject Model(GameObject prefab, Transform parent, Vector3 pos, string name = null)
+        {
+            var g = Instantiate(prefab, parent, false); g.transform.localPosition = pos;
+            if (name != null) g.name = name;
+            return g;
+        }
+
+        void Ground(Transform r, float size)
+        {
+            if (Shadow == null) return;
+            var q = Prim(PrimitiveType.Quad, r, new Vector3(0, .03f, 0), new Vector3(size, size * .7f, 1), Shadow, new Vector3(90, 0, 0));
+            q.name = "contact"; var rr = q.GetComponent<Renderer>(); rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; rr.receiveShadows = false;
+        }
+
         GameObject Build(HazType t)
         {
             var root = new GameObject(); var r = root.transform;
+            if (BuildModel(t, r)) { AddGlow(t, r); return root; }
             switch (t)
             {
                 case HazType.Box:       // amber striped low box: jump
@@ -118,6 +136,57 @@ namespace MomNext
                     }
                     break;
             }
+            AddGlow(t, r);
+            return root;
+        }
+
+        /// The kit version of an obstacle, with the same child names HaraGame animates ("melon", "slipper", "shadow", "spin", "cat").
+        bool BuildModel(HazType t, Transform r)
+        {
+            switch (t)
+            {
+                case HazType.Box: if (MBox == null) return false; Model(MBox, r, Vector3.zero); Ground(r, 2.2f); return true;
+                case HazType.Rug: if (MRug == null) return false; Model(MRug, r, Vector3.zero); return true;
+                case HazType.Wall: if (MWall == null) return false; Model(MWall, r, Vector3.zero); Ground(r, 2.6f); return true;
+                case HazType.Melon:
+                    {
+                        if (MMelon == null) return false;
+                        var spin = new GameObject("melon").transform; spin.SetParent(r, false); spin.localPosition = new Vector3(0, .45f, 0);
+                        Model(MMelon, spin, new Vector3(0, -.45f, 0)); Ground(r, 1.3f); return true;
+                    }
+                case HazType.Throw:
+                    {
+                        if (MSlipper == null) return false;
+                        Prim(PrimitiveType.Cylinder, r, new Vector3(0, .02f, 0), new Vector3(1.3f, .01f, 1.3f), Warning).name = "shadow";
+                        var s = new GameObject("slipper").transform; s.SetParent(r, false); s.localPosition = new Vector3(0, 1.2f, 0);
+                        Model(MSlipper, s, Vector3.zero); return true;
+                    }
+                case HazType.Pickup:
+                    {
+                        if (MCoin == null) return false;
+                        var s = new GameObject("spin").transform; s.SetParent(r, false); s.localPosition = new Vector3(0, .9f, 0);
+                        Model(MCoin, s, Vector3.zero); return true;
+                    }
+                case HazType.Stall:
+                    if (MStall == null) return false;
+                    Model(MStall, r, Vector3.zero);
+                    if (Festive != null) Prim(PrimitiveType.Cube, r, new Vector3(0, 2.1f, 0), new Vector3(1.8f, .1f, 1.3f), Festive);   // canopy keeps it tall enough to read as a lane blocker
+                    foreach (var x in new[] { -.85f, .85f }) Prim(PrimitiveType.Cylinder, r, new Vector3(x, 1.05f, .55f), new Vector3(.05f, 1.05f, .05f), Wall);
+                    Ground(r, 2.4f); return true;
+                case HazType.Cat:
+                    {
+                        if (MCat == null) return false;
+                        var cat = new GameObject("cat").transform; cat.SetParent(r, false);
+                        Model(MCat, cat, Vector3.zero);
+                        Prim(PrimitiveType.Cube, r, new Vector3(0, .02f, 0), new Vector3(1.5f, .02f, .5f), Warning);
+                        return true;
+                    }
+            }
+            return false;
+        }
+
+        void AddGlow(HazType t, Transform r)
+        {
             // blackout: an emissive outline on the ground and at head height so every obstacle reads in the headlight cone
             if (t != HazType.Pickup && Glow != null)
             {
@@ -127,7 +196,6 @@ namespace MomNext
                 Prim(PrimitiveType.Cube, glow, new Vector3(0, Moves.Slide(t) ? 1.0f : 1.15f, -.62f), new Vector3(wide ? 6.4f : 1.6f, .05f, .05f), Glow);
                 glow.gameObject.SetActive(false);
             }
-            return root;
         }
     }
 }
