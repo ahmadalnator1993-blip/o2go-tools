@@ -32,9 +32,10 @@ namespace MomNext.EditorTools
                 // two detail levels from Blender: <id>_LOD0 and <id>_LOD1
                 var l0 = inst.GetComponentsInChildren<Renderer>(true).Where(r => r.name.EndsWith("_LOD0")).ToArray();
                 var l1 = inst.GetComponentsInChildren<Renderer>(true).Where(r => r.name.EndsWith("_LOD1")).ToArray();
+                // the FBX importer already makes a LODGroup from _LOD0/_LOD1 names; reuse it
                 if (l0.Length > 0 && l1.Length > 0)
                 {
-                    var g = inst.AddComponent<LODGroup>();
+                    var g = inst.GetComponent<LODGroup>(); if (g == null) g = inst.AddComponent<LODGroup>();
                     g.SetLODs(new[] { new LOD(.25f, l0), new LOD(.04f, l1) });
                     g.RecalculateBounds();
                 }
