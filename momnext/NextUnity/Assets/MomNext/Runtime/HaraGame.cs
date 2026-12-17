@@ -313,11 +313,12 @@ namespace MomNext
             CamRig.Target = Mom;
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             Hud.CueKey("chase_start", 2.4f);
+            ShowThrowButton(true);
         }
 
         void FinishChase()
         {
-            _shown = true; _running = false;
+            _shown = true; _running = false; ShowThrowButton(false);
             float best = PlayerPrefs.GetFloat(ChaseBestKey, 0);
             if (_chase.Won && (best <= 0 || _chase.Seconds < best)) { best = _chase.Seconds; PlayerPrefs.SetFloat(ChaseBestKey, best); PlayerPrefs.Save(); }
             KidRig.Play(_chase.Won ? "Stumble" : "LookBackLaugh"); MomRig.Play(_chase.Won ? "Throw" : "Idle");
@@ -537,7 +538,8 @@ namespace MomNext
             KidRig.Tick(dt, _kidRun.Speed, kr.Y, kr.Sliding);
             MomRig.Play(r.Airborne ? (MomRig.Has("Jump") ? "Jump" : "Throw") : r.Sliding ? (MomRig.Has("Slide") ? "Slide" : "Throw") : "Run");
             MomRig.Tick(dt, _e.Speed, r.Y, r.Sliding);
-            if (_chase.Seconds > 2.5f) Hud.SetCue(UiText.Format("chase_gap", _lang, Mathf.CeilToInt(_chase.Gap)) + "   " + Mathf.CeilToInt(_chase.SecondsLeft) + "s", .2f);
+            if (_chase.Seconds > 2.5f && Time.time > _cueHoldUntil) Hud.SetCue(UiText.Format("chase_gap", _lang, Mathf.CeilToInt(_chase.Gap)) + "   " + Mathf.CeilToInt(_chase.SecondsLeft) + "s", .2f);
+            SlipperTick();
         }
 
         void Animate(RunnerSim r, float v, bool finished, float dt)

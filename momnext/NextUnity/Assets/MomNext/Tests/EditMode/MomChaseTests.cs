@@ -36,5 +36,28 @@ namespace MomNext.Tests
             Assert.AreEqual(a.Run.Ticks, b.Run.Ticks); Assert.AreEqual(a.Gap, b.Gap); Assert.AreEqual(a.Won, b.Won);
             Assert.AreNotEqual("chase_won", UiText.Get("chase_won", Lang.Ar));
         }
+    
+        [Test] public void The_Slipper_Hits_In_His_Lane_And_Waits_For_A_Fresh_One()
+        {
+            var c = new MomChase(3);
+            Assert.IsFalse(c.CanThrow, "out of range at the start");
+            Assert.IsFalse(c.Throw(true));
+            c.Gap = 8f;
+            Assert.IsTrue(c.CanThrow);
+            Assert.IsTrue(c.Throw(true));
+            Assert.AreEqual(8f - MomChase.SlipperPull, c.Gap, 1e-4);
+            Assert.AreEqual(1, c.SlipperHits);
+            Assert.IsFalse(c.CanThrow, "the next slipper is not in her hand yet");
+            Assert.IsFalse(c.Throw(true));
+            c.Gap = 20f;   // keep the chase going while the next slipper comes
+            for (int i = 0; i < 60 * 3; i++) c.Update(1f / 60f);
+            Assert.AreEqual(0f, c.ThrowReadyIn, 1e-4);
+            c.Gap = 5f; Assert.IsFalse(c.Throw(false), "another lane misses");
+            Assert.AreEqual(5f, c.Gap, 1e-4); Assert.AreEqual(2, c.Throws);
+            c.Gap = 20f;
+            for (int i = 0; i < 60 * 3; i++) c.Update(1f / 60f);
+            c.Gap = 4f; Assert.IsTrue(c.Throw(true)); Assert.IsTrue(c.Won, "a hit that closes the gap catches him");
+            Assert.AreNotEqual("chase_throw", UiText.Get("chase_throw", Lang.Ar));
+        }
     }
 }
