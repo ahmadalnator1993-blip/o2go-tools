@@ -165,7 +165,7 @@ jobs:
     needs: [build, build_hub]
     if: always() && !cancelled() && (needs.build.result == 'success' || needs.build_hub.result == 'success')
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 19
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -177,12 +177,16 @@ jobs:
           cp "$(find qa -name MomNext-Codex.apk -print -quit)" game.apk
           cat > smoke.sh <<'SCRIPT'
           set -euo pipefail
+          set -x
+          adb(){ timeout 50s adb "$@"; }
           app=com.techevo.runfrommom.next.codex
-          adb shell wm size 1080x2400
+          adb shell wm size 540x1200
+          adb shell wm density 240
           adb shell settings put secure immersive_mode_confirmations confirmed
+          sleep 25
           adb install -r game.apk
           adb logcat -c
-          trap 'adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt' EXIT
+          timeout 500 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
           adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
           snap(){
             sleep "$2"
@@ -190,38 +194,48 @@ jobs:
             adb exec-out screencap -p > "evidence/$1.png"
             test -s "evidence/$1.png"
           }
-          snap welcome 45
-          adb shell input tap 540 1142
+          tap(){ adb shell input tap "$(($1/2))" "$(($2/2))"; }
+          snap startup 30
+          snap welcome 100
+          tap 540 1142
           snap arabic 4
+          tap 590 126
+          snap arabic-roster 4
+          tap 970 1008
+          snap sami 3
+          tap 970 1008
+          snap zaid 3
+          tap 174 2250
+          sleep 3
           for pair in french:1554 turkish:1761 spanish:1967 english:1349; do
-            adb shell input tap 885 126
+            tap 885 126
             sleep 2
-            adb shell input tap 540 "${pair#*:}"
+            tap 540 "${pair#*:}"
             snap "${pair%:*}" 4
           done
-          adb shell input tap 590 126
+          tap 590 126
           snap picker 4
-          adb shell input tap 970 1008
+          tap 970 1008
           snap oliver 3
-          adb shell input tap 970 1008
+          tap 970 1008
           snap leo 3
-          adb shell input tap 102 1008
+          tap 102 1008
           sleep 2
-          adb shell input tap 540 2025
+          tap 540 2025
           snap equipped 3
-          adb shell input tap 540 1955
+          tap 540 1955
           snap run 6
-          adb shell input swipe 500 1700 500 700 140
+          adb shell input swipe 250 850 250 350 140
           snap jump 1
-          adb shell input swipe 320 1300 950 1300 120
+          adb shell input swipe 160 650 475 650 120
           snap street 4
           adb shell am force-stop "$app"
           adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
-          snap restart 32
-          adb shell input tap 540 1349
+          snap restart 90
+          tap 540 1349
           snap restored 4
           adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt
-          ! grep -E 'FATAL EXCEPTION|NullReferenceException|MissingReferenceException|IndexOutOfRangeException' evidence/errors.txt
+          ! grep -E 'FATAL EXCEPTION|MeshCollider|NullReferenceException|MissingReferenceException|IndexOutOfRangeException' evidence/errors.txt
           SCRIPT
       - name: Enable KVM
         run: |
@@ -229,13 +243,17 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis
+          api-level: 30
+          target: default
           arch: x86_64
-          profile: pixel_6
+          emulator-boot-timeout: 240
+          emulator-options: -no-window -gpu swangle -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -no-metrics
+          ram-size: 4096M
+          cores: 4
+          profile: pixel_2
           disable-animations: false
           script: |
-            bash smoke.sh
+            timeout 600 bash smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
