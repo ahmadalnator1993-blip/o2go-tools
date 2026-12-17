@@ -28,8 +28,9 @@ namespace MomNext.Core
     /// quietly hand out a reward from the wrong screen.
     public static class RewardPlacements
     {
-        public const string HeroUnlock = "hero_unlock", Revive = "revive", DoubleCoins = "double_coins", DailyGift = "daily_gift", Wheel = "wheel", Chest = "chest";
-        public static readonly string[] All = { HeroUnlock, Revive, DoubleCoins, DailyGift, Wheel, Chest };
+        public const string HeroUnlock = "hero_unlock", Revive = "revive", DoubleCoins = "double_coins", DailyGift = "daily_gift", Wheel = "wheel", Chest = "chest",
+            DailyDouble = "daily_x2", MissionSwap = "mission_swap";
+        public static readonly string[] All = { HeroUnlock, Revive, DoubleCoins, DailyGift, Wheel, Chest, DailyDouble, MissionSwap };
         public static bool IsKnown(string p) => Array.IndexOf(All, p) >= 0;
     }
 
