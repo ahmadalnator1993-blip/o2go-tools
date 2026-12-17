@@ -257,6 +257,41 @@ namespace MomNext.EditorTools
         static float[] RoadHeight() { var h = new float[N * N]; for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) { RoadCell(x, y, out float e, out _); h[y * N + x] = Mathf.SmoothStep(0, 1, e) * .7f + Fbm(x, y, 16, 3, 63) * .3f; } return h; }
 
         /// A soft round shadow for characters and props (an unlit transparent quad on the ground).
+        /// White soft dot for every particle effect (Runtime/Fx.cs); colour comes from the particles.
+        public static Material SoftParticle()
+        {
+            var path = $"{KitMats}/fx_soft.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (m == null) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); }
+            var tex = T("softdot", () =>
+            {
+                var p = new Color32[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float d = new Vector2(x - N / 2f + .5f, y - N / 2f + .5f).magnitude / (N / 2f);
+                    float a = Mathf.Clamp01(1 - d); a = a * a;
+                    p[y * N + x] = new Color32(255, 255, 255, (byte)(a * 255));
+                }
+                return p;
+            }, false);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(tex)); imp.alphaIsTransparency = true; imp.wrapMode = TextureWrapMode.Clamp; imp.SaveAndReimport();
+            m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_ZWrite", 0);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(m); return m;
+        }
+
+        /// Shared material for a kit material name (cardboard, wood...), for code outside the kit (debris).
+        public static Material Named(string key, Color fallback)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>($"{KitMats}/{key}.mat");
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", fallback);
+            AssetDatabase.CreateAsset(m, $"{KitMats}/{key}_fallback.mat"); return m;
+        }
+
         public static Material BlobShadow()
         {
             var path = $"{KitMats}/blob_shadow.mat";

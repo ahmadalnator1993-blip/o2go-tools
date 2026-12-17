@@ -17,6 +17,9 @@ namespace MomNext
         public HaraPalette Art;
         public EndlessStreet Street;
         public Weather Weather;
+        public Fx Fx;
+        public GameObject Shield, Carpet;   // power visuals on the runner
+        MaterialPropertyBlock _mpb;
         public bool Girl;
         public uint Seed = 2026;
         [Tooltip("After the 90-second story, keep running in endless (its own clock, no permanent protection) instead of ending.")]
@@ -26,7 +29,7 @@ namespace MomNext
         VoiceTable _voices; readonly SwipeInput _input = new SwipeInput();
         readonly Dictionary<int, GameObject> _views = new Dictionary<int, GameObject>();
         AudioSource _sfx, _music, _voice;
-        float _z, _zBase; bool _running, _shown;
+        float _z, _zBase, _carpetLift; bool _running, _shown, _momOnPhone;
         Lang _lang;
         static bool _retryEndless;   // one-tap retry goes straight back into endless
         /// Set by the CI capture (and later the menu's attract mode). A person's swipe always wins over it.
@@ -127,6 +130,7 @@ namespace MomNext
             foreach (var e in _d.Events) OnEvent(e);
             _d.Events.Clear();
 
+            if (Fx) Fx.Tick(dt, v, r.Airborne, r.Sliding, 0);
             Hud.Tick(dt, _d.Score, _d.Coins, _d.Gap, _d.Anger, _d.AngerBand, _d.Clock);
             CamRig.BaseY = 0; BlobShadow.Ground = 0;
             CamRig.Follow(v, _d.Gap, dt, _d.Phase == Phase.Training);
@@ -150,18 +154,26 @@ namespace MomNext
             _z = _zBase + (float)_e.Distance;                       // world z follows the director exactly
             float baseY = plan.VisualHeightAt(_e.Distance);          // rooftops lift the picture, never the rules
             var r = _e.Runner;
-            Kid.position = new Vector3(r.X, r.Y + baseY, _z);
+            _carpetLift = Mathf.MoveTowards(_carpetLift, _e.Power == PowerKind.Carpet ? 1.3f : 0, dt * 4f);
+            Kid.position = new Vector3(r.X, r.Y + baseY + _carpetLift, _z);
+            if (Shield) Shield.SetActive(_e.Power == PowerKind.Backpack || _e.Power == PowerKind.Grandma);
+            if (Carpet) Carpet.SetActive(_carpetLift > .05f);
+            if (Grandma && _e.Power == PowerKind.Grandma) Grandma.position = new Vector3(Mathf.Lerp(Grandma.position.x, r.X * .5f, dt * 4), baseY, _z - 2.2f);
+            else if (Grandma && Grandma.position.z > _z - 40 && Grandma.position.z < _z) Grandma.position = new Vector3(0, 0, 999);
             Kid.localScale = !KidRig.HasClips && r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;   // the Slide clip does the ducking when the model is in
             float momBack = 4f + _e.Gap * .12f;
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
             Animate(r, v, _e.Finished, dt);
+            bool phone = _e.Power == PowerKind.Phone;
+            if (phone != _momOnPhone) { _momOnPhone = phone; MomRig.Play(phone ? "Idle" : "Run"); }
             if (Street) Street.Sync(plan, _e.Distance, _zBase);
             if (Weather) Weather.Tick(dt, _e.Rain, _e.Blackout);
             SyncHazards(_e.Hazards, v, h => plan.VisualHeightAt(h.At));
             foreach (var e in _e.Events) OnEndlessEvent(e);
             _e.Events.Clear();
 
+            if (Fx) Fx.Tick(dt, v, r.Airborne, r.Sliding, baseY);
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
@@ -191,6 +203,17 @@ namespace MomNext
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
                 if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 200 * Time.deltaTime, 0, Space.World); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
+                if (h.Type == HazType.Power)
+                {
+                    var s2 = g.transform.Find("spin");
+                    if (s2)
+                    {
+                        s2.Rotate(0, 150 * Time.deltaTime, 0, Space.World); s2.localPosition = new Vector3(0, 1.1f + Mathf.Sin(Time.time * 3 + h.Id) * .15f, 0);
+                        var box = s2.Find("box");
+                        if (box) { _mpb ??= new MaterialPropertyBlock(); var c = PowerColor(h.Tag); _mpb.SetColor("_BaseColor", c); _mpb.SetColor("_EmissionColor", c * .8f); box.GetComponent<Renderer>().SetPropertyBlock(_mpb); }
+                    }
+                    if (h.Resolved && h.Dist < 0.5f) g.SetActive(false);
+                }
                 if (h.Type == HazType.Melon) { var m = g.transform.Find("melon"); if (m) m.Rotate(-400 * Time.deltaTime, 0, 0, Space.World); }
                 if (h.Type == HazType.Throw)
                 {
@@ -245,8 +268,8 @@ namespace MomNext
                 case "retry": Sfx("thump", .6f); break;
                 case "tutorial_complete": PlayerPrefs.SetInt(TutorialKey, 1); PlayerPrefs.Save(); break;
                 case "cue": if (arg.Length > 0) Hud.SetCue(CueText(arg), 2.5f); break;
-                case "coin": Sfx("pick", .5f); break;
-                case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); break;
+                case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
+                case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "bell": Sfx("ring", .9f); break;
                 case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
@@ -266,16 +289,34 @@ namespace MomNext
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             switch (k)
             {
-                case "coin": Sfx("pick", .5f); break;
-                case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); break;
+                case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
+                case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
                 case "section": { var key = UiText.ForSection(e); if (key != null) Hud.CueKey(key, 2.2f); break; }
                 case "event": { var key = UiText.ForEvent(e); if (key != null) Hud.CueKey(key, 2.6f); Sfx(EventSfx(arg), .7f); break; }
                 case "shortcut_bonus": Hud.CueKey("shortcut_bonus", 1.6f); Sfx("yay", .8f); break;
+                case "power": Hud.CueKey("power_" + arg, 2.2f); Sfx("yay", .8f); if (Fx) Fx.Coin(Kid.position); break;
+                case "power_block": Hud.CueKey("power_block", 1.2f); Sfx("near", .8f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
+                case "power_pass": Sfx("near", .5f); break;
                 case "endless_start": if (arg == "story") Hud.CueKey("story_done", 3f); break;
                 case "caught": Sfx("lose", 1f); break;
             }
+        }
+
+        static Color PowerColor(string kind)
+        {
+            switch (kind)
+            {
+                case "Grandma": return new Color(.62f, .45f, .85f);
+                case "Phone": return new Color(.25f, .75f, .95f);
+                case "Shawarma": return new Color(.95f, .6f, .2f);
+                case "Carpet": return new Color(.85f, .2f, .5f);
+                case "Backpack": return new Color(.25f, .8f, .4f);
+                case "Soap": return new Color(.6f, .95f, 1f);
+                case "Cat": return new Color(1f, .85f, .3f);
+            }
+            return Color.white;
         }
 
         static string EventSfx(string arg)
@@ -333,6 +374,8 @@ namespace MomNext
             int from = Mathf.Max(0, _e.Log.Count - 200);
             Debug.Log("[MomNext] endless result " + _e.Digest() + "\n" + string.Join("\n", _e.Log.GetRange(from, _e.Log.Count - from)));
         }
+
+        float CurrentSpeed => _e != null ? _e.Speed : _d != null ? _d.Speed : 0;
 
         /// For automated captures: the directors, read-only.
         public HaraDirector Director => _d;

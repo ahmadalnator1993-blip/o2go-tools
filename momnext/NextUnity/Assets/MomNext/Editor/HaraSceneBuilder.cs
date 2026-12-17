@@ -72,7 +72,7 @@ namespace MomNext.EditorTools
             sun.shadowStrength = .78f; sun.shadowBias = .04f; sun.shadowNormalBias = .3f;
             var fill = new GameObject("Fill").AddComponent<Light>(); fill.type = LightType.Directional; fill.color = new Color(.62f, .74f, 1f); fill.intensity = .25f; fill.shadows = LightShadows.None;
             fill.transform.rotation = Quaternion.Euler(25, 150, 0);
-            PostFx();
+            var post = PostFx();
 
             // ---- camera ----
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -186,6 +186,18 @@ namespace MomNext.EditorTools
             weather.WetSheen = wet; weather.Runner = kid;
             game.Street = endless; game.Weather = weather;
 
+            // ---- particles and tumbling debris (Runtime/Fx.cs) ----
+            var fx = new GameObject("Fx").AddComponent<Fx>();
+            fx.Soft = KitBuilder.SoftParticle(); fx.Debris = KitBuilder.Named("cardboard", new Color(.72f, .56f, .38f)); fx.Runner = kid;
+            game.Fx = fx;
+            pal.PowerBox = Mat("PowerBox", Color.white, .25f, null, new Color(.6f, .6f, .6f));
+            pal.Bubble = Mat("ShieldBubble", new Color(.55f, .85f, 1f, .22f), .05f, null, new Color(.15f, .3f, .45f), true);
+            EditorUtility.SetDirty(pal);
+            game.Shield = Bubble(kid, pal.Bubble);
+            game.Carpet = CarpetUnder(kid);
+            var tiers = new GameObject("QualityTiers").AddComponent<QualityTiers>();
+            tiers.Cam = cam; tiers.Sun = sun; tiers.Fx = fx; tiers.Post = post;
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
@@ -203,9 +215,16 @@ namespace MomNext.EditorTools
 
             // bend (built turning right; EndlessStreet mirrors it): corner houses across the far end, turn chevrons on the outside
             var bend = new GameObject("SecBend").transform;
-            P(bend, "Corner", PrimitiveType.Cube, new Vector3(9f, 6f, 8f), new Vector3(10f, 12f, 9f), pal.Limestone, new Vector3(0, -35, 0));
-            P(bend, "CornerAwning", PrimitiveType.Cube, new Vector3(5.2f, 2.9f, 4.6f), new Vector3(1.2f, .08f, 6f), pal.Awning, new Vector3(0, -35, 14));
-            P(bend, "FarSide", PrimitiveType.Cube, new Vector3(-9.5f, 7f, 12f), new Vector3(8f, 14f, 10f), pal.Limestone, new Vector3(0, -35, 0));
+            bool kit = KitBuilder.Available;
+            var turned = Quaternion.Euler(0, -35, 0) * Vector3.back;   // the corner houses face the runner across the turn
+            if (kit && K(bend, "house_e", new Vector3(8.2f, 0, 3.6f), turned) && K(bend, "house_d", new Vector3(-9f, 0, 7.5f), turned))
+                K(bend, "power_pole", new Vector3(4.6f, 0, -2f), Vector3.left);
+            else
+            {
+                P(bend, "Corner", PrimitiveType.Cube, new Vector3(9f, 6f, 8f), new Vector3(10f, 12f, 9f), pal.Limestone, new Vector3(0, -35, 0));
+                P(bend, "CornerAwning", PrimitiveType.Cube, new Vector3(5.2f, 2.9f, 4.6f), new Vector3(1.2f, .08f, 6f), pal.Awning, new Vector3(0, -35, 14));
+                P(bend, "FarSide", PrimitiveType.Cube, new Vector3(-9.5f, 7f, 12f), new Vector3(8f, 14f, 10f), pal.Limestone, new Vector3(0, -35, 0));
+            }
             for (int i = 0; i < 4; i++)
             {
                 float z = -12f + i * 4f;
@@ -224,17 +243,21 @@ namespace MomNext.EditorTools
             arch.gameObject.AddComponent<DecorFade>().Faded = pal.Fade;
             foreach (int side in new[] { -1, 1 })
             {
+                var inward = new Vector3(-side, 0, 0);
                 foreach (float z in new[] { 8f, 22f })
-                {
-                    P(yard, "Trunk", PrimitiveType.Cylinder, new Vector3(side * 4.7f, 1.1f, z), new Vector3(.25f, 1.1f, .25f), pal.Wall);
-                    P(yard, "Canopy", PrimitiveType.Sphere, new Vector3(side * 4.7f, 2.9f, z), new Vector3(2.2f, 1.6f, 2.2f), leaves);
-                }
-                P(yard, "Bench", PrimitiveType.Cube, new Vector3(side * 4.9f, .45f, 15f), new Vector3(.5f, .12f, 2f), pal.Wall);
+                    if (!(kit && K(yard, side < 0 ? "palm_tree" : "plant_pot_big", new Vector3(side * 5.2f, 0, z), inward, side < 0 ? .7f : 1.3f)))
+                    {
+                        P(yard, "Trunk", PrimitiveType.Cylinder, new Vector3(side * 4.7f, 1.1f, z), new Vector3(.25f, 1.1f, .25f), pal.Wall);
+                        P(yard, "Canopy", PrimitiveType.Sphere, new Vector3(side * 4.7f, 2.9f, z), new Vector3(2.2f, 1.6f, 2.2f), leaves);
+                    }
+                if (!(kit && K(yard, "bench", new Vector3(side * 4.9f, 0, 15f), inward)))
+                    P(yard, "Bench", PrimitiveType.Cube, new Vector3(side * 4.9f, .45f, 15f), new Vector3(.5f, .12f, 2f), pal.Wall);
                 foreach (float z in new[] { 4f, 26f })
-                {
-                    P(yard, "LampPost", PrimitiveType.Cylinder, new Vector3(side * 3.6f, 1.6f, z), new Vector3(.08f, 1.6f, .08f), pal.Asphalt);
-                    P(yard, "Lamp", PrimitiveType.Sphere, new Vector3(side * 3.6f, 3.3f, z), Vector3.one * .35f, lamp);
-                }
+                    if (!(kit && K(yard, "lamp_post", new Vector3(side * 3.7f, 0, z), inward)))
+                    {
+                        P(yard, "LampPost", PrimitiveType.Cylinder, new Vector3(side * 3.6f, 1.6f, z), new Vector3(.08f, 1.6f, .08f), pal.Asphalt);
+                        P(yard, "Lamp", PrimitiveType.Sphere, new Vector3(side * 3.6f, 3.3f, z), Vector3.one * .35f, lamp);
+                    }
             }
             P(yard, "WallFountain", PrimitiveType.Cube, new Vector3(-5.3f, 1f, 15f), new Vector3(.3f, 2f, 1.6f), white);
             P(yard, "Basin", PrimitiveType.Cylinder, new Vector3(-4.9f, .25f, 15f), new Vector3(1.1f, .25f, 1.1f), pal.Glass);
@@ -279,6 +302,7 @@ namespace MomNext.EditorTools
             P(canopy, "Floor", PrimitiveType.Cube, new Vector3(lane, .006f, .5f), new Vector3(2.2f, .012f, 1f), tiles);
             P(canopy, "Glass", PrimitiveType.Cube, new Vector3(3.5f, 1.3f, .5f), new Vector3(.08f, 2.6f, 1f), pal.Glass);
             P(canopy, "Counter", PrimitiveType.Cube, new Vector3(4.4f, .5f, .5f), new Vector3(.8f, 1f, 1f), pal.Wall);
+            if (kit) K(canopy, "crate_stack", new Vector3(4.9f, 0, .5f), Vector3.left, .6f);
             st.RestaurantCanopy = SavePrefab(canopy.gameObject);
 
             // washing-line poles; the high line and its cloths are decorative and fade, the low line is the hazard
@@ -289,6 +313,15 @@ namespace MomNext.EditorTools
             for (int k = -2; k <= 2; k++) P(high, "Cloth", PrimitiveType.Cube, new Vector3(k * 1.3f, 3.3f, 0), new Vector3(.8f, .55f, .03f), k % 2 == 0 ? white : pal.Awning);
             high.gameObject.AddComponent<DecorFade>().Faded = pal.Fade;
             st.ClothesPoles = SavePrefab(poles.gameObject);
+        }
+
+        /// A kit model placed in a set piece; null (and nothing placed) when the kit is missing, so the caller falls back.
+        static GameObject K(Transform parent, string model, Vector3 pos, Vector3 front, float scale = 1f)
+        {
+            var g = KitBuilder.Spawn(model, front, parent);
+            if (g == null) return null;
+            g.transform.localPosition = pos; g.transform.localScale *= scale;
+            return g;
         }
 
         static GameObject P(Transform parent, string name, PrimitiveType t, Vector3 pos, Vector3 scale, Material m, Vector3 euler = default)
@@ -323,6 +356,29 @@ namespace MomNext.EditorTools
             }
         }
 
+        static GameObject Bubble(Transform kid, Material m)
+        {
+            var b = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.DestroyImmediate(b.GetComponent<Collider>());
+            b.name = "ShieldBubble"; b.transform.SetParent(kid, false); b.transform.localPosition = new Vector3(0, .95f, 0); b.transform.localScale = new Vector3(1.5f, 2.1f, 1.5f);
+            var r = b.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off;
+            b.SetActive(false); return b;
+        }
+
+        /// The flying carpet: the kit rug when it is there, a patterned slab otherwise; HaraGame lifts the runner onto it.
+        static GameObject CarpetUnder(Transform kid)
+        {
+            var root = new GameObject("Carpet"); root.transform.SetParent(kid, false); root.transform.localPosition = new Vector3(0, -.05f, 0);
+            var rug = KitBuilder.Available ? KitBuilder.Spawn("haz_rug", Vector3.back, root.transform) : null;
+            if (rug != null) { rug.transform.localPosition = Vector3.zero; rug.transform.localRotation = Quaternion.Euler(0, 0, 0); var b = KitBuilder.BoundsOf(rug); rug.transform.localScale = new Vector3(1.4f / Mathf.Max(.1f, b.size.x), .08f / Mathf.Max(.01f, b.size.y), 2.2f / Mathf.Max(.1f, b.size.z)); }
+            else
+            {
+                var c = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(c.GetComponent<Collider>());
+                c.transform.SetParent(root.transform, false); c.transform.localScale = new Vector3(1.4f, .06f, 2.2f);
+                c.GetComponent<Renderer>().sharedMaterial = Mat("CarpetCloth", new Color32(0x7A, 0x2E, 0x5C, 255), .8f, Tex("carpet", Stripes(new Color32(0x7A, 0x2E, 0x5C, 255), new Color32(0xE8, 0xB8, 0x4A, 255), 6, false)));
+            }
+            root.SetActive(false); return root;
+        }
+
         static void Blob(Transform owner, Material m, float size)
         {
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Object.DestroyImmediate(q.GetComponent<Collider>());
@@ -348,7 +404,7 @@ namespace MomNext.EditorTools
             EditorUtility.SetDirty(pal);
         }
 
-        static void PostFx()
+        static Volume PostFx()
         {
             var path = Root + "/Settings/MomNextPost.asset";
             AssetDatabase.DeleteAsset(path);
@@ -363,6 +419,7 @@ namespace MomNext.EditorTools
             var sm = Add<ShadowsMidtonesHighlights>(); sm.shadows.Override(new Vector4(.95f, .97f, 1.08f, 0f)); sm.highlights.Override(new Vector4(1.04f, 1.01f, .95f, 0f));
             EditorUtility.SetDirty(prof); AssetDatabase.SaveAssets();
             var go = new GameObject("PostFx"); var vol = go.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 0; vol.sharedProfile = prof;
+            return vol;
         }
 
         // ---------- characters ----------

@@ -14,6 +14,8 @@ namespace MomNext
         // Blender street kit models (Prefabs/Kit); when one is missing the primitive shape below is used instead
         public GameObject MBox, MRug, MWall, MMelon, MSlipper, MCoin, MStall, MCat, MFruitStand;
         public Material Shadow;
+        // powers: the gift box (its colour is set per power at runtime) and the see-through shield bubble round the runner
+        public Material PowerBox, Bubble;
 
         readonly Dictionary<HazType, Stack<GameObject>> _pool = new Dictionary<HazType, Stack<GameObject>>();
         Transform _root;
@@ -127,6 +129,16 @@ namespace MomNext
                     foreach (var x in new[] { -.75f, .75f }) Prim(PrimitiveType.Cylinder, r, new Vector3(x, 1.05f, .55f), new Vector3(.06f, 1.05f, .06f), Wall);
                     for (int i = -2; i <= 2; i++) Prim(PrimitiveType.Sphere, r, new Vector3(i * .35f, 1.95f, -.65f), Vector3.one * .12f, Pickup);
                     break;
+                case HazType.Power:     // a glowing gift box that spins over the lane; HaraGame tints it per power
+                    {
+                        var spin = new GameObject("spin").transform; spin.SetParent(r, false); spin.localPosition = new Vector3(0, 1.1f, 0);
+                        Prim(PrimitiveType.Cube, spin, Vector3.zero, Vector3.one * .62f, Or(PowerBox, Pickup)).name = "box";
+                        Prim(PrimitiveType.Cube, spin, Vector3.zero, new Vector3(.66f, .66f, .12f), Or(Festive, Limestone));
+                        Prim(PrimitiveType.Cube, spin, Vector3.zero, new Vector3(.12f, .66f, .66f), Or(Festive, Limestone));
+                        Prim(PrimitiveType.Sphere, spin, new Vector3(0, .38f, 0), new Vector3(.3f, .16f, .3f), Or(Festive, Limestone));
+                        if (Shadow != null) Ground(r, 1.2f);
+                    }
+                    break;
                 case HazType.Crowd:     // pupils with backpacks pouring out of school (change lane)
                     for (int i = -1; i <= 1; i++)
                     {
@@ -188,7 +200,7 @@ namespace MomNext
         void AddGlow(HazType t, Transform r)
         {
             // blackout: an emissive outline on the ground and at head height so every obstacle reads in the headlight cone
-            if (t != HazType.Pickup && Glow != null)
+            if (t != HazType.Pickup && t != HazType.Power && Glow != null)
             {
                 var glow = new GameObject("glow").transform; glow.SetParent(r, false);
                 bool wide = t == HazType.RoofGap;

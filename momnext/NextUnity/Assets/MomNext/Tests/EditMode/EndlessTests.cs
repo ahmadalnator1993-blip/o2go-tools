@@ -281,6 +281,46 @@ namespace MomNext.Tests
             Assert.AreEqual(20, caughtWithoutJumps, "boxes, rugs, roof gaps and washing lines really need the move");
         }
 
+        [Test] public void Powers_Are_Dealt_In_Rotation_And_Only_Help()
+        {
+            var dealer = new Powers.Dealer(7); var seen = new HashSet<PowerKind>(); var last = PowerKind.None; int dealt = 0;
+            for (int i = 0; i < 2000; i++)
+            {
+                var p = dealer.Next(); if (p == PowerKind.None) continue;
+                Assert.AreNotEqual(last, p, "the same power never twice running"); last = p; seen.Add(p); dealt++;
+            }
+            Assert.AreEqual(Powers.All.Length, seen.Count, "every power comes up");
+            Assert.That(dealt, Is.InRange(2000 / 48, 2000 / 34 + 1), "one power every 34 to 48 coins");
+            foreach (var p in Powers.All) Assert.AreNotEqual("power_" + p, UiText.Get("power_" + p, Lang.En), "banner for " + p);
+
+            int taken = 0, saves = 0, caughtOn = 0, caughtOff = 0;
+            for (uint seed = 1; seed <= 40; seed++)
+                foreach (bool lazy in new[] { true, false })
+                {
+                    // the same runner with and without powers: powers never move the street, so the moves are identical,
+                    // and the run with powers is never caught sooner
+                    EndlessDirector Run(bool on)
+                    {
+                        var d = new EndlessDirector(seed) { PowersOn = on };
+                        if (lazy) { while (!d.Finished && d.Clock < 240) { d.Update(1f / 60f); d.Events.Clear(); } return d; }
+                        return new Bot { NeverJumpOrSlide = true }.PlayEndless(d, 240);
+                    }
+                    var with = Run(true); var without = Run(false);
+                    Assert.AreEqual(0, without.PowersTaken);
+                    if (with.Caught) Assert.IsTrue(without.Caught && with.Clock >= without.Clock - 1e-9, $"seed {seed}: caught sooner with powers");
+                    if (!with.Caught && !without.Caught)
+                    {
+                        Assert.AreEqual(without.Runner.Lane, with.Runner.Lane, $"seed {seed}: powers changed the runner's path");
+                        Assert.GreaterOrEqual(with.Gap + 1e-3, without.Gap, $"seed {seed}: less gap with powers");
+                    }
+                    taken += with.PowersTaken; saves += with.PowerSaves;
+                    if (with.Caught) caughtOn++; if (without.Caught) caughtOff++;
+                }
+            TestContext.WriteLine($"powers: {taken} taken, {saves} hits turned away; caught {caughtOn} with powers vs {caughtOff} without (80 runs)");
+            Assert.Greater(taken, 0); Assert.Greater(saves, 0);
+            Assert.LessOrEqual(caughtOn, caughtOff);
+        }
+
         [Test] public void Endless_Continues_After_The_Story_With_Its_Own_Clock()
         {
             var story = new Bot().Play(12);

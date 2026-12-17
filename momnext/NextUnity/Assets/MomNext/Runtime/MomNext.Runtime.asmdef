@@ -1,7 +1,12 @@
 {
   "name": "MomNext.Runtime",
   "rootNamespace": "MomNext",
-  "references": ["MomNext.Core", "UnityEngine.UI"],
+  "references": [
+    "MomNext.Core",
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

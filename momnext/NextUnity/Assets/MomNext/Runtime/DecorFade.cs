@@ -8,9 +8,16 @@ namespace MomNext
     {
         public static Transform Runner; public static Camera Cam;
         public Material Faded;
-        Renderer[] _r; Material[] _orig; bool _faded;
+        Renderer[] _r; Material[][] _orig; Material[][] _fade; bool _faded;
 
-        void Awake() { _r = GetComponentsInChildren<Renderer>(); _orig = new Material[_r.Length]; for (int i = 0; i < _r.Length; i++) _orig[i] = _r[i].sharedMaterial; }
+        void Awake()
+        {
+            _r = GetComponentsInChildren<Renderer>(); _orig = new Material[_r.Length][]; _fade = new Material[_r.Length][];
+            for (int i = 0; i < _r.Length; i++)
+            {   // kit models carry several materials each: every slot fades, not just the first
+                _orig[i] = _r[i].sharedMaterials; _fade[i] = new Material[_orig[i].Length];
+            }
+        }
 
         void LateUpdate()
         {
@@ -23,7 +30,11 @@ namespace MomNext
             if (b.IntersectRay(ray, out float d) && d < Vector3.Distance(c, p) - 0.5f) block = true;
             if (block == _faded) return;
             _faded = block;
-            for (int i = 0; i < _r.Length; i++) _r[i].sharedMaterial = block ? Faded : _orig[i];
+            for (int i = 0; i < _r.Length; i++)
+            {
+                if (block) { for (int k = 0; k < _fade[i].Length; k++) _fade[i][k] = Faded; _r[i].sharedMaterials = _fade[i]; }
+                else _r[i].sharedMaterials = _orig[i];
+            }
         }
     }
 }

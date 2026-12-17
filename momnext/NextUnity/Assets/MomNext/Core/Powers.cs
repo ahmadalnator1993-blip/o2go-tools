@@ -1,0 +1,51 @@
+// Powers (Design/04-Roadmap.md step 2): grandma protection, phone distraction, shawarma sprint, flying carpet, backpack shield,
+// soap slide and cat diversion. Every power only helps: none changes the speed curve, the lanes or the planned street, so the
+// fairness proof of the street (Sections.cs, Fairness.cs) still holds with or without them.
+using System;
+
+namespace MomNext.Core
+{
+    public enum PowerKind { None, Grandma, Phone, Shawarma, Carpet, Backpack, Soap, Cat }
+
+    public static class Powers
+    {
+        /// Seconds each power lasts. Backpack and cat wait for the hit or the throw they stop, up to this long.
+        public static float Duration(PowerKind p)
+        {
+            switch (p)
+            {
+                case PowerKind.Grandma: return 8f;    // hits don't close the gap: grandma stands between the kid and Mom
+                case PowerKind.Phone: return 4f;      // Mom stops for a phone call: the gap opens 4 m a second
+                case PowerKind.Shawarma: return 6f;   // double score and every coin flies to the kid
+                case PowerKind.Carpet: return 5f;     // rides over everything; coins in all three lanes
+                case PowerKind.Backpack: return 25f;  // absorbs the next hit
+                case PowerKind.Soap: return 5f;       // slides under rugs and laundry and through boxes without a move
+                case PowerKind.Cat: return 20f;       // the next slipper is chased off by a cat
+            }
+            return 0;
+        }
+
+        public static readonly PowerKind[] All = { PowerKind.Grandma, PowerKind.Phone, PowerKind.Shawarma, PowerKind.Carpet, PowerKind.Backpack, PowerKind.Soap, PowerKind.Cat };
+
+        /// Which coin pickups become a power box: one every 34 to 48 coins, the kind from a bag so the same one never repeats.
+        public sealed class Dealer
+        {
+            readonly Rng _rng; int _until; readonly PowerKind[] _bag = (PowerKind[])All.Clone(); int _bagPos = 99; PowerKind _last;
+            public Dealer(uint seed) { _rng = new Rng(seed ^ 0x5EEDu); _until = 20 + _rng.Range(0, 10); }
+
+            /// Called once per planned coin; returns the power that rides on it, or None.
+            public PowerKind Next()
+            {
+                if (--_until > 0) return PowerKind.None;
+                _until = 34 + _rng.Range(0, 15);
+                if (_bagPos >= _bag.Length)
+                {
+                    for (int i = _bag.Length - 1; i > 0; i--) { int j = _rng.Range(0, i + 1); var t = _bag[i]; _bag[i] = _bag[j]; _bag[j] = t; }
+                    if (_bag[0] == _last) { var t = _bag[0]; _bag[0] = _bag[_bag.Length - 1]; _bag[_bag.Length - 1] = t; }
+                    _bagPos = 0;
+                }
+                return _last = _bag[_bagPos++];
+            }
+        }
+    }
+}

@@ -69,6 +69,15 @@ namespace MomNext.Core
             { "event_rain", new[] { "شتا! الأرض بتلمع", "Rain! The street is shining" } },
             { "event_blackout", new[] { "قطعت الكهربا!", "Power cut!" } },
             { "event_fruit", new[] { "البطيخ هرب من البسطة!", "Runaway fruit!" } },
+            // powers (Core/Powers.cs)
+            { "power_Grandma", new[] { "ستّك بتحميك!", "Grandma has your back!" } },
+            { "power_Phone", new[] { "أمك ردّت عالتلفون!", "Mom took a phone call!" } },
+            { "power_Shawarma", new[] { "شاورما! نقاط دبل", "Shawarma! Double points" } },
+            { "power_Carpet", new[] { "البساط الطاير!", "Flying carpet!" } },
+            { "power_Backpack", new[] { "الشنتة بتحميك من ضربة", "Backpack blocks one hit" } },
+            { "power_Soap", new[] { "زحلقة صابون!", "Soap slide!" } },
+            { "power_Cat", new[] { "البسّة رح تلهي الشبشب", "The cat will distract the slipper" } },
+            { "power_block", new[] { "انحميت!", "Blocked!" } },
             // hazards, for the result screen
             { "haz_Box", new[] { "صندوق", "box" } },
             { "haz_Rug", new[] { "سجادة", "rug" } },

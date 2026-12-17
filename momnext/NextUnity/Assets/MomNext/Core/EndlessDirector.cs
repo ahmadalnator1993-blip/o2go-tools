@@ -36,6 +36,9 @@ namespace MomNext.Core
         public bool Caught, Girl;
         public bool Invulnerable;                // tests only: hits are counted but never close the gap
         public string LossCause = "";
+        /// The power running now and its seconds left (Powers.cs). Off for the test bots' fairness measures unless asked for.
+        public PowerKind Power; public float PowerLeft; public bool PowersOn = true; public int PowersTaken, PowerSaves;
+        public float PowerFraction => Power == PowerKind.None ? 0 : PowerLeft / Powers.Duration(Power);
         public Section Current;
         public PlannedEvent ActiveEvent;
         public bool Rain, Blackout;
@@ -53,13 +56,14 @@ namespace MomNext.Core
         Section _shortcutSection;
         readonly HashSet<int> _warned = new HashSet<int>();
         readonly Queue<double> _mandatory = new Queue<double>();
+        Powers.Dealer _dealer;
 
         /// Endless from the menu. hold keeps the start speed and density (used to measure the start difficulty).
         public EndlessDirector(uint seed, bool hold = false) : this(new EndlessPlanner(seed, 0, 1, hold), false) { }
 
         EndlessDirector(EndlessPlanner plan, bool afterStory)
         {
-            Plan = plan; AfterStory = afterStory;
+            Plan = plan; AfterStory = afterStory; _dealer = new Powers.Dealer(plan.Seed);
             Log.Add("endless seed " + plan.Seed + " carry " + plan.Kin.V0.ToString("0.###", CultureInfo.InvariantCulture) + (plan.Hold ? " hold" : ""));
             Plan.PlanUntil(PlanAhead);
             Fire("endless_start:" + (afterStory ? "story" : "menu"));
@@ -113,6 +117,15 @@ namespace MomNext.Core
             {
                 var p = Plan.Pickups[_pickCur++];
                 Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout });
+                var pw = _dealer.Next();   // dealt for every coin so the sequence never depends on PowersOn
+                if (pw != PowerKind.None && PowersOn)
+                    Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Power, Lane = p.Lane, T = p.T + .01, At = p.M + .25, Dist = (float)(p.M + .25 - Distance), Lit = Blackout, Tag = pw.ToString() });
+            }
+            if (Power != PowerKind.None)
+            {
+                PowerLeft -= Tick;
+                if (Power == PowerKind.Phone) Gap = Math.Min(RunRules.MaxGap, Gap + 4f * Tick);
+                if (PowerLeft <= 0) { Fire("power_end:" + Power); Power = PowerKind.None; PowerLeft = 0; }
             }
 
             for (int i = Hazards.Count - 1; i >= 0; i--)
@@ -208,17 +221,43 @@ namespace MomNext.Core
         {
             h.Resolved = true;
             bool inLane = InLane(h);
-            if (h.Type == HazType.Pickup) { if (inLane) { Coins++; Fire("coin"); } return; }
+            bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
+            if (h.Type == HazType.Pickup) { if (inLane || magnet) { Coins++; Fire("coin"); } return; }
+            if (h.Type == HazType.Power)
+            {
+                if (inLane || magnet)
+                {
+                    if (Power != PowerKind.None) Fire("power_end:" + Power);
+                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = Powers.Duration(Power); PowersTaken++;
+                    Fire("power:" + Power);
+                }
+                return;
+            }
             if (h.Type == HazType.Bell) return;
             ResolvedHazards++;
             bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;
+            if (!clear && Power != PowerKind.None)
+            {   // powers that turn a hit into a pass; each says so, so the player sees why
+                bool soapPass = Power == PowerKind.Soap && (Moves.Slide(h.Type) || h.Type == HazType.Box);
+                bool catPass = Power == PowerKind.Cat && h.Type == HazType.Throw;
+                if (Power == PowerKind.Carpet || soapPass || catPass)
+                {
+                    clear = true; PowerSaves++; Fire("power_pass:" + Power);
+                    if (catPass) { Fire("power_end:Cat"); Power = PowerKind.None; PowerLeft = 0; }
+                }
+                else if (Power == PowerKind.Backpack)
+                {
+                    PowerSaves++; Fire("power_block:Backpack"); Fire("power_end:Backpack"); Power = PowerKind.None; PowerLeft = 0;
+                    h.Cleared = false; Combo = 0; ComboIdle = 0; return;   // absorbed: no gap lost, but no reward either
+                }
+            }
             h.Cleared = clear;
             if (clear)
             {
                 Combo++; BestCombo = Math.Max(BestCombo, Combo); ComboIdle = 0;
-                Score += (int)(10 * Multiplier);   // reward once per resolved hazard
+                Score += (int)(10 * Multiplier * (Power == PowerKind.Shawarma ? 2 : 1));   // reward once per resolved hazard
                 if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); Fire("perfect_dodge"); }
                 else if ((Moves.Jump(h.Type) || Moves.Slide(h.Type)) && inLane) { Anger = Math.Max(0, Anger - 5); Fire("skill"); }
                 if (h.Tag == "shortcut" && inLane) _shortcutCleared++;
@@ -229,6 +268,7 @@ namespace MomNext.Core
                 LossCause = h.Type.ToString(); Anger = Math.Min(100, Anger + 5);
                 Fire("hit:" + h.Type);
                 if (Invulnerable) return;
+                if (Power == PowerKind.Grandma) { PowerSaves++; Fire("power_block:Grandma"); return; }
                 Gap -= RunRules.HitGapLoss;
                 if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }
             }
