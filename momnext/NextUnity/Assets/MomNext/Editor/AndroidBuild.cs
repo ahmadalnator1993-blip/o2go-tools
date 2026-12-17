@@ -25,7 +25,7 @@ namespace MomNext.EditorTools
             PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64; // x86_64 too so the debug APK runs on the test emulator (ARM translation crashed with SIGILL)
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.useCustomKeystore = false;     // debug signing only, never production keys
             EditorUserBuildSettings.buildAppBundle = false;
