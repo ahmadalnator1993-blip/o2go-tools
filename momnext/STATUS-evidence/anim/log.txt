@@ -1,263 +1,263 @@
 Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/mom_Run_side_00.png'
-Time: 00:03.72 (Saving: 00:00.09)
+Time: 00:02.08 (Saving: 00:00.06)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/mom_Run_side_01.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.13 (Saving: 00:00.02)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/mom_Run_side_02.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/mom_Run_side_03.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.02)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/mom_Run_side_04.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.02)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/mom_Run_side_05.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/mom_Run_side_06.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/mom_Run_side_07.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Run_side_00.png'
-Time: 00:00.22 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Run_side_01.png'
-Time: 00:00.20 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Run_side_02.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Run_side_03.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Run_side_04.png'
-Time: 00:00.20 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Run_side_05.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Run_side_06.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Run_side_07.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.10 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Sprint_side_00.png'
-Time: 00:00.20 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Sprint_side_01.png'
-Time: 00:00.22 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Sprint_side_02.png'
-Time: 00:00.21 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Sprint_side_03.png'
-Time: 00:00.20 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Sprint_side_04.png'
-Time: 00:00.20 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Sprint_side_05.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Sprint_side_06.png'
-Time: 00:00.22 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/boy_Sprint_side_07.png'
-Time: 00:00.21 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Run_side_00.png'
-Time: 00:00.20 (Saving: 00:00.02)
+Time: 00:00.17 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Run_side_01.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Run_side_02.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Run_side_03.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Run_side_04.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.16 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Run_side_05.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Run_side_06.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Run_side_07.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Sprint_side_00.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Sprint_side_01.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.13 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Sprint_side_02.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Sprint_side_03.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Sprint_side_04.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Sprint_side_05.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Sprint_side_06.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/girl_Sprint_side_07.png'
-Time: 00:00.18 (Saving: 00:00.02)
+Time: 00:00.15 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Run_side_00.png'
-Time: 00:00.19 (Saving: 00:00.02)
+Time: 00:00.13 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Run_side_01.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Run_side_02.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Run_side_03.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.10 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Run_side_04.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Run_side_05.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.10 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Run_side_06.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Run_side_07.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Sprint_side_00.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Sprint_side_01.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.10 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Sprint_side_02.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Sprint_side_03.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Sprint_side_04.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Sprint_side_05.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.13 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Sprint_side_06.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.14 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/fahd_Sprint_side_07.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.13 (Saving: 00:00.01)
 
 FBX version: 7400
-ANIM {"id": "mom", "clip": "Idle", "frames": 625, "fps": 30.0, "seconds": 20.8, "height": 1.764, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "mom", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.764, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "mom", "clip": "LookBackLaugh", "frames": 241, "fps": 30.0, "seconds": 8.0, "height": 1.764, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "mom", "clip": "Run", "frames": 15, "fps": 30.0, "seconds": 0.467, "height": 1.764, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "mom", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.764, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "mom", "clip": "Throw", "frames": 130, "fps": 30.0, "seconds": 4.3, "height": 1.764, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
+ANIM {"id": "mom", "clip": "Idle", "frames": 625, "fps": 30.0, "seconds": 20.8, "height": 1.764, "drift": [-0.0, 0.0, -0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0.02, "planted_foot_world_speed": 0.001, "steps": 2, "stride": 0.206}
+ANIM {"id": "mom", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.764, "drift": [-0.001, -0.0, -0.002], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.069, "planted_foot_world_speed": 0.03, "steps": 4, "stride": 0.032}
+ANIM {"id": "mom", "clip": "LookBackLaugh", "frames": 241, "fps": 30.0, "seconds": 8.0, "height": 1.764, "drift": [-0.0, -0.065, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0.096, "planted_foot_world_speed": 0.008, "steps": 3, "stride": 0.257}
+ANIM {"id": "mom", "clip": "Run", "frames": 15, "fps": 30.0, "seconds": 0.467, "height": 1.764, "drift": [-0.001, -0.001, -0.0], "fwd": "y", "drift_speed": 0.003, "stance_speed_rel": 8.294, "planted_foot_world_speed": 8.085, "steps": 2, "stride": 1.935}
+ANIM {"id": "mom", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.764, "drift": [0.184, -1.788, -0.346], "fwd": "y", "drift_speed": 0.157, "stance_speed_rel": 0.031, "planted_foot_world_speed": 0.009, "steps": 3, "stride": 0.116}
+ANIM {"id": "mom", "clip": "Throw", "frames": 130, "fps": 30.0, "seconds": 4.3, "height": 1.764, "drift": [0.008, -0.183, -0.343], "fwd": "y", "drift_speed": 0.042, "stance_speed_rel": 0.136, "planted_foot_world_speed": 0.023, "steps": 6, "stride": 0.098}
 FBX version: 7400
-ANIM {"id": "boy", "clip": "Idle", "frames": 121, "fps": 30.0, "seconds": 4.0, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "boy", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "boy", "clip": "LookBackLaugh", "frames": 281, "fps": 30.0, "seconds": 9.333, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "boy", "clip": "Roll", "frames": 56, "fps": 30.0, "seconds": 1.833, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "boy", "clip": "Run", "frames": 22, "fps": 30.0, "seconds": 0.7, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "boy", "clip": "Slide", "frames": 46, "fps": 30.0, "seconds": 1.5, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "boy", "clip": "Sprint", "frames": 18, "fps": 30.0, "seconds": 0.567, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "boy", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
+ANIM {"id": "boy", "clip": "Idle", "frames": 121, "fps": 30.0, "seconds": 4.0, "height": 1.301, "drift": [-0.0, 0.0, -0.0], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.012, "planted_foot_world_speed": 0.006, "steps": 2, "stride": 0.024}
+ANIM {"id": "boy", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.301, "drift": [-0.001, -0.0, -0.002], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.043, "planted_foot_world_speed": 0.023, "steps": 4, "stride": 0.02}
+ANIM {"id": "boy", "clip": "LookBackLaugh", "frames": 281, "fps": 30.0, "seconds": 9.333, "height": 1.301, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0.046, "planted_foot_world_speed": 0.005, "steps": 10, "stride": 0.043}
+ANIM {"id": "boy", "clip": "Roll", "frames": 56, "fps": 30.0, "seconds": 1.833, "height": 1.301, "drift": [0.243, -2.169, -0.056], "fwd": "y", "drift_speed": 1.183, "stance_speed_rel": 0.75, "planted_foot_world_speed": 0.019, "steps": 4, "stride": 0.344}
+ANIM {"id": "boy", "clip": "Run", "frames": 22, "fps": 30.0, "seconds": 0.7, "height": 1.301, "drift": [0.004, -0.0, 0.007], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 3.397, "planted_foot_world_speed": 3.396, "steps": 2, "stride": 1.189}
+ANIM {"id": "boy", "clip": "Slide", "frames": 46, "fps": 30.0, "seconds": 1.5, "height": 1.301, "drift": [-0.003, -3.809, 0.002], "fwd": "y", "drift_speed": 2.539, "stance_speed_rel": 1.699, "planted_foot_world_speed": 0.099, "steps": 6, "stride": 0.425}
+ANIM {"id": "boy", "clip": "Sprint", "frames": 18, "fps": 30.0, "seconds": 0.567, "height": 1.301, "drift": [0.0, -1.735, 0.004], "fwd": "y", "drift_speed": 3.063, "stance_speed_rel": 2.834, "planted_foot_world_speed": 0.113, "steps": 3, "stride": 0.535}
+ANIM {"id": "boy", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.301, "drift": [0.121, -1.167, -0.225], "fwd": "y", "drift_speed": 0.103, "stance_speed_rel": 0.031, "planted_foot_world_speed": 0.006, "steps": 3, "stride": 0.119}
 FBX version: 7400
-ANIM {"id": "girl", "clip": "Idle", "frames": 121, "fps": 30.0, "seconds": 4.0, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "girl", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "girl", "clip": "LookBackLaugh", "frames": 281, "fps": 30.0, "seconds": 9.333, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "girl", "clip": "Roll", "frames": 56, "fps": 30.0, "seconds": 1.833, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "girl", "clip": "Run", "frames": 22, "fps": 30.0, "seconds": 0.7, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "girl", "clip": "Slide", "frames": 46, "fps": 30.0, "seconds": 1.5, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "girl", "clip": "Sprint", "frames": 18, "fps": 30.0, "seconds": 0.567, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "girl", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
+ANIM {"id": "girl", "clip": "Idle", "frames": 121, "fps": 30.0, "seconds": 4.0, "height": 1.34, "drift": [-0.0, 0.0, 0.0], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.012, "planted_foot_world_speed": 0.005, "steps": 2, "stride": 0.023}
+ANIM {"id": "girl", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.34, "drift": [-0.0, -0.0, -0.001], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.044, "planted_foot_world_speed": 0.022, "steps": 4, "stride": 0.02}
+ANIM {"id": "girl", "clip": "LookBackLaugh", "frames": 281, "fps": 30.0, "seconds": 9.333, "height": 1.34, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0.044, "planted_foot_world_speed": 0.005, "steps": 8, "stride": 0.051}
+ANIM {"id": "girl", "clip": "Roll", "frames": 56, "fps": 30.0, "seconds": 1.833, "height": 1.34, "drift": [0.21, -1.917, -0.049], "fwd": "y", "drift_speed": 1.046, "stance_speed_rel": 0.659, "planted_foot_world_speed": 0.02, "steps": 5, "stride": 0.242}
+ANIM {"id": "girl", "clip": "Run", "frames": 22, "fps": 30.0, "seconds": 0.7, "height": 1.34, "drift": [0.003, -0.0, 0.007], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 3.097, "planted_foot_world_speed": 3.097, "steps": 2, "stride": 1.084}
+ANIM {"id": "girl", "clip": "Slide", "frames": 46, "fps": 30.0, "seconds": 1.5, "height": 1.34, "drift": [-0.003, -3.371, 0.002], "fwd": "y", "drift_speed": 2.247, "stance_speed_rel": 1.362, "planted_foot_world_speed": 0.605, "steps": 4, "stride": 0.511}
+ANIM {"id": "girl", "clip": "Sprint", "frames": 18, "fps": 30.0, "seconds": 0.567, "height": 1.34, "drift": [0.0, -1.536, 0.004], "fwd": "y", "drift_speed": 2.711, "stance_speed_rel": 2.561, "planted_foot_world_speed": 0.1, "steps": 3, "stride": 0.484}
+ANIM {"id": "girl", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.34, "drift": [0.105, -1.032, -0.2], "fwd": "y", "drift_speed": 0.091, "stance_speed_rel": 0.022, "planted_foot_world_speed": 0.006, "steps": 3, "stride": 0.084}
 FBX version: 7400
-ANIM {"id": "fahd", "clip": "Idle", "frames": 121, "fps": 30.0, "seconds": 4.0, "height": 1.31, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "fahd", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.31, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "fahd", "clip": "LookBackLaugh", "frames": 281, "fps": 30.0, "seconds": 9.333, "height": 1.31, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "fahd", "clip": "Roll", "frames": 56, "fps": 30.0, "seconds": 1.833, "height": 1.31, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "fahd", "clip": "Run", "frames": 22, "fps": 30.0, "seconds": 0.7, "height": 1.31, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "fahd", "clip": "Slide", "frames": 46, "fps": 30.0, "seconds": 1.5, "height": 1.31, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "fahd", "clip": "Sprint", "frames": 18, "fps": 30.0, "seconds": 0.567, "height": 1.31, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "fahd", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.31, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
+ANIM {"id": "fahd", "clip": "Idle", "frames": 121, "fps": 30.0, "seconds": 4.0, "height": 1.31, "drift": [-0.0, 0.0, -0.0], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.013, "planted_foot_world_speed": 0.005, "steps": 2, "stride": 0.026}
+ANIM {"id": "fahd", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.31, "drift": [-0.0, -0.0, -0.002], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.041, "planted_foot_world_speed": 0.019, "steps": 4, "stride": 0.019}
+ANIM {"id": "fahd", "clip": "LookBackLaugh", "frames": 281, "fps": 30.0, "seconds": 9.333, "height": 1.31, "drift": [0.0, -0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0.047, "planted_foot_world_speed": 0.006, "steps": 12, "stride": 0.037}
+ANIM {"id": "fahd", "clip": "Roll", "frames": 56, "fps": 30.0, "seconds": 1.833, "height": 1.31, "drift": [0.257, -2.335, -0.059], "fwd": "y", "drift_speed": 1.274, "stance_speed_rel": 0.725, "planted_foot_world_speed": 0.018, "steps": 5, "stride": 0.266}
+ANIM {"id": "fahd", "clip": "Run", "frames": 22, "fps": 30.0, "seconds": 0.7, "height": 1.31, "drift": [0.004, -0.0, 0.008], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 3.466, "planted_foot_world_speed": 3.466, "steps": 2, "stride": 1.213}
+ANIM {"id": "fahd", "clip": "Slide", "frames": 46, "fps": 30.0, "seconds": 1.5, "height": 1.31, "drift": [-0.003, -4.104, 0.003], "fwd": "y", "drift_speed": 2.736, "stance_speed_rel": 1.699, "planted_foot_world_speed": 0.731, "steps": 8, "stride": 0.319}
+ANIM {"id": "fahd", "clip": "Sprint", "frames": 18, "fps": 30.0, "seconds": 0.567, "height": 1.31, "drift": [0.0, -1.87, 0.005], "fwd": "y", "drift_speed": 3.3, "stance_speed_rel": 2.908, "planted_foot_world_speed": 0.311, "steps": 3, "stride": 0.549}
+ANIM {"id": "fahd", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.31, "drift": [0.129, -1.257, -0.243], "fwd": "y", "drift_speed": 0.111, "stance_speed_rel": 0.037, "planted_foot_world_speed": 0.01, "steps": 4, "stride": 0.104}
 FBX version: 7400
-ANIM {"id": "noor", "clip": "Idle", "frames": 121, "fps": 30.0, "seconds": 4.0, "height": 1.32, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "noor", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.32, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "noor", "clip": "LookBackLaugh", "frames": 281, "fps": 30.0, "seconds": 9.333, "height": 1.32, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "noor", "clip": "Roll", "frames": 56, "fps": 30.0, "seconds": 1.833, "height": 1.32, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_00.png'
-Time: 00:00.19 (Saving: 00:00.02)
+ANIM {"id": "noor", "clip": "Idle", "frames": 121, "fps": 30.0, "seconds": 4.0, "height": 1.32, "drift": [-0.0, 0.0, 0.0], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.01, "planted_foot_world_speed": 0.004, "steps": 2, "stride": 0.02}
+ANIM {"id": "noor", "clip": "Jump", "frames": 57, "fps": 30.0, "seconds": 1.867, "height": 1.32, "drift": [-0.0, -0.0, -0.002], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 0.05, "planted_foot_world_speed": 0.022, "steps": 4, "stride": 0.023}
+Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_00.png'
+Time: 00:00.13 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_01.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_02.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_03.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_04.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_05.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.10 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_06.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Run_side_07.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Sprint_side_00.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Sprint_side_01.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Sprint_side_02.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Sprint_side_03.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Sprint_side_04.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.11 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Sprint_side_05.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.13 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Sprint_side_06.png'
-Time: 00:00.16 (Saving: 00:00.02)
+Time: 00:00.13 (Saving: 00:00.01)
 
 Saved: '/home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/anim/noor_Sprint_side_07.png'
-Time: 00:00.17 (Saving: 00:00.02)
+Time: 00:00.12 (Saving: 00:00.01)
 
-{"id": "noor", "clip": "Run", "frames": 22, "fps": 30.0, "seconds": 0.7, "height": 1.32, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "noor", "clip": "Slide", "frames": 46, "fps": 30.0, "seconds": 1.5, "height": 1.32, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "noor", "clip": "Sprint", "frames": 18, "fps": 30.0, "seconds": 0.567, "height": 1.32, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
-ANIM {"id": "noor", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.32, "drift": [0.0, 0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0, "planted_foot_world_speed": 0, "steps": 0, "stride": 0}
+ANIM {"id": "noor", "clip": "LookBackLaugh", "frames": 281, "fps": 30.0, "seconds": 9.333, "height": 1.32, "drift": [-0.0, -0.0, 0.0], "fwd": "x", "drift_speed": 0.0, "stance_speed_rel": 0.045, "planted_foot_world_speed": 0.004, "steps": 8, "stride": 0.053}
+ANIM {"id": "noor", "clip": "Roll", "frames": 56, "fps": 30.0, "seconds": 1.833, "height": 1.32, "drift": [0.214, -1.952, -0.052], "fwd": "y", "drift_speed": 1.065, "stance_speed_rel": 0.654, "planted_foot_world_speed": 0.023, "steps": 4, "stride": 0.3}
+ANIM {"id": "noor", "clip": "Run", "frames": 22, "fps": 30.0, "seconds": 0.7, "height": 1.32, "drift": [0.003, -0.0, 0.007], "fwd": "y", "drift_speed": 0.0, "stance_speed_rel": 2.763, "planted_foot_world_speed": 2.763, "steps": 2, "stride": 0.967}
+ANIM {"id": "noor", "clip": "Slide", "frames": 46, "fps": 30.0, "seconds": 1.5, "height": 1.32, "drift": [-0.003, -3.439, 0.002], "fwd": "y", "drift_speed": 2.293, "stance_speed_rel": 1.444, "planted_foot_world_speed": 0.438, "steps": 6, "stride": 0.361}
+ANIM {"id": "noor", "clip": "Sprint", "frames": 18, "fps": 30.0, "seconds": 0.567, "height": 1.32, "drift": [0.0, -1.567, 0.004], "fwd": "y", "drift_speed": 2.766, "stance_speed_rel": 2.652, "planted_foot_world_speed": 0.107, "steps": 3, "stride": 0.501}
+ANIM {"id": "noor", "clip": "Stumble", "frames": 342, "fps": 30.0, "seconds": 11.367, "height": 1.32, "drift": [0.105, -1.053, -0.204], "fwd": "y", "drift_speed": 0.093, "stance_speed_rel": 0.025, "planted_foot_world_speed": 0.006, "steps": 3, "stride": 0.096}
 ANIM CHECK OK
 
 Blender quit
