@@ -70,9 +70,11 @@ namespace MomNext.EditorTools
         {
             if (!Ours || m == null) return;
             bool textured = d.TryGetProperty("DiffuseColor", out TexturePropertyDescription tex) && tex.texture != null;
-            if (textured)
+            var own = OwnTexture();   // the Meshy base colour written by sync_characters.sh wins over the embedded copy
+            if (own != null || textured)
             {
-                if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex.texture);
+                if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", own != null ? own : tex.texture);
+                if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", own != null ? own : tex.texture);
                 if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
             }
             else if (d.TryGetProperty("DiffuseColor", out Vector4 c))
@@ -83,6 +85,33 @@ namespace MomNext.EditorTools
             }
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", .22f);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+        }
+
+        /// Assets/MomNext/Cast/Tex/<model id>.jpg or .png, imported before the model (declared as a dependency, so a model
+        /// imported first is imported again once its picture is in).
+        Texture2D OwnTexture()
+        {
+            var id = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            foreach (var ext in new[] { ".jpg", ".png" })
+            {
+                var p = TexFolder + id + ext;
+                if (!System.IO.File.Exists(p)) continue;
+                context.DependsOnArtifact(p);
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+            }
+            return null;
+        }
+
+        const string TexFolder = "Assets/MomNext/Cast/Tex/";
+
+        /// The Meshy pictures are 2048 px; 1024 with the platform's compression keeps 50 of them light enough for phones.
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.Replace('\\', '/').StartsWith(TexFolder)) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.textureType = TextureImporterType.Default; ti.sRGBTexture = true; ti.mipmapEnabled = true;
+            ti.alphaSource = TextureImporterAlphaSource.None; ti.wrapMode = TextureWrapMode.Clamp;
+            ti.maxTextureSize = 1024; ti.textureCompression = TextureImporterCompression.Compressed;
         }
 
         public static string Short(string clip) { int i = clip.LastIndexOf('|'); return i >= 0 ? clip.Substring(i + 1) : clip; }

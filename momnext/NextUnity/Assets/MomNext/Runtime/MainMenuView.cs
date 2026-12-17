@@ -54,7 +54,7 @@ namespace MomNext
 
             // logo
             var tex = Resources.Load<Texture2D>("MomNextLogo");
-            var logoBox = UiKit.Rect("LogoBox", root, new Vector2(.12f, .745f), new Vector2(.88f, .92f));
+            var logoBox = UiKit.Rect("LogoBox", root, new Vector2(.2f, .785f), new Vector2(.8f, .928f));   // above the hero's head, never over it
             if (tex)
             {
                 var logo = UiKit.Rect("Logo", logoBox, Vector2.zero, Vector2.one).gameObject.AddComponent<RawImage>();
