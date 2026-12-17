@@ -42,16 +42,35 @@ namespace MomNext
             if (!_menuShot && _t > 1.5f) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "0-menu.png")); _menuShot = true; return; }
             if (!_started && _t > 1.8f)
             {   // a few frames after the menu shot: the shot is written at the end of its own frame, before the menu hides
+                if (_mode == "heroes") { StartCoroutine(Heroes()); _started = true; _t = 0; return; }
                 _game.Pilot = new Autopilot();
                 if (_mode == "endless") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
                 if (_time >= 0 && _game.Weather) _game.Weather.SetTimeOfDay(_time);   // CI: show a chosen time of day
                 _started = true; _t = 0; return;
             }
-            if (!_started) return;
+            if (!_started || _mode == "heroes") return;
             ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png"));
             foreach (var mark in new[] { 3f, 10f, 20f, 30f, 45f, 60f, 80f })
                 if (_t >= mark && _t - Time.deltaTime < mark) ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{_mode}-{mark:00}s.png"));
             if (_t >= _seconds) { Debug.Log($"[capture] done, {_frame} frames"); Application.Quit(0); }
+        }
+            /// The character screen: every boy and girl on the stage, one still each, a short turning clip, then the celebration.
+        System.Collections.IEnumerator Heroes()
+        {
+            var v = _game.HeroesForCapture(); if (v == null) { Application.Quit(0); yield break; }
+            foreach (var girl in new[] { false, true })
+                for (int i = 0; i < 8; i++)
+                {
+                    v.ShowFor(girl, i);
+                    for (int f = 0; f < 18; f++) yield return null;      // settle (camera, Select pose)
+                    ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"hero-{(girl ? "g" : "b")}{i}.png"));
+                    for (int f = 0; f < 12; f++) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png")); yield return null; }
+                }
+            v.Celebrate(new System.Collections.Generic.List<string> { "tala" }, MomNext.Core.Lang.Ar);
+            for (int f = 0; f < 30; f++) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png")); yield return null; }
+            ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "hero-unlocked.png"));
+            yield return null; yield return null;
+            Debug.Log($"[capture] heroes done, {_frame} frames"); Application.Quit(0);
         }
     }
 }

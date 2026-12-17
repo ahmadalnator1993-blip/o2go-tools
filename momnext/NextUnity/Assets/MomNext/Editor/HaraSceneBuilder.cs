@@ -28,6 +28,7 @@ namespace MomNext.EditorTools
             EnsureUrp();
             SetInputBoth();
             KitBuilder.Reset();
+            CastPrefabs.Build();
             bool kit = KitBuilder.Available;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 

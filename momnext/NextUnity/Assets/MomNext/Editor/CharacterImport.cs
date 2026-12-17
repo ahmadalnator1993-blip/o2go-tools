@@ -6,7 +6,10 @@ namespace MomNext.EditorTools
     /// Blender characters (Assets/MomNext/Characters/*.fbx): generic rig, Run and Idle loop.
     public sealed class CharacterImport : AssetPostprocessor
     {
-        bool Ours => assetPath.Replace('\\', '/').Contains("/MomNext/Characters/");
+        bool Ours => assetPath.Replace('\\', '/').Contains("/MomNext/Characters/") || Cast;
+
+        /// The V3 cast (Assets/MomNext/Cast/*.fbx, from Blender/build_cast.py): heroes, family, street people, pets, rides.
+        bool Cast => assetPath.Replace('\\', '/').Contains("/MomNext/Cast/");
 
         bool Env => assetPath.Replace('\\', '/').Contains("/MomNext/Environment/");
 
@@ -48,10 +51,13 @@ namespace MomNext.EditorTools
             {
                 var n = Short(c.name);
                 c.name = n;
-                c.loopTime = n == "Run" || n == "Idle";
+                c.loopTime = Loops(n) && !(n == "Roll" && !assetPath.Contains("/ride_"));
             }
             mi.clipAnimations = clips;
         }
+
+        /// Cycles that repeat; one-shots (Jump, Slide, Land, Victory once through ...) play and hold.
+        public static bool Loops(string n) => n == "Run" || n == "Idle" || n == "Walk" || n == "Sprint" || n == "Select" || n == "Victory" || n == "Role" || n == "Roll" || n == "Spin" || n == "Meow" || n == "Pant" || n.StartsWith("Ride_") && n != "Ride_Crash";
 
         public static string Short(string clip) { int i = clip.LastIndexOf('|'); return i >= 0 ? clip.Substring(i + 1) : clip; }
     }

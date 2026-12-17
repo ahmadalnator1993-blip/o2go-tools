@@ -149,6 +149,29 @@ namespace MomNext
                         if (Shadow != null) Ground(r, 1.2f);
                     }
                     break;
+                case HazType.Puddle:    // rain puddle: a flat glossy pool with ripple rings (jump over it, or wear Dana's rain boots)
+                    {
+                        var pool = Prim(PrimitiveType.Cylinder, r, new Vector3(0, .012f, 0), new Vector3(1.5f, .006f, 1.1f), Or(Glass, Pickup)); pool.name = "pool";
+                        pool.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            var ring = Prim(PrimitiveType.Cylinder, r, new Vector3(-.35f + i * .35f, .02f, -.15f + (i % 2) * .3f), new Vector3(.25f, .002f, .25f), Or(Pickup, Glass));
+                            ring.name = "ripple" + i; ring.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                        }
+                    }
+                    break;
+                case HazType.Ride:      // a ride waiting on the lane; HaraGame shows the one named by the hazard's tag
+                    foreach (RideKind k in System.Enum.GetValues(typeof(RideKind)))
+                    {
+                        if (k == RideKind.None) continue;
+                        var holder = new GameObject(k.ToString()).transform; holder.SetParent(r, false);
+                        var m = HeroModels.Spawn(RideModel(k), holder, Vector3.zero);
+                        if (m == null) RidePrimitive(k, holder);
+                        Prim(PrimitiveType.Cylinder, holder, new Vector3(0, .015f, 0), new Vector3(1.4f, .005f, 1.4f), Or(PowerBox, Pickup)).name = "ring";
+                        holder.gameObject.SetActive(false);
+                    }
+                    if (Shadow != null) Ground(r, 1.6f);
+                    break;
                 case HazType.Crowd:     // the school gate's yellow barrier with the pupils' bags and bikes left at it (change lane); no people as obstacles
                     SchoolBarrier(r);
                     for (int i = -1; i <= 1; i++) Prim(PrimitiveType.Cube, r, new Vector3(i * .48f, .2f, -.42f), new Vector3(.32f, .4f, .2f), i == 0 ? Or(Uniform, AmberBox) : Or(Slipper, AmberBox));
@@ -199,14 +222,59 @@ namespace MomNext
                     Ground(r, 1.9f); return true;
                 case HazType.Cat:
                     {
-                        if (MCat == null) return false;
+                        var castCat = HeroModels.Prefab("street_cat");
+                        if (MCat == null && castCat == null) return false;
                         var cat = new GameObject("cat").transform; cat.SetParent(r, false);
-                        Model(MCat, cat, Vector3.zero);
+                        if (castCat != null)
+                        {   // the animated street cat from the cast, running across (its model faces +z, the dash is sideways)
+                            var c = Model(castCat, cat, Vector3.zero); c.transform.localRotation = Quaternion.Euler(0, 90, 0);
+                            var a = c.GetComponent<Animator>(); if (a && a.HasState(0, Animator.StringToHash("Run"))) a.Play("Run");
+                        }
+                        else Model(MCat, cat, Vector3.zero);
                         Prim(PrimitiveType.Cube, r, new Vector3(0, .02f, 0), new Vector3(1.5f, .02f, .5f), Warning);
                         return true;
                     }
             }
             return false;
+        }
+
+        public static string RideModel(RideKind k) => "ride_" + k.ToString().ToLowerInvariant();
+
+        /// The look of a ride when its Blender model is not in the build: wheels, deck and bars in the palette's colours.
+        public void RidePrimitive(RideKind k, Transform h)
+        {
+            var frame = Or(Festive, AmberBox); var tyre = Or(Asphalt, Wall);
+            switch (k)
+            {
+                case RideKind.Bike:
+                    foreach (var z in new[] { -.5f, .5f }) Prim(PrimitiveType.Cylinder, h, new Vector3(0, .33f, z), new Vector3(.62f, .03f, .62f), tyre, new Vector3(0, 0, 90));
+                    Prim(PrimitiveType.Cube, h, new Vector3(0, .6f, 0), new Vector3(.06f, .06f, 1f), frame, new Vector3(-12, 0, 0));
+                    Prim(PrimitiveType.Cube, h, new Vector3(0, .95f, .45f), new Vector3(.6f, .05f, .05f), frame);
+                    Prim(PrimitiveType.Cube, h, new Vector3(0, .82f, -.3f), new Vector3(.18f, .05f, .26f), tyre);
+                    break;
+                case RideKind.Scooter: case RideKind.EScooter:
+                    foreach (var z in new[] { -.35f, .35f }) Prim(PrimitiveType.Cylinder, h, new Vector3(0, .1f, z), new Vector3(.2f, .03f, .2f), tyre, new Vector3(0, 0, 90));
+                    Prim(PrimitiveType.Cube, h, new Vector3(0, .14f, 0), new Vector3(.18f, .04f, .8f), k == RideKind.EScooter ? Or(Pickup, frame) : frame);
+                    Prim(PrimitiveType.Cylinder, h, new Vector3(0, .6f, .38f), new Vector3(.04f, .45f, .04f), frame);
+                    Prim(PrimitiveType.Cube, h, new Vector3(0, 1.05f, .38f), new Vector3(.5f, .04f, .04f), tyre);
+                    break;
+                case RideKind.Skate:
+                    Prim(PrimitiveType.Cube, h, new Vector3(0, .1f, 0), new Vector3(.24f, .03f, .8f), frame);
+                    foreach (var z in new[] { -.28f, .28f }) foreach (var x in new[] { -.1f, .1f }) Prim(PrimitiveType.Sphere, h, new Vector3(x, .04f, z), Vector3.one * .07f, tyre);
+                    break;
+                case RideKind.Roller:
+                    foreach (var x in new[] { -.15f, .15f })
+                    {
+                        Prim(PrimitiveType.Cube, h, new Vector3(x, .15f, 0), new Vector3(.13f, .18f, .3f), frame);
+                        for (int i = 0; i < 4; i++) Prim(PrimitiveType.Sphere, h, new Vector3(x, .04f, -.12f + i * .08f), Vector3.one * .06f, tyre);
+                    }
+                    break;
+                case RideKind.Cart:
+                    Prim(PrimitiveType.Cube, h, new Vector3(0, .6f, 0), new Vector3(.6f, .45f, .85f), Or(Glass, Limestone));
+                    foreach (var z in new[] { -.35f, .35f }) foreach (var x in new[] { -.25f, .25f }) Prim(PrimitiveType.Sphere, h, new Vector3(x, .07f, z), Vector3.one * .12f, tyre);
+                    Prim(PrimitiveType.Cube, h, new Vector3(0, .95f, -.48f), new Vector3(.62f, .05f, .05f), frame);
+                    break;
+            }
         }
 
         void SchoolBarrier(Transform r)

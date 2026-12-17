@@ -12,6 +12,15 @@ namespace MomNext
 
         void Awake() { if (Anim == null) Anim = GetComponentInChildren<Animator>(); _body = transform.childCount > 0 ? transform.GetChild(0) : transform; }
 
+        /// A new model was swapped in (HeroModels): play its clips from now on.
+        public void Rebind(Animator a)
+        {
+            Anim = a; var s = _state; _state = "";
+            if (a != null) { a.Rebind(); Play(string.IsNullOrEmpty(s) ? "Idle" : s, 0); }
+        }
+
+        public bool Has(string state) => HasClips && Anim.HasState(0, Animator.StringToHash(state));
+
         public bool HasClips => Anim != null && Anim.runtimeAnimatorController != null;
 
         public void Play(string state, float fade = .08f)
@@ -19,12 +28,29 @@ namespace MomNext
             if (state == _state) return;
             _state = state; _t = 0;
             if (HasClips && Anim.HasState(0, Animator.StringToHash(state))) Anim.CrossFadeInFixedTime(state, fade);
+            else if (HasClips && Fallback(state) is string f && Anim.HasState(0, Animator.StringToHash(f))) Anim.CrossFadeInFixedTime(f, fade);
+        }
+
+        /// Older models (the classic boy, girl and Mom) have fewer clips: the nearest one stands in.
+        static string Fallback(string s)
+        {
+            switch (s)
+            {
+                case "Sprint": case "Walk": return "Run";
+                case "DoubleJump": case "FastDrop": return "Jump";
+                case "Roll": return "Slide";
+                case "Land": case "Recover": case "LaneLeft": case "LaneRight": return "Run";
+                case "Laugh": case "Tease": case "LookBack": return "LookBackLaugh";
+                case "Fall": case "Defeat": case "Ride_Crash": return "Stumble";
+                case "Victory": case "Select": return "LookBackLaugh";
+            }
+            return s.StartsWith("Ride_") ? "Run" : null;
         }
 
         public void Tick(float dt, float speed, float y, bool sliding)
         {
             _t += dt;
-            if (HasClips) { Anim.speed = _state == "Run" ? Mathf.Clamp(speed / 11f, .9f, 1.6f) : 1f; return; }
+            if (HasClips) { Anim.speed = _state == "Run" || _state == "Sprint" ? Mathf.Clamp(speed / 11f, .9f, 1.6f) : 1f; return; }
             // placeholder motion
             float bob = _state == "Run" ? Mathf.Abs(Mathf.Sin(_t * speed * .9f)) * .08f : 0;
             _body.localPosition = new Vector3(0, bob, 0);

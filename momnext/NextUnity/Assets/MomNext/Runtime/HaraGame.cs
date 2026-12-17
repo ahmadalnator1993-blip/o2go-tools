@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using MomNext.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace MomNext
 {
@@ -43,6 +44,13 @@ namespace MomNext
         /// Set by the CI capture (and later the menu's attract mode). A person's swipe always wins over it.
         public Autopilot Pilot;
 
+        // V3 heroes: the select screen, the run buttons, the people on the pavement, the run's metre credit
+        HeroSelectView _heroes; HeroRunHud _heroHud; EventCast _cast; Button _heroesBtn;
+        string _runId; bool _heroRun; int _creditedAt; float _djUntil;
+        readonly List<string> _unlocked = new List<string>();
+        Transform _rideView; RideKind _rideShown;
+        const int CreditStep = 250;
+
         const string BestKey = "momnext_best", TutorialKey = "momnext_tutorial", LangKey = "momnext_lang", EndlessKey = "momnext_endless_v1";
 
         void Start()
@@ -75,9 +83,9 @@ namespace MomNext
                 Bedroom.Init(_progress, p => { PlayerPrefs.SetString(EndlessKey, p.Serialize()); PlayerPrefs.Save(); });
                 if (Hud.Room) Hud.Room.onClick.AddListener(() => OpenRoom(true));
                 Bedroom.Back.onClick.AddListener(() => OpenRoom(false));
-                Bedroom.OnOutfit = o => OutfitPaint.Apply(Kid, o);
-                if (Bedroom.Clothes != null) OutfitPaint.Apply(Kid, Bedroom.Clothes.Current);
+                Bedroom.OnOutfit = o => { if (ClassicPlaying) OutfitPaint.Apply(Kid, o); };
             }
+            SetupHeroes();
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
             Hud.Retry.onClick.AddListener(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
@@ -114,7 +122,78 @@ namespace MomNext
             if (_roomKid) _roomKid.gameObject.SetActive(open);
             Bedroom.Show(open, _lang);
             Hud.StartPanel.SetActive(!open);
-            if (!open && Bedroom.Clothes != null) OutfitPaint.Apply(Kid, Bedroom.Clothes.Current);
+            if (!open && Bedroom.Clothes != null && ClassicPlaying) OutfitPaint.Apply(Kid, Bedroom.Clothes.Current);
+        }
+
+        // ---------- V3 heroes ----------
+        static bool ClassicPlaying { get { var h = HeroStore.Playing; return h == null || h.Free; } }
+
+        void SetupHeroes()
+        {
+            var safe = Hud.StartPanel.transform.parent;
+            _heroes = HeroSelectView.Create(safe, new Vector3(0, 0, -800));
+            _heroes.Wallet = () => _progress;
+            _heroes.SaveWallet = () => PlayerPrefs.SetString(EndlessKey, _progress.Serialize());
+            _heroes.Sfx = n => Sfx(n, .7f);
+            _heroes.Equipped = ApplyHeroModel;
+            _heroes.Play = girl => PlayFromHeroes();
+            _heroes.Closed = () => { if (!_running && !_shown) Hud.StartPanel.SetActive(true); };
+            _heroHud = HeroRunHud.Create(safe);
+            _heroHud.OnExcuse = () => { if (_e != null && _chase == null && !_replaying && _running) _e.Input(Act.Excuse); };
+            _heroHud.transform.SetSiblingIndex(Mathf.Max(0, Hud.ResultPanel.transform.GetSiblingIndex()));
+            _cast = new GameObject("EventCast").AddComponent<EventCast>();
+            if (Hud.Room)
+            {   // the room and the characters side by side on the menu
+                var rr = (RectTransform)Hud.Room.transform; rr.anchorMin = new Vector2(.15f, .425f); rr.anchorMax = new Vector2(.49f, .475f);
+                _heroesBtn = UiKit.Btn(Hud.StartPanel.transform, "Heroes", new Vector2(.51f, .425f), new Vector2(.85f, .475f), new Color(.13f, .83f, .93f), 40);
+            }
+            else _heroesBtn = UiKit.Btn(Hud.StartPanel.transform, "Heroes", new Vector2(.3f, .425f), new Vector2(.7f, .475f), new Color(.13f, .83f, .93f), 40);
+            _heroesBtn.onClick.AddListener(() => { Hud.StartPanel.SetActive(false); _heroes.Show(true, _lang); });
+            UiKit.Label(_heroesBtn, UiText.Get("heroes", _lang));
+            ApplyHeroModel();
+        }
+
+        /// The runner wears the equipped hero of the tab last played (its own model when the cast is in the build);
+        /// the bedroom's outfits recolour the classic kids only, since every other hero has its own clothes.
+        void ApplyHeroModel()
+        {
+            var h = HeroStore.Playing;
+            Girl = HeroStore.PlayGirl;
+            bool swapped = h != null && HeroModels.Swap(Kid, KidRig, h.Id);
+            if (!swapped) HeroModels.Restore(Kid, KidRig);
+            KidRig.Play("Idle", 0);
+            if (Bedroom && Bedroom.Clothes != null && ClassicPlaying) OutfitPaint.Apply(Kid, Bedroom.Clothes.Current);
+            if (_ghostView) { Destroy(_ghostView.gameObject); _ghostView = null; }   // the ghost is copied from the runner: make it again
+            if (_roomKid) { Destroy(_roomKid.gameObject); _roomKid = null; }
+        }
+
+        void PlayFromHeroes()
+        {
+            if (_e != null || _d != null) { _retryEndless = true; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); return; }
+            BeginEndless();
+        }
+
+        /// Credits the run's metres to the lifetime total (each run id once, only new metres count); unlocks are celebrated
+        /// on the result screen.
+        void CreditRun(bool final)
+        {
+            if (_e == null || _replaying || _chase != null || string.IsNullOrEmpty(_runId)) return;
+            int m = _e.DistanceMetres;
+            if (!final && m < _creditedAt + CreditStep) return;
+            _creditedAt = m;
+            var got = HeroStore.Credit(_runId, m);
+            if (got.Count > 0) { _unlocked.AddRange(got); if (!final) { Hud.CueKey("unlocked_title", 2.2f); Sfx("yay", .9f); } }
+        }
+
+        void ShowRide(RideKind k)
+        {
+            _rideShown = k;
+            if (_rideView) { Destroy(_rideView.gameObject); _rideView = null; }
+            if (k == RideKind.None) return;
+            _rideView = new GameObject("Ride").transform; _rideView.SetParent(Kid, false);
+            if (HeroModels.Spawn(HaraPalette.RideModel(k), _rideView, Vector3.zero) == null && Art) Art.RidePrimitive(k, _rideView);
+            var a = _rideView.GetComponentInChildren<Animator>();
+            if (a && a.HasState(0, Animator.StringToHash("Roll"))) a.Play("Roll");
         }
         CharacterRig _roomKid;
 
@@ -123,6 +202,7 @@ namespace MomNext
             _lang = _lang == Lang.Ar ? Lang.En : Lang.Ar;
             PlayerPrefs.SetInt(LangKey, _lang == Lang.En ? 1 : 0); PlayerPrefs.Save();
             Hud.SetLang(_lang);
+            UiKit.Label(_heroesBtn, UiText.Get("heroes", _lang));
         }
 
         void Begin(bool skip)
@@ -162,6 +242,9 @@ namespace MomNext
             _runSeed = seed;
             if (Weather) Weather.SetTimeOfDay((int)(seed % 4));   // morning, day, sunset or night: the look only, never the street
             _e = new EndlessDirector(seed) { Girl = Girl, Recording = new GhostRecord { Seed = seed } };
+            // the hero's ability only in a normal endless run; daily routes and challenge codes are equal rules for everyone
+            _heroRun = !_daily && !_seededRun;
+            if (_heroRun) { var h = HeroStore.Playing; _e.ApplyHero(h); _e.Recording.Hero = h != null && !h.Free ? h.Id : ""; }
             StartEndless();
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
@@ -228,6 +311,10 @@ namespace MomNext
         void StartEndless()
         {
             Hud.StartPanel.SetActive(false); Hud.PlayHud(true);
+            if (_heroes && _heroes.Open) _heroes.Show(false, _lang);
+            _runId = _chase == null ? System.Guid.NewGuid().ToString("N") : null; _creditedAt = 0; _unlocked.Clear();
+            if (_cast) _cast.Clear();
+            ShowRide(RideKind.None);
             _running = true; _shown = false; _input.Reset();
             _zBase = _z;
             ReleaseAllViews();
@@ -241,7 +328,12 @@ namespace MomNext
             if (_cine) return;   // the caught scene moves the camera itself
             if (!_running && !_shown)
             {
-                if (Bedroom && Bedroom.Open)
+                if (_heroes && _heroes.Open)
+                {
+                    var c = CamRig.transform; float k = Mathf.Clamp01(dt * 5f);
+                    c.position = Vector3.Lerp(c.position, _heroes.CamPose.position, k); c.rotation = Quaternion.Slerp(c.rotation, _heroes.CamPose.rotation, k);
+                }
+                else if (Bedroom && Bedroom.Open)
                 {
                     var c = CamRig.transform; float k = Mathf.Clamp01(dt * 3.5f);
                     c.position = Vector3.Lerp(c.position, Bedroom.CamPose.position, k); c.rotation = Quaternion.Slerp(c.rotation, Bedroom.CamPose.rotation, k);
@@ -249,7 +341,7 @@ namespace MomNext
                 else MenuCamera(dt);
                 return;
             }
-            if (!_running) { CamRig.Follow(0, 100, dt, true); return; }
+            if (!_running) { CamRig.Follow(0, 100, dt, true); if (_heroHud) _heroHud.Hide(); return; }
             if (_e != null) { UpdateEndless(dt); return; }
 
             var a = _input.Poll();
@@ -315,7 +407,11 @@ namespace MomNext
             float momBack = 4f + _e.Gap * .12f;
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
+            if (_e.Ride != _rideShown) ShowRide(_e.Ride);
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
+            if (_heroHud) _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying);
+            if (_cast && _chase == null) _cast.Tick(_z, _e.DistanceMetres, baseY);
+            CreditRun(false);
             if (_ghost != null && _ghostView && !_replaying)
             {
                 _ghost.StepTo(_e.Ticks);
@@ -391,7 +487,9 @@ namespace MomNext
 
         void Animate(RunnerSim r, float v, bool finished, float dt)
         {
-            if (r.Airborne) KidRig.Play("Jump");
+            if (_e != null && _e.Ride != RideKind.None && !finished) KidRig.Play("Ride_" + _e.Ride);
+            else if (r.Airborne && Time.time < _djUntil) KidRig.Play("DoubleJump");
+            else if (r.Airborne) KidRig.Play("Jump");
             else if (r.Sliding) KidRig.Play("Slide");
             else if (!finished) KidRig.Play("Run");
             KidRig.Tick(dt, v, r.Y, r.Sliding);
@@ -422,6 +520,18 @@ namespace MomNext
                     }
                     if (h.Resolved && h.Dist < 0.5f) g.SetActive(false);
                 }
+                if (h.Type == HazType.Ride)
+                {   // the ride named by the tag waits on the lane, turning slowly; gone once taken
+                    foreach (Transform ch in g.transform) { bool want = ch.name == h.Tag; if (ch.name != "contact" && ch.name != "glow" && ch.gameObject.activeSelf != want) ch.gameObject.SetActive(want); }
+                    var on = g.transform.Find(h.Tag); if (on) on.localRotation = Quaternion.Euler(0, Mathf.Sin(Time.time + h.Id) * 25f, 0);
+                    if (h.Resolved && h.Dist < 0.5f) g.SetActive(false);
+                }
+                if (h.Type == HazType.Puddle)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var rp = g.transform.Find("ripple" + i);
+                        if (rp) { float u = Mathf.Repeat(Time.time * .8f + i * .33f, 1f); rp.localScale = new Vector3(.15f + u * .5f, .002f, .15f + u * .5f); }
+                    }
                 if (h.Type == HazType.Melon) { var m = g.transform.Find("melon"); if (m) m.Rotate(-400 * Time.deltaTime, 0, 0, Space.World); }
                 if (h.Type == HazType.Throw)
                 {
@@ -509,8 +619,21 @@ namespace MomNext
                 case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
+                case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
+                case "excuse":
+                    Hud.Say(UiText.Get(Girl ? "who_girl" : "who_boy", _lang), UiText.Get("excuse_used", _lang));
+                    KidRig.Play("Tease"); MomRig.Play("Idle"); Sfx("yay", .6f); break;
+                case "excuse_end": MomRig.Play("Run"); break;
+                case "hero_shield": Hud.CueKey("hero_shield", 1.6f); Sfx("near", .9f); CamRig.Shake(.25f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
+                case "hero_dry": Hud.CueKey("hero_dry", 1.4f); Sfx("near", .5f); break;
+                case "slip": Hud.CueKey("slip", 1.4f); Sfx("hit", .7f); CamRig.Shake(.3f); KidRig.Play("Fall"); break;
+                case "stumble": KidRig.Play("Stumble"); break;
+                case "double_jump": _djUntil = Time.time + .6f; KidRig.Play("DoubleJump"); Sfx("jump", .7f); Hud.CueKey("double_jump", .8f); break;
+                case "ride": Hud.SetCue(UiText.Format("ride_on", _lang, UiText.Get("ride_" + arg, _lang)), 1.6f); Sfx("yay", .7f); break;
+                case "ride_crash": Hud.SetCue(UiText.Format("ride_crash", _lang, UiText.Get("ride_" + arg, _lang)), 1.6f); Sfx("hit", .8f); KidRig.Play("Ride_Crash"); break;
+                case "ride_end": break;
                 case "section": { var key = UiText.ForSection(e); if (key != null) Hud.CueKey(key, 2.2f); break; }
-                case "event": { var key = UiText.ForEvent(e); if (key != null) Hud.CueKey(key, 2.6f); Sfx(EventSfx(arg), .7f); break; }
+                case "event": { var key = UiText.ForEvent(e); if (key != null) Hud.CueKey(key, 2.6f); Sfx(EventSfx(arg), .7f); if (_cast && _chase == null && !_replaying) _cast.Event(arg, _z, _e.Plan.VisualHeightAt(_e.Distance)); break; }
                 case "shortcut_bonus": Hud.CueKey("shortcut_bonus", 1.6f); Sfx("yay", .8f); break;
                 case "power": Hud.CueKey("power_" + arg, 2.2f); Sfx("yay", .8f); if (Fx) Fx.Coin(Kid.position); break;
                 case "power_block": Hud.CueKey("power_block", 1.2f); Sfx("near", .8f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
@@ -641,6 +764,7 @@ namespace MomNext
         void FinishEndless()
         {
             _shown = true; _running = false;
+            CreditRun(true);
             bool newBest = _progress.Record(_e.DistanceMetres, _e.Coins);
             PlayerPrefs.SetString(EndlessKey, _progress.Serialize());
             PlayerPrefs.SetInt(BestKey, Mathf.Max(PlayerPrefs.GetInt(BestKey, 0), _e.Score));
@@ -649,8 +773,15 @@ namespace MomNext
             KidRig.Play("Stumble"); MomRig.Play("Idle");
             Hud.ShowEndlessResult(_e.Score, _e.DistanceMetres, _progress.BestDistance, newBest, _e.Coins, _progress.BankedCoins, _e.LossCause);
             if (Hud.Replay) Hud.Replay.gameObject.SetActive(_e.Recording != null && _e.Recording.At.Count > 0);
-            if (Bedroom) foreach (var m in Bedroom.ApplyRun(RunStats.From(_e)))
-                    Hud.AppendResult(string.Format(UiText.Get("mission_met", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward));
+            if (Bedroom)
+            {
+                var met = Bedroom.ApplyRun(RunStats.From(_e));
+                foreach (var m in met) Hud.AppendResult(string.Format(UiText.Get("mission_met", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward));
+                if (met.Count > 0) { HeroStore.AddGems(met.Count * HeroStore.GemsPerMission); Hud.AppendResult(UiText.Format("mission_gems", _lang, met.Count * HeroStore.GemsPerMission)); }
+            }
+            Hud.AppendResult(HeroStore.Book.NextUnlockLine(_lang));
+            if (_unlocked.Count > 0 && _heroes) _heroes.Celebrate(new List<string>(_unlocked), _lang);
+            if (_heroHud) _heroHud.Hide();
             if (_e.Recording != null)
             {
                 var rec = _e.Recording; rec.Distance = _e.DistanceMetres; rec.Ticks = _e.Ticks;
@@ -675,5 +806,6 @@ namespace MomNext
         public EndlessDirector Endless => _e;
         public void BeginForCapture(bool skip) => Begin(skip);
         public void BeginEndlessForCapture() => BeginEndless();
+        public HeroSelectView HeroesForCapture() { if (_heroes == null) return null; Hud.StartPanel.SetActive(false); _heroes.Show(true, _lang); return _heroes; }
     }
 }
