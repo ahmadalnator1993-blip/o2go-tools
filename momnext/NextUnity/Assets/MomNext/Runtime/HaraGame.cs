@@ -61,7 +61,7 @@ namespace MomNext
             _lang = PlayerPrefs.GetInt(LangKey, 0) == 1 ? Lang.En : Lang.Ar;
             Hud.SetLang(_lang);
             Hud.ResultPanel.SetActive(false);
-            Hud.StartPanel.SetActive(true);
+            Hud.StartPanel.SetActive(true); Hud.PlayHud(false);
             Hud.SkipButton.SetActive(PlayerPrefs.GetInt(TutorialKey, 0) == 1);
             Hud.Start.onClick.AddListener(() => Begin(false));
             Hud.Skip.onClick.AddListener(() => Begin(true));
@@ -129,7 +129,7 @@ namespace MomNext
         {
             _d = new HaraDirector(HaraData.FromJson(HaraJson.text), Seed + (uint)Random.Range(0, 100000), skip) { Girl = Girl };
             if (Weather) Weather.SetTimeOfDay(0);
-            Hud.StartPanel.SetActive(false);
+            Hud.StartPanel.SetActive(false); Hud.PlayHud(true);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             _running = true; _input.Reset();
             KidRig.Play("Run"); MomRig.Play("Run");
@@ -227,7 +227,7 @@ namespace MomNext
 
         void StartEndless()
         {
-            Hud.StartPanel.SetActive(false);
+            Hud.StartPanel.SetActive(false); Hud.PlayHud(true);
             _running = true; _shown = false; _input.Reset();
             _zBase = _z;
             ReleaseAllViews();

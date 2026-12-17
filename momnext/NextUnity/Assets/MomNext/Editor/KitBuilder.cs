@@ -231,7 +231,7 @@ namespace MomNext.EditorTools
             var path = $"{KitMats}/road.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
-            m.SetColor("_BaseColor", new Color(.93f, .88f, .8f));
+            m.SetColor("_BaseColor", new Color(.8f, .75f, .67f));   // darker than the stone so the sunlit road no longer burns to white
             m.SetTexture("_BaseMap", T("road", Road, false)); m.SetTextureScale("_BaseMap", Vector2.one * .5f);
             m.SetTexture("_BumpMap", T("road_n", () => Normal(RoadHeight(), 3f), true)); m.SetTextureScale("_BumpMap", Vector2.one * .5f); m.EnableKeyword("_NORMALMAP");
             m.SetFloat("_Smoothness", .22f); m.SetFloat("_Metallic", 0);
@@ -405,6 +405,25 @@ namespace MomNext.EditorTools
                 over.AddComponent<DecorFade>().Faded = fade;
             }
             Combine(chunk);
+        }
+
+        /// Houses across the far end of the first chunk, so the menu (camera in front of the kid, looking back) shows a
+        /// closed street behind the kid and Mom instead of open ground. They sit outside the street loop, so they never leapfrog.
+        public static void StreetEnd(float z)
+        {
+            var root = new GameObject("StreetEnd").transform;
+            float x = -11f;
+            for (int i = 0; x < 11f && i < 6; i++)
+            {
+                var h = Spawn(Houses[(i * 2 + 1) % Houses.Length], Vector3.forward, root);
+                if (h == null) return;
+                float w = BoundsOf(h).size.x;
+                h.transform.localPosition = Vector3.zero;
+                var b = BoundsOf(h);
+                h.transform.position += new Vector3(x - b.min.x, 0, z - .4f - b.max.z);
+                x += w;
+            }
+            Combine(root);
         }
 
         /// Merges every opaque mesh of a chunk into one mesh per material, parented to the chunk (so it still leapfrogs):

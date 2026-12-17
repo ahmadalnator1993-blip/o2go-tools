@@ -17,6 +17,14 @@ namespace MomNext
         public Lang Lang;
         float _bubbleT, _cueT;
 
+        /// The run's meters and counters show only during a run, so they never sit over the menu title or the bedroom.
+        public void PlayHud(bool on)
+        {
+            foreach (var c in new Component[] { Score, Coins, Clock, Band, Distance, Best }) if (c) c.gameObject.SetActive(on);
+            if (GapFill) GapFill.transform.parent.gameObject.SetActive(on);
+            if (AngerFill) AngerFill.transform.parent.gameObject.SetActive(on);
+        }
+
         public void SetCue(string s, float hold = 2.5f) { ArabicLabel.Set(Cue, s); _cueT = hold; }
         public void CueKey(string key, float hold = 2.5f) => SetCue(UiText.Get(key, Lang), hold);
         public void Say(string who, string s) { ArabicLabel.Set(Bubble, who + ": " + s); _bubbleT = 2.8f; }

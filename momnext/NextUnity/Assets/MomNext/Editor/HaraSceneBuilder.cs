@@ -60,7 +60,7 @@ namespace MomNext.EditorTools
 
             // ---- light and sky ----
             var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional; sun.color = new Color(1f, .93f, .82f); sun.intensity = 1.35f; sun.shadows = LightShadows.Soft;
+            sun.type = LightType.Directional; sun.color = new Color(1f, .93f, .82f); sun.intensity = 1.15f; sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(48, -32, 0);
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(.72f, .82f, .95f); RenderSettings.ambientEquatorColor = new Color(.86f, .8f, .7f); RenderSettings.ambientGroundColor = new Color(.45f, .4f, .34f);
@@ -92,7 +92,7 @@ namespace MomNext.EditorTools
             var kerbMat = Mat("Kerb", new Color32(0xC9, 0xB5, 0x93, 255), .8f);
             for (int i = 0; i < 8; i++)
             {
-                var chunk = new GameObject("Chunk" + i).transform; chunk.SetParent(street.transform); chunk.position = new Vector3(0, 0, i * 30f);
+                var chunk = new GameObject("Chunk" + i).transform; chunk.SetParent(street.transform); chunk.position = new Vector3(0, 0, i * 30f - 30f);   // one chunk behind the start, so the menu camera sees street behind the kid
                 if (kit)
                 {
                     KitBuilder.Slab(chunk, "Road", new Vector3(0, -.05f, 15), new Vector3(6.4f, .1f, 30), roadMat);
@@ -101,6 +101,7 @@ namespace MomNext.EditorTools
                         KitBuilder.Slab(chunk, "Walk", new Vector3(side * 4.35f, .08f, 15), new Vector3(2.3f, .16f, 30), roadMat);
                         KitBuilder.Slab(chunk, "Kerb", new Vector3(side * 3.28f, .09f, 15), new Vector3(.22f, .18f, 30), kerbMat);
                     }
+                    if (i == 0) KitBuilder.StreetEnd(chunk.position.z);
                     KitBuilder.FillChunk(chunk, rnd, i, font, shopNames, pal.Fade, pal.Limestone);
                     continue;
                 }
@@ -497,8 +498,8 @@ namespace MomNext.EditorTools
             AssetDatabase.CreateAsset(prof, path);
             T Add<T>() where T : VolumeComponent { var c = prof.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, prof); return c; }
             var tone = Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
-            var bloom = Add<Bloom>(); bloom.threshold.Override(1.05f); bloom.intensity.Override(.45f); bloom.scatter.Override(.6f); bloom.tint.Override(new Color(1f, .92f, .8f));
-            var col = Add<ColorAdjustments>(); col.postExposure.Override(.15f); col.contrast.Override(14f); col.saturation.Override(16f);
+            var bloom = Add<Bloom>(); bloom.threshold.Override(1.15f); bloom.intensity.Override(.45f); bloom.scatter.Override(.6f); bloom.tint.Override(new Color(1f, .92f, .8f));
+            var col = Add<ColorAdjustments>(); col.postExposure.Override(-.05f); col.contrast.Override(14f); col.saturation.Override(16f);
             var wb = Add<WhiteBalance>(); wb.temperature.Override(8f); wb.tint.Override(2f);
             var vig = Add<Vignette>(); vig.intensity.Override(.2f); vig.smoothness.Override(.45f);
             var sm = Add<ShadowsMidtonesHighlights>(); sm.shadows.Override(new Vector4(.95f, .97f, 1.08f, 0f)); sm.highlights.Override(new Vector4(1.04f, 1.01f, .95f, 0f));
@@ -558,8 +559,8 @@ namespace MomNext.EditorTools
             hud.Coins = Txt(safe, "Coins", new Vector2(.03f, .93f), new Vector2(.45f, .99f), 46, TextAnchor.MiddleLeft);
             hud.Clock = Txt(safe, "Clock", new Vector2(.4f, .93f), new Vector2(.6f, .99f), 40, TextAnchor.MiddleCenter);
             hud.Band = Txt(safe, "Band", new Vector2(.03f, .86f), new Vector2(.97f, .9f), 36, TextAnchor.MiddleRight);
-            hud.GapFill = Bar(safe, "Gap", .835f, new Color(.13f, .83f, .93f));
-            hud.AngerFill = Bar(safe, "Anger", .81f, new Color(.9f, .25f, .2f));
+            hud.GapFill = Bar(safe, "Gap", .842f, new Color(.13f, .83f, .93f));
+            hud.AngerFill = Bar(safe, "Anger", .825f, new Color(.9f, .25f, .2f));
             hud.Cue = Txt(safe, "Cue", new Vector2(.05f, .66f), new Vector2(.95f, .76f), 62, TextAnchor.MiddleCenter);
             hud.Cue.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3, -3);
             hud.Bubble = Txt(safe, "Bubble", new Vector2(.08f, .55f), new Vector2(.92f, .64f), 48, TextAnchor.MiddleCenter);
@@ -587,7 +588,7 @@ namespace MomNext.EditorTools
             hud.Room.GetComponentInChildren<Text>().fontSize = 40;
             hud.Code = CodeField(hud.StartPanel.transform, new Vector2(.25f, .365f), new Vector2(.75f, .41f));
             hud.Distance = Txt(safe, "Distance", new Vector2(.25f, .93f), new Vector2(.75f, .99f), 40, TextAnchor.MiddleCenter);
-            hud.Best = Txt(safe, "Best", new Vector2(.03f, .765f), new Vector2(.97f, .805f), 32, TextAnchor.MiddleLeft);
+            hud.Best = Txt(safe, "Best", new Vector2(.03f, .78f), new Vector2(.97f, .815f), 30, TextAnchor.MiddleCenter);
 
             hud.ResultPanel = Panel(safe, "ResultPanel", new Color(0, 0, 0, .55f)).gameObject;
             hud.ResultTitle = Txt(hud.ResultPanel.transform, "ResultTitle", new Vector2(.05f, .62f), new Vector2(.95f, .74f), 80, TextAnchor.MiddleCenter);
@@ -624,7 +625,7 @@ namespace MomNext.EditorTools
         static Image Panel(Transform p, string name, Color c) { var i = Rect(name, p, Vector2.zero, Vector2.one).gameObject.AddComponent<Image>(); i.color = c; return i; }
         static Image Bar(Transform p, string name, float y, Color c)
         {
-            var bg = Rect(name + "Bar", p, new Vector2(.05f, y), new Vector2(.95f, y + .018f)).gameObject.AddComponent<Image>(); bg.color = new Color(0, 0, 0, .35f); bg.raycastTarget = false;
+            var bg = Rect(name + "Bar", p, new Vector2(.22f, y), new Vector2(.78f, y + .011f)).gameObject.AddComponent<Image>(); bg.color = new Color(0, 0, 0, .35f); bg.raycastTarget = false;
             var f = Rect(name + "Fill", bg.transform, Vector2.zero, new Vector2(.7f, 1)).gameObject.AddComponent<Image>(); f.color = c; f.raycastTarget = false; return f;
         }
         static Button Btn(Transform p, string name, string label, Vector2 min, Vector2 max, Color c)
