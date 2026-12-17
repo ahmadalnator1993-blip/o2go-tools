@@ -126,7 +126,6 @@ namespace MomNext.Core
             { "m_try_ready", new[] { "جاهز", "Ready", "Listo", "Prêt", "Hazır" } },
             { "m_pet_trial_set", new[] { "{0} معك بالجولة الجاية", "{0} runs with you next run", "{0} te acompaña la próxima partida", "{0} t'accompagne la prochaine partie", "{0} bir sonraki koşuda seninle" } },
             { "m_free_gems", new[] { "{0} جواهر ببلاش", "{0} free gems", "{0} gemas gratis", "{0} gemmes gratuites", "{0} bedava mücevher" } },
-            { "m_got_gems", new[] { "+{0} جواهر", "+{0} gems", "+{0} gemas", "+{0} gemmes", "+{0} mücevher" } },
             { "m_super", new[] { "جولة خارقة", "Super run", "Súper partida", "Super partie", "Süper koşu" } },
             { "m_super_ready", new[] { "كل التطويرات على الآخر بهالجولة!", "Every upgrade maxed for this run!", "¡Todas las mejoras al máximo en esta partida!", "Toutes les améliorations au max pour cette partie !", "Bu koşuda tüm geliştirmeler en üstte!" } },
             { "super_on", new[] { "جولة خارقة: كل التطويرات على الآخر", "Super run: every upgrade maxed", "Súper partida: mejoras al máximo", "Super partie : améliorations au max", "Süper koşu: geliştirmeler en üstte" } },
