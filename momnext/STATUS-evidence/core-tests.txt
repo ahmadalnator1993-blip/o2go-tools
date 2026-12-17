@@ -1,5 +1,5 @@
   Determining projects to restore...
-  Restored /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj (in 1.06 sec).
+  Restored /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj (in 1.1 sec).
 /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/TestData.cs(35,21): warning CS0649: Field 'Bot.Lazy' is never assigned to, and will always have its default value false [/home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj]
   CoreTests -> /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/bin/Debug/net8.0/CoreTests.dll
 Test run for /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/bin/Debug/net8.0/CoreTests.dll (.NETCoreApp,Version=v8.0)
@@ -7,43 +7,43 @@ A total of 1 test files matched the specified pattern.
 /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/bin/Debug/net8.0/CoreTests.dll
 NUnit Adapter 4.6.0.0: Test execution started
 Running all tests in /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/bin/Debug/net8.0/CoreTests.dll
-   NUnit3TestExecutor discovered 39 of 39 NUnit test cases using Current Discovery mode, Non-Explicit run
+   NUnit3TestExecutor discovered 40 of 40 NUnit test cases using Current Discovery mode, Non-Explicit run
 hazard cells per second: intense 1.29, breathing 0.24; time share intense 59 %
 
 200 seeds x 600 s: 771 restaurant shortcuts, 766 rooftop runs
 
-  Passed LamAlef_And_Joining [8 ms]
-  Passed Visual_Order_Keeps_Numbers [1 ms]
-  Passed HaraJson_Loads_And_IsContiguous [16 ms]
-  Passed Voices_HaveEightLines_WithArabic [< 1 ms]
-  Passed Intense_And_Breathing_Sections_Alternate [567 ms]
-  Standard Output Messages:
- hazard cells per second: intense 1.29, breathing 0.24; time share intense 59 %
-
-
-  Passed Kinematics_Follow_The_RunRules_Speed_Curve [181 ms]
-  Passed Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing [110 ms]
-  Standard Output Messages:
- 200 seeds x 600 s: 771 restaurant shortcuts, 766 rooftop runs
-
-
-  Passed Same_Seed_Same_Plan_Different_Seed_Different_Plan [4 ms]
 from menu: 1000 seeds x 600 s, rows 318090, mandatory rows 27335, fallback rows 0, dropped authored/event rows 0 (worst seed 1: 0)
 events Wedding 3397, Cat 3419, Aunt 3440, Uncle 3453, Dad 3417, School 3408, Rain 3431, Blackout 3429, Fruit 3426
 sections Straight 24125, Bend 18629, Courtyard 9213, Rooftop 3797, Restaurant 3824, Clothesline 3805
 
-after story: 1000 seeds x 600 s, rows 321407, mandatory rows 27806, fallback rows 0, dropped authored/event rows 0 (worst seed 1: 0)
-events Wedding 3421, Cat 3387, Aunt 3382, Uncle 3377, Dad 3399, School 3371, Rain 3390, Blackout 3394, Fruit 3361
-sections Straight 23352, Bend 18080, Courtyard 9985, Rooftop 3743, Restaurant 3750, Clothesline 3783
+  Passed LamAlef_And_Joining [4 ms]
+  Passed Visual_Order_Keeps_Numbers [< 1 ms]
+  Passed HaraJson_Loads_And_IsContiguous [10 ms]
+  Passed Voices_HaveEightLines_WithArabic [< 1 ms]
+  Passed Intense_And_Breathing_Sections_Alternate [353 ms]
+  Standard Output Messages:
+ hazard cells per second: intense 1.29, breathing 0.24; time share intense 59 %
 
-  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False) [668 ms]
+
+  Passed Kinematics_Follow_The_RunRules_Speed_Curve [82 ms]
+  Passed Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing [60 ms]
+  Standard Output Messages:
+ 200 seeds x 600 s: 771 restaurant shortcuts, 766 rooftop runs
+
+
+  Passed Same_Seed_Same_Plan_Different_Seed_Different_Plan [2 ms]
+  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False) [346 ms]
   Standard Output Messages:
  from menu: 1000 seeds x 600 s, rows 318090, mandatory rows 27335, fallback rows 0, dropped authored/event rows 0 (worst seed 1: 0)
  events Wedding 3397, Cat 3419, Aunt 3440, Uncle 3453, Dad 3417, School 3408, Rain 3431, Blackout 3429, Fruit 3426
  sections Straight 24125, Bend 18629, Courtyard 9213, Rooftop 3797, Restaurant 3824, Clothesline 3805
 
 
-  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True) [553 ms]
+after story: 1000 seeds x 600 s, rows 321407, mandatory rows 27806, fallback rows 0, dropped authored/event rows 0 (worst seed 1: 0)
+events Wedding 3421, Cat 3387, Aunt 3382, Uncle 3377, Dad 3399, School 3371, Rain 3390, Blackout 3394, Fruit 3361
+sections Straight 23352, Bend 18080, Courtyard 9985, Rooftop 3743, Restaurant 3750, Clothesline 3783
+
+  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True) [349 ms]
   Standard Output Messages:
  after story: 1000 seeds x 600 s, rows 321407, mandatory rows 27806, fallback rows 0, dropped authored/event rows 0 (worst seed 1: 0)
  events Wedding 3421, Cat 3387, Aunt 3382, Uncle 3377, Dad 3399, School 3371, Rain 3390, Blackout 3394, Fruit 3361
@@ -53,7 +53,7 @@ sections Straight 23352, Bend 18080, Courtyard 9985, Rooftop 3743, Restaurant 37
 start difficulty held (11 m/s, density 0): 200/200 seeds survive 180 s (100 %), mean hits 0.00; lost: 
 normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 
-  Passed Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds [3 s]
+  Passed Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds [1 s]
   Standard Output Messages:
  start difficulty held (11 m/s, density 0): 200/200 seeds survive 180 s (100 %), mean hits 0.00; lost: 
  normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
@@ -61,80 +61,87 @@ normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 
 from menu: 1000 seeds x 600 s in the director, 475452 hazards resolved as planned; closest event to a mandatory move 1.60 s
 
-  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False) [17 s]
+  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False) [7 s]
   Standard Output Messages:
  from menu: 1000 seeds x 600 s in the director, 475452 hazards resolved as planned; closest event to a mandatory move 1.60 s
 
 
 after story: 1000 seeds x 600 s in the director, 484873 hazards resolved as planned; closest event to a mandatory move 1.60 s
 
-  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True) [17 s]
+  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True) [7 s]
   Standard Output Messages:
  after story: 1000 seeds x 600 s in the director, 484873 hazards resolved as planned; closest event to a mandatory move 1.60 s
 
 
-no input: caught after 22.9 s on average
+no input: caught after 23.0 s on average
 
 after story: speed 26.0 m/s, 30 s -> 780 m, score 1138, hits 0, caught False
 
 events in 600 s (seed 3): event:school, event:fruit, event:blackout, event:rain, event:wedding, event:aunt, event:cat, event:dad:helper, event:uncle, event:school, event:rain, event:fruit, event:cat, event:blackout, event:dad:helper, event:uncle, event:wedding, event:aunt, event:rain, event:uncle, event:fruit, event:wedding, event:cat, event:blackout, event:school, event:dad:helper, event:aunt, event:wedding, event:rain, event:cat, event:blackout
 
+powers: 6 taken, 4 hits turned away; caught 80 with powers vs 80 without (80 runs)
+
 shortcut bonuses 50 of 50 restaurant sections
 
-t14400 s1900 c34 hits0 gap100.000 d2608.636 lane0 logc5163af6 sections 14 events 6
+t14400 s1900 c34 hits0 gap100.000 d2608.636 lane0 log2b054f38 sections 14 events 6
 
 t10800 s2264 c22 hits0 gap100.000 d2340.000 lane2 log5fae69b4
 
-  Passed Doing_Nothing_Gets_Caught_And_Hits_Are_Real [104 ms]
+  Passed Doing_Nothing_Gets_Caught_And_Hits_Are_Real [48 ms]
   Standard Output Messages:
- no input: caught after 22.9 s on average
+ no input: caught after 23.0 s on average
 
 
-  Passed Endless_Continues_After_The_Story_With_Its_Own_Clock [9 ms]
+  Passed Endless_Continues_After_The_Story_With_Its_Own_Clock [6 ms]
   Standard Output Messages:
  after story: speed 26.0 m/s, 30 s -> 780 m, score 1138, hits 0, caught False
 
 
-  Passed Events_Fire_In_Rotation_And_Effects_Are_Fair [20 ms]
+  Passed Events_Fire_In_Rotation_And_Effects_Are_Fair [9 ms]
   Standard Output Messages:
  events in 600 s (seed 3): event:school, event:fruit, event:blackout, event:rain, event:wedding, event:aunt, event:cat, event:dad:helper, event:uncle, event:school, event:rain, event:fruit, event:cat, event:blackout, event:dad:helper, event:uncle, event:wedding, event:aunt, event:rain, event:uncle, event:fruit, event:wedding, event:cat, event:blackout, event:school, event:dad:helper, event:aunt, event:wedding, event:rain, event:cat, event:blackout
 
 
-  Passed Restaurant_Shortcut_Pays_Once_When_Taken_Clean [410 ms]
+  Passed Powers_Are_Dealt_In_Rotation_And_Only_Help [90 ms]
+  Standard Output Messages:
+ powers: 6 taken, 4 hits turned away; caught 80 with powers vs 80 without (80 runs)
+
+
+  Passed Restaurant_Shortcut_Pays_Once_When_Taken_Clean [166 ms]
   Standard Output Messages:
  shortcut bonuses 50 of 50 restaurant sections
 
 
-  Passed Same_Seed_Same_Run_At_30_60_120_Hz [15 ms]
+  Passed Same_Seed_Same_Run_At_30_60_120_Hz [7 ms]
   Standard Output Messages:
- t14400 s1900 c34 hits0 gap100.000 d2608.636 lane0 logc5163af6 sections 14 events 6
+ t14400 s1900 c34 hits0 gap100.000 d2608.636 lane0 log2b054f38 sections 14 events 6
 
 
-  Passed Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story [13 ms]
+  Passed Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story [6 ms]
   Standard Output Messages:
  t10800 s2264 c22 hits0 gap100.000 d2340.000 lane2 log5fae69b4
 
 
   Passed Best_Distance_And_Coins_Persist [< 1 ms]
-  Passed Every_String_Has_Arabic_And_English [4 ms]
-  Passed Same_Seed_Same_Course [< 1 ms]
+  Passed Every_String_Has_Arabic_And_English [1 ms]
 difficulty 0: fallback rows 0 in 60000, worst seed 1 (0)
 
 difficulty 0.5: fallback rows 0 in 60000, worst seed 1 (0)
 
 difficulty 1: fallback rows 0 in 60000, worst seed 1 (0)
 
-  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f) [79 ms]
+  Passed Same_Seed_Same_Course [< 1 ms]
+  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f) [47 ms]
   Standard Output Messages:
  difficulty 0: fallback rows 0 in 60000, worst seed 1 (0)
 
 
-  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.5f) [67 ms]
+  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.5f) [45 ms]
   Standard Output Messages:
  difficulty 0.5: fallback rows 0 in 60000, worst seed 1 (0)
 
 
-  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f) [68 ms]
+  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f) [46 ms]
   Standard Output Messages:
  difficulty 1: fallback rows 0 in 60000, worst seed 1 (0)
 
@@ -143,26 +150,26 @@ difficulty 1: fallback rows 0 in 60000, worst seed 1 (0)
   Passed InputBuffer_Keeps_A_Gesture_For_120ms_Only [< 1 ms]
   Passed Jump_Lasts_066s_And_FastDrop_Lands_In_013s [< 1 ms]
   Passed Lanes_Speed_Jump_Match_ThePortMap [< 1 ms]
-  Passed Bell_Adds_20_Anger_Once_And_Skills_Calm_Her [2 ms]
-  Passed Branch_Left_Middle_Right(0,"stairs") [3 ms]
+  Passed Bell_Adds_20_Anger_Once_And_Skills_Calm_Her [1 ms]
 score 620 coins 3 hits 0 bestCombo 20 real 90.0s
 
 NUnit Adapter 4.6.0.0: Test execution complete
-  Passed Branch_Left_Middle_Right(1,"market") [3 ms]
-  Passed Branch_Left_Middle_Right(2,"market") [3 ms]
-  Passed Frame_Rate_Does_Not_Change_The_Outcome [17 ms]
-  Passed Full_Demo_Reaches_Grandma_And_Result [3 ms]
+  Passed Branch_Left_Middle_Right(0,"stairs") [2 ms]
+  Passed Branch_Left_Middle_Right(1,"market") [2 ms]
+  Passed Branch_Left_Middle_Right(2,"market") [1 ms]
+  Passed Frame_Rate_Does_Not_Change_The_Outcome [10 ms]
+  Passed Full_Demo_Reaches_Grandma_And_Result [1 ms]
   Standard Output Messages:
  score 620 coins 3 hits 0 bestCombo 20 real 90.0s
 
 
-  Passed Retry_50_Times_Does_Not_Grow [146 ms]
+  Passed Retry_50_Times_Does_Not_Grow [69 ms]
   Passed NoInput_60s_IsSafe_And_Holds_The_First_Step [1 ms]
   Passed Training_Completes_After_Four_Successes_And_20s [< 1 ms]
   Passed Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes [< 1 ms]
 
 Test Run Successful.
-Total tests: 39
-     Passed: 39
- Total time: 43.6072 Seconds
+Total tests: 40
+     Passed: 40
+ Total time: 20.5127 Seconds
 Results File: /home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/core.trx
