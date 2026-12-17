@@ -1,13 +1,12 @@
-run 12 at 2026-12-17T20:24:30Z commit 6e6ab16
+run 13 at 2026-12-17T20:52:46Z commit af35926
 xcode: Xcode 26.3 / Xcode_16.0.0.app Xcode_16.0.app Xcode_16.1.0.app Xcode_16.1.app Xcode_16.2.0.app Xcode_16.2.app Xcode_16.3.0.app Xcode_16.3.app Xcode_16.4.0.app Xcode_16.4.app Xcode_16.app Xcode_26.0.1.app Xcode_26.0.app Xcode_26.1.1.app Xcode_26.1.app Xcode_26.2.0.app Xcode_26.2.app Xcode_26.3.0.app Xcode_26.3.app Xcode.app 
 job: success
 app record: 6847232885
-upload: success (build 112)
+upload: success (build 113)
 --- listing
 app 6847232885
-ERR category Games > Puzzle, Casual 409 {   "errors" : [ {     "id" : "3e52c572-99ec-4c1d-9284-7ed6012b9408",     "status" : "409",     "code" : "ENTITY_ERROR.RELATIONSHIP.INVALID_STATE",     "title" : "A relationship value is not acceptable for the current resource state.",     "source" : {       "pointer" : "/data/relationships/primaryC
-ERR subtitle + privacy URL en-US 409 {   "errors" : [ {     "id" : "36c696d7-82b4-4790-932f-9e47e3c93fb9",     "status" : "409",     "code" : "ENTITY_ERROR.ATTRIBUTE.INVALID.INVALID_STATE",     "title" : "There is a problem with the request entity",     "detail" : "The field 'subtitle' can not be modified in the current state.",     "s
-OK  create version 1.1.0 201 
+OK  category Games > Puzzle, Casual 200 
+OK  subtitle + privacy URL en-US 200 
 version 1.1.0 PREPARE_FOR_SUBMISSION
 OK  description, keywords, support URL en-US 200 
 OK  developer website + what's new en-US 200 
@@ -20,14 +19,15 @@ IAP exists com.techevo.tintharbor.coins_small
   state com.techevo.tintharbor.coins_small APPROVED
 IAP exists com.techevo.tintharbor.coins_big
   state com.techevo.tintharbor.coins_big APPROVED
+build 112 VALID 2026-12-17T12:23:24-08:00
 build 111 VALID 2026-12-14T12:17:06-08:00
 build 110 VALID 2026-12-14T10:54:47-08:00
 --- attach
-20:22:56 build 112 not there yet
-20:23:27 build 112 not there yet
-20:23:57 build 112 not there yet
-20:24:27 build 112 VALID
-OK  build 112 put on version 1.1.0 204 
+20:51:12 build 113 not there yet
+20:51:42 build 113 not there yet
+20:52:12 build 113 not there yet
+20:52:42 build 113 VALID
+OK  build 113 put on version 1.1.0 204 
 --- ios-tintharbor/archive.log (errors)
 --- ios-tintharbor/archive.log (end)
     builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/TintHarbor-fpgkhgtejfjpaqeqhijchgvfdeiw/Build/Intermediates.noindex/ArchiveIntermediates/TintHarbor/InstallationBuildProductsLocation/Applications/Tint\ Harbor.app -shallow-bundle -infoplist-subpath Info.plist
