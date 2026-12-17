@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: momnext-unity, cancel-in-progress: true }
+concurrency: { group: "momnext-unity-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   gate:
     runs-on: ubuntu-latest
