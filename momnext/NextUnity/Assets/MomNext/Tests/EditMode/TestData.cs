@@ -35,6 +35,7 @@ namespace MomNext.Tests
         public bool Lazy;                 // does nothing at all
         public bool NeverJumpOrSlide;     // endless only: changes lanes but never jumps or slides
         public int Hits;
+        public float DodgeAt = 0.55f;     // seconds before a wall the bot changes lane (a late dodge is a near miss)
 
         public void Drive(HaraDirector d)
         {
@@ -57,7 +58,7 @@ namespace MomNext.Tests
                 {
                     case HazType.Box: if (bestT < 0.30f && !r.Airborne) d.Input(Act.Jump); return;
                     case HazType.Rug: if (bestT < 0.25f && !r.Sliding) d.Input(Act.Slide); return;
-                    default: if (bestT < 0.55f) { int to = SafeLane(d, r.Lane); if (to != r.Lane) d.Input(to > r.Lane ? Act.Right : Act.Left); } return;
+                    default: if (bestT < DodgeAt) { int to = SafeLane(d, r.Lane); if (to != r.Lane) d.Input(to > r.Lane ? Act.Right : Act.Left); } return;
                 }
             }
             if (d.Phase != Phase.Training && r.Lane != WantLane && !r.Airborne)

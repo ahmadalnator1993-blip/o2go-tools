@@ -217,14 +217,17 @@ namespace MomNext.Tests
             float peak = 0; while (r.Airborne) { r.Step(1 / 120f); peak = Math.Max(peak, r.Y); }
             Assert.LessOrEqual(peak, RunRules.JumpHeight * RunnerSim.DoubleJumpPeakCap + 1e-3);
             Assert.Greater(peak, RunRules.JumpHeight, "higher than one jump");
-            r.Do(Act.Jump); r.Step(.1f);
+            float since = 0; const float dt = 1 / 120f;
+            void Tick(float s) { r.Step(s); since += s; }
+            // the peak loop above already ran the double jump's flight; count it from here on, conservatively
+            Tick(.1f); r.Do(Act.Jump); Tick(.05f);
             Assert.IsFalse(r.CanDo(Act.Jump), "cooling down");
-            while (r.Airborne) r.Step(1 / 120f);
-            for (int i = 0; i < 14 * 120; i++) r.Step(1 / 120f);
-            r.Do(Act.Jump); r.Step(.05f); Assert.IsFalse(r.CanDo(Act.Jump), "still under fifteen seconds");
-            while (r.Airborne) r.Step(1 / 120f);
-            for (int i = 0; i < 2 * 120; i++) r.Step(1 / 120f);
-            r.Do(Act.Jump); r.Step(.05f); Assert.IsTrue(r.CanDo(Act.Jump), "ready again after landing and fifteen seconds");
+            while (r.Airborne) Tick(dt);
+            while (since < 13.5f) Tick(dt);
+            r.Do(Act.Jump); Tick(.05f); Assert.IsFalse(r.CanDo(Act.Jump), "still under fifteen seconds");
+            while (r.Airborne) Tick(dt);
+            while (since < 15.1f) Tick(dt);
+            r.Do(Act.Jump); Tick(.05f); Assert.IsTrue(r.CanDo(Act.Jump), "ready again after landing and fifteen seconds");
             var plain = new RunnerSim(); plain.Do(Act.Jump); plain.Step(.1f); Assert.IsFalse(plain.CanDo(Act.Jump), "others never double jump");
         }
 
@@ -285,12 +288,14 @@ namespace MomNext.Tests
             int Near(string hero)
             {
                 int total = 0;
-                for (uint seed = 1; seed <= 6; seed++) { var d = With(hero, seed); new Bot().PlayEndless(d, 120); total += d.NearMisses; }
+                for (uint seed = 1; seed <= 6; seed++) { var d = With(hero, seed); new Bot { DodgeAt = 0.22f }.PlayEndless(d, 120); total += d.NearMisses; }
                 return total;
             }
             int n = Near(HeroCatalog.ClassicGirl), j = Near("jana");
             TestContext.WriteLine($"near misses: classic {n}, Jana {j}");
-            Assert.Greater(n + j, 0, "the bot's late dodges count as near misses");
+            Assert.Greater(n, 0, "late dodges count as near misses");
+            Assert.AreEqual(25 * 1f, EndlessDirector.NearMissBase * With(HeroCatalog.ClassicGirl).Mods.NearMissMul, 1e-4);
+            Assert.AreEqual(50 * 1f, EndlessDirector.NearMissBase * With("jana").Mods.NearMissMul, 1e-4, "Jana's near miss pays 50");
         }
 
         [Test] public void Every_Hero_Keeps_The_Street_Fair()

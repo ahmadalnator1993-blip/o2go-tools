@@ -408,8 +408,8 @@ namespace MomNext.Core
 
         public void GainCoins(int n)
         {
-            _coinFrac += n * (double)Mods.CoinMul;
-            int whole = (int)Math.Floor(_coinFrac + 1e-9);
+            _coinFrac += n * Math.Round((double)Mods.CoinMul, 4);
+            int whole = (int)Math.Floor(_coinFrac + 1e-6);
             Coins += whole; _coinFrac -= whole;
         }
 

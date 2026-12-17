@@ -52,7 +52,7 @@ namespace MomNext.Tests
             }
             var bad = new GhostRecord { Seed = 3, Distance = 9999, Ticks = 1200 };
             Assert.IsFalse(GhostRecord.Parse(bad.Serialize()).Verify(), "a ghost claiming a distance it never ran is refused");
-            Assert.IsNull(GhostRecord.Parse("g2;1;1;1;1;"), "an unknown format version is not read");
+            Assert.IsNull(GhostRecord.Parse("g9;1;1;1;1;"), "an unknown format version is not read");
         }
     }
 }
