@@ -16,16 +16,18 @@ namespace MomNext
         {
             var root = UiKit.Rect("HeroRunHud", safe, Vector2.zero, Vector2.one);
             var h = root.gameObject.AddComponent<HeroRunHud>();
-            h._excuse = UiKit.Btn(root, "Excuse", new Vector2(.03f, .17f), new Vector2(.3f, .225f), new Color(1f, .85f, .4f, .92f), 34);
+            h._excuse = UiKit.Btn(root, "Excuse", new Vector2(.03f, .165f), new Vector2(.33f, .235f), UiKit.Orange, 34);
+            UiKit.Icon(h._excuse.transform, "Icon", "chat", new Vector2(.03f, .16f), new Vector2(.25f, .94f));
+            h._excuse.GetComponentInChildren<Text>().rectTransform.anchorMin = new Vector2(.24f, .14f);
             h._excuseText = h._excuse.GetComponentInChildren<Text>();
             h._excuse.onClick.AddListener(() => h.OnExcuse?.Invoke());
             h._djRoot = UiKit.Rect("DoubleJump", root, new Vector2(.7f, .17f), new Vector2(.97f, .21f)).gameObject;
             h._dj = UiKit.Meter(h._djRoot.transform, "Bar", new Vector2(0, 0), new Vector2(1, .35f), new Color(.95f, .5f, .62f));
             h._djText = UiKit.Txt(h._djRoot.transform, "Text", new Vector2(0, .4f), new Vector2(1, 1.2f), 26, TextAnchor.MiddleCenter);
-            h._rideRoot = UiKit.Rect("Ride", root, new Vector2(.25f, .82f), new Vector2(.75f, .86f)).gameObject;
+            h._rideRoot = UiKit.Rect("Ride", root, new Vector2(.25f, .752f), new Vector2(.75f, .792f)).gameObject;   // under the gap and anger meters
             h._ride = UiKit.Meter(h._rideRoot.transform, "Bar", new Vector2(0, 0), new Vector2(1, .4f), new Color(.13f, .83f, .93f));
             h._rideText = UiKit.Txt(h._rideRoot.transform, "Text", new Vector2(0, .45f), new Vector2(1, 1.25f), 28, TextAnchor.MiddleCenter);
-            h._shield = UiKit.Txt(root, "Shield", new Vector2(.03f, .23f), new Vector2(.3f, .26f), 28, TextAnchor.MiddleCenter, new Color(.6f, .9f, 1f));
+            h._shield = UiKit.Txt(root, "Shield", new Vector2(.03f, .24f), new Vector2(.33f, .275f), 32, TextAnchor.MiddleCenter, new Color(.6f, .9f, 1f));
             h.Hide();
             return h;
         }
