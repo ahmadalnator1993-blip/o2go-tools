@@ -15,7 +15,7 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 OUT, FILES = argv[0], argv[1:]
 os.makedirs(OUT, exist_ok=True)
-RENDER = {"Run", "Sprint"}
+RENDER = {"Run", "Sprint", "Walk", "Jog"}
 FEET = ("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase")
 
 
@@ -54,52 +54,73 @@ def track(arm, act):
     rows = []
     for f in range(f0, f1 + 1):
         sc.frame_set(f)
-        rows.append({n: bone_world(arm, n) for n in ("Hips",) + FEET})
+        rows.append({n: bone_world(arm, n) for n in ("Hips", "Head") + FEET})
     return f0, f1, rows
+
+
+def axes(rows):
+    """The clip's own up and forward directions. Meshy clips can come in rotated a quarter turn in Blender (Unity plays
+    them upright), so up is where the head is above the hips, and forward is the way the feet swing, square to up."""
+    ups = [r["Head"] - r["Hips"] for r in rows if r.get("Head") and r.get("Hips")]
+    up = sum(ups, Vector((0, 0, 0)))
+    up = up.normalized() if up.length > 1e-6 else Vector((0, 0, 1))
+    best, fwd = -1, None
+    for cand in (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)), Vector((1, 1, 0)).normalized(), Vector((1, -1, 0)).normalized()):
+        f = cand - up * cand.dot(up)
+        if f.length < .3: continue
+        f.normalize()
+        vals = [(r[k] - r["Hips"]).dot(f) for r in rows for k in ("LeftFoot", "RightFoot") if r.get(k) and r.get("Hips")]
+        sp = (max(vals) - min(vals)) if vals else 0
+        if sp > best: best, fwd = sp, f
+    return up, fwd or Vector((0, 1, 0))
 
 
 def measure(cid, arm, meshes, act, fps, height):
     f0, f1, rows = track(arm, act)
     n = len(rows); secs = max(1, f1 - f0) / fps
+    up, fwd = axes(rows)
     hips = [r["Hips"] for r in rows if r["Hips"] is not None]
     drift = (hips[-1] - hips[0]) if len(hips) > 1 else Vector((0, 0, 0))
-    # forward axis: the horizontal axis the feet swing along most
-    span = {}
-    for ax in (0, 1):
-        vals = [r[k][ax] - r["Hips"][ax] for r in rows for k in ("LeftFoot", "RightFoot") if r.get(k) and r.get("Hips")]
-        span[ax] = (max(vals) - min(vals)) if vals else 0
-    fwd = 0 if span[0] >= span[1] else 1
+    tall = max([(r["Head"] - r["Hips"]).dot(up) for r in rows if r.get("Head") and r.get("Hips")] or [height * .4])
     # planted foot: lowest few centimetres of each foot's own height range; its speed relative to the hips
     speeds, steps = [], 0
     for k in ("LeftToeBase", "RightToeBase") if rows[0].get("LeftToeBase") else ("LeftFoot", "RightFoot"):
-        zs = [r[k].z for r in rows if r.get(k)]
+        zs = [r[k].dot(up) for r in rows if r.get(k)]
         if not zs: continue
         zmin = min(zs); thr = zmin + max(.02, .03 * height)
         planted_prev = False
         for i in range(1, n):
             a, b = rows[i - 1], rows[i]
             if not (a.get(k) and b.get(k)): continue
-            planted = b[k].z < thr and a[k].z < thr
+            planted = b[k].dot(up) < thr and a[k].dot(up) < thr
             if planted and not planted_prev: steps += 1
             planted_prev = planted
             if planted:
-                rel_a = a[k][fwd] - a["Hips"][fwd]; rel_b = b[k][fwd] - b["Hips"][fwd]
-                world_v = (b[k][fwd] - a[k][fwd]) * fps
+                rel_a = (a[k] - a["Hips"]).dot(fwd); rel_b = (b[k] - b["Hips"]).dot(fwd)
+                world_v = (b[k] - a[k]).dot(fwd) * fps
                 rel_v = (rel_b - rel_a) * fps
                 speeds.append((abs(rel_v), abs(world_v)))
     speeds.sort()
     med_rel = speeds[len(speeds) // 2][0] if speeds else 0
     med_world = sorted(s[1] for s in speeds)[len(speeds) // 2] if speeds else 0
-    drift_speed = abs(drift[fwd]) / secs
+    drift_speed = abs(drift.dot(fwd)) / secs
+    # how much the body bobs and leans: a real run bobs a few cm and leans forward; a glide does neither
+    hz = [r["Hips"].dot(up) for r in rows if r.get("Hips")]
+    lean = [math.degrees(math.atan2((r["Head"] - r["Hips"]).dot(fwd), (r["Head"] - r["Hips"]).dot(up))) for r in rows if r.get("Head") and r.get("Hips")]
     rec = {"id": cid, "clip": act.name, "frames": n, "fps": fps, "seconds": round(secs, 3), "height": round(height, 3),
-           "drift": [round(drift.x, 3), round(drift.y, 3), round(drift.z, 3)], "fwd": "xy"[fwd],
+           "up": [round(c, 2) for c in up], "fwd": [round(c, 2) for c in fwd],
+           "drift": [round(drift.x, 3), round(drift.y, 3), round(drift.z, 3)],
            "drift_speed": round(drift_speed, 3), "stance_speed_rel": round(med_rel, 3),
            "planted_foot_world_speed": round(med_world, 3), "steps": steps,
-           "stride": round((med_rel * secs / steps) if steps else 0, 3)}
-    return rec, rows, fwd
+           "stride": round((med_rel * secs / steps) if steps else 0, 3),
+           "bob": round((max(hz) - min(hz)) if hz else 0, 3), "lean_deg": round(sum(lean) / len(lean), 1) if lean else 0,
+           "hips_to_head": round(tall, 3)}
+    return rec, rows, (up, fwd)
 
 
-def render_strip(cid, arm, meshes, act, fwd, height):
+def render_strip(cid, arm, meshes, act, frame, height):
+    up, fwd = frame
+    side = up.cross(fwd).normalized()
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_WORKBENCH"
     sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "TEXTURE"
@@ -109,15 +130,14 @@ def render_strip(cid, arm, meshes, act, fwd, height):
     cam = bpy.data.objects.new("cam", cam_data); sc.collection.objects.link(cam); sc.camera = cam
     arm.animation_data.action = act
     f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
-    side = 1 - fwd   # look along the other horizontal axis
     for i in range(8):
         f = f0 + round((f1 - f0) * i / 8)
         sc.frame_set(f)
         hip = bone_world(arm, "Hips") or Vector((0, 0, height / 2))
-        pos = Vector((0, 0, 0)); pos[side] = hip[side] - 6; pos[fwd] = hip[fwd]; pos.z = height * .5
-        cam.location = pos
-        d = Vector((0, 0, 0)); d[side] = 1
-        cam.rotation_euler = d.to_track_quat("-Z", "Z").to_euler()
+        cam.location = hip - side * 6
+        look = side.copy()   # camera looks along +side, its up is the clip's up
+        m = __import__("mathutils").Matrix((look.cross(up).normalized(), up, -look)).transposed()
+        cam.rotation_euler = m.to_euler()
         sc.render.filepath = os.path.join(OUT, f"{cid}_{act.name}_side_{i:02d}.png")
         bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(cam, do_unlink=True)
@@ -139,8 +159,8 @@ with open(os.path.join(OUT, "clips.jsonl"), "w") as log:
         for act in acts:
             name = act.name.split("|")[-1]
             act.name = name
-            rec, rows, fwd = measure(cid, arm, meshes, act, fps, height)
+            rec, rows, frame = measure(cid, arm, meshes, act, fps, height)
             log.write(json.dumps(rec) + "\n"); log.flush()
             print("ANIM", json.dumps(rec))
-            if name in RENDER: render_strip(cid, arm, meshes, act, fwd, height)
+            if name in RENDER: render_strip(cid, arm, meshes, act, frame, height)
 print("ANIM CHECK OK")
