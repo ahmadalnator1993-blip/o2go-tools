@@ -32,7 +32,7 @@ jobs:
           adb shell settings put secure immersive_mode_confirmations confirmed
           adb install -r game.apk
           adb logcat -c
-          trap 'adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt' EXIT
+          timeout 500 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
           adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
           snap(){
             sleep "$2"
@@ -41,7 +41,8 @@ jobs:
             test -s "evidence/$1.png"
           }
           tap(){ adb shell input tap "$(($1/2))" "$(($2/2))"; }
-          snap welcome 60
+          snap startup 12
+          snap welcome 40
           tap 540 1142
           snap arabic 4
           for pair in french:1554 turkish:1761 spanish:1967 english:1349; do
@@ -84,7 +85,8 @@ jobs:
           target: google_apis
           arch: x86_64
           emulator-boot-timeout: 240
-          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -no-metrics
+          ram-size: 3072M
           cores: 2
           profile: pixel_6
           disable-animations: false
@@ -96,4 +98,3 @@ jobs:
           name: android-smoke
           path: evidence/
           retention-days: 3
-
