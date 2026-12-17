@@ -83,11 +83,16 @@ jobs:
           printf '#!/bin/bash\nxvfb-run --auto-servernum %s "$@" 2>/dev/null\n' "$H" | sudo tee /usr/bin/unity-hub
           sudo chmod 777 /usr/bin/unity-hub
           unity-hub --headless help | head -5 || true
+      - name: Placeholder ProjectSettings.asset for the setup action's Android SDK check (removed right after)
+        run: touch momnext/NextUnity/ProjectSettings/ProjectSettings.asset
       - uses: buildalon/unity-setup@v2
         with:
           unity-version: 6000.0.32f1
           build-targets: Android
           auto-update-hub: false
+      - name: Remove the placeholder so Unity makes the real ProjectSettings.asset
+        if: always()
+        run: rm -f momnext/NextUnity/ProjectSettings/ProjectSettings.asset
       - uses: buildalon/activate-unity-license@v2
         with:
           license: Personal
