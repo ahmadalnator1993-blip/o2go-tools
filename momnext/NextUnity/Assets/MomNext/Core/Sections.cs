@@ -388,7 +388,7 @@ namespace MomNext.Core
                 for (int k = 0; k < 2; k++) AddFood(coins, pe.T0 + 1.2 + 1.3 * k, _rng.Range(0, 3), Cast.Bribes[_rng.Range(0, Cast.Bribes.Length)], idx, first);
             double ts = t0 + 0.8 + _rng.Value() * Math.Max(0, len - 3.2);
             Trail(coins, ts, 5, 0.3, -1, idx, first);
-            if (Level != null && len > 5.5) Trail(coins, Math.Min(s.T1 - 1.8, ts + 2.4), 4, 0.3, -1, idx, first);   // stages: enough coins for the coin star
+            if (Level != null && len > 4.5) Trail(coins, Math.Min(s.T1 - 1.8, ts + 2.4), 6, 0.3, -1, idx, first);   // stages: enough coins for the coin star
             Commit(coins);
 
             _breathingCount++;

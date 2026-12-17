@@ -32,6 +32,8 @@ namespace MomNext.EditorTools
             mi.importAnimation = true;
             mi.globalScale = 1f;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            // Fahd's thobe is gathered up at run time (ThobeLift bakes a blend shape), which needs the mesh readable
+            if (System.IO.Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant() == "fahd") mi.isReadable = true;
         }
 
         /// The Blender preview floor ("Plane", material "floor") was exported with older builds and rode along with the

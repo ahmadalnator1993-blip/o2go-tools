@@ -51,7 +51,10 @@ namespace MomNext
         public void Tick(float dt, float speed, float y, bool sliding)
         {
             _t += dt;
-            if (HasClips) { Anim.speed = _state == "Run" || _state == "Sprint" ? Mathf.Clamp(speed / 11f, .9f, 1.6f) : 1f; return; }
+            // The run clips cover about 4 m/s at normal rate (measured by momnext-animcheck); the game runs 11 to 20 m/s, so at
+            // the old speed/11 rate the feet slid along the ground like skates. Play faster with the speed, up to a cadence
+            // that still reads as running rather than a blur.
+            if (HasClips) { Anim.speed = _state == "Run" || _state == "Sprint" ? Mathf.Clamp(speed / 7.5f, 1.1f, 1.9f) : 1f; return; }
             // placeholder motion
             float bob = _state == "Run" ? Mathf.Abs(Mathf.Sin(_t * speed * .9f)) * .08f : 0;
             _body.localPosition = new Vector3(0, bob, 0);
