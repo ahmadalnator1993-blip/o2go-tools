@@ -75,6 +75,7 @@ namespace MomNext
                     v.ShowFor(girl, i);
                     for (int f = 0; f < 18; f++) yield return null;      // settle (camera, Select pose)
                     ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"hero-{(girl ? "g" : "b")}{i}.png"));
+                    yield return null;   // one capture per frame: a second request in the same frame replaces the first
                     for (int f = 0; f < 12; f++) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png")); yield return null; }
                 }
             foreach (var l in new[] { MomNext.Core.Lang.En, MomNext.Core.Lang.Tr })

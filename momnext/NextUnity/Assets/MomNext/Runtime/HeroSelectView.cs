@@ -65,8 +65,8 @@ namespace MomNext
             lg.transform.SetParent(_stage, false); lg.transform.localPosition = new Vector3(1.2f, 2.6f, 2.4f);
             _turn = new GameObject("Turntable").transform; _turn.SetParent(_stage, false);
             CamPose = new GameObject("HeroCam").transform; CamPose.SetParent(_stage, false);
-            CamPose.localPosition = new Vector3(0, 1.0f, 4.1f);
-            CamPose.localRotation = Quaternion.LookRotation(new Vector3(0, .62f, 0) - CamPose.localPosition);
+            CamPose.localPosition = new Vector3(0, .8f, 3.9f);   // whole body between the tabs and the card (about 16% to 47% of the screen)
+            CamPose.localRotation = Quaternion.LookRotation(new Vector3(0, -.12f, 0) - CamPose.localPosition);
         }
 
         void BuildUi(Transform root)
@@ -111,7 +111,7 @@ namespace MomNext
             _gems = UiKit.Btn(p, "Gems", new Vector2(.02f, .072f), new Vector2(.34f, .112f), Plum, 28);
             _adBtn = UiKit.Btn(p, "Ad", new Vector2(.35f, .072f), new Vector2(.65f, .112f), Pale, 26);
             _buy = UiKit.Btn(p, "Buy", new Vector2(.66f, .072f), new Vector2(.98f, .112f), Pale, 24);
-            _restore = UiKit.Btn(p, "Restore", new Vector2(.66f, .935f), new Vector2(.97f, .985f), new Color(1, 1, 1, .7f), 24);
+            _restore = UiKit.Btn(p, "Restore", new Vector2(.70f, .80f), new Vector2(.98f, .835f), new Color(1, 1, 1, .7f), 24);
             _restore.gameObject.SetActive(false);   // shown on the boys' tab, where the purchases are
             _equip = UiKit.Btn(p, "Equip", new Vector2(.04f, .01f), new Vector2(.46f, .065f), Sky, 40);
             _play = UiKit.Btn(p, "Play", new Vector2(.5f, .01f), new Vector2(.96f, .065f), Gold, 48);
