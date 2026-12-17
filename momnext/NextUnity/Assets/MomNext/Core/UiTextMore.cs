@@ -65,7 +65,7 @@ namespace MomNext.Core
             { "event_wedding", new[] { "¡Boda en la calle! Dabke y gentío", "Un mariage dans la rue ! Dabké et foule", "Sokakta düğün! Halay ve kalabalık" } },
             { "event_cat", new[] { "¡Gato cruzando!", "Un chat traverse !", "Kedi geçiyor!" } },
             { "event_aunt", new[] { "¡Tu tía se unió a la persecución!", "Ta tante se joint à la poursuite !", "Teyzen de kovalamaya katıldı!" } },
-            { "event_uncle", new[] { "¡Y tu tío también!", "Ton oncle aussi !", "Amcan da!" } },
+            { "event_uncle", new[] { "¡Y tu tío también!", "Ton oncle aussi !", "Dayın da!" } },
             { "event_dad_helper", new[] { "Papá está frenando a mamá", "Papa retient Maman", "Baban anneni tutuyor" } },
             { "event_dad_betrayal", new[] { "¡Papá te delató!", "Papa a tout balancé !", "Baban seni ele verdi!" } },
             { "event_school", new[] { "¡Salida del cole!", "C'est la sortie de l'école !", "Okul dağıldı!" } },

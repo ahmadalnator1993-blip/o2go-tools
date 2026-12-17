@@ -7,7 +7,7 @@ using System.Globalization;
 
 namespace MomNext.Core
 {
-    public sealed class EndlessDirector
+    public sealed partial class EndlessDirector
     {
         public const float Tick = 1f / 120f;
         public const double ViewAhead = 95;      // metres: the street is in view (and readable) this far ahead
@@ -120,7 +120,7 @@ namespace MomNext.Core
 
         public void Input(Act a)
         {
-            if (a == Act.None || Finished) return;
+            if (a == Act.None || Finished || InputLocked) return;   // hiding: the kid keeps still until Mom has passed
             if (a == Act.Excuse)
             {   // handled on the next tick, recorded like any input so replays and ghosts repeat it
                 _excusePending = true; Recording?.Add(Ticks, a);
@@ -149,7 +149,7 @@ namespace MomNext.Core
         {
             Ticks++;
             double now = Clock;
-            var a = Buffer.Take(Real, Runner.CanDo);
+            var a = InputLocked ? Act.None : Buffer.Take(Real, Runner.CanDo);
             if (a != Act.None) Runner.Do(a);
             Runner.Step(Tick);
             if (Runner.DoubleJumps != _dj) { _dj = Runner.DoubleJumps; Fire("double_jump"); }
@@ -172,7 +172,7 @@ namespace MomNext.Core
             }
             if (Ride != RideKind.None)
             {
-                RideLeft -= Tick; Gap = Math.Min(RunRules.MaxGap, Gap + Rides.GapPerSecond * Tick);
+                RideLeft -= Tick; Gap = Math.Min(RunRules.MaxGap, Gap + Rides.GapPerSecond * Upg.RideGapMul * Tick);
                 if (RideLeft <= 0) EndRide(false);
             }
             Distance = Plan.Kin.Dist(now);
@@ -181,12 +181,20 @@ namespace MomNext.Core
             while (_secCur < Plan.Sections.Count && Plan.Sections[_secCur].T0 <= now) EnterSection(Plan.Sections[_secCur++]);
             if (ActiveEvent != null && now >= ActiveEvent.T1) EndEvent(now);
             while (_evCur < Plan.Events.Count && Plan.Events[_evCur].T0 <= now) StartEvent(Plan.Events[_evCur++], now);
+            CastTick(now);
+            if (Finished) return;
 
             while (_rowCur < Plan.Rows.Count && Plan.Rows[_rowCur].M - Distance <= ViewAhead) Spawn(Plan.Rows[_rowCur++]);
             while (_pickCur < Plan.Pickups.Count && Plan.Pickups[_pickCur].M - Distance <= ViewAhead)
             {
                 var p = Plan.Pickups[_pickCur++];
+                if (p.Food != null)
+                {   // the sister's bribes and Abu Samir's chips: food, not coins, and nothing is dealt for them
+                    Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Food, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout, Tag = p.Food });
+                    continue;
+                }
                 Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout });
+                StreetFood(p);
                 var pw = _dealer.Next();   // dealt for every coin so the sequence never depends on PowersOn
                 var mk = _dealer.Mischief();
                 uint ex = _extras.Next();  // rides and puddles: dealt for every coin too
@@ -227,8 +235,8 @@ namespace MomNext.Core
 
             ComboIdle += Tick;
             if (ComboIdle >= RunRules.ComboIdle && Combo > 0) { Combo = 0; Fire("combo_reset"); }
-            bool relatives = ActiveEvent != null && (ActiveEvent.Kind == EventKind.Aunt || ActiveEvent.Kind == EventKind.Uncle);
-            Gap = Math.Min(RunRules.MaxGap, Gap + (relatives ? 0.3f : 0.6f) * Tick);   // more chasers close the gap back slower
+            CastGap();   // regain (slower with more chasers) and the cast's pulls on the gap
+            if (Finished) return;
             int dp = (int)(Distance / 10);
             if (dp > _distPoints) { Score += dp - _distPoints; _distPoints = dp; }
         }
@@ -257,14 +265,11 @@ namespace MomNext.Core
             ActiveEvent = e; _evStart = now;
             switch (e.Kind)
             {
-                case EventKind.Dad:
-                    if (e.DadHelps) { Gap = Math.Min(RunRules.MaxGap, Gap + 12); Anger = Math.Max(0, Anger - 10); Fire("event:dad:helper"); }
-                    else { Anger = Math.Min(100, Anger + 10); Fire("event:dad:betrayal"); }
-                    return;
                 case EventKind.Rain: Rain = true; break;
                 case EventKind.Blackout: Blackout = true; foreach (var h in Hazards) h.Lit = true; break;
             }
             Fire("event:" + e.Id);
+            CastStart(e);
         }
 
         void EndEvent(double now)
@@ -309,10 +314,12 @@ namespace MomNext.Core
             h.Resolved = true;
             bool inLane = InLane(h);
             bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
+            if (CastResolve(h, inLane, magnet)) return;
             if (h.Type == HazType.Pickup)
             {
                 bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
                 if (inLane || magnet || reach || Ride != RideKind.None && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 2.9f) { GainCoins(1); Fire("coin"); }
+                else PetCoin(h);
                 return;
             }
             if (h.Type == HazType.Ride)
@@ -371,6 +378,8 @@ namespace MomNext.Core
                     h.Cleared = false; Combo = 0; ComboIdle = 0; return;   // absorbed: no gap lost, but no reward either
                 }
             }
+            if (!clear && DadLeft > 0) { clear = true; DadKnocks++; Fire("dad_knock:" + h.Type); }   // Dad runs beside you and sweeps it aside
+            if (h.Type == HazType.Dabke) DabkeResolved(h, clear);
             h.Cleared = clear;
             if (clear)
             {
@@ -392,6 +401,7 @@ namespace MomNext.Core
                 Fire("hit:" + h.Type);
                 if (Invulnerable) return;
                 if (Power == PowerKind.Grandma) { PowerSaves++; Fire("power_block:Grandma"); return; }
+                if (Ride != RideKind.None && RideHolds()) return;
                 if (Ride != RideKind.None)
                 {   // the ride takes the knock: off the bike, a short stumble, a small loss
                     RideCrashes++; EndRide(true); Stun = .25f * Mods.StunMul;
@@ -399,6 +409,7 @@ namespace MomNext.Core
                     return;
                 }
                 if (Shields > 0) { Shields--; ShieldBlocks++; Hits--; Fire("hero_shield"); return; }
+                if (CastHit(h)) return;   // the pillow, Teta's kisses, the dabke
                 Gap -= RunRules.HitGapLoss - StunDrain * StunBase;   // the rest is lost during the stumble
                 Stun = StunBase * Mods.StunMul;
                 Fire("stumble");
@@ -416,7 +427,7 @@ namespace MomNext.Core
         public void StartRide(RideKind k)
         {
             if (Ride != RideKind.None) Fire("ride_end:" + Ride);
-            Ride = k; RideTotal = RideLeft = Rides.Seconds(k) * Mods.RideMul; RidesTaken++;
+            Ride = k; RideTotal = RideLeft = Rides.Seconds(k) * Mods.RideMul + Upg.RideSeconds; RidesTaken++; _rideHp = Upg.RideHp;
             Fire("ride:" + k);
         }
 

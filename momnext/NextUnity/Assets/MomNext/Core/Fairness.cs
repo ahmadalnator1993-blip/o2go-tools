@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MomNext.Core
 {
-    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride }
+    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food }
 
     /// What each hazard asks of the runner. New endless types map onto the same three answers as the Hara ones,
     /// so the fairness model and the bot read them the same way.
@@ -13,8 +13,10 @@ namespace MomNext.Core
         public static bool Jump(HazType t) => t == HazType.Box || t == HazType.RoofGap || t == HazType.Puddle;
         /// Cleared by having the head below RunRules.RugClear: plum rug, low laundry.
         public static bool Slide(HazType t) => t == HazType.Rug || t == HazType.Laundry;
-        /// Harmless markers (pickups, the optional doorbell).
-        public static bool Harmless(HazType t) => t == HazType.Pickup || t == HazType.Bell || t == HazType.Power || t == HazType.Ride;
+        /// Harmless markers (pickups, the optional doorbell) and the cast's optional spots: a hiding place, Dad, the football,
+        /// food. Running into them helps; missing them costs nothing.
+        public static bool Harmless(HazType t) => t == HazType.Pickup || t == HazType.Bell || t == HazType.Power || t == HazType.Ride
+            || t == HazType.Hide || t == HazType.Dad || t == HazType.Ball || t == HazType.Food;
         /// Only a lane change avoids it: cart, slipper, melon, cat, wedding stall, school barrier.
         public static bool Blocks(HazType t) => !Jump(t) && !Slide(t) && !Harmless(t);
     }
@@ -112,7 +114,8 @@ namespace MomNext.Core
         }
 
         /// No lane is free: the runner has to jump, slide or reach a particular lane.
-        public static bool Mandatory(Row r) => r.Lanes[0].HasValue && r.Lanes[1].HasValue && r.Lanes[2].HasValue;
+        public static bool Mandatory(Row r) => Hurts(r.Lanes[0]) && Hurts(r.Lanes[1]) && Hurts(r.Lanes[2]);
+        static bool Hurts(HazType? t) => t.HasValue && !Moves.Harmless(t.Value);
         public static bool Empty(Row r) => !r.Lanes[0].HasValue && !r.Lanes[1].HasValue && !r.Lanes[2].HasValue;
 
         /// Lanes in which the runner can be standing alive when the row passes, given where it could be at the previous row.
@@ -124,14 +127,15 @@ namespace MomNext.Core
             for (int to = 0; to < 3; to++)
             {
                 var h = row.Lanes[to];
-                bool passable = !h.HasValue || ((Moves.Jump(h.Value) || Moves.Slide(h.Value)) && canAct);
+                bool harmless = h.HasValue && Moves.Harmless(h.Value);
+                bool passable = !h.HasValue || harmless || ((Moves.Jump(h.Value) || Moves.Slide(h.Value)) && canAct);
                 if (!passable) continue;
                 for (int f = 0; f < 3; f++)
                 {
                     if (!from[f]) continue;
                     int steps = Math.Abs(to - f);
                     // reaction 0.35 s + lane change time per lane, plus time to jump or slide if the lane holds one
-                    float need = 0.35f + steps * RunRules.LaneChangeTime * 1.6f + (h.HasValue ? 0.25f : 0f);
+                    float need = 0.35f + steps * RunRules.LaneChangeTime * 1.6f + (h.HasValue && !harmless ? 0.25f : 0f);
                     // walls between lanes block the sideways path at this row only, not before it
                     if (need <= rowGap) { o[to] = true; break; }
                 }

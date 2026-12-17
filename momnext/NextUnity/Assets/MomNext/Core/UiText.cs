@@ -74,7 +74,7 @@ namespace MomNext.Core
             { "event_wedding", new[] { "عرس بالحارة! دبكة وزحمة", "A wedding in the street! Dabke and crowds" } },
             { "event_cat", new[] { "بسّة قطعت الطريق!", "Cat crossing!" } },
             { "event_aunt", new[] { "خالتك انضمّت للمطاردة!", "Your aunt joined the chase!" } },
-            { "event_uncle", new[] { "وعمّك كمان!", "Your uncle too!" } },
+            { "event_uncle", new[] { "وخالك كمان!", "Your uncle too!" } },
             { "event_dad_helper", new[] { "أبوك مسك أمك شوي", "Dad is holding Mom back" } },
             { "event_dad_betrayal", new[] { "أبوك دلّها عليك!", "Dad gave you away!" } },
             { "event_school", new[] { "طلعة المدارس!", "School's out!" } },
