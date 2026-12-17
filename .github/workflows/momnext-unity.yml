@@ -50,7 +50,7 @@ jobs:
           mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           # GitHub refuses files over 100 MB in git; a bigger APK only travels as the run artifact below
-          if [ -f apk/MomNext-debug.apk ] && [ $(stat -c%s apk/MomNext-debug.apk) -lt 99000000 ]; then git add apk/MomNext-debug.apk; fi
+          if [ -f apk/MomNext-debug.apk ] && [ $(stat -c%s apk/MomNext-debug.apk) -lt 99000000 ]; then git add apk/MomNext-debug.apk; else git checkout -q -- apk/MomNext-debug.apk 2>/dev/null || true; fi
           git add momnext/STATUS-evidence 2>/dev/null || true
           git commit -m "MomNext Unity debug APK [skip ci]" || echo "no change"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
@@ -159,7 +159,7 @@ jobs:
           mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           # GitHub refuses files over 100 MB in git; a bigger APK only travels as the run artifact below
-          if [ -f apk/MomNext-debug.apk ] && [ $(stat -c%s apk/MomNext-debug.apk) -lt 99000000 ]; then git add apk/MomNext-debug.apk; fi
+          if [ -f apk/MomNext-debug.apk ] && [ $(stat -c%s apk/MomNext-debug.apk) -lt 99000000 ]; then git add apk/MomNext-debug.apk; else git checkout -q -- apk/MomNext-debug.apk 2>/dev/null || true; fi
           git add momnext/STATUS-evidence 2>/dev/null || true
           git commit -m "MomNext Unity debug APK [skip ci]" || echo "no change"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
