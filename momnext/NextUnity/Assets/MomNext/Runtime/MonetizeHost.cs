@@ -47,6 +47,7 @@ namespace MomNext
         void OnPrices(string s) => Monetize.Prices(s);
         void OnPurchase(string s) => Monetize.PurchaseAnswer(s);
         void OnRestoreDone(string s) => Monetize.RestoreAnswer(s);
+        void OnInterstitial(string s) => Monetize.InterstitialAnswer(s);
         void OnReward(string s)
         {
             if (MonetizeWire.TryParseReward(s, out var placement, out var earned, out var reason)) Monetize.RewardAnswer(placement, earned, reason);

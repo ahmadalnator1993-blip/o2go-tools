@@ -82,13 +82,14 @@ namespace MomNext
                 _hud.Retry.gameObject.AddComponent<UiPulse>().Amount = .035f;
             }
             _home = UiKit.IconBtn(p, "Home", "home", new Vector2(.03f, .065f), new Vector2(.2f, .17f), UiKit.Orange);
-            _home.onClick.AddListener(() => _hub.Home());
+            _home.onClick.AddListener(() => AdGate.Then(_hub.Home));
         }
 
         void OnEnable()
         {
             if (!_built || _hub == null || !_hub.Game) return;
             var g = _hub.Game; var l = _hub.Lang;
+            AdGate.RunEnded(g.GetInstanceID());   // the forced ad (if due) shows when the player leaves this screen
             bool endless = g.ResultEndless, chase = g.ResultChase;
             _stats.SetActive(!chase);
             _big.gameObject.SetActive(!chase); _bigLabel.gameObject.SetActive(!chase);

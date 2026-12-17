@@ -9,9 +9,9 @@ namespace MomNext
     /// Android players talk to Assets/Plugins/Android/MomMonetize.java; the Editor and the Linux capture player show a short
     /// fake ad (labelled as a test) and have no store, so every flow can be tried without a phone.
     ///
-    /// Ads are only ever shown when the player taps for a reward (opt-in). The game shows no forced ads (no interstitials,
-    /// no banners), so buying no_ads changes nothing the player must sit through; NoAds is kept for any forced ad added
-    /// later, which must check it first. Rewarded ads stay available after no_ads because the player chooses them.
+    /// Rewarded ads show only when the player taps for a reward (opt-in). The one forced ad is an interstitial on leaving
+    /// the result screen, paced by AdGate/AdPacer (every 3 runs, not on the first day, skipped after a rewarded ad) and
+    /// never shown with no_ads. No banners. Rewarded ads stay available after no_ads because the player chooses them.
     ///
     /// Purchases: coins_1000 / coins_3000 / coins_8000 and season_pass are consumed by Play and handed to OnPurchased (the
     /// game adds the coins: see CoinsFor). season_pass also sets PlayerPrefs momnext_season_pass=1. no_ads and hero
@@ -22,10 +22,14 @@ namespace MomNext
         /// Real "Run From Your Mom" rewarded unit. Only the release AAB (AndroidBuild.BuildReleaseAab) has MOM_REAL_ADS.
         public const string RewardedUnit = "ca-app-pub-4647899953334911/6603378150";
         public const bool RealAds = true;
+        /// Real interstitial unit: empty until one is made in AdMob, and an empty unit shows no forced ad at all.
+        public const string InterstitialUnit = "";
 #else
         /// Google's public test rewarded unit: real-looking ads marked "Test Ad", safe to tap, never paid.
         public const string RewardedUnit = "ca-app-pub-3940256099942544/5224354917";
         public const bool RealAds = false;
+        /// Google's public test interstitial unit.
+        public const string InterstitialUnit = "ca-app-pub-3940256099942544/1033173712";
 #endif
         public const string NoAdsKey = "momnext_no_ads", SeasonPassKey = "momnext_season_pass", GrantsKey = "momnext_store_grants";
 
@@ -39,6 +43,8 @@ namespace MomNext
         static GrantQueue _grants = new GrantQueue();
         static Action<string> _onPurchased;
         static bool _adReady, _privacyRequired, _storeReady, _noAds;
+        static Action _interDone;
+        static float _interSince;
 
         /// Fires when NoAds, the prices, the store's availability or the privacy entry point change.
         public static event Action Changed;
@@ -52,7 +58,7 @@ namespace MomNext
         static void ResetStatics()
         {
             _host = null; _desk.Cancel(); _rewardDone = null; _prices.Clear(); _buying.Clear(); _restoring.Clear();
-            _grants = new GrantQueue(); _onPurchased = null; _adReady = _privacyRequired = _storeReady = _noAds = false; Changed = null;
+            _grants = new GrantQueue(); _onPurchased = null; _adReady = _privacyRequired = _storeReady = _noAds = false; Changed = null; _interDone = null;
         }
 
         /// Call once at startup (more calls do nothing). Shows Google's consent form when the law needs it, then loads ads;
@@ -77,6 +83,7 @@ namespace MomNext
                     var used = new List<string>();
                     foreach (var p in StoreCatalog.Products) if (StoreCatalog.IsConsumable(p)) used.Add(p);
                     java.CallStatic("init", activity, go.name, RewardedUnit, MonetizeWire.Csv(used), MonetizeWire.Csv(keep));
+                    if (InterstitialUnit.Length > 0 && !_noAds) java.CallStatic("setInterstitial", InterstitialUnit);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[MomNext] ads and store unavailable: " + e.Message); }
@@ -118,14 +125,43 @@ namespace MomNext
             var d = _rewardDone; _rewardDone = null;
             LastRewardError = earned ? "" : (string.IsNullOrEmpty(reason) ? "closed" : reason);
             Debug.Log("[MomNext] rewarded " + placement + (earned ? " earned" : " not earned: " + LastRewardError));
+            if (earned) AdGate.RewardedWatched();
             try { d?.Invoke(earned); } catch (Exception e) { Debug.LogException(e); }
         }
 
         /// An ad that never answers (the SDK lost it) must not lock the button forever.
         internal static void CheckStuck(bool paused)
         {
-            if (paused || _desk.Busy == null) return;
+            if (paused) return;
+            if (_interDone != null && Time.realtimeSinceStartup - _interSince > 90f) InterstitialAnswer("timeout");
+            if (_desk.Busy == null) return;
             if (Time.realtimeSinceStartup - _rewardSince > 150f) RewardAnswer(_desk.Busy, false, "timeout");
+        }
+
+        // ------------------------------------------------------------------ the one forced ad
+
+        /// Shows the interstitial when one is loaded, then calls done (always once, on the main thread, never inside this
+        /// call), also when there is no ad, no unit, no_ads or an error. Callers pace it with AdGate.
+        public static void ShowInterstitial(Action done)
+        {
+            Init();
+            if (done == null) done = () => { };
+            if (NoAds || InterstitialUnit.Length == 0 || _interDone != null) { _host.Later(done); return; }
+            _interDone = done; _interSince = Time.realtimeSinceStartup;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (!Java("showInterstitial")) InterstitialAnswer("0");
+#else
+            Debug.Log("[MomNext] interstitial due (Editor/desktop: skipped)");
+            InterstitialAnswer("0");
+#endif
+        }
+
+        internal static void InterstitialAnswer(string s)
+        {
+            var d = _interDone; _interDone = null;
+            if (d == null) return;
+            Debug.Log("[MomNext] interstitial " + (s == "1" ? "shown" : "not shown: " + s));
+            _host.Later(d);
         }
 
         /// Placement → completed rewards this session (for diagnostics and tests).

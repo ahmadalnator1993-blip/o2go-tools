@@ -90,7 +90,7 @@ namespace MomNext
             SetupHeroes(); SetupLanguage();
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
-            Hud.Retry.onClick.AddListener(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
+            Hud.Retry.onClick.AddListener(() => AdGate.Then(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }));
             KidRig.Play("Idle"); MomRig.Play("Idle");
             SetupMenus();   // HaraGame.Menus.cs: the main menu, shop, settings, pause and result screens
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }

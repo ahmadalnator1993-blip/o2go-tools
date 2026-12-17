@@ -1,0 +1,42 @@
+using System;
+using MomNext.Core;
+using UnityEngine;
+
+namespace MomNext
+{
+    /// The one forced ad: an interstitial when the player leaves the result screen, every AdPacer.Every finished runs
+    /// (not on the first day, never with no_ads, skipped when a rewarded ad was watched in that run). Ahmad asked for it.
+    public static class AdGate
+    {
+        static AdPacer _p;
+        static bool _due, _showing, _watched;
+        static int _countedFor;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { _p = null; _due = _showing = _watched = false; _countedFor = 0; }
+
+        static AdPacer P => _p ?? (_p = AdPacer.Parse(PlayerPrefs.GetString(AdPacer.Key, "")));
+
+        /// Monetize calls this when a rewarded ad paid out.
+        internal static void RewardedWatched() => _watched = true;
+
+        /// The result screen of one run opened (counted once per run: game is that run's game object id).
+        public static void RunEnded(int game)
+        {
+            if (game == _countedFor) return;
+            _countedFor = game;
+            _due = P.RunEnded(AdPacer.DayOf(DateTime.Now), Monetize.NoAds, _watched);
+            _watched = false;
+            PlayerPrefs.SetString(AdPacer.Key, P.Serialize()); PlayerPrefs.Save();
+        }
+
+        /// Runs next, after the forced ad when one is due now (or right away when none is).
+        public static void Then(Action next)
+        {
+            if (_showing) return;
+            if (!_due || _watched || Monetize.NoAds) { _due = false; next?.Invoke(); return; }
+            _due = false; _showing = true;
+            Monetize.ShowInterstitial(() => { _showing = false; next?.Invoke(); });
+        }
+    }
+}

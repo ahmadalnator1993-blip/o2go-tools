@@ -21,6 +21,8 @@ import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.google.android.ump.ConsentInformation;
@@ -66,6 +68,11 @@ public final class MomMonetize {
     private static boolean adsStarted, loading;
     private static int loadFailures;
     private static RewardedAd rewarded;
+    // the one forced ad (paced by the game: every 3 runs, never with no_ads)
+    private static String interstitialUnit = "";
+    private static InterstitialAd interstitial;
+    private static boolean interLoading;
+    private static int interFailures;
     private static ConsentInformation consent;
     private static volatile boolean ready, privacyRequired;
 
@@ -141,7 +148,7 @@ public final class MomMonetize {
     private static void startAds() {
         if (adsStarted) return;
         adsStarted = true;
-        MobileAds.initialize(activity, status -> MAIN.post(MomMonetize::loadRewarded));
+        MobileAds.initialize(activity, status -> MAIN.post(() -> { loadRewarded(); loadInterstitial(); }));
     }
 
     private static void loadRewarded() {
@@ -192,6 +199,56 @@ public final class MomMonetize {
             } catch (Throwable t) {
                 Log.w(TAG, "show rewarded", t);
                 send("OnReward", placement + "|0|show_failed");
+            }
+        });
+    }
+
+    /** The interstitial unit; may come before or after init. An empty unit means no forced ad. */
+    public static void setInterstitial(final String unit) {
+        MAIN.post(() -> {
+            interstitialUnit = unit == null ? "" : unit;
+            loadInterstitial();
+        });
+    }
+
+    private static void loadInterstitial() {
+        if (!adsStarted || interLoading || interstitial != null || interstitialUnit.length() == 0 || activity == null) return;
+        interLoading = true;
+        try {
+            InterstitialAd.load(activity, interstitialUnit, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
+                @Override public void onAdLoaded(InterstitialAd ad) { interstitial = ad; interLoading = false; interFailures = 0; }
+                @Override public void onAdFailedToLoad(LoadAdError e) {
+                    interstitial = null; interLoading = false;
+                    Log.i(TAG, "interstitial load failed: " + e.getCode() + " " + e.getMessage());
+                    long wait = Math.min(120000L, 5000L << Math.min(interFailures++, 5));
+                    MAIN.postDelayed(MomMonetize::loadInterstitial, wait);
+                }
+            });
+        } catch (Throwable t) { interLoading = false; Log.w(TAG, "interstitial load", t); }
+    }
+
+    /** Shows the loaded interstitial; always answers OnInterstitial once: "1" shown and closed, "0" none or failed. */
+    public static void showInterstitial() {
+        if (activity == null) { send("OnInterstitial", "0"); return; }
+        activity.runOnUiThread(() -> {
+            try {
+                if (interstitial == null) { send("OnInterstitial", "0"); loadInterstitial(); return; }
+                final boolean[] answered = {false};
+                InterstitialAd ad = interstitial; interstitial = null;
+                ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                    @Override public void onAdDismissedFullScreenContent() {
+                        if (answered[0]) return; answered[0] = true;
+                        send("OnInterstitial", "1"); loadInterstitial();
+                    }
+                    @Override public void onAdFailedToShowFullScreenContent(AdError e) {
+                        if (answered[0]) return; answered[0] = true;
+                        send("OnInterstitial", "0"); loadInterstitial();
+                    }
+                });
+                ad.show(activity);
+            } catch (Throwable t) {
+                Log.w(TAG, "show interstitial", t);
+                send("OnInterstitial", "0");
             }
         });
     }
