@@ -20,7 +20,7 @@ PREV = os.path.join(OUT, 'previews'); os.makedirs(PREV, exist_ok=True)
 # ------------------------------------------------------------------ materials
 _MATS = {}
 def M(h, rough=.6, name=None, emit=0., metal=0.):
-    key = (h, rough, emit, metal)
+    key = (h, rough, emit, metal, name)
     if key in _MATS: return _MATS[key]
     rgb = BC.hexc(h)
     m = bpy.data.materials.new(name or 'c%06x' % h)
@@ -260,7 +260,9 @@ def recolour(sp, skin, parts, J, hr, tw):
     """region per polygon from the nearest part, then stripes, checkers and sock bands by position and normal"""
     R = regions(sp); top = sp['top']; bot = sp.get('bottom', {})
     names = list(R.keys()); idx = {n: i for i, n in enumerate(names)}
-    for n in names: skin.data.materials.append(M(R[n], rough=.45 if n in ('skin',) else .75 if n not in ('shoe', 'sole') else .5))
+    # named <id>_<region> so the game's outfit painter (it looks for _top, _sleeve, _bottom, _shin, _shoe) can dress the classic kids
+    for n in names: skin.data.materials.append(M(R[n], rough=.45 if n in ('skin',) else .75 if n not in ('shoe', 'sole') else .5,
+                                                 name='%s_%s' % (sp['id'], 'sleeve_fore' if n == 'forearm' else n)))
     hz = J['head'][2]
     for poly in skin.data.polygons:
         c = poly.center; n = poly.normal
