@@ -42,7 +42,9 @@ def world_bbox(meshes):
 
 def bone_world(arm, name):
     pb = arm.pose.bones.get(name)
-    return (arm.matrix_world @ pb.head) if pb else None
+    if pb is None:   # Meshy rigs prefix every bone ("mixamorig:Hips")
+        pb = next((b for b in arm.pose.bones if b.name.split(":")[-1] == name), None)
+    return (arm.matrix_world @ pb.head).copy() if pb else None
 
 
 def track(arm, act):
