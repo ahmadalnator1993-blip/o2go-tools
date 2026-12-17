@@ -8,7 +8,7 @@ namespace MomNext
 {
     /// Runs the Hara demo and the endless run: one director owns the rules (HaraDirector, then EndlessDirector);
     /// this class only shows them and feeds them input.
-    public sealed class HaraGame : MonoBehaviour
+    public sealed partial class HaraGame : MonoBehaviour
     {
         public TextAsset HaraJson, VoicesCsv;
         public Transform Kid, Mom, Grandma;
@@ -344,6 +344,7 @@ namespace MomNext
             ReleaseAllViews();
             if (Street) Street.Clear();
             KidRig.Play("Run"); MomRig.Play("Run");
+            OnRunStart();   // the intro and the per-run watcher (HaraGame.Endings.cs)
         }
 
         void Update()
@@ -395,7 +396,7 @@ namespace MomNext
             if (_d.Finished && !_shown)
             {
                 if (!_d.Caught && ContinueEndless) { _shown = true; StartCoroutine(EscapeScene(ContinueAfterStory)); }
-                else if (_d.Caught) { _shown = true; StartCoroutine(CaughtScene(Finish)); }
+                else if (_d.Caught) { _shown = true; StartCoroutine(EndingScene(Finish)); }
                 else Finish();
             }
         }
@@ -463,7 +464,7 @@ namespace MomNext
             int ms = _e.DistanceMetres / 500;
             if (ms > _milestone && !_replaying) { _milestone = ms; Hud.SetCue(UiText.Format("milestone", _lang, ms * 500), 1.8f); Sfx("yay", .6f); }
             if (_chase != null) { if (_chase.Finished && !_shown) FinishChase(); return; }
-            if (_e.Finished && !_shown) { _shown = true; StartCoroutine(CaughtScene(FinishEndless)); }
+            if (_e.Finished && !_shown) { _shown = true; OnCaughtEndless(); }   // second chance or a capture ending (HaraGame.Endings.cs)
         }
 
         /// The last ten seconds of the run again, replayed from the recorded swipes on the same seed (Core/Daily.cs),
@@ -644,6 +645,7 @@ namespace MomNext
                 case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
                 case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
+                case "grace_pass": Hud.SetCue(EndingText.Get("close_call", _lang, Girl), .8f); Sfx("near", .5f); break;   // a hazard passed through during the revive's grace
                 case "excuse":
                     Hud.Say(UiText.Get(Girl ? "who_girl" : "who_boy", _lang), UiText.Get("excuse_used", _lang));
                     KidRig.Play("Tease"); MomRig.Play("Idle"); Sfx("yay", .6f); break;

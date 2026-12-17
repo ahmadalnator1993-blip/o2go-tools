@@ -59,6 +59,7 @@ namespace MomNext.Core
             { "reason_4_g", new[] { "حطّيتي الريموت بالغسّالة", "You put the remote in the washing machine", "Metiste el mando en la lavadora", "Tu as mis la télécommande dans la machine à laver", "Kumandayı çamaşır makinesine koydun" } },
             { "reason_5", new[] { "فتحت كيس الطحين بالصالون", "You opened the flour bag in the living room", "Abriste el saco de harina en el salón", "Tu as ouvert le sac de farine dans le salon", "Salonda un çuvalını açtın" } },
             { "reason_5_g", new[] { "فتحتي كيس الطحين بالصالون", "You opened the flour bag in the living room", "Abriste el saco de harina en el salón", "Tu as ouvert le sac de farine dans le salon", "Salonda un çuvalını açtın" } },
+            { "because", new[] { "والسبب: {0}", "Because: {0}", "Motivo: {0}", "Raison : {0}", "Sebep: {0}" } },
             { "intro_run", new[] { "اهرب!!!", "RUN!!!", "¡¡¡CORRE!!!", "COURS !!!", "KAÇ!!!" } },
             { "intro_run_g", new[] { "اهربي!!!", "RUN!!!", "¡¡¡CORRE!!!", "COURS !!!", "KAÇ!!!" } },
 
