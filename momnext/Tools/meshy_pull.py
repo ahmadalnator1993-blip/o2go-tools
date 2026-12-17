@@ -47,7 +47,7 @@ def call(method, path, body=None, tries=5):
 def wait(kind, tid, label, limit=2400):
     t0 = time.time()
     while True:
-        t = call("GET", f"/{kind}/{tid}")
+        t = call("GET", kind + "/" + tid if kind.startswith("http") else f"/{kind}/{tid}")
         st = t.get("status")
         if st == "SUCCEEDED":
             log(f"  {label}: done in {int(time.time() - t0)} s"); return t
@@ -107,9 +107,34 @@ def save_done(cid, rec):
         json.dump(done, open(DONE, "w"), indent=1, sort_keys=True)
 
 
+TEXT3D = API.replace("/v1", "/v2") + "/text-to-3d"
+
+
+def make_prop(cid, c, d, rec):
+    """An obstacle prop from words (Text to 3D, Smart Topology for a light game mesh), saved as model.glb."""
+    if not rec.get("model"):
+        body = {"prompt": c["prompt"], "ai_model": "meshy-t2.5", "target_polycount": int(c.get("polycount", 6000)),
+                "topology": "triangle", "should_texture": True, "texture_model": "meshy-n1", "origin_at": "bottom",
+                "target_formats": ["glb"]}
+        rec["model"] = task_id(call("POST", TEXT3D, body)); save_done(cid, rec)
+        log(f"{cid}: prop task started")
+    mt = wait(TEXT3D, rec["model"], f"{cid} prop")
+    if mt.get("thumbnail_url"):
+        try: fetch(mt["thumbnail_url"], os.path.join(d, "thumb.png"))
+        except Exception: pass  # noqa
+    mo = mt.get("model_urls") or {}
+    if not mo.get("glb"): raise RuntimeError(f"{cid}: the prop has no GLB ({sorted(mo)})")
+    log(f"  {cid} prop glb", fetch(mo["glb"], os.path.join(d, "model.glb")), "bytes")
+    rec["ok"] = True; save_done(cid, rec); log(f"MESHY {cid}: ready"); return True
+
+
 def make_one(cid, c, imgdir, out, done):
     rec = dict(done.get(cid) or {}); rec.pop("ok", None); rec.pop("error", None)
     d = os.path.join(out, cid); os.makedirs(d, exist_ok=True)
+    if c.get("type") == "prop":
+        try: return make_prop(cid, c, d, rec)
+        except Exception as e:  # noqa
+            rec["error"] = str(e)[:300]; save_done(cid, rec); log(f"MESHY {cid} FAILED: {e}"); return False
     quad = c.get("type") == "quadruped"
     try:
         if not rec.get("model"):
@@ -167,7 +192,7 @@ def make(imgdir, out):
     jobs = {}
     for cid, c in cast.items():
         if cid.startswith("_") or c.get("same_as") or (only and cid not in only): continue
-        if not (os.path.isdir(os.path.join(imgdir, cid)) or (done.get(cid) or {}).get("model")):
+        if c.get("type") != "prop" and not (os.path.isdir(os.path.join(imgdir, cid)) or (done.get(cid) or {}).get("model")):
             log(f"{cid}: no pictures and no model yet, skipped"); continue
         jobs[cid] = c
     log(f"MESHY making {len(jobs)} characters: {', '.join(jobs)}")

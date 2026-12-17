@@ -41,13 +41,14 @@ jobs:
           [ -f $D/done ] || { echo "no pictures arrived"; git rm -rq $D; git commit -qm "MomNext Meshy inbox closed [skip ci]"; push; exit 1; }
           mkdir -p $RUNNER_TEMP/img
           for k in $D/*.key; do
+            [ -f "$k" ] || continue   # a run of props only sends no pictures, just the done marker
             id=$(basename $k .key)
             openssl pkeyutl -decrypt -inkey $RUNNER_TEMP/inbox.key -pkeyopt rsa_padding_mode:oaep -in $k -out $RUNNER_TEMP/k.txt
             openssl enc -d -aes-256-cbc -pbkdf2 -pass file:$RUNNER_TEMP/k.txt -in $D/$id.bin | tar -x -C $RUNNER_TEMP/img
           done
           rm -f $RUNNER_TEMP/inbox.key $RUNNER_TEMP/k.txt
           git rm -rq $D; git commit -qm "MomNext Meshy inbox closed [skip ci]"; push
-          for d in $RUNNER_TEMP/img/*/; do echo "$(basename $d): $(ls $d | wc -l) pictures"; done
+          for d in $RUNNER_TEMP/img/*/; do [ -d "$d" ] || continue; echo "$(basename $d): $(ls $d | wc -l) pictures"; done
       - name: Make, rig and animate with Meshy
         if: github.event.inputs.mode == 'make'
         run: python3 momnext/Tools/meshy_pull.py make $RUNNER_TEMP/img $RUNNER_TEMP/meshy
@@ -67,6 +68,10 @@ jobs:
             if [ -f "$d/model.glb" ] && [ -f "momnext/Blender/out/cast/$id.fbx" ]; then   # a ride: the Meshy look on the Blender ride's skeleton and clips
               mode=one; [ "$id" = ride_roller ] && mode=pair
               /opt/blender/blender -b --factory-startup -P momnext/Blender/fit_ride.py -- "$d/model.glb" "momnext/Blender/out/cast/$id.fbx" "momnext/Meshy/out/$id.fbx" $mode 2>&1 | grep -E "RIDE|Error|Traceback" || true
+              continue
+            fi
+            if [ -f "$d/model.glb" ] && [ "${id#prop_}" != "$id" ]; then   # an obstacle prop for a quarter (HaraPalette.Props)
+              /opt/blender/blender -b --factory-startup -P momnext/Blender/prop_fbx.py -- "$d/model.glb" "momnext/Meshy/out/$id.fbx" 2>&1 | grep -E "PROP|Error|Traceback" || true
               continue
             fi
             [ -f "$d/rig.fbx" ] || continue

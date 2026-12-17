@@ -448,5 +448,50 @@
   "type": "static",
   "height": 0.3,
   "polycount": 12000
+ },
+ "prop_crates": {
+  "type": "prop",
+  "prompt": "A low stack of two wooden fruit crates full of oranges, wider than tall. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
+ },
+ "prop_sacks": {
+  "type": "prop",
+  "prompt": "Three plump burlap spice sacks side by side with rolled tops, showing red, yellow and orange spices. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
+ },
+ "prop_pots": {
+  "type": "prop",
+  "prompt": "A wide low wooden planter box with green basil and small red geranium flowers. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
+ },
+ "prop_tyres": {
+  "type": "prop",
+  "prompt": "A low stack of three old black tyres lying flat, slightly worn. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
+ },
+ "prop_veg_cart": {
+  "type": "prop",
+  "prompt": "A wooden market hand cart with two big wooden wheels, loaded with watermelons, tomatoes and green vegetables. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
+ },
+ "prop_barrels": {
+  "type": "prop",
+  "prompt": "Three blue plastic water barrels, two on the ground and one lying on top, held with a rope. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
+ },
+ "prop_bread_cart": {
+  "type": "prop",
+  "prompt": "A small street bread kiosk cart on wheels with a glass display box full of sesame bread rings, red and white painted wood. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
+ },
+ "prop_lanterns": {
+  "type": "prop",
+  "prompt": "A long horizontal wooden beam with five colourful metal hanging lanterns hanging under it on short chains, wide and flat. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
+ },
+ "prop_sign": {
+  "type": "prop",
+  "prompt": "A wide flat wooden shop sign board hanging from two short chains, painted with simple fruit pictures, wide and thin. Stylized cartoon game prop, bright friendly colours, clean shapes, no text, no logos, no people, standing on flat ground.",
+  "polycount": 6000
  }
 }
