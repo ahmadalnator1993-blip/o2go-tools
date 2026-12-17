@@ -273,7 +273,7 @@ namespace MomNext.Core
         }
 
         /// A throw never arrives when its thrower is on the ground or busy, or while Dad runs with the kid.
-        bool ThrowStopped(Hazard h)
+        public bool ThrowStopped(Hazard h)
         {
             string who = Cast.Thrower(h.Tag);
             if (who == "sandal") return false;

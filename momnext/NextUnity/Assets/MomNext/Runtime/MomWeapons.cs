@@ -14,6 +14,7 @@ namespace MomNext
 
         public void Bind(Transform mom)
         {
+            Clear(); _releaseAt = _refillAt = -1;
             _mom = mom; _hand = null;
             if (mom == null) return;
             foreach (var t in mom.GetComponentsInChildren<Transform>(true))

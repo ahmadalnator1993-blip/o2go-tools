@@ -323,7 +323,7 @@ namespace MomNext.Core
                             break;
                         }
                     case EventKind.Teta:
-                        {   // grandma throws her sandal from a balcony (a marked throw); a hit means kisses, not a stumble
+                        {   // grandma throws her sandal from her door (a marked throw); a hit means kisses, not a stumble
                             pe.Variant = _rng.Value() < 0.5f ? 0 : 2;
                             slots.Add(Authored(e0 + 2.2, One(_rng.Range(0, 3), HazType.Throw), "sandal", warn: 1.5f));
                             break;

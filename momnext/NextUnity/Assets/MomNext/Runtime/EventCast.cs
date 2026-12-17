@@ -15,27 +15,29 @@ namespace MomNext
         float _nextAmbient = 60;
         static readonly string[] Ambient = { "grandpa", "kaak_seller", "taxi_driver", "little_sister", "pet_cat", "pet_dog", "neighbor", "shopkeeper" };
 
+        /// The people on the pavement for an event. The aunt and the uncle follow Mom (Chasers), Dad waits in his lane and the
+        /// first dabke pair dances in the lanes (HaraPalette.Cast.cs), so they are not here.
         public static string[] ForEvent(string arg)
         {
-            if (arg.StartsWith("dad")) return new[] { "dad" };
             switch (arg)
             {
-                case "wedding": return new[] { "guest_man1", "guest_woman1", "guest_man2", "guest_woman2" };
-                case "aunt": return new[] { "aunt" };
-                case "uncle": return new[] { "uncle" };
+                case "wedding": return new[] { "guest_man2", "guest_woman2" };
                 case "school": return new[] { "football_kid1", "football_kid2" };
+                case "football": return new[] { "football_kid1", "football_kid2" };
                 case "fruit": return new[] { "shopkeeper" };
+                case "chips": return new[] { "shopkeeper" };
                 case "blackout": return new[] { "neighbor" };
+                case "teta": return new[] { "grandma" };
             }
             return new string[0];
         }
 
-        /// The event's people appear ahead of the runner, alternating sides of the street.
+        /// The event's people appear ahead of the runner, alternating sides of the street (Teta at her door on the left).
         public void Event(string arg, float runnerZ, float groundY)
         {
             var ids = ForEvent(arg);
             for (int i = 0; i < ids.Length; i++)
-                Place(ids[i], new Vector3((i % 2 == 0 ? -1 : 1) * (Pavement + (i / 2) * .6f), groundY + Kerb, runnerZ + 26 + i * 2.2f), "Role");
+                Place(ids[i], new Vector3((i % 2 == 0 ? -1 : 1) * (Pavement + (i / 2) * .6f), groundY + Kerb, runnerZ + 26 + i * 2.2f), arg == "teta" ? "Throw" : "Role");
         }
 
         public void Tick(float runnerZ, float metres, float groundY)
