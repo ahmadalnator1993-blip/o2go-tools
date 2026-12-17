@@ -26,9 +26,13 @@ namespace MomNext
         /// Endless was caught: offer a second chance when it can be had, else play the ending.
         void OnCaughtEndless()
         {
+            if (InStage && _e.Won) { StartCoroutine(StageWin()); return; }   // the finish line (HaraGame.Campaign.cs)
             if (ReviveOffered()) StartCoroutine(ReviveFlow());
-            else StartCoroutine(EndingScene(FinishEndless));
+            else StartCoroutine(EndingScene(EndAfterCaught));
         }
+
+        /// What follows the capture ending: the stage result in a stage, the endless result otherwise.
+        void EndAfterCaught() { if (InStage) FinishStage(false); else FinishEndless(); }
 
         /// A new endless segment starts (menu, daily, challenge code, after the story, play-as-Mom).
         void OnRunStart()
@@ -161,7 +165,7 @@ namespace MomNext
             if (_music) _music.Pause();
             var e = _e;
             int cost = e.ReviveCost;
-            _reviveUi.Show(_lang, Girl, Monetize.RewardedReady, cost, _progress.BankedCoins, ReviveRules.MaxPerRun - e.Revives);
+            _reviveUi.Show(_lang, Girl, Monetize.RewardedReady, cost, _progress.BankedCoins, e.MaxRevives - e.Revives);
             Buzz(80);
             int choice = 0; bool adBusy = false; float adWait = 0;
             _reviveUi.OnAd = () =>
@@ -194,7 +198,7 @@ namespace MomNext
             if (KidRig.HasClips) KidRig.Anim.speed = 1;
             if (MomRig.HasClips) MomRig.Anim.speed = 1;
             if (choice == -2) Hud.SetCue(EndingText.Get("rev_wait", _lang), 1.6f);
-            StartCoroutine(EndingScene(FinishEndless));
+            StartCoroutine(EndingScene(EndAfterCaught));
         }
 
         /// While the offer waits: the kid looks back, Mom wags her hand right behind.

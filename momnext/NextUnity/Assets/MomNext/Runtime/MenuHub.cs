@@ -60,6 +60,9 @@ namespace MomNext
         public void OpenWheel() => Push(WheelView.Open(this));
         public void OpenMissions() => Push(MissionsView.Open(this));
         public void OpenCredits() => Push(SettingsView.Credits(this));
+        public void OpenMap(bool hard = false) => Push(WorldMapView.Open(this, hard));
+        public void OpenGarage() => Push(GarageView.Open(this));
+        public void OpenGoals(int tab = 0) => Push(GoalsView.Open(this, tab));
 
         public void OpenPause()
         {

@@ -97,9 +97,11 @@ namespace MomNext
                 CreditRun(true);
                 _progress.Record(_e.DistanceMetres, _e.Coins);
                 MenuSaveWallet();
+                if (InStage) { CampaignStore.Campaign.Record(_stageId, _stageHard, false, _e.Coins, _e.Hits); CampaignStore.Save(); }
             }
             Paused = false; Time.timeScale = 1; AudioListener.pause = false;
             _retryEndless = _retryDaily = _retryMom = false;
+            _openMap = InStage;   // a stage left half-way goes back to the map
             ScreenFader.Pending = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }

@@ -104,6 +104,28 @@ namespace MomNext
 
         public void Coin(Vector3 p) { _spark.transform.position = p + Vector3.up * 1.1f; _spark.Emit(Quality > 1 ? 16 : 6); }
 
+        ParticleSystem _confetti;
+        static readonly Color[] ConfettiColors = { new Color(1, .82f, .2f), new Color(.98f, .36f, .42f), new Color(.3f, .78f, .98f), new Color(.45f, .9f, .4f), new Color(.8f, .5f, 1f), Color.white };
+
+        /// The finish line: a fountain of paper confetti in the party colours, falling and spinning slowly.
+        public void Confetti(Vector3 p, int n = 140)
+        {
+            if (_confetti == null)
+            {
+                _confetti = Make("Confetti", Color.white, .07f, .15f, 2.6f, .35f, 9f, false);
+                var sh = _confetti.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 38; sh.radius = .8f;
+                _confetti.transform.rotation = Quaternion.Euler(-90, 0, 0);
+                var rot = _confetti.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-7, 7);
+                var drag = _confetti.limitVelocityOverLifetime; drag.enabled = true; drag.drag = 1.4f;
+                var sz = _confetti.sizeOverLifetime; sz.enabled = false;
+                var m = _confetti.main; m.maxParticles = 600;
+            }
+            _confetti.transform.position = p;
+            int count = Quality == 0 ? n / 3 : Quality == 1 ? n * 2 / 3 : n;
+            var ep = new ParticleSystem.EmitParams();
+            for (int i = 0; i < count; i++) { ep.startColor = ConfettiColors[i % ConfettiColors.Length]; _confetti.Emit(ep, 1); }
+        }
+
         /// A crash: a white burst, and on mid/high quality the box or stall breaks into tumbling pieces.
         public void Hit(Vector3 p, float speed)
         {

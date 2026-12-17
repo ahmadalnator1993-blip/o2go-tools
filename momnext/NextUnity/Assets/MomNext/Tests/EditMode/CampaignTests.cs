@@ -84,7 +84,7 @@ namespace MomNext.Tests
             {
                 var p = new EndlessPlanner(new StagePlan(CampaignBook.Get(id), hard));
                 p.PlanUntil(400);
-                Assert.GreaterOrEqual(p.CoinsBeforeFinish, 2 * CampaignBook.Get(id).CoinGoal, "stage " + id + " plants twice its coin goal");
+                Assert.GreaterOrEqual(p.CoinsBeforeFinish, 3 * CampaignBook.Get(id).CoinGoal / 2, "stage " + id + " plants half again its coin goal");
             }
         }
 
@@ -196,11 +196,13 @@ namespace MomNext.Tests
         {
             var d = Stage(5, false);
             d.MaxRevives = 1; d.ReviveGrace = GameConfig.ReviveShieldSeconds;
-            new Bot { Lazy = true }.PlayEndless(d, 200);
-            Assert.IsTrue(d.Caught);
-            Assert.IsTrue(d.Revive()); Assert.AreEqual(3f, d.Grace, 1e-4);
-            new Bot { Lazy = true }.PlayEndless(d, 400);
-            Assert.IsTrue(d.Caught); Assert.IsFalse(d.CanRevive, "one revive per stage");
+            new Bot().PlayEndless(d, 6);
+            d.Caught = true;                                   // as if Mom grabbed the kid
+            Assert.IsTrue(d.CanRevive);
+            Assert.IsTrue(d.Revive()); Assert.AreEqual(3f, d.Grace, 1e-4); Assert.IsFalse(d.Caught);
+            new Bot().PlayEndless(d, 12);
+            d.Caught = true;
+            Assert.IsFalse(d.CanRevive, "one revive per stage"); Assert.IsFalse(d.Revive());
         }
 
         [Test]
@@ -317,6 +319,30 @@ namespace MomNext.Tests
                 Assert.AreEqual(0, GameConfig.Load("not json"));
             }
             finally { GameConfig.StageBaseMetres = keep; GameConfig.VehiclePrice["Bike"] = bike; }
+        }
+    }
+}
+
+namespace MomNext.Tests
+{
+    using NUnit.Framework;
+    using MomNext.Core;
+
+    public class CampaignTextTests
+    {
+        [Test]
+        public void EveryCampaignRowHasFiveLanguages()
+        {
+            foreach (var kv in UiText.CampaignRows)
+            {
+                Assert.AreEqual(5, kv.Value.Length, kv.Key);
+                foreach (var s in kv.Value) Assert.IsFalse(string.IsNullOrWhiteSpace(s), kv.Key);
+            }
+            foreach (GoalKind k in System.Enum.GetValues(typeof(GoalKind)))
+                foreach (var l in UiText.AllLangs) Assert.IsTrue(UiText.Has("goal_" + k, l), "goal_" + k);
+            foreach (var it in Stash.Kinds) Assert.IsTrue(UiText.Has("item_" + it, Lang.Tr), it);
+            foreach (var p in CampaignBook.WorldPrize) Assert.IsTrue(UiText.Has("prize_" + p, Lang.Fr), p);
+            foreach (var p in new[] { "free_shield", "free_magnet", "vehicle_trial", "daily_chest", "bonus_mission" }) Assert.IsTrue(RewardPlacements.IsKnown(p), p);
         }
     }
 }

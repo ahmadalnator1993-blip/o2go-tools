@@ -299,7 +299,7 @@ namespace MomNext.Core
 
         public bool Buy(RideKind k, ref int coins)
         {
-            if (Owns(k)) return true;
+            if (Owns(k)) return false;   // never charged twice
             int p = Price(k);
             if (p <= 0 || coins < p) return false;
             coins -= p; Owned.Add(k.ToString()); return true;

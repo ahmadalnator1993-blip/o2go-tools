@@ -70,9 +70,12 @@ namespace MomNext
             GameObject pop = null;
             pop = UiKit.Popup(hub.Root, "Modes", hub.T("m_modes"), UiKit.Purple, new Vector2(.04f, .1f), new Vector2(.96f, .78f), () => hub.Close(pop), out var body);
             bool skip = g.TutorialDone;
-            int n = skip ? 6 : 5; float h = 1f / n;
+            int n = skip ? 7 : 6; float h = 1f / n;
             int i = 0;
             System.Func<float> y = () => 1 - h * (i + 1) + .012f;
+            var camp = CampaignStore.Campaign;
+            MenuRow.Big(body, "Campaign", y(), y() + h - .024f, UiKit.Red, "star", hub.T("c_campaign"),
+                hub.T("c_sub_campaign") + "  ★" + camp.TotalStars(false) + "/90", rtl).onClick.AddListener(() => { hub.Close(pop); hub.OpenMap(); }); i++;
             MenuRow.Big(body, "Endless", y(), y() + h - .024f, UiKit.Sun, "play", hub.T("start_endless"), hub.T("m_sub_endless"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayEndless)); i++;
             MenuRow.Big(body, "Story", y(), y() + h - .024f, UiKit.Leaf, "book", hub.T("m_story"), hub.T("m_sub_story"), rtl).onClick.AddListener(() => hub.Go(() => g.MenuPlayStory(false))); i++;
             if (skip) { MenuRow.Big(body, "Skip", y(), y() + h - .024f, UiKit.Sky, "replay", hub.T("start_skip"), hub.T("m_sub_skip"), rtl).onClick.AddListener(() => hub.Go(() => g.MenuPlayStory(true))); i++; }

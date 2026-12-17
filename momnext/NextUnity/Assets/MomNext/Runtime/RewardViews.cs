@@ -10,7 +10,9 @@ namespace MomNext
     {
         public const string Key = "momnext_daily_gift";
 
+        public const string ExtraKey = "momnext_daily_extra_day";
         public static DailyGift Load() => DailyGift.Parse(PlayerPrefs.GetString(Key, ""));
+        public static string ItemIcon(string item) => item == Stash.Magnet ? "magnet" : item == Stash.Shield ? "shield" : item == Stash.RideTrial ? "scooter" : "gift";
         static void Save(DailyGift g) { PlayerPrefs.SetString(Key, g.Serialize()); PlayerPrefs.Save(); }
 
         public static GameObject Open(MenuHub hub)
@@ -45,10 +47,12 @@ namespace MomNext
                 UiKit.At(tile.rectTransform, new Vector2(x0 + .012f, y0), new Vector2(x1 - .012f, y1), rtl);
                 var day = UiKit.Dark(tile.transform, "Day", new Vector2(0, .78f), new Vector2(1, .97f), 28);
                 ArabicLabel.Set(day, UiText.Format("m_day", l, d));
-                UiKit.Icon(tile.transform, "Icon", r.Gems > 0 ? "gem" : d >= 5 ? "coins_pile" : "coin", new Vector2(.18f, .3f), new Vector2(.82f, .78f));
-                var amount = UiKit.Dark(tile.transform, "Amount", new Vector2(0, .04f), new Vector2(1, .3f), 32);
+                bool item = !string.IsNullOrEmpty(r.Item);
+                UiKit.Icon(tile.transform, "Icon", item ? ItemIcon(r.Item) : r.Gems > 0 ? "gem" : d >= 5 ? "coins_pile" : "coin", new Vector2(.18f, .3f), new Vector2(.82f, .78f));
+                var amount = UiKit.Dark(tile.transform, "Amount", new Vector2(0, .04f), new Vector2(1, .3f), item ? 24 : 32);
                 amount.font = UiKit.Heavy;
-                amount.text = UiKit.Num(r.Coins) + (r.Gems > 0 ? " +" + r.Gems : "");
+                if (item) ArabicLabel.Set(amount, hub.T("item_" + r.Item));
+                else amount.text = UiKit.Num(r.Coins) + (r.Gems > 0 ? " +" + r.Gems : "");
                 if (done) UiKit.Icon(tile.transform, "Check", "check", new Vector2(.55f, .55f), new Vector2(1f, 1f));
                 if (now) tile.gameObject.AddComponent<UiPulse>().Amount = .05f;
             }
@@ -73,8 +77,32 @@ namespace MomNext
             }
             else
             {
-                var back = UiKit.Dark(body, "ComeBack", new Vector2(0, .02f), new Vector2(1, .2f), 40);
+                var back = UiKit.Dark(body, "ComeBack", new Vector2(0, .12f), new Vector2(1, .22f), 36);
                 ArabicLabel.Set(back, hub.T("m_come_back"));
+                if (PlayerPrefs.GetInt(ExtraKey, -1) != today)
+                {   // one extra chest a day, for a rewarded ad watched to the end
+                    var extra = UiKit.Btn(body, "Extra", Vector2.zero, Vector2.one, UiKit.Purple, 36);
+                    UiKit.At((RectTransform)extra.transform, new Vector2(.12f, .0f), new Vector2(.88f, .11f), rtl);
+                    UiKit.Icon(extra.transform, "Icon", "tv", new Vector2(.04f, .14f), new Vector2(.18f, .9f));
+                    extra.GetComponentInChildren<Text>().rectTransform.anchorMin = new Vector2(.16f, .1f);
+                    UiKit.Label(extra, hub.T("login_extra"));
+                    extra.gameObject.AddComponent<UiPulse>().Amount = .04f;
+                    extra.onClick.AddListener(() =>
+                    {
+                        if (!Money.AdReady) { hub.Toast(hub.T("m_ad_not_ready")); return; }
+                        extra.interactable = false;
+                        Money.Rewarded(RewardPlacements.DailyChest, ok =>
+                        {
+                            if (!ok || PlayerPrefs.GetInt(ExtraKey, -1) == Loadout.Today) { if (extra) extra.interactable = true; return; }
+                            PlayerPrefs.SetInt(ExtraKey, Loadout.Today); PlayerPrefs.Save();
+                            var got = Stash.OpenPremium(Random.value, out var it);
+                            got.Item = it; Wallet.Grant(got);
+                            hub.Sfx("yay", .8f);
+                            hub.Toast(hub.F("m_got_coins", UiKit.Num(got.Coins)) + (got.Gems > 0 ? "  " + hub.F("m_got_gems", got.Gems) : "") + "\n" + hub.F("login_got", hub.T("item_" + it)));
+                            if (body) Fill(hub, body, false);
+                        });
+                    });
+                }
             }
             if (!animate) return;
             int k = 0; foreach (Transform t in body) UiTween.Pop(t, .04f + .04f * k++, .6f);
@@ -88,7 +116,8 @@ namespace MomNext
             Wallet.Grant(got);
             if (!hub) return;
             hub.Sfx("yay", .7f); Haptics.Buzz();
-            hub.Toast(hub.F("m_got_coins", UiKit.Num(got.Coins)) + (got.Gems > 0 ? "  " + hub.F("m_got_gems", got.Gems) : ""));
+            hub.Toast(string.IsNullOrEmpty(got.Item) ? hub.F("m_got_coins", UiKit.Num(got.Coins)) + (got.Gems > 0 ? "  " + hub.F("m_got_gems", got.Gems) : "")
+                : hub.F("login_got", hub.T("item_" + got.Item)));
             if (body) Fill(hub, body, false);
         }
     }

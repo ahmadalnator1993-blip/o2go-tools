@@ -14,7 +14,7 @@ namespace MomNext.Tests
             var g = new DailyGift();
             Assert.IsTrue(g.Ready(100));
             Assert.AreEqual(1, g.DayFor(100));
-            Assert.IsTrue(g.Claim(100, false, out var r1)); Assert.AreEqual(100, r1.Coins);
+            Assert.IsTrue(g.Claim(100, false, out var r1)); Assert.AreEqual(50, r1.Coins, "day 1 is 50 coins");
             Assert.IsFalse(g.Ready(100)); Assert.IsFalse(g.Claim(100, false, out _), "one claim a day");
             Assert.AreEqual(1, g.DayFor(100), "after the claim, the day that was claimed");
             for (int d = 101; d <= 106; d++) Assert.IsTrue(g.Claim(d, false, out _));

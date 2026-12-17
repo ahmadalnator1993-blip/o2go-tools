@@ -30,9 +30,10 @@ namespace MomNext.Core
     {
         public const string HeroUnlock = "hero_unlock", Revive = "revive", DoubleCoins = "double_coins", DailyGift = "daily_gift", Wheel = "wheel", Chest = "chest",
             DailyDouble = "daily_x2", MissionSwap = "mission_swap",
-            SuperRun = "super_run", HeroTrial = "hero_trial", PetTrial = "pet_trial", FreeGems = "free_gems", LadderDouble = "ladder_x2";
+            SuperRun = "super_run", HeroTrial = "hero_trial", PetTrial = "pet_trial", FreeGems = "free_gems", LadderDouble = "ladder_x2",
+            FreeShield = "free_shield", FreeMagnet = "free_magnet", VehicleTrial = "vehicle_trial", DailyChest = "daily_chest", BonusMission = "bonus_mission";
         public static readonly string[] All = { HeroUnlock, Revive, DoubleCoins, DailyGift, Wheel, Chest, DailyDouble, MissionSwap,
-            SuperRun, HeroTrial, PetTrial, FreeGems, LadderDouble };
+            SuperRun, HeroTrial, PetTrial, FreeGems, LadderDouble, FreeShield, FreeMagnet, VehicleTrial, DailyChest, BonusMission };
         public static bool IsKnown(string p) => Array.IndexOf(All, p) >= 0;
     }
 

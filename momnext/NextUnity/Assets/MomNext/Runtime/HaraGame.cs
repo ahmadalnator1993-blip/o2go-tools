@@ -96,6 +96,7 @@ namespace MomNext
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }
             else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
             else if (_retryMom) { _retryMom = false; BeginAsMom(); }
+            else StartPending();   // a stage asked for by the result screen, or the world map (HaraGame.Campaign.cs)
         }
 
         /// On the menu the camera stands in front of the kid, so the kid (and Mom behind, in the doorway of the street) sits
@@ -291,6 +292,7 @@ namespace MomNext
             }
             if (_heroRun) CastSetup();   // the shop's upgrades and pet (HaraGame.Cast.cs)
             StartEndless();
+            if (_heroRun) EnsureStageHud().Begin(_e, null, false, _lang, StageRideKind());   // endless: the garage ride button only
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             Hud.CueKey("countdown", 1.5f);
@@ -485,6 +487,7 @@ namespace MomNext
             if (Fx) Fx.Tick(dt, v, r.Airborne, r.Sliding, baseY);
             if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
+            StageTick(dt);
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
 
@@ -666,6 +669,7 @@ namespace MomNext
         void OnEndlessEvent(string e)
         {
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
+            if (StageOnEvent(k, arg)) return;
             if (CastOnEvent(e, k, arg)) return;
             switch (k)
             {
@@ -808,6 +812,8 @@ namespace MomNext
             _shown = true; _running = false;
             CreditRun(true);
             bool newBest = _progress.Record(_e.DistanceMetres, _e.Coins);
+            if (_chase == null) CountGoals(RunTally.From(_e));   // the daily and weekly goals count every run (HaraGame.Campaign.cs)
+            if (_stageHud) _stageHud.Hide();
             PlayerPrefs.SetString(EndlessKey, _progress.Serialize());
             PlayerPrefs.SetInt(BestKey, Mathf.Max(PlayerPrefs.GetInt(BestKey, 0), _e.Score));
             PlayerPrefs.Save();
@@ -855,6 +861,8 @@ namespace MomNext
         public EndlessDirector Endless => _e;
         public void BeginForCapture(bool skip) => Begin(skip);
         public void BeginEndlessForCapture() => BeginEndless();
+        public MenuHub MenuForCapture => _menu;
+        public void StageForCapture(int id) => BeginStage(id, false, null);
         public HeroSelectView HeroesForCapture() { if (_heroes == null) return null; Hud.StartPanel.SetActive(false); _heroes.Show(true, _lang); return _heroes; }
     }
 }

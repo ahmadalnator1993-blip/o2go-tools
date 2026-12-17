@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
+using MomNext.Core;
 
 namespace MomNext
 {
@@ -9,7 +10,7 @@ namespace MomNext
     /// so the build's real pictures can be looked at without a phone. Does nothing in a normal launch.
     public sealed class CaptureDriver : MonoBehaviour
     {
-        string _dir; string _mode = "story"; float _seconds = 40; int _fps = 20; int _frame; int _time = -1; float _t; bool _menuShot, _started; HaraGame _game;
+        string _dir; string _mode = "story"; float _seconds = 40; int _fps = 20; int _frame; int _time = -1; float _t; bool _menuShot, _started, _resultShot; float _resultWait; HaraGame _game;
 
         static string Arg(string[] a, string k) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
@@ -46,17 +47,73 @@ namespace MomNext
             if (!_started && _t > 1.8f)
             {   // a few frames after the menu shot: the shot is written at the end of its own frame, before the menu hides
                 if (_mode == "heroes") { StartCoroutine(Heroes()); _started = true; _t = 0; return; }
+                if (_mode == "menus") { StartCoroutine(Menus()); _started = true; _t = 0; return; }
+                if (_mode == "stage")
+                {   // the first stage, from the countdown to the finish line, the celebration and the result
+                    _game.Pilot = new Autopilot(); _game.StageForCapture(1);
+                    _started = true; _t = 0; return;
+                }
                 _game.Pilot = new Autopilot();
                 if (_mode == "endless") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
                 if (_time >= 0 && _game.Weather) _game.Weather.SetTimeOfDay(_time);   // CI: show a chosen time of day
                 _started = true; _t = 0; return;
             }
-            if (!_started || _mode == "heroes") return;
+            if (!_started || _mode == "heroes" || _mode == "menus") return;
+            if (_mode == "stage" && !_resultShot && GameObject.Find("StageResult") != null)
+            {
+                _resultWait += Time.deltaTime;
+                if (_resultWait > 2.6f) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "stage-result.png")); _resultShot = true; _seconds = _t + 1.5f; }
+            }
             ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png"));
             foreach (var mark in new[] { 3f, 10f, 20f, 30f, 45f, 60f, 80f })
                 if (_t >= mark && _t - Time.deltaTime < mark) ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{_mode}-{mark:00}s.png"));
             if (_t >= _seconds) { Debug.Log($"[capture] done, {_frame} frames"); Application.Quit(0); }
         }
+        /// Every campaign screen, in Arabic then English: the map (a few stages won first, so stars, the hero and a
+        /// newly opened stop show), a stage card, the garage, the three goal tabs, the daily gift and the modes sheet.
+        System.Collections.IEnumerator Menus()
+        {
+            var hub = _game.MenuForCapture; if (hub == null) { Application.Quit(0); yield break; }
+            var camp = CampaignStore.Campaign;
+            int[] hits = { 0, 0, 2, 0, 1, 3, 0 };
+            for (int id = 1; id <= 7; id++)
+                if (!camp.Won(id, false)) camp.Record(id, false, true, id % 3 == 0 ? 2 : CampaignBook.Get(id).CoinGoal + 3, hits[id - 1]);
+            CampaignStore.Items.Add(MomNext.Core.Stash.Magnet, 2); CampaignStore.Items.Add(MomNext.Core.Stash.PremiumChest, 1);
+            CampaignStore.Save();
+            foreach (var l in new[] { MomNext.Core.Lang.Ar, MomNext.Core.Lang.En })
+            {
+                _game.SetLanguageForCapture(l); string tag = l.ToString().ToLowerInvariant();
+                for (int f = 0; f < 8; f++) yield return null;
+                yield return Shot("menu-" + tag);
+                hub.OpenMap(); for (int f = 0; f < 40; f++) yield return null;
+                yield return Shot("map-" + tag);
+                hub.Push(StageCard.Open(hub, 8, false)); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("stagecard-" + tag);
+                hub.CloseAll(); for (int f = 0; f < 6; f++) yield return null;
+                hub.OpenGarage(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("garage-" + tag);
+                hub.CloseAll();
+                for (int t = 0; t < 3; t++)
+                {
+                    hub.OpenGoals(t); for (int f = 0; f < 20; f++) yield return null;
+                    yield return Shot("goals" + t + "-" + tag);
+                    hub.CloseAll(); for (int f = 0; f < 4; f++) yield return null;
+                }
+                hub.OpenDaily(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("daily-" + tag); hub.CloseAll();
+                hub.OpenModes(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("modes-" + tag); hub.CloseAll();
+                for (int f = 0; f < 6; f++) yield return null;
+            }
+            Debug.Log("[capture] menus done"); Application.Quit(0);
+        }
+
+        System.Collections.IEnumerator Shot(string name)
+        {
+            ScreenCapture.CaptureScreenshot(Path.Combine(_dir, name + ".png"));
+            yield return null; yield return null;
+        }
+
             /// The character screen: every boy and girl on the stage, one still each, a short turning clip, then the celebration.
         System.Collections.IEnumerator Heroes()
         {
