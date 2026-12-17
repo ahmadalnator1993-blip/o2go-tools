@@ -171,6 +171,42 @@ namespace MomNext.EditorTools
             game.Kid = kid; game.Mom = mom; game.Grandma = grandma;
             game.KidRig = kid.GetComponent<CharacterRig>(); game.MomRig = mom.GetComponent<CharacterRig>();
             game.CamRig = rig; game.Art = pal; game.Hud = BuildUi();
+                        game.HeroModels = new GameObject[16];
+            game.HeroModels[0] = game.KidRig.Anim.gameObject;
+            for(int i=1;i<16;i++){
+                string model=((Hero)i).ToString().ToLowerInvariant();
+                string path=Chars+"/"+model+".fbx";
+                var asset=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if(!asset) throw new System.IO.FileNotFoundException(path);
+                var visual=(GameObject)PrefabUtility.InstantiatePrefab(asset);
+                visual.transform.SetParent(kid,false);
+                var animator=visual.GetComponent<Animator>(); if(animator==null) animator=visual.AddComponent<Animator>();
+                animator.runtimeAnimatorController=Controller(model,path);
+                animator.applyRootMotion=false; visual.SetActive(false); game.HeroModels[i]=visual;
+            }
+            var h3=game.Hud;
+            var gold3=new Color(1,.76f,.23f);
+            var mint3=new Color(.23f,.89f,.79f);
+            game.OpenPicker=Btn(h3.StartPanel.transform,"Roster","Heroes",new Vector2(.43f,.93f),new Vector2(.67f,.975f),gold3);
+            game.BackToMenu=Btn(h3.ResultPanel.transform,"Menu","Menu",new Vector2(.3f,.025f),new Vector2(.7f,.084f),mint3);
+            var picker=Panel(h3.StartPanel.transform.parent,"CastPanel",new Color(.02f,.035f,.15f,.12f));
+            game.Picker=picker.gameObject;
+            var panel3=Panel(game.Picker.transform,"Details",new Color(.045f,.04f,.16f,.96f));
+            var rt=panel3.GetComponent<RectTransform>(); rt.anchorMax=new Vector2(1,.405f);
+            game.HeroInfo=Txt(rt,"Perks",new Vector2(.02f,.52f),new Vector2(.98f,.99f),45,TextAnchor.MiddleCenter);
+            game.HeroInfo.resizeTextForBestFit=true;game.HeroInfo.resizeTextMinSize=18;game.HeroInfo.resizeTextMaxSize=47;
+            game.PreviousHero=Btn(picker.transform,"Prev","<",new Vector2(.025f,.54f),new Vector2(.16f,.62f),mint3);
+            game.NextHero=Btn(picker.transform,"Next",">",new Vector2(.84f,.54f),new Vector2(.975f,.62f),mint3);
+            game.ClosePicker=Btn(rt,"Cancel","Back",new Vector2(.05f,.045f),new Vector2(.29f,.244f),Color.white);
+            game.WatchHero=Btn(rt,"Demo","Test",new Vector2(.31f,.045f),new Vector2(.95f,.244f),mint3);
+            game.EquipHero=Btn(rt,"Select","Select",new Vector2(.05f,.28f),new Vector2(.95f,.49f),gold3);
+            foreach(var b in new[]{game.OpenPicker,game.BackToMenu,game.ClosePicker,game.EquipHero,game.WatchHero}){
+                var txt=b.GetComponentInChildren<Text>(true);
+                Object.DestroyImmediate(txt.GetComponent<ArabicStatic>());
+                txt.resizeTextForBestFit=true; txt.resizeTextMinSize=18;txt.resizeTextMaxSize=43;
+            }
+            game.Picker.SetActive(false);
+
             var districts = street.gameObject.AddComponent<Districts>(); districts.Runner = kid; districts.Hud = game.Hud;
 
             // ---- endless: section set pieces (prefabs from primitives), rain and blackout ----

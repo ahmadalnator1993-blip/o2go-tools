@@ -1,12 +1,12 @@
-name: MomNext Unity Android build
+name: Codex MomNext Unity Android build
 on:
   push:
-    branches: [run-from-your-mom]
-    paths: ['momnext/NextUnity/**', 'momnext/Blender/out/*.fbx', '.github/workflows/momnext-unity.yml']
+    branches: [codex-mom-v3]
+    paths: ['momnext/Blender/build_v3.py', 'momnext/NextUnity/**', 'momnext/Blender/out/*.fbx', '.github/workflows/momnext-unity.yml']
   workflow_dispatch:
 permissions:
-  contents: write
-concurrency: { group: momnext-unity, cancel-in-progress: true }
+  contents: read
+concurrency: { group: momnext-unity-codex, cancel-in-progress: true }
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -29,29 +29,43 @@ jobs:
       - uses: actions/checkout@v4
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - name: Assemble and verify character cast
+        working-directory: momnext/Blender
+        run: |
+          set -euo pipefail
+          file=blender-4.3.2-linux-x64.tar.xz
+          url=https://download.blender.org/release/Blender4.3
+          curl -fsSL --retry 3 "$url/$file" -o "$file"
+          curl -fsSL --retry 3 "$url/blender-4.3.2.sha256" | grep -F "$file" | sha256sum -c -
+          tar xf "$file"
+          ./blender-4.3.2-linux-x64/blender -b -t 3 --python-exit-code 1 -P build_v3.py -- out/v3
+          test "$(ls out/v3/*.fbx | wc -l)" -eq 14
+          mkdir -p ../NextUnity/Assets/MomNext/Characters
+          cp out/v3/*.fbx ../NextUnity/Assets/MomNext/Characters/
+          rm -rf ./blender-4.3.2-linux-x64 "$file"
       - name: Characters and font
         run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
       - uses: actions/cache@v4
-        with: { path: momnext/NextUnity/Library, key: 'momnext-lib-${{ hashFiles(''momnext/NextUnity/Packages/manifest.json'') }}' }
+        with: { path: momnext/NextUnity/Library, key: 'momnext-codex-lib-${{ hashFiles(''momnext/NextUnity/Packages/manifest.json'') }}' }
       - name: EditMode tests in Unity
         uses: game-ci/unity-test-runner@v4
-        with: { projectPath: momnext/NextUnity, testMode: editmode, artifactsPath: momnext/STATUS-evidence/unity-tests }
+        with: { projectPath: momnext/NextUnity, testMode: editmode, artifactsPath: momnext/Codex-evidence/unity-tests }
       - name: Build debug APK
         uses: game-ci/unity-builder@v4
         with:
           projectPath: momnext/NextUnity
           targetPlatform: Android
           buildMethod: MomNext.EditorTools.AndroidBuild.BuildDebugApk
-          customParameters: -apkPath Builds/Android/MomNext-debug.apk
-      - name: Keep the APK and evidence
+          customParameters: -apkPath Builds/Android/MomNext-Codex.apk
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          sudo chown -R $(id -u) momnext || true
-          mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
-          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add apk/MomNext-debug.apk momnext/STATUS-evidence 2>/dev/null || true
-          git commit -m "MomNext Unity debug APK [skip ci]" || echo "no change"
-          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+        with:
+          name: codex-qa
+          retention-days: 3
+          path: |
+            momnext/NextUnity/Builds/Android/MomNext-Codex.apk
+            momnext/Codex-evidence/unity-tests/*.xml
+            momnext/Codex-evidence/**/*.mp4
 
   # Route B: Personal licence activated by signing in to Unity Hub on the runner (email + password, no .ulf file).
   # Unity's own docs only support Personal activation through the Hub, which is what these actions drive.
@@ -64,6 +78,20 @@ jobs:
       - uses: actions/checkout@v4
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
+      - name: Assemble and verify character cast
+        working-directory: momnext/Blender
+        run: |
+          set -euo pipefail
+          file=blender-4.3.2-linux-x64.tar.xz
+          url=https://download.blender.org/release/Blender4.3
+          curl -fsSL --retry 3 "$url/$file" -o "$file"
+          curl -fsSL --retry 3 "$url/blender-4.3.2.sha256" | grep -F "$file" | sha256sum -c -
+          tar xf "$file"
+          ./blender-4.3.2-linux-x64/blender -b -t 3 --python-exit-code 1 -P build_v3.py -- out/v3
+          test "$(ls out/v3/*.fbx | wc -l)" -eq 14
+          mkdir -p ../NextUnity/Assets/MomNext/Characters
+          cp out/v3/*.fbx ../NextUnity/Assets/MomNext/Characters/
+          rm -rf ./blender-4.3.2-linux-x64 "$file"
       - name: Characters and font
         run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
       - name: Install Unity Hub 3.x (the setup action can't read Hub 4's version) and hold it
@@ -106,17 +134,17 @@ jobs:
           echo "UE=$E" >> $GITHUB_ENV
       - name: EditMode tests in Unity
         run: |
-          mkdir -p momnext/STATUS-evidence/unity-tests
+          mkdir -p momnext/Codex-evidence/unity-tests
           xvfb-run -a "$UE" -batchmode -nographics -projectPath momnext/NextUnity -runTests -testPlatform EditMode \
-            -testResults "$PWD/momnext/STATUS-evidence/unity-tests/editmode.xml" -logFile - | tail -200
-          grep -o 'result="[A-Za-z]*" total="[0-9]*" passed="[0-9]*" failed="[0-9]*"' momnext/STATUS-evidence/unity-tests/editmode.xml | head -1
+            -testResults "$PWD/momnext/Codex-evidence/unity-tests/editmode.xml" -logFile - | tail -200
+          grep -o 'result="[A-Za-z]*" total="[0-9]*" passed="[0-9]*" failed="[0-9]*"' momnext/Codex-evidence/unity-tests/editmode.xml | head -1
       - name: Build debug APK
         run: |
           xvfb-run -a "$UE" -batchmode -nographics -quit -projectPath momnext/NextUnity -buildTarget Android \
-            -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -apkPath Builds/Android/MomNext-debug.apk -logFile - > build.log 2>&1 || true
+            -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -apkPath Builds/Android/MomNext-Codex.apk -logFile - > build.log 2>&1 || true
           grep -nE "error CS|Exception|BuildResult|Build (succeeded|failed)|Aborting" build.log | head -60 || true
           tail -120 build.log
-          ls -la momnext/NextUnity/Builds/Android/MomNext-debug.apk
+          ls -la momnext/NextUnity/Builds/Android/MomNext-Codex.apk
       - name: Linux player for the gameplay capture
         if: always()
         run: |
@@ -130,7 +158,7 @@ jobs:
         run: |
           [ -x momnext/NextUnity/Builds/Linux/momnext.x86_64 ] || { echo "no linux player"; exit 0; }
           sudo apt-get install -y -q --no-install-recommends ffmpeg libgl1-mesa-dri mesa-utils >/dev/null || true
-          OUT=$PWD/momnext/STATUS-evidence/capture; rm -rf "$OUT"; mkdir -p "$OUT"
+          OUT=$PWD/momnext/Codex-evidence/capture; rm -rf "$OUT"; mkdir -p "$OUT"
           for run in story:40:-1 endless:40:-1 night:20:3; do
             IFS=: read mode secs tod <<< "$run"; game=$mode; [ "$mode" = night ] && game=endless
             timeout 1500 xvfb-run -a -s "-screen 0 540x1170x24" momnext/NextUnity/Builds/Linux/momnext.x86_64 \
@@ -141,11 +169,12 @@ jobs:
             [ "$n" -gt 10 ] && ffmpeg -loglevel error -y -framerate 20 -i "$OUT/$mode/frames/f%05d.png" -vf "scale=540:-2" -c:v libx264 -pix_fmt yuv420p -crf 27 "$OUT/$mode.mp4"
             rm -rf "$OUT/$mode/frames"; ls -la "$OUT/$mode" "$OUT/$mode.mp4" || true
           done
-      - name: Keep the APK and evidence
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          mkdir -p apk; cp momnext/NextUnity/Builds/Android/MomNext-debug.apk apk/MomNext-debug.apk 2>/dev/null && ls -la apk/MomNext-debug.apk || echo "no APK"
-          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add apk/MomNext-debug.apk momnext/STATUS-evidence 2>/dev/null || true
-          git commit -m "MomNext Unity debug APK [skip ci]" || echo "no change"
-          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+        with:
+          name: codex-qa
+          retention-days: 3
+          path: |
+            momnext/NextUnity/Builds/Android/MomNext-Codex.apk
+            momnext/Codex-evidence/unity-tests/*.xml
+            momnext/Codex-evidence/**/*.mp4

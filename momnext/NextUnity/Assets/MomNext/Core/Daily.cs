@@ -105,7 +105,7 @@ namespace MomNext.Core
     public sealed class GhostRunner
     {
         public readonly EndlessDirector Director; readonly GhostRecord _g; int _next;
-        public GhostRunner(GhostRecord g) { _g = g; Director = new EndlessDirector(g.Seed) { PowersOn = g.Powers }; }
+        public GhostRunner(GhostRecord g, Hero hero = Hero.Boy) { _g = g; Director = new EndlessDirector(g.Seed, false, hero) { PowersOn = g.Powers }; }
 
         public void StepTo(int tick)
         {

@@ -17,9 +17,9 @@ namespace MomNext.Core
 
         /// carryT: where on the RunRules curve the run starts (0 from the menu, the story's curve time after the Hara demo).
         /// hold: keep the start speed (used to measure the start difficulty).
-        public Kinematics(double carryT, bool hold)
+        public Kinematics(double carryT, bool hold, float factor = 1)
         {
-            V0 = Math.Min(RunRules.MaxSpeed, RunRules.StartSpeed + RunRules.Accel * Math.Max(0, carryT));
+            V0 = Math.Min(RunRules.MaxSpeed, RunRules.StartSpeed + (RunRules.StartSpeed + RunRules.Accel * Math.Max(0, carryT)) * factor - RunRules.StartSpeed);
             A = hold ? 0 : RunRules.Accel;
             CapT = A <= 0 ? double.PositiveInfinity : Math.Max(0, (RunRules.MaxSpeed - V0) / A);
         }
@@ -113,10 +113,10 @@ namespace MomNext.Core
         static readonly EventKind[] AllEvents =
             { EventKind.Wedding, EventKind.Cat, EventKind.Aunt, EventKind.Uncle, EventKind.Dad, EventKind.School, EventKind.Rain, EventKind.Blackout, EventKind.Fruit };
 
-        public EndlessPlanner(uint seed, double carryT, int startLane, bool hold = false, bool afterStory = false)
+        public EndlessPlanner(uint seed, double carryT, int startLane, bool hold = false, bool afterStory = false, float factor = 1)
         {
             Seed = seed; Hold = hold; AfterStory = afterStory;
-            Kin = new Kinematics(carryT, hold);
+            Kin = new Kinematics(carryT, hold, factor);
             _rng = new Rng(seed * 2654435761u ^ 0x5bd1e995u);
             Gen = new FairGenerator(seed ^ 0x27d4eb2fu, 0f);
             Gen.Reset(Math.Max(0, Math.Min(2, startLane)));

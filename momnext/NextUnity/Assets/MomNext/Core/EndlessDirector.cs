@@ -22,6 +22,9 @@ namespace MomNext.Core
         public readonly List<string> Log = new List<string>();         // seed + inputs + results, for repro
         public readonly bool AfterStory;
 
+        public Hero HeroId => Runner.HeroId;
+        public bool GuardUsed, ExcuseUsed;
+        public int PickedCoins;
         public int Ticks;
         public double Clock => Ticks / 120.0;
         public float Real => (float)(Ticks / 120.0);
@@ -65,7 +68,7 @@ namespace MomNext.Core
         Powers.Dealer _dealer;
 
         /// Endless from the menu. hold keeps the start speed and density (used to measure the start difficulty).
-        public EndlessDirector(uint seed, bool hold = false) : this(new EndlessPlanner(seed, 0, 1, hold), false) { }
+        public EndlessDirector(uint seed, bool hold = false, Hero hero = Hero.Boy) : this(new EndlessPlanner(seed, 0, 1, hold, false, Heroes.SpeedFactor(hero)), false) { Runner.HeroId = hero; }
 
         EndlessDirector(EndlessPlanner plan, bool afterStory)
         {
@@ -76,16 +79,16 @@ namespace MomNext.Core
         }
 
         /// Endless after the Hara finale: same street, speed curve, gap, anger, score and coins; a new clock and plan.
-        public static EndlessDirector ContinueFrom(HaraDirector h)
+        public static EndlessDirector ContinueFrom(HaraDirector h, Hero hero = Hero.Boy)
         {
             uint seed = h.Gen.Seed * 747796405u + 2891336453u;
-            var plan = new EndlessPlanner(seed, h.SpeedCurveTime, h.Runner.Lane, false, true);
+            var plan = new EndlessPlanner(seed, h.SpeedCurveTime, h.Runner.Lane, false, true, Heroes.SpeedFactor(hero));
             var e = new EndlessDirector(plan, true)
             {
                 Gap = h.Gap, Anger = h.Anger, Score = h.Score, Coins = h.Coins, Girl = h.Girl,
                 Combo = h.Combo, BestCombo = h.BestCombo, StartScore = h.Score, StartCoins = h.Coins,
             };
-            e.Runner.Lane = h.Runner.Lane; e.Runner.X = RunRules.LaneX(h.Runner.Lane);
+            e.Runner.HeroId = hero; e.Runner.Lane = h.Runner.Lane; e.Runner.X = RunRules.LaneX(h.Runner.Lane);
             e.Log.Add("from story seed " + h.Gen.Seed + " score " + h.Score + " gap " + h.Gap.ToString("0.0", CultureInfo.InvariantCulture));
             return e;
         }
@@ -208,7 +211,7 @@ namespace MomNext.Core
         // ---------- hazards ----------
         Hazard Add(HazType t, int lane, PlannedRow r)
         {
-            var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
+            var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn + (HeroId == Hero.Noor && t == HazType.Throw ? .5f : 0), Lit = Blackout };
             Hazards.Add(h); return h;
         }
 
@@ -238,13 +241,13 @@ namespace MomNext.Core
             h.Resolved = true;
             bool inLane = InLane(h);
             bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
-            if (h.Type == HazType.Pickup) { if (inLane || magnet) { Coins++; Fire("coin"); } return; }
+            if (h.Type == HazType.Pickup) { if (inLane || magnet || (HeroId == Hero.Sami && Math.Abs(Runner.Lane-h.Lane)<=1)) { PickedCoins++; Coins += Heroes.CoinYield(HeroId, PickedCoins); Fire("coin"); } return; }
             if (h.Type == HazType.Power)
             {
                 if (inLane || magnet)
                 {
                     if (Power != PowerKind.None) Fire("power_end:" + Power);
-                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = Powers.Duration(Power); PowersTaken++;
+                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = Powers.Duration(Power) * (HeroId == Hero.Rami && Power == PowerKind.Carpet ? 1.25f : 1f); PowersTaken++;
                     Fire("power:" + Power);
                 }
                 return;
@@ -278,11 +281,17 @@ namespace MomNext.Core
                     h.Cleared = false; Combo = 0; ComboIdle = 0; return;   // absorbed: no gap lost, but no reward either
                 }
             }
+            if (!clear && !Invulnerable && Power != PowerKind.Grandma) {
+                if (HeroId == Hero.Omar && !GuardUsed && h.Type != HazType.Throw) {
+                    GuardUsed = true; Fire("power_block:Backpack"); h.Cleared = true; return;
+                }
+                if (HeroId == Hero.Dana && Rain) { h.Cleared = true; return; }
+            }
             h.Cleared = clear;
             if (clear)
             {
                 Combo++; BestCombo = Math.Max(BestCombo, Combo); ComboIdle = 0;
-                Score += (int)(10 * Multiplier * (Power == PowerKind.Shawarma ? 2 : 1));   // reward once per resolved hazard
+                Score += (int)((HeroId == Hero.Jana && h.Type == HazType.Throw && !inLane ? 20 : 10) * Multiplier * (Power == PowerKind.Shawarma ? 2 : 1));   // reward once per resolved hazard
                 if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); Fire("perfect_dodge"); }
                 else if ((Moves.Jump(h.Type) || Moves.Slide(h.Type)) && inLane) { Anger = Math.Max(0, Anger - 5); Fire("skill"); }
                 if (h.Tag == "shortcut" && inLane) _shortcutCleared++;
@@ -294,7 +303,10 @@ namespace MomNext.Core
                 Fire("hit:" + h.Type);
                 if (Invulnerable) return;
                 if (Power == PowerKind.Grandma) { PowerSaves++; Fire("power_block:Grandma"); return; }
-                Gap -= RunRules.HitGapLoss;
+                if (HeroId == Hero.Mira && !ExcuseUsed && Gap <= RunRules.HitGapLoss) {
+                    ExcuseUsed = true; Gap = 20; Fire("power_block:Grandma"); return;
+                }
+                Gap -= RunRules.HitGapLoss * (HeroId == Hero.Salma ? .7f : 1f);
                 if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }
             }
         }

@@ -40,6 +40,9 @@ namespace MomNext.Core
     /// Deterministic runner state, stepped at a fixed tick so 30/60/90/120 Hz input gives the same result.
     public sealed class RunnerSim
     {
+        public Hero HeroId;
+        public float Cooldown;
+        float launchY;
         public int Lane = 1;
         public float X;                 // world x, eases towards the lane
         public float JumpT = -1;        // <0 grounded
@@ -58,7 +61,7 @@ namespace MomNext.Core
             {
                 case Act.Left: return Lane > 0;
                 case Act.Right: return Lane < 2;
-                case Act.Jump: return !Airborne;
+                case Act.Jump: return !Airborne || (HeroId == Hero.Tala && Cooldown <= 0 && DropT < 0);
                 case Act.Slide: return !Sliding;
                 default: return false;
             }
@@ -70,7 +73,11 @@ namespace MomNext.Core
             {
                 case Act.Left: Lane--; LaneChanges++; break;
                 case Act.Right: Lane++; LaneChanges++; break;
-                case Act.Jump: JumpT = 0; SlideT = -1; Jumps++; break;
+                case Act.Jump:
+                    if (!CanDo(a)) return;
+                    launchY = Airborne ? Y : 0;
+                    if (Airborne) Cooldown = 15;
+                    JumpT = 0; SlideT = -1; Jumps++; break;
                 case Act.Slide:
                     if (Airborne) { DropT = 0; }   // fast drop, then slide on landing
                     SlideT = 0; Slides++; break;
@@ -79,32 +86,40 @@ namespace MomNext.Core
 
         public void Step(float dt)
         {
+            Cooldown = Math.Max(0, Cooldown - dt);
             float target = RunRules.LaneX(Lane);
-            float k = Math.Min(1f, dt / (RunRules.LaneChangeTime / 3f));
+            float k = Math.Min(1f, dt / (RunRules.LaneChangeTime * (HeroId == Hero.Karam ? .8f : 1f) / 3f));
             X += (target - X) * k;
             if (Math.Abs(target - X) < 0.01f) X = target;
             if (Airborne)
             {
                 if (DropT >= 0)
                 {
-                    float y0 = RunRules.JumpY(JumpT);
+                    float y0 = Height();
                     DropT += dt;
                     Y = Math.Max(0, y0 * (1 - DropT / RunRules.FastDropTime));
                     if (DropT >= RunRules.FastDropTime) { JumpT = -1; DropT = -1; Y = 0; }
                 }
                 else
                 {
-                    JumpT += dt; Y = RunRules.JumpY(JumpT);
-                    if (JumpT >= RunRules.JumpTime) { JumpT = -1; Y = 0; }
+                    JumpT += dt; Y = Height();
+                    if (JumpT >= RunRules.JumpTime * (HeroId == Hero.Lulu ? 1.2f : 1f)) { JumpT = -1; Y = 0; }
                 }
             }
             if (Sliding && !Airborne)
             {
                 SlideT += dt;
-                if (SlideT >= RunRules.SlideTime) SlideT = -1;
+                if (SlideT >= RunRules.SlideTime * (HeroId == Hero.Lulu ? 1.2f : 1f)) SlideT = -1;
             }
         }
 
+        float Height()
+        {
+            float t = JumpT / RunRules.JumpTime;
+            float arc = RunRules.JumpY(JumpT) * (HeroId == Hero.Laith ? 1.18f : 1f);
+            if (HeroId == Hero.Lulu) arc = RunRules.JumpY(JumpT / 1.2f);
+            return Math.Min(1.6f * RunRules.JumpHeight, arc + launchY * Math.Max(0, 1-t));
+        }
         public float HeadY => Sliding && !Airborne ? 0.7f : Y + 1.3f;
         public float FeetY => Y;
     }

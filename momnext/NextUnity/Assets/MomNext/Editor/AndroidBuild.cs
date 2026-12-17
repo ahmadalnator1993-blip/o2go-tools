@@ -8,18 +8,18 @@ using UnityEngine;
 namespace MomNext.EditorTools
 {
     /// Debug APK with its own application ID, so the installed original game and its saves are untouched.
-    /// Batch:  Unity -batchmode -quit -projectPath momnext/NextUnity -buildTarget Android -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -apkPath Builds/Android/MomNext-debug.apk
+    /// Batch:  Unity -batchmode -quit -projectPath momnext/NextUnity -buildTarget Android -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -apkPath Builds/Android/MomNext-Codex.apk
     public static class AndroidBuild
     {
-        public const string AppId = "com.techevo.runfrommom.next.debug";
+        public const string AppId = "com.techevo.runfrommom.next.codex";
 
         [MenuItem("MomNext/Build Debug APK")]
         public static void BuildDebugApk()
         {
-            if (!File.Exists(HaraSceneBuilder.ScenePath)) HaraSceneBuilder.Build();
+            HaraSceneBuilder.Build();
             var android = NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, AppId);
-            PlayerSettings.productName = "Run From Your Mom NEXT";
+            PlayerSettings.productName = "Run From Your Mom V3";
             PlayerSettings.companyName = "TechEvo";
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.Android.bundleVersionCode = 1;
@@ -31,8 +31,8 @@ namespace MomNext.EditorTools
             EditorUserBuildSettings.buildAppBundle = false;
             EditorUserBuildSettings.development = false;
 
-            string outPath = Arg("-apkPath") ?? Arg("-customBuildPath") ?? "Builds/Android/MomNext-debug.apk";
-            if (!outPath.EndsWith(".apk")) outPath = Path.Combine(outPath, "MomNext-debug.apk");
+            string outPath = Arg("-apkPath") ?? Arg("-customBuildPath") ?? "Builds/Android/MomNext-Codex.apk";
+            if (!outPath.EndsWith(".apk")) outPath = Path.Combine(outPath, "MomNext-Codex.apk");
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath)));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

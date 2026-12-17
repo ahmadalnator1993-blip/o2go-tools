@@ -45,6 +45,102 @@ namespace MomNext
 
         const string BestKey = "momnext_best", TutorialKey = "momnext_tutorial", LangKey = "momnext_lang", EndlessKey = "momnext_endless_v1";
 
+        public GameObject[] HeroModels;
+        public GameObject Picker;
+        public UnityEngine.UI.Button OpenPicker, PreviousHero, NextHero, EquipHero, WatchHero, ClosePicker, BackToMenu;
+        public UnityEngine.UI.Text HeroInfo;
+        const string HeroKey = "momnext_cast_v3";
+        HeroSave _cast = new HeroSave();
+        int _choice, _visible = -1;
+        bool _confirm, _watching;
+        Hero ActiveHero => (Hero)_cast.selected;
+        bool Arabic => _lang == Lang.Ar;
+
+        void SaveCast()
+        {
+            PlayerPrefs.SetString(HeroKey, JsonUtility.ToJson(_cast));
+            PlayerPrefs.SetString(EndlessKey, _progress.Serialize());
+            PlayerPrefs.Save();
+        }
+        void InitCast()
+        {
+            if (!Picker) return;
+            if (PlayerPrefs.HasKey(HeroKey)) {
+                try { _cast = JsonUtility.FromJson<HeroSave>(PlayerPrefs.GetString(HeroKey)) ?? new HeroSave(); }
+                catch (System.ArgumentException) { _cast = new HeroSave(); }
+            }
+            if (_cast.views == null || _cast.views.Length != 16) _cast.views = new int[16];
+            _cast.Record(0);
+            if (!_cast.Has(_cast.selected)) _cast.selected=0;
+            DisplayHero(_cast.selected);
+            Picker.SetActive(false);
+            OpenPicker.onClick.AddListener(()=>{ Hud.StartPanel.SetActive(false); Picker.SetActive(true); Browse(_cast.selected); });
+            ClosePicker.onClick.AddListener(CloseCast);
+            PreviousHero.onClick.AddListener(()=>Browse(_choice+15));
+            NextHero.onClick.AddListener(()=>Browse(_choice+1));
+            EquipHero.onClick.AddListener(()=>{
+                if (!_cast.Has(_choice)) {
+                    if (!_confirm) { _confirm=true; RefreshCast(); return; }
+                    if (!_cast.Buy(_choice,ref _progress.BankedCoins)) return;
+                }
+                _cast.selected=_choice; SaveCast(); CloseCast();
+            });
+            WatchHero.onClick.AddListener(()=>{ if (!_watching && !_cast.Has(_choice)) StartCoroutine(TestReward(_choice)); });
+            BackToMenu.onClick.AddListener(()=>SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+            CastLabels();
+        }
+        void CastLabels()
+        {
+            if(!Picker)return;
+            BtnLabel(OpenPicker, Arabic?"الأبطال":"Heroes");
+            BtnLabel(BackToMenu, Arabic?"الرئيسية":"Menu");
+            BtnLabel(ClosePicker, Arabic?"رجوع":"Back");
+        }
+        void DisplayHero(int i)
+        {
+            if (_visible==i) return;
+            if (_roomKid) Destroy(_roomKid.gameObject);
+            _roomKid=null;
+            for(int j=0;j<HeroModels.Length;j++)HeroModels[j].SetActive(i==j);
+            KidRig.Anim=HeroModels[i].GetComponentInChildren<Animator>();
+            KidRig.Play("Idle");
+            Girl=i>=8; _visible=i;
+            if(Bedroom && Bedroom.Clothes!=null) OutfitPaint.Apply(Kid,Bedroom.Clothes.Current);
+        }
+        void Browse(int index) { _choice=index%16; _confirm=false; DisplayHero(_choice); RefreshCast(); }
+        void CloseCast() {
+            _watching=false; DisplayHero(_cast.selected); Picker.SetActive(false); Hud.StartPanel.SetActive(true);
+        }
+        static void BtnLabel(UnityEngine.UI.Button b,string value) {
+            ArabicLabel.Set(b.GetComponentInChildren<UnityEngine.UI.Text>(true),value);
+        }
+        void RefreshCast()
+        {
+            int i=_choice, t=i%8;
+            bool own=_cast.Has(i);
+            string name=Arabic? Heroes.Ar[i]:((Hero)i).ToString();
+            string desc=Arabic? Heroes.PerkAr[i]:Heroes.PerkEn[i];
+            string status=own?(Arabic?"مفتوح":"Unlocked") : _cast.metres+" / "+Heroes.Metres[t]+(Arabic?" متر":" m");
+            ArabicLabel.Set(HeroInfo,name+"   "+(i+1)+" / 16\n"+desc+"\n"+status+"   "+(Arabic?"رصيدك ":"Coins ")+_progress.BankedCoins+"\n"+(Arabic?"القدرات في الجري الحر":"Perks in free endless runs"));
+            EquipHero.interactable=!_watching && (own || _progress.BankedCoins>=Heroes.Cost[t]);
+            BtnLabel(EquipHero,own?(Arabic?"اختيار":"Equip"):(_confirm?(Arabic?"تأكيد ":"Confirm "):(Arabic?"شراء بالعملات ":"Coins "))+Heroes.Cost[t]);
+            WatchHero.gameObject.SetActive(!own);
+            BtnLabel(WatchHero,(Arabic?"محاكاة إعلان ":"Test ad ")+_cast.views[i]+"/"+Heroes.Ads[t]);
+            PreviousHero.interactable=NextHero.interactable=WatchHero.interactable=!_watching;
+        }
+        int _serial;
+        System.Collections.IEnumerator TestReward(int i)
+        {
+            int token=++_serial;
+            _watching=true; RefreshCast();
+            for(int s=3;s>0;s--) {
+                BtnLabel(WatchHero,(Arabic?"تجربة ":"Demo ")+s);
+                yield return new WaitForSecondsRealtime(1);
+                if(token!=_serial || !_watching || !Picker.activeSelf || i!=_choice) yield break;
+            }
+            _watching=false; _cast.CompletedTestView(i); SaveCast(); RefreshCast();
+        }
+
         void Start()
         {
             Application.targetFrameRate = 60;
@@ -59,7 +155,7 @@ namespace MomNext
             DecorFade.Runner = Kid; DecorFade.Cam = CamRig.GetComponent<Camera>();
             if (Weather) Weather.Runner = Kid;
             _lang = PlayerPrefs.GetInt(LangKey, 0) == 1 ? Lang.En : Lang.Ar;
-            Hud.SetLang(_lang);
+            Hud.SetLang(_lang); CastLabels();
             Hud.ResultPanel.SetActive(false);
             Hud.StartPanel.SetActive(true); Hud.PlayHud(false);
             Hud.SkipButton.SetActive(PlayerPrefs.GetInt(TutorialKey, 0) == 1);
@@ -81,7 +177,7 @@ namespace MomNext
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
             Hud.Retry.onClick.AddListener(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
-            KidRig.Play("Idle"); MomRig.Play("Idle");
+            InitCast(); KidRig.Play("Idle"); MomRig.Play("Idle");
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }
             else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
             else if (_retryMom) { _retryMom = false; BeginAsMom(); }
@@ -122,7 +218,7 @@ namespace MomNext
         {
             _lang = _lang == Lang.Ar ? Lang.En : Lang.Ar;
             PlayerPrefs.SetInt(LangKey, _lang == Lang.En ? 1 : 0); PlayerPrefs.Save();
-            Hud.SetLang(_lang);
+            Hud.SetLang(_lang); CastLabels();
         }
 
         void Begin(bool skip)
@@ -161,7 +257,7 @@ namespace MomNext
         {
             _runSeed = seed;
             if (Weather) Weather.SetTimeOfDay((int)(seed % 4));   // morning, day, sunset or night: the look only, never the street
-            _e = new EndlessDirector(seed) { Girl = Girl, Recording = new GhostRecord { Seed = seed } };
+            _e = new EndlessDirector(seed,false,(_daily || _seededRun || Pilot != null) ? Hero.Boy : ActiveHero) { Girl = Girl, Recording = new GhostRecord { Seed = seed } };
             StartEndless();
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
@@ -221,7 +317,7 @@ namespace MomNext
 
         void ContinueAfterStory()
         {
-            _e = EndlessDirector.ContinueFrom(_d);
+            _e = EndlessDirector.ContinueFrom(_d, Pilot == null ? ActiveHero : Hero.Boy);
             StartEndless();
         }
 
@@ -353,7 +449,7 @@ namespace MomNext
             var rec = (_origE ?? _e)?.Recording;
             if (rec == null || _replaying) return;
             var end = _origE ?? _e;
-            _origE = end; _replay = new GhostRunner(rec); _replayEnd = end.Ticks;
+            _origE = end; _replay = new GhostRunner(rec,end.HeroId); _replayEnd = end.Ticks;
             int start = Mathf.Max(0, _replayEnd - 1200);
             _replay.StepTo(start); _replayTick = start;
             _e = _replay.Director;
@@ -641,6 +737,7 @@ namespace MomNext
         void FinishEndless()
         {
             _shown = true; _running = false;
+            if(Pilot==null && !_replaying) { _cast.Record(_e.DistanceMetres); PlayerPrefs.SetString(HeroKey,JsonUtility.ToJson(_cast)); }
             bool newBest = _progress.Record(_e.DistanceMetres, _e.Coins);
             PlayerPrefs.SetString(EndlessKey, _progress.Serialize());
             PlayerPrefs.SetInt(BestKey, Mathf.Max(PlayerPrefs.GetInt(BestKey, 0), _e.Score));
