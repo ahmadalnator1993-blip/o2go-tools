@@ -3,7 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [run-from-your-mom]
-    paths: ['.github/workflows/momnext-emulator.yml']
+    paths: ['.github/workflows/momnext-emulator.yml', 'apk/MomNext-debug.apk']
+permissions:
+  contents: write
 jobs:
   emulator:
     runs-on: ubuntu-24.04
@@ -39,6 +41,7 @@ jobs:
         run: |
           D=momnext/STATUS-evidence/emulator; mkdir -p $D && cp /tmp/emu/*.png /tmp/emu/pid.txt $D/ || true
           grep -iE 'Unity|AndroidRuntime|FATAL|CRASH|il2cpp|momnext' /tmp/emu/logcat-full.txt | tail -200 > $D/logcat.txt || true
+          echo "pid:"; cat /tmp/emu/pid.txt || true; grep -iE 'FATAL|AndroidRuntime|CRASH|Exception' $D/logcat.txt | head -30 || true
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add $D; git commit -m "MomNext Unity emulator check [skip ci]" || echo "no change"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
