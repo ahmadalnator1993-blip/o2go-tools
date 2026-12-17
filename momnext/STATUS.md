@@ -123,3 +123,9 @@ gh api -X POST repos/ahmadalnator1993-blip/o2go-tools/actions/workflows/45670778
 - Unity compilation of every Runtime/Editor change above: PENDING (no Unity licence on CI). Unity API use was checked by reading only.
 - Scene build, prefab look, readability of the landing preview, rain and blackout, Arabic/English layout at the four screen sizes: not seen.
 - Device frame times with the extra set pieces and pooled hazards: not measured.
+
+## 17 Dec 2026: first real Unity build (Hub sign-in licence)
+- Licence: Personal, activated on the GitHub runner with UNITY_EMAIL/UNITY_PASSWORD, no code asked.
+- EditMode tests inside Unity 6000.0.32f1: 39/39 pass (all assemblies compile).
+- Debug APK built (ARM64 + x86_64, 52 MB), committed as apk/MomNext-debug.apk.
+- Emulator: installs, launches, menu renders with correct Arabic (STATUS-evidence/emulator/1-start.png). Gameplay not verified: the CI emulator dies or freezes once the 3D run starts. Not yet tried on a real phone.
