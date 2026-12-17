@@ -91,3 +91,30 @@ public class RosterLanguageTests {
   Assert.AreEqual(1.07f,Heroes.SpeedFactor((Hero)s.selected),.001f);
  }
 }
+public class FiveLanguageTests {
+ [Test] public void EveryLanguageFormatsEveryMessage(){
+  Assert.AreEqual(5,UiText.NativeNames.Length);
+  int count=0;
+  foreach(string key in UiText.Keys){
+   count++;
+   for(int i=0;i<5;i++){
+    Lang lang=UiText.Language(i);Assert.AreEqual(i,(int)lang);
+    string text=UiText.Get(key,lang);
+    Assert.AreNotEqual(key,text);Assert.IsFalse(string.IsNullOrWhiteSpace(text));
+    string formatted=string.Format(text,12,34);
+    Assert.AreEqual(i==0,System.Linq.Enumerable.Any(formatted,ArabicText.IsRtl),key);
+    if(i!=0)Assert.AreEqual(formatted,ArabicText.Display(formatted),key);
+   }
+  }
+  Assert.GreaterOrEqual(count,170);
+ }
+ [Test] public void ForeignLanguagesUseTheSameNames(){
+  for(int i=0;i<16;i++)for(int j=0;j<5;j++){
+   var lang=UiText.Language(j);
+   Assert.AreEqual(j==0?Heroes.Ar[i]:Heroes.En[i],Heroes.DisplayName((Hero)i,lang==Lang.Ar));
+   Assert.AreNotEqual("perk_"+i,UiText.Get("perk_"+i,lang));
+  }
+  Assert.AreEqual(Lang.Ar,UiText.Language(-1));
+  Assert.AreEqual(Lang.Ar,UiText.Language(5));
+ }
+}

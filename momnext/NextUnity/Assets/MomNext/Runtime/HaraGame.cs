@@ -92,9 +92,9 @@ namespace MomNext
         void CastLabels()
         {
             if(!Picker)return;
-            BtnLabel(OpenPicker, Arabic?"الأبطال":"Heroes");
-            BtnLabel(BackToMenu, Arabic?"الرئيسية":"Menu");
-            BtnLabel(ClosePicker, Arabic?"رجوع":"Back");
+            BtnLabel(OpenPicker, L("heroes"));
+            BtnLabel(BackToMenu, L("menu"));
+            BtnLabel(ClosePicker, L("room_back"));
         }
         void DisplayHero(int i)
         {
@@ -119,13 +119,13 @@ namespace MomNext
             int i=_choice, t=i%8;
             bool own=_cast.Has(i);
             string name=Heroes.DisplayName((Hero)i, Arabic);
-            string desc=Arabic? Heroes.PerkAr[i]:Heroes.PerkEn[i];
-            string status=own?(Arabic?"مفتوح":"Unlocked") : _cast.metres+" / "+Heroes.Metres[t]+(Arabic?" متر":" m");
-            ArabicLabel.Set(HeroInfo,name+"   "+(i+1)+" / 16\n"+desc+"\n"+status+"   "+(Arabic?"رصيدك ":"Coins ")+_progress.BankedCoins+"\n"+(Arabic?"القدرات في الجري الحر":"Perks in free endless runs"));
+            string desc=L("perk_"+i);
+            string status=own?L("open"):string.Format(L("metres"),_cast.metres,Heroes.Metres[t]);
+            ArabicLabel.Set(HeroInfo,name+"   "+(i+1)+" / 16\n"+desc+"\n"+status+"   "+UiText.Format("room_coins",_lang,_progress.BankedCoins)+"\n"+L("free_perk"));
             EquipHero.interactable=!_watching && (own || _progress.BankedCoins>=Heroes.Cost[t]);
-            BtnLabel(EquipHero,own?(Arabic?"اختيار":"Equip"):(_confirm?(Arabic?"تأكيد ":"Confirm "):(Arabic?"شراء بالعملات ":"Coins "))+Heroes.Cost[t]);
+            BtnLabel(EquipHero,own?L("equip"):UiText.Format(_confirm?"confirm":"outfit_buy",_lang,Heroes.Cost[t]));
             WatchHero.gameObject.SetActive(!own);
-            BtnLabel(WatchHero,(Arabic?"محاكاة إعلان ":"Test ad ")+_cast.views[i]+"/"+Heroes.Ads[t]);
+            BtnLabel(WatchHero,L("test_ad")+" "+_cast.views[i]+"/"+Heroes.Ads[t]);
             PreviousHero.interactable=NextHero.interactable=WatchHero.interactable=!_watching;
         }
         int _serial;
@@ -134,7 +134,7 @@ namespace MomNext
             int token=++_serial;
             _watching=true; RefreshCast();
             for(int s=3;s>0;s--) {
-                BtnLabel(WatchHero,(Arabic?"تجربة ":"Demo ")+s);
+                BtnLabel(WatchHero,L("demo")+" "+s);
                 yield return new WaitForSecondsRealtime(1);
                 if(token!=_serial || !_watching || !Picker.activeSelf || i!=_choice) yield break;
             }
@@ -145,6 +145,7 @@ namespace MomNext
         {
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.Portrait;
+            AudioListener.volume=PlayerPrefs.GetInt(SoundKey,1)==0?0:1;
             _voices = VoiceTable.FromCsv(VoicesCsv.text);
             _progress = EndlessProgress.Parse(PlayerPrefs.GetString(EndlessKey, ""));
             _sfx = gameObject.AddComponent<AudioSource>();
@@ -154,7 +155,7 @@ namespace MomNext
             _runAudio = gameObject.AddComponent<RunAudio>(); _runAudio.Music = _music;
             DecorFade.Runner = Kid; DecorFade.Cam = CamRig.GetComponent<Camera>();
             if (Weather) Weather.Runner = Kid;
-            _lang = PlayerPrefs.GetInt(LangKey, 0) == 1 ? Lang.En : Lang.Ar;
+            _lang = UiText.Language(PlayerPrefs.GetInt(LangKey, 0));
             Hud.SetLang(_lang); CastLabels();
             Hud.ResultPanel.SetActive(false);
             Hud.StartPanel.SetActive(true); Hud.PlayHud(false);
@@ -162,7 +163,7 @@ namespace MomNext
             Hud.Start.onClick.AddListener(() => Begin(false));
             Hud.Skip.onClick.AddListener(() => Begin(true));
             if (Hud.Endless) Hud.Endless.onClick.AddListener(BeginEndless);
-            if (Hud.LangToggle) Hud.LangToggle.onClick.AddListener(ToggleLang);
+            SetupWelcome();
             if (Hud.Daily) Hud.Daily.onClick.AddListener(BeginDaily);
             if (Hud.AsMom) Hud.AsMom.onClick.AddListener(BeginAsMom);
             if (Hud.Replay) { Hud.Replay.onClick.AddListener(StartReplay); Hud.Replay.gameObject.SetActive(false); }
@@ -214,11 +215,47 @@ namespace MomNext
         }
         CharacterRig _roomKid;
 
-        void ToggleLang()
-        {
-            _lang = _lang == Lang.Ar ? Lang.En : Lang.Ar;
-            PlayerPrefs.SetInt(LangKey, _lang == Lang.En ? 1 : 0); PlayerPrefs.Save();
-            Hud.SetLang(_lang); CastLabels();
+        public GameObject Welcome;
+        public UnityEngine.UI.Text Wordmark,ChooseLabel;
+        public UnityEngine.UI.Button[] Languages;
+        public UnityEngine.UI.Button AudioToggle,GraphicsToggle,DoneSettings;
+        static bool welcomed;
+        const string SoundKey="momnext_sound";
+        string L(string key)=>UiText.Get(key,_lang);
+        void SettingsLabels(){
+            ArabicLabel.Set(ChooseLabel,L("choose"));
+            for(int i=0;i<Languages.Length;i++){
+                BtnLabel(Languages[i],UiText.NativeNames[i]);
+                Languages[i].image.color=i==(int)_lang?new Color(1,.77f,.15f):new Color(.96f,.98f,1);
+            }
+            BtnLabel(AudioToggle,L(AudioListener.volume>0?"sound_on":"sound_off"));
+            BtnLabel(GraphicsToggle,UiText.Format("quality",_lang,L("quality_"+QualityTiers.Tier)));
+            BtnLabel(DoneSettings,L("room_back"));
+        }
+        void ShowSettings(){
+            Hud.StartPanel.SetActive(false);Welcome.SetActive(true);
+            Welcome.transform.SetAsLastSibling();DoneSettings.gameObject.SetActive(welcomed);
+            SettingsLabels();
+        }
+        void SelectLanguage(int index){
+            _lang=UiText.Language(index);
+            PlayerPrefs.SetInt(LangKey,(int)_lang);PlayerPrefs.Save();
+            welcomed=true;Welcome.SetActive(false);Hud.StartPanel.SetActive(true);
+            Hud.SetLang(_lang);CastLabels();
+        }
+        void SetupWelcome(){
+            Hud.LangToggle.onClick.AddListener(ShowSettings);
+            for(int i=0;i<Languages.Length;i++){
+                int choice=i;Languages[i].onClick.AddListener(()=>SelectLanguage(choice));
+            }
+            AudioToggle.onClick.AddListener(()=>{
+                int v=AudioListener.volume>0?0:1;AudioListener.volume=v;
+                PlayerPrefs.SetInt(SoundKey,v);PlayerPrefs.Save();SettingsLabels();
+            });
+            GraphicsToggle.onClick.AddListener(()=>{if(Tiers)Tiers.Cycle();Hud.SetQuality(QualityTiers.Tier);SettingsLabels();});
+            DoneSettings.onClick.AddListener(()=>SelectLanguage((int)_lang));
+            if(!welcomed && !GetComponentInChildren<CaptureDriver>() && FindFirstObjectByType<CaptureDriver>()==null)ShowSettings();
+            else Welcome.SetActive(false);
         }
 
         void Begin(bool skip)
@@ -653,7 +690,7 @@ namespace MomNext
             var line = _voices.ForEvent(ev);
             if (line == null) return;
             var who = UiText.Get(line.Speaker == "Mom" ? "who_mom" : line.Speaker == "Grandma" ? "who_grandma" : Girl ? "who_girl" : "who_boy", _lang);
-            Hud.Say(who, _lang == Lang.En && !string.IsNullOrEmpty(line.En) ? line.En : line.Ar);
+            Hud.Say(who, L("voice_"+line.Id));
             var clip = Resources.Load<AudioClip>("Voices/" + line.Id);   // recorded with consent; until then the bubble alone
             if (clip) _voice.PlayOneShot(clip);
         }

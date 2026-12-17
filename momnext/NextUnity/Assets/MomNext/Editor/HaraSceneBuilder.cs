@@ -206,6 +206,7 @@ namespace MomNext.EditorTools
                 txt.resizeTextForBestFit=true; txt.resizeTextMinSize=18;txt.resizeTextMaxSize=43;
             }
             game.Picker.SetActive(false);
+            BuildWelcome(game);
 
             var districts = street.gameObject.AddComponent<Districts>(); districts.Runner = kid; districts.Hud = game.Hud;
 
@@ -584,6 +585,52 @@ namespace MomNext.EditorTools
         }
 
         // ---------- UI (inside the safe area; start and retry anchored to the bottom) ----------
+        static void BuildWelcome(HaraGame g)
+        {
+            var hud=g.Hud;
+            var parent=hud.StartPanel.transform.parent;
+            var bg=Panel(parent,"Welcome",new Color(.036f,.067f,.17f,.975f));
+            g.Welcome=bg.gameObject;
+            var card=bg.transform;
+            var gold=new Color(1f,.77f,.15f);
+            var teal=new Color(.21f,.90f,.83f);
+            var ink=new Color(.035f,.08f,.19f);
+            var white=new Color(.96f,.98f,1);
+            var shape=AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            Button Control(string key,string caption,float x,float y,float w,float h,Color color){
+                var btn=Btn(card,key,caption,new Vector2(x,y),new Vector2(x+w,y+h),color);
+                var label=btn.GetComponentInChildren<Text>();
+                Object.DestroyImmediate(label.GetComponent<ArabicStatic>());
+                label.color=ink;label.resizeTextForBestFit=true;label.resizeTextMinSize=18;label.resizeTextMaxSize=42;
+                label.verticalOverflow=VerticalWrapMode.Truncate;
+                if(shape){btn.image.sprite=shape;btn.image.type=Image.Type.Sliced;btn.image.pixelsPerUnitMultiplier=.22f;}
+                var sh=btn.gameObject.AddComponent<Shadow>();sh.effectColor=new Color(0,0,0,.45f);sh.effectDistance=new Vector2(0,-6);
+                return btn;
+            }
+            var logo=Rect("MomAndKid",card,new Vector2(.12f,.705f),new Vector2(.88f,.964f));
+            var art=logo.gameObject.AddComponent<RawImage>();
+            art.texture=Resources.Load<Texture2D>("MomLogo");
+            if(!art.texture) throw new FileNotFoundException("Missing Resources/MomLogo.png");
+            var fit=logo.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode=AspectRatioFitter.AspectMode.HeightControlsWidth;fit.aspectRatio=1;
+            g.Wordmark=Txt(card,"Brand",new Vector2(.04f,.634f),new Vector2(.96f,.705f),76,TextAnchor.MiddleCenter);
+            g.Wordmark.text="RUN FROM MOM";g.Wordmark.color=gold;g.Wordmark.fontStyle=FontStyle.Bold;
+            g.Wordmark.resizeTextForBestFit=true;g.Wordmark.resizeTextMinSize=28;g.Wordmark.resizeTextMaxSize=76;
+            g.Wordmark.gameObject.AddComponent<Shadow>().effectDistance=new Vector2(0,-5);
+            g.ChooseLabel=Txt(card,"SelectLanguage",new Vector2(.03f,.575f),new Vector2(.97f,.632f),42,TextAnchor.MiddleCenter);
+            g.Languages=new Button[5];
+            for(int i=0;i<5;i++)g.Languages[i]=Control("Lang"+i,"",.14f,.49f-i*.086f,.72f,.069f,white);
+            g.AudioToggle=Control("Sound","",.035f,.044f,.27f,.071f,teal);
+            g.GraphicsToggle=Control("Graphics","",.32f,.044f,.37f,.071f,teal);
+            g.DoneSettings=Control("Done","",.705f,.044f,.26f,.071f,gold);
+            foreach(var t in hud.GetComponentsInChildren<Text>(true)){
+                if(t.transform.IsChildOf(card))continue;
+                t.resizeTextForBestFit=true;t.resizeTextMinSize=18;t.resizeTextMaxSize=Mathf.Max(24,t.fontSize);
+                t.verticalOverflow=VerticalWrapMode.Truncate;
+            }
+            g.Welcome.SetActive(false);
+        }
+
         static HaraHud BuildUi()
         {
             var es = new GameObject("EventSystem"); es.AddComponent<EventSystem>(); es.AddComponent<StandaloneInputModule>();
