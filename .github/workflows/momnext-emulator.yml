@@ -23,6 +23,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -feature -Vulkan
           script: |
             mkdir -p /tmp/emu
             adb install -r apk/MomNext-debug.apk
@@ -32,12 +33,12 @@ jobs:
             sleep 10; adb shell screencap -p /sdcard/s0.png && adb pull /sdcard/s0.png /tmp/emu/0-launch.png || true
             sleep 40; adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png /tmp/emu/1-start.png || true
             adb shell input tap 540 2050 || true
-            sleep 10; adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png /tmp/emu/2-after-tap.png || true
+            sleep 10; timeout 60 adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png /tmp/emu/2-after-tap.png || true
             adb shell input swipe 300 1600 800 1600 120 || true
-            sleep 15; adb shell screencap -p /sdcard/s3.png && adb pull /sdcard/s3.png /tmp/emu/3-running.png || true
+            sleep 15; timeout 60 adb shell screencap -p /sdcard/s3.png && adb pull /sdcard/s3.png /tmp/emu/3-running.png || true
             P=$(adb shell pidof com.techevo.runfrommom.next.debug | tr -d '\r'); echo "${P:-not running}" > /tmp/emu/pid.txt
-            adb logcat -d > /tmp/emu/logcat-full.txt || true
-            [ -n "$P" ] && adb logcat -d --pid=$P > /tmp/emu/logcat-app.txt || true
+            timeout 60 adb logcat -d > /tmp/emu/logcat-full.txt || true
+            [ -n "$P" ] && timeout 60 adb logcat -d --pid=$P > /tmp/emu/logcat-app.txt || true
       - name: Commit phone screenshots
         if: always()
         run: |
