@@ -195,6 +195,7 @@ namespace MomNext.EditorTools
             EditorUtility.SetDirty(pal);
             game.Shield = Bubble(kid, pal.Bubble);
             game.Carpet = CarpetUnder(kid);
+            game.Bedroom = BuildRoom(game.Hud);
             var tiers = new GameObject("QualityTiers").AddComponent<QualityTiers>();
             tiers.Cam = cam; tiers.Sun = sun; tiers.Fx = fx; tiers.Post = post; game.Tiers = tiers;
 
@@ -356,6 +357,84 @@ namespace MomNext.EditorTools
             }
         }
 
+        // ---------- the bedroom (Runtime/BedroomView.cs), far off the street at x = 300 ----------
+        static BedroomView BuildRoom(HaraHud hud)
+        {
+            var root = new GameObject("Bedroom").transform; root.position = new Vector3(300, 0, 0);
+            var view = root.gameObject.AddComponent<BedroomView>();
+            var wood = Mat("RoomFloor", new Color32(0xB7, 0x86, 0x55, 255), .55f, Tex("roomfloor", Stripes(new Color32(0xB7, 0x86, 0x55, 255), new Color32(0xA3, 0x74, 0x46, 255), 8, false)));
+            var wall = Mat("RoomWall", new Color32(0xF2, 0xE3, 0xC6, 255), .85f);
+            var wall2 = Mat("RoomWallAccent", new Color32(0x9C, 0xC9, 0xD8, 255), .85f);
+            var frame = Mat("RoomWood", new Color32(0x6B, 0x45, 0x2A, 255), .5f);
+            var sheet = Mat("RoomSheet", new Color32(0xF7, 0xF4, 0xEE, 255), .9f);
+            var plain = Mat("RoomBlanketPlain", new Color32(0x8E, 0x93, 0x9A, 255), .9f);
+            var fancy = Mat("RoomBlanket", new Color32(0xD9, 0x4F, 0x3D, 255), .85f, Tex("blanket", Stripes(new Color32(0xD9, 0x4F, 0x3D, 255), new Color32(0xF5, 0xC5, 0x3A, 255), 6, true)));
+            var sky = Mat("RoomWindow", new Color32(0x9F, 0xD3, 0xF0, 255), .1f, null, new Color(.55f, .8f, 1f));
+            var gold = Mat("TrophyGold", new Color32(0xE8, 0xB9, 0x30, 255), .15f); gold.SetFloat("_Metallic", .9f);
+            var silver = Mat("TrophySilver", new Color32(0xC8, 0xCC, 0xD2, 255), .15f); silver.SetFloat("_Metallic", .9f);
+            var bronze = Mat("TrophyBronze", new Color32(0xB0, 0x6A, 0x35, 255), .2f); bronze.SetFloat("_Metallic", .9f);
+            var star = Mat("StarLampGlow", new Color32(0xFF, 0xE6, 0x9A, 255), .2f, null, new Color(2.2f, 1.7f, .7f));
+            var poster = Mat("Poster", Color.white, .9f, Tex("poster", Chevrons(new Color32(0x1F, 0x5C, 0x6E, 255), new Color32(0xF5, 0xA6, 0x23, 255))));
+
+            Box(root, "Floor", new Vector3(0, -.05f, 0), new Vector3(6, .1f, 5), wood);
+            Box(root, "BackWall", new Vector3(0, 1.6f, -2.5f), new Vector3(6, 3.2f, .12f), wall);
+            Box(root, "LeftWall", new Vector3(-3, 1.6f, 0), new Vector3(.12f, 3.2f, 5), wall2);
+            Box(root, "RightWall", new Vector3(3, 1.6f, 0), new Vector3(.12f, 3.2f, 5), wall2);
+            Box(root, "Window", new Vector3(1.2f, 1.9f, -2.43f), new Vector3(1.4f, 1.1f, .02f), sky);
+            Box(root, "WindowFrame", new Vector3(1.2f, 1.9f, -2.42f), new Vector3(1.55f, .08f, .04f), frame);
+            Box(root, "WindowFrameV", new Vector3(1.2f, 1.9f, -2.42f), new Vector3(.08f, 1.2f, .04f), frame);
+            // bed against the left wall
+            Box(root, "BedFrame", new Vector3(-2.0f, .22f, -.9f), new Vector3(1.3f, .44f, 2.2f), frame);
+            Box(root, "Mattress", new Vector3(-2.0f, .52f, -.9f), new Vector3(1.2f, .18f, 2.1f), sheet);
+            Box(root, "Pillow", new Vector3(-2.0f, .68f, -1.8f), new Vector3(.8f, .14f, .4f), sheet);
+            view.BlanketPlain = Box(root, "BlanketPlain", new Vector3(-2.0f, .64f, -.55f), new Vector3(1.24f, .06f, 1.4f), plain);
+            view.Blanket = Box(root, "Blanket", new Vector3(-2.0f, .64f, -.55f), new Vector3(1.26f, .07f, 1.45f), fancy);
+            // desk and the trophy shelf on the right
+            Box(root, "Desk", new Vector3(2.1f, .75f, -1.6f), new Vector3(1.4f, .06f, .7f), frame);
+            foreach (var x in new[] { 1.5f, 2.7f }) Box(root, "DeskLeg", new Vector3(x, .37f, -1.6f), new Vector3(.06f, .74f, .6f), frame);
+            Box(root, "Shelf", new Vector3(2.1f, 2.05f, -2.3f), new Vector3(1.6f, .06f, .3f), frame);
+            var cups = new[] { bronze, silver, gold }; view.Trophies = new GameObject[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var cup = new GameObject("Trophy" + i).transform; cup.SetParent(root, false); cup.localPosition = new Vector3(1.6f + i * .5f, 2.08f, -2.3f);
+                P(cup, "Base", PrimitiveType.Cube, new Vector3(0, .04f, 0), new Vector3(.16f, .08f, .16f), frame);
+                P(cup, "Stem", PrimitiveType.Cylinder, new Vector3(0, .14f, 0), new Vector3(.04f, .06f, .04f), cups[i]);
+                P(cup, "Cup", PrimitiveType.Sphere, new Vector3(0, .28f, 0), new Vector3(.2f, .2f + i * .03f, .2f), cups[i]);
+                view.Trophies[i] = cup.gameObject;
+            }
+            view.Poster = Box(root, "Poster", new Vector3(-.6f, 2.0f, -2.42f), new Vector3(.9f, 1.2f, .02f), poster);
+            var lamp = new GameObject("StarLamp").transform; lamp.SetParent(root, false); lamp.localPosition = new Vector3(2.5f, .78f, -1.5f);
+            P(lamp, "Stand", PrimitiveType.Cylinder, new Vector3(0, .12f, 0), new Vector3(.05f, .12f, .05f), frame);
+            P(lamp, "Glow", PrimitiveType.Sphere, new Vector3(0, .34f, 0), Vector3.one * .26f, star);
+            var pl = new GameObject("StarLight").AddComponent<Light>(); pl.transform.SetParent(lamp, false); pl.transform.localPosition = new Vector3(0, .4f, .2f);
+            pl.type = LightType.Point; pl.range = 4; pl.intensity = 2.5f; pl.color = new Color(1f, .82f, .5f); pl.shadows = LightShadows.None;
+            view.StarLamp = lamp.gameObject;
+            var cat = KitBuilder.Available ? KitBuilder.Spawn("cat_sitting", Vector3.forward, root) : null;
+            if (cat != null) { cat.transform.localPosition = new Vector3(-1.9f, .66f, .2f); cat.transform.localScale *= 1.2f; view.Cat = cat; }
+            var roomLight = new GameObject("RoomLight").AddComponent<Light>(); roomLight.transform.SetParent(root, false); roomLight.transform.localPosition = new Vector3(0, 2.8f, .5f);
+            roomLight.type = LightType.Point; roomLight.range = 9; roomLight.intensity = 3f; roomLight.color = new Color(1f, .93f, .82f); roomLight.shadows = LightShadows.Soft;
+            var pose = new GameObject("RoomCamera").transform; pose.SetParent(root, false); pose.localPosition = new Vector3(.2f, 1.75f, 3.4f);
+            pose.localRotation = Quaternion.LookRotation(new Vector3(-.15f, -.32f, -1f)); view.CamPose = pose;
+
+            // its panel: three buy buttons, back, coins and trophies
+            var safe = hud.transform.Find("Safe");
+            var panel = Rect("RoomPanel", safe, Vector2.zero, Vector2.one).gameObject; view.Panel = panel;
+            view.Coins = Txt(panel.transform, "RoomCoins", new Vector2(.05f, .9f), new Vector2(.95f, .96f), 50, TextAnchor.MiddleCenter);
+            view.Coins.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3, -3);
+            view.Info = Txt(panel.transform, "RoomInfo", new Vector2(.05f, .84f), new Vector2(.95f, .89f), 36, TextAnchor.MiddleCenter);
+            view.Info.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3, -3);
+            view.Buy = new Button[Room.Shop.Length];
+            for (int i = 0; i < view.Buy.Length; i++)
+            {
+                float y = .25f - i * .075f;
+                view.Buy[i] = Btn(panel.transform, "Buy" + i, Room.Shop[i].Id, new Vector2(.12f, y), new Vector2(.88f, y + .062f), new Color(.98f, .8f, .35f));
+                view.Buy[i].GetComponentInChildren<Text>().fontSize = 44;
+            }
+            view.Back = Btn(panel.transform, "RoomBack", "رجوع", new Vector2(.3f, .03f), new Vector2(.7f, .085f), new Color(.92f, .92f, .95f));
+            panel.SetActive(false);
+            return view;
+        }
+
         static GameObject Bubble(Transform kid, Material m)
         {
             var b = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.DestroyImmediate(b.GetComponent<Collider>());
@@ -481,19 +560,25 @@ namespace MomNext.EditorTools
             hud.Bubble.color = new Color(.1f, .1f, .12f);
             var bubbleBg = hud.Bubble.gameObject.AddComponent<Outline>(); bubbleBg.effectColor = Color.white; bubbleBg.effectDistance = new Vector2(4, -4);
 
-            hud.StartPanel = Panel(safe, "StartPanel", new Color(0, 0, 0, .35f)).gameObject;
-            var title = Txt(hud.StartPanel.transform, "Title", new Vector2(.05f, .62f), new Vector2(.95f, .78f), 84, TextAnchor.MiddleCenter);
+            hud.StartPanel = Panel(safe, "StartPanel", new Color(0, 0, 0, 0)).gameObject;   // see-through: the street and the kid show behind the menu
+            hud.StartPanel.GetComponent<Image>().raycastTarget = false;
+            var title = Txt(hud.StartPanel.transform, "Title", new Vector2(.05f, .79f), new Vector2(.95f, .91f), 80, TextAnchor.MiddleCenter);
             hud.Title = title;
+            var tOut = title.gameObject.AddComponent<Outline>(); tOut.effectColor = new Color(.25f, .12f, .05f, .9f); tOut.effectDistance = new Vector2(5, -5);
+            title.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(0, -9);
+            title.color = new Color(1f, .86f, .3f);
             title.gameObject.AddComponent<ArabicStatic>().Logical = "اهرب من أمك\nالحارة";
-            hud.Start = Btn(hud.StartPanel.transform, "Start", "يلا اهرب!", new Vector2(.15f, .1f), new Vector2(.85f, .19f), new Color(.98f, .75f, .15f));
-            hud.Skip = Btn(hud.StartPanel.transform, "Skip", "ابدأ من الثانية 20", new Vector2(.2f, .21f), new Vector2(.8f, .28f), new Color(.85f, .9f, .95f));
+            hud.Start = Btn(hud.StartPanel.transform, "Start", "يلا اهرب!", new Vector2(.15f, .06f), new Vector2(.85f, .14f), new Color(.98f, .75f, .15f));
+            hud.Skip = Btn(hud.StartPanel.transform, "Skip", "ابدأ من الثانية 20", new Vector2(.25f, .305f), new Vector2(.75f, .35f), new Color(.85f, .9f, .95f));
             hud.SkipButton = hud.Skip.gameObject;
-            hud.Endless = Btn(hud.StartPanel.transform, "Endless", "جري بلا نهاية", new Vector2(.15f, .30f), new Vector2(.85f, .37f), new Color(.13f, .83f, .93f));
-            hud.LangToggle = Btn(hud.StartPanel.transform, "Lang", "English", new Vector2(.68f, .86f), new Vector2(.95f, .91f), new Color(.95f, .95f, .95f));
-            hud.Daily = Btn(hud.StartPanel.transform, "Daily", "تحدي اليوم", new Vector2(.15f, .39f), new Vector2(.85f, .46f), new Color(.62f, .45f, .85f));
-            hud.Quality = Btn(hud.StartPanel.transform, "Quality", "الرسم", new Vector2(.05f, .86f), new Vector2(.42f, .91f), new Color(.95f, .95f, .95f));
+            hud.Endless = Btn(hud.StartPanel.transform, "Endless", "جري بلا نهاية", new Vector2(.15f, .155f), new Vector2(.85f, .215f), new Color(.13f, .83f, .93f));
+            hud.LangToggle = Btn(hud.StartPanel.transform, "Lang", "English", new Vector2(.68f, .93f), new Vector2(.95f, .975f), new Color(.95f, .95f, .95f));
+            hud.Daily = Btn(hud.StartPanel.transform, "Daily", "تحدي اليوم", new Vector2(.15f, .23f), new Vector2(.85f, .29f), new Color(.62f, .45f, .85f));
+            hud.Quality = Btn(hud.StartPanel.transform, "Quality", "الرسم", new Vector2(.05f, .93f), new Vector2(.42f, .975f), new Color(.95f, .95f, .95f));
             hud.Quality.GetComponentInChildren<Text>().fontSize = 40;
-            hud.Code = CodeField(hud.StartPanel.transform, new Vector2(.2f, .48f), new Vector2(.8f, .54f));
+            hud.Room = Btn(hud.StartPanel.transform, "Room", "غرفتي", new Vector2(.3f, .425f), new Vector2(.7f, .475f), new Color(.98f, .55f, .45f));
+            hud.Room.GetComponentInChildren<Text>().fontSize = 40;
+            hud.Code = CodeField(hud.StartPanel.transform, new Vector2(.25f, .365f), new Vector2(.75f, .41f));
             hud.Distance = Txt(safe, "Distance", new Vector2(.25f, .93f), new Vector2(.75f, .99f), 40, TextAnchor.MiddleCenter);
             hud.Best = Txt(safe, "Best", new Vector2(.03f, .765f), new Vector2(.97f, .805f), 32, TextAnchor.MiddleLeft);
 

@@ -20,6 +20,7 @@ namespace MomNext
         public Fx Fx;
         public GameObject Shield, Carpet;   // power visuals on the runner
         public QualityTiers Tiers;
+        public BedroomView Bedroom;
         // daily route, challenge codes and the local ghost (Core/Daily.cs)
         uint _runSeed; bool _daily, _seededRun, _ghostCaughtShown; static bool _retryDaily;
         GhostRunner _ghost; Transform _ghostView; CharacterRig _ghostRig;
@@ -64,12 +65,37 @@ namespace MomNext
             if (Hud.Endless) Hud.Endless.onClick.AddListener(BeginEndless);
             if (Hud.LangToggle) Hud.LangToggle.onClick.AddListener(ToggleLang);
             if (Hud.Daily) Hud.Daily.onClick.AddListener(BeginDaily);
+            if (Bedroom)
+            {
+                Bedroom.Init(_progress, p => { PlayerPrefs.SetString(EndlessKey, p.Serialize()); PlayerPrefs.Save(); });
+                if (Hud.Room) Hud.Room.onClick.AddListener(() => OpenRoom(true));
+                Bedroom.Back.onClick.AddListener(() => OpenRoom(false));
+            }
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
             Hud.Retry.onClick.AddListener(() => { _retryEndless = _e != null && !_daily; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
             KidRig.Play("Idle"); MomRig.Play("Idle");
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }
             else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
+        }
+
+        /// On the menu the camera stands in front of the kid, so the kid (and Mom behind, in the doorway of the street) sits
+        /// in the free band between the title and the buttons instead of behind the start button.
+        void MenuCamera(float dt)
+        {
+            var cam = CamRig.transform;
+            var k = Kid.position;
+            float sway = Mathf.Sin(Time.time * .35f) * .35f;
+            var want = k + new Vector3(1.1f + sway, 1.25f, 3.9f);
+            cam.position = Vector3.Lerp(cam.position, want, Mathf.Clamp01(dt * 3f));
+            cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(k + new Vector3(0, .15f, 0) - cam.position), Mathf.Clamp01(dt * 3f));
+            KidRig.Tick(dt, 0, 0, false); MomRig.Tick(dt, 0, 0, false);
+        }
+
+        void OpenRoom(bool open)
+        {
+            Bedroom.Show(open, _lang);
+            Hud.StartPanel.SetActive(!open);
         }
 
         void ToggleLang()
@@ -164,6 +190,16 @@ namespace MomNext
         {
             float dt = Time.deltaTime;
             if (_cine) return;   // the caught scene moves the camera itself
+            if (!_running && !_shown)
+            {
+                if (Bedroom && Bedroom.Open)
+                {
+                    var c = CamRig.transform; float k = Mathf.Clamp01(dt * 3.5f);
+                    c.position = Vector3.Lerp(c.position, Bedroom.CamPose.position, k); c.rotation = Quaternion.Slerp(c.rotation, Bedroom.CamPose.rotation, k);
+                }
+                else MenuCamera(dt);
+                return;
+            }
             if (!_running) { CamRig.Follow(0, 100, dt, true); return; }
             if (_e != null) { UpdateEndless(dt); return; }
 
