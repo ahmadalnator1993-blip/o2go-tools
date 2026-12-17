@@ -7,7 +7,8 @@ namespace MomNext.Core
 {
     public enum SectionKind { Straight, Bend, Courtyard, Rooftop, Restaurant, Clothesline }
     public enum Intensity { Breathing, Intense }
-    public enum EventKind { None, Wedding, Cat, Aunt, Uncle, Dad, School, Rain, Blackout, Fruit }
+    /// Aunt and Uncle are not in the rotation: they join the chase once (aunt from 26 s, uncle from 42 s) and stay behind Mom.
+    public enum EventKind { None, Wedding, Cat, Aunt, Uncle, Dad, School, Rain, Blackout, Fruit, Hide, Sister, Chips, Football, Neighbour, Teta }
 
     /// Speed and distance on the endless clock in closed form (the RunRules speed curve), so a planned arrival time maps
     /// to one exact spot on the street at every frame rate.
@@ -70,14 +71,24 @@ namespace MomNext.Core
         public bool Mandatory => FairGenerator.Mandatory(Row);
     }
 
-    public sealed class PlannedPickup { public double T, M; public int Lane; public int Section; }
+    public sealed class PlannedPickup
+    {
+        public double T, M; public int Lane; public int Section;
+        /// null: a coin. Otherwise a food (Core/Cast.cs Foods): the sister's bribes, Abu Samir's chips.
+        public string Food;
+    }
 
     public sealed class PlannedEvent
     {
         public EventKind Kind; public double T0, T1; public int Variant; public int Section;
         public string Id => Kind.ToString().ToLowerInvariant();
-        /// Dad's event: 0 helper (holds Mom back), 1 betrayal (points the kid out, one extra telegraphed throw).
-        public bool DadHelps => Kind == EventKind.Dad && Variant == 0;
+        /// Dad's event: Variant = Dad's lane (0..2), +4 when he will hand the kid over to Mom after 3 s (35 %).
+        public bool DadHelps => Kind == EventKind.Dad && Variant < 4;
+        /// The lane the event's spot is in (Dad, the hiding place, the football, the wedding's free lane, chips), or -1.
+        public int Lane => Kind == EventKind.Dad ? Variant % 4 : Kind == EventKind.Hide ? Variant % 3
+            : Kind == EventKind.Football || Kind == EventKind.Wedding || Kind == EventKind.Chips ? Variant : -1;
+        /// Hide: 0 behind a water tank, 1 inside a cardboard box.
+        public int HideKind => Kind == EventKind.Hide ? Variant / 3 : 0;
     }
 
     /// Lays the street out ahead of the runner, section by section, from a seed.
@@ -111,7 +122,19 @@ namespace MomNext.Core
         EventKind _lastEvent = EventKind.None;
 
         static readonly EventKind[] AllEvents =
-            { EventKind.Wedding, EventKind.Cat, EventKind.Aunt, EventKind.Uncle, EventKind.Dad, EventKind.School, EventKind.Rain, EventKind.Blackout, EventKind.Fruit };
+        {
+            EventKind.Wedding, EventKind.Cat, EventKind.Dad, EventKind.School, EventKind.Rain, EventKind.Blackout, EventKind.Fruit,
+            EventKind.Hide, EventKind.Sister, EventKind.Chips, EventKind.Football, EventKind.Neighbour, EventKind.Teta,
+        };
+
+        /// From the menu nothing happens before 26 s (the first event is the aunt joining); the uncle joins from 42 s.
+        /// After the story the run is already 90 s old, so they join at the first two events.
+        public const double FirstEventAt = 26, UncleFrom = 42;
+        /// Clock when the aunt and the uncle joined the chase (their event's start), -1 until then.
+        public double AuntAt = -1, UncleAt = -1;
+        /// Mom's throws in plain intense streets: thrower and weapon chances (web game: weapons 22 % after 25 s).
+        public const float AuntThrows = 0.25f, UncleThrows = 0.2f, WeaponChance = 0.22f; public const double WeaponsFrom = 25;
+        public int MomThrows;
 
         public EndlessPlanner(uint seed, double carryT, int startLane, bool hold = false, bool afterStory = false)
         {
@@ -145,6 +168,12 @@ namespace MomNext.Core
                 case EventKind.Rain: return 6;
                 case EventKind.Blackout: return 6;
                 case EventKind.Fruit: return 4.5;
+                case EventKind.Hide: return 4.5;
+                case EventKind.Sister: return 3;
+                case EventKind.Chips: return 3.5;
+                case EventKind.Football: return 4;
+                case EventKind.Neighbour: return 5;
+                case EventKind.Teta: return 4;
             }
             return 0;
         }
@@ -227,7 +256,7 @@ namespace MomNext.Core
 
             double len = idx == 0 ? (AfterStory ? 6 : 5) : 6 + _rng.Value() * 2;
             if (kind == SectionKind.Courtyard) len = Math.Max(len, 7);
-            var ev = _breathingCount >= 1 ? NextEvent() : EventKind.None;
+            var ev = ChooseEvent(t0);
             double dur = EventDuration(ev);
             if (ev != EventKind.None) len = Math.Max(len, EventLead + dur + EventTail);
             s.T1 = t0 + len;
@@ -242,14 +271,15 @@ namespace MomNext.Core
                 switch (ev)
                 {
                     case EventKind.Wedding:
-                        {   // a dance stall on one side lane; the middle stays open for the dabke trail of coins
-                            int side = _rng.Value() < 0.5f ? 0 : 2; pe.Variant = side;
-                            slots.Add(Authored(e0 + 1.2, One(side, HazType.Stall), "wedding"));
-                            slots.Add(Authored(e0 + 3.2, One(side, HazType.Stall), "wedding"));
+                        {   // the dabke line fills two lanes; the free lane is where the coins run (the green circle)
+                            int free = _rng.Range(0, 3); pe.Variant = free;
+                            var r = new Row(); for (int l = 0; l < 3; l++) if (l != free) r.Lanes[l] = HazType.Dabke;
+                            slots.Add(Authored(e0 + 1.6, r, "wedding"));
                             break;
                         }
                     case EventKind.Cat:
-                        slots.Add(Authored(e0 + 1.5, One(_rng.Range(0, 3), HazType.Cat), "cat"));
+                        // the street cat runs between the kid and Mom and trips her: nothing in the kid's lanes
+                        pe.Variant = _rng.Value() < 0.5f ? 0 : 2;
                         break;
                     case EventKind.Aunt:
                     case EventKind.Uncle:
@@ -258,12 +288,16 @@ namespace MomNext.Core
                             int a = _rng.Range(0, 3), b = (a + 1 + _rng.Range(0, 2)) % 3;
                             slots.Add(Authored(e0 + 1.5 + off, One(a, HazType.Throw), tag, warn: 1.5f));
                             slots.Add(Authored(e0 + 3.3 + off, One(b, HazType.Throw), tag, warn: 1.5f));
+                            if (ev == EventKind.Aunt) AuntAt = e0; else UncleAt = e0;
                             break;
                         }
                     case EventKind.Dad:
-                        pe.Variant = _rng.Value() < 0.55f ? 0 : 1;
-                        if (pe.Variant == 1) slots.Add(Authored(e0 + 2.0, One(_rng.Range(0, 3), HazType.Throw), "dad", warn: 1.5f));
-                        break;
+                        {   // Dad waits in one lane; run into him and he grabs your hand (35 %: he hands you over after 3 s)
+                            int lane = _rng.Range(0, 3); bool betray = _rng.Value() < 0.35f;
+                            pe.Variant = lane + (betray ? 4 : 0);
+                            slots.Add(Authored(e0 + 2.0, One(lane, HazType.Dad), "dad"));
+                            break;
+                        }
                     case EventKind.School:
                         for (int k = 0; k < 3; k++)
                         {   // the school gate's barriers (bags and bikes, no people) always leave at least one lane open
@@ -274,6 +308,32 @@ namespace MomNext.Core
                         break;
                     case EventKind.Fruit:
                         for (int k = 0; k < 3; k++) slots.Add(Authored(e0 + 1.2 + 1.1 * k, One(_rng.Range(0, 3), HazType.Melon), "fruit"));
+                        break;
+                    case EventKind.Hide:
+                        {   // a water tank or a cardboard box in one lane: be in that lane and you hide while Mom walks past
+                            int lane = _rng.Range(0, 3), spot = _rng.Value() < 0.5f ? 0 : 1;
+                            pe.Variant = lane + 3 * spot;
+                            slots.Add(Authored(e0 + 1.0, One(lane, HazType.Hide), spot == 0 ? "tank" : "box"));
+                            break;
+                        }
+                    case EventKind.Football:
+                        {   // the street kids kick the ball down one lane; meet it and it flies back at the chasers
+                            int lane = _rng.Range(0, 3); pe.Variant = lane;
+                            slots.Add(Authored(e0 + 2.0, One(lane, HazType.Ball), "football"));
+                            break;
+                        }
+                    case EventKind.Teta:
+                        {   // grandma throws her sandal from her door (a marked throw); a hit means kisses, not a stumble
+                            pe.Variant = _rng.Value() < 0.5f ? 0 : 2;
+                            slots.Add(Authored(e0 + 2.2, One(_rng.Range(0, 3), HazType.Throw), "sandal", warn: 1.5f));
+                            break;
+                        }
+                    case EventKind.Sister:
+                    case EventKind.Neighbour:
+                        pe.Variant = _rng.Value() < 0.5f ? 0 : 2;   // the side she comes from (picture only)
+                        break;
+                    case EventKind.Chips:
+                        pe.Variant = _rng.Value() < 0.5f ? 0 : 2;   // Abu Samir's shop side; the chips bag lies in that lane
                         break;
                     // rain and blackout change the picture only; the rows stay what they are
                 }
@@ -290,7 +350,10 @@ namespace MomNext.Core
             Process(slots, idx, sparse: true);
 
             var coins = new List<PlannedPickup>();
-            if (ev == EventKind.Wedding) Trail(coins, pe.T0 + 0.8, 8, 0.35, 1, idx, first);
+            if (ev == EventKind.Wedding) Trail(coins, pe.T0 + 0.6, 6, 0.35, pe.Variant, idx, first);
+            if (ev == EventKind.Chips) AddFood(coins, pe.T0 + 1.6, pe.Variant, "chips", idx, first);
+            if (ev == EventKind.Sister)
+                for (int k = 0; k < 2; k++) AddFood(coins, pe.T0 + 1.2 + 1.3 * k, _rng.Range(0, 3), Cast.Bribes[_rng.Range(0, Cast.Bribes.Length)], idx, first);
             double ts = t0 + 0.8 + _rng.Value() * Math.Max(0, len - 3.2);
             Trail(coins, ts, 5, 0.3, -1, idx, first);
             Commit(coins);
@@ -347,6 +410,7 @@ namespace MomNext.Core
                     len = 9 + 4 * D + _rng.Value() * 1.5;
                     if (kind == SectionKind.Bend) s.Side = _rng.Value() < 0.5f ? -1 : 1;
                     fillTo = t0 + len - 0.4;
+                    PlanMomThrows(slots, t0, len, D);
                     break;
             }
             s.T1 = t0 + len;
@@ -372,6 +436,44 @@ namespace MomNext.Core
             _intenseCount++;
             _end = s.T1; s.M0 = Kin.Dist(s.T0); s.M1 = Kin.Dist(s.T1);
             Sections.Add(s);
+        }
+
+        /// Which breathing section gets which event: nothing before 26 s from the menu, then the aunt, then the uncle (from 42 s),
+        /// then the rotation bag.
+        EventKind ChooseEvent(double t0)
+        {
+            if (_breathingCount < 1) return EventKind.None;
+            double e0 = t0 + EventLead;
+            if (!AfterStory && e0 < FirstEventAt) return EventKind.None;
+            if (AuntAt < 0) return EventKind.Aunt;
+            if (UncleAt < 0 && (AfterStory || e0 >= UncleFrom)) return EventKind.Uncle;
+            return NextEvent();
+        }
+
+        /// Mom's own slippers in plain intense streets (one, two once it gets busier), each with its marked warning.
+        /// Once they have joined, the aunt or the uncle throws some of them; after 25 s Mom sometimes throws a spoon, a pot or
+        /// a broom instead. The same random numbers are drawn whatever happens, so later sections never depend on it.
+        void PlanMomThrows(List<Slot> slots, double t0, double len, float D)
+        {
+            int n = _intenseCount == 0 ? 0 : 1 + (D > 0.35f ? 1 : 0);
+            for (int k = 0; k < 2; k++)
+            {
+                double tt = t0 + 2.2 + k * Math.Max(2.4, (len - 4.4) / 2) + _rng.Value() * 0.8;
+                int lane = _rng.Range(0, 3);
+                float who = _rng.Value(), wv = _rng.Value(); int weapon = _rng.Range(0, Cast.Weapons.Length);
+                if (k >= n || tt > t0 + len - 1.6) continue;
+                string tag = "mom";
+                if (AuntAt >= 0 && tt > AuntAt + 3 && who < AuntThrows) tag = "aunt";
+                else if (UncleAt >= 0 && tt > UncleAt + 3 && who >= 1 - UncleThrows) tag = "uncle";
+                else if ((AfterStory || tt >= WeaponsFrom) && wv < WeaponChance) tag = "mom:" + Cast.Weapons[weapon];
+                slots.Add(Authored(tt, One(lane, HazType.Throw), tag, warn: 1.3f));
+                MomThrows++;
+            }
+        }
+
+        void AddFood(List<PlannedPickup> into, double t, int lane, string food, int idx, int firstRow)
+        {
+            if (LaneFree(lane, t, firstRow)) into.Add(new PlannedPickup { T = t, M = Kin.Dist(t), Lane = lane, Section = idx, Food = food });
         }
 
         Row Partial(HazType t)

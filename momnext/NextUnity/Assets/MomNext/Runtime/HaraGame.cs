@@ -271,6 +271,7 @@ namespace MomNext
             // the hero's ability only in a normal endless run; daily routes and challenge codes are equal rules for everyone
             _heroRun = !_daily && !_seededRun;
             if (_heroRun) { var h = HeroStore.Playing; _e.ApplyHero(h); _e.Recording.Hero = h != null && !h.Free ? h.Id : ""; }
+            if (_heroRun) CastSetup();   // the shop's upgrades and pet (HaraGame.Cast.cs)
             StartEndless();
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
@@ -331,6 +332,7 @@ namespace MomNext
         void ContinueAfterStory()
         {
             _e = EndlessDirector.ContinueFrom(_d);
+            CastSetup();
             StartEndless();
         }
 
@@ -347,6 +349,7 @@ namespace MomNext
             if (Street) Street.Clear();
             KidRig.Play("Run"); MomRig.Play("Run");
             OnRunStart();   // the intro and the per-run watcher (HaraGame.Endings.cs)
+            CastBegin();
         }
 
         void Update()
@@ -436,6 +439,7 @@ namespace MomNext
 
             if (_e.Ride != _rideShown) ShowRide(_e.Ride);
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
+            if (_chase == null) CastUpdate(dt, baseY);
             if (_heroHud) _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying);
             if (_cast && _chase == null) _cast.Tick(_z, _e.DistanceMetres, baseY);
             CreditRun(false);
@@ -514,6 +518,7 @@ namespace MomNext
 
         void Animate(RunnerSim r, float v, bool finished, float dt)
         {
+            if (CastKidPose(r, v, dt)) return;
             if (_e != null && _e.Ride != RideKind.None && !finished) KidRig.Play("Ride_" + _e.Ride);
             else if (r.Airborne && Time.time < _djUntil) KidRig.Play("DoubleJump");
             else if (r.Airborne) KidRig.Play("Jump");
@@ -583,6 +588,7 @@ namespace MomNext
                     var fb = g.transform.Find("football");
                     if (fb) fb.localPosition = h.Resolved && h.Tag == "football" && h.Dist < 0 ? new Vector3(0, -h.Dist * .3f, -h.Dist * 1.6f) : Vector3.zero;   // kicked down the street
                 }
+                CastView(h, g, speed);
                 var gl = g.transform.Find("glow");
                 bool lit = h.Lit || (Weather && Weather.Night);
                 if (gl && gl.gameObject.activeSelf != lit) gl.gameObject.SetActive(lit);
@@ -640,6 +646,7 @@ namespace MomNext
         void OnEndlessEvent(string e)
         {
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
+            if (CastOnEvent(e, k, arg)) return;
             switch (k)
             {
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;

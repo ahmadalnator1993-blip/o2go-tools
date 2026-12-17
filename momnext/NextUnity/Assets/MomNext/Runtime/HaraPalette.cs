@@ -6,7 +6,7 @@ namespace MomNext
 {
     /// Materials from Design/03-Art-Audio.md, made by the editor builder so they are referenced (and included) in the build.
     /// limestone streets, petrol-blue awnings, cyan pickups, amber striped low boxes, plum overhead rugs with chevrons.
-    public sealed class HaraPalette : MonoBehaviour
+    public sealed partial class HaraPalette : MonoBehaviour
     {
         public Material Limestone, Asphalt, Awning, Pickup, AmberBox, PlumRug, Wall, Melon, Slipper, Warning, Door, Glass, Fade;
         // endless: void between roofs, cat fur, wedding stall cloth, school uniform, and the blackout glow that keeps obstacles readable
@@ -62,7 +62,7 @@ namespace MomNext
         GameObject Build(HazType t)
         {
             var root = new GameObject(); var r = root.transform;
-            if (BuildModel(t, r)) { AddGlow(t, r); return root; }
+            if (BuildCast(t, r) || BuildModel(t, r)) { AddGlow(t, r); return root; }   // the cast's views: HaraPalette.Cast.cs
             switch (t)
             {
                 case HazType.Box:       // amber striped low box: jump

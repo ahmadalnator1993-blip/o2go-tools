@@ -271,6 +271,7 @@ namespace MomNext.Tests
                 foreach (var hero in new[] { HeroCatalog.ClassicGirl, "dana" })
                 {
                     var d = With(hero, seed);
+                    d.Invulnerable = true;   // an idle runner is caught before the first rain now that the relatives join first
                     while (!d.Finished && d.Clock < 240)
                     {
                         d.Step();
