@@ -12,7 +12,9 @@ namespace MomNext
         public Action<Lang> Picked;
         Button[] _buttons; Text _title; Button _close; bool _first;
 
-        static readonly Color Bg = new Color(.07f, .1f, .2f, .97f), Sky = new Color(.13f, .83f, .93f), Card = new Color(1, 1, 1, .1f);
+        static readonly Color Bg = new Color(.07f, .1f, .2f, .97f);
+        static Color Sky => UiKit.Sun;      // the current language: the yellow of the main buttons
+        static Color Card => UiKit.Slate;   // solid faces for the chunky menu buttons (UiKit.Btn)
 
         public static LanguagePicker Create(Transform canvas)
         {
@@ -44,7 +46,7 @@ namespace MomNext
                 b.onClick.AddListener(() => p.Choose(l));
                 p._buttons[i] = b;
             }
-            p._close = UiKit.Btn(safe, "Close", new Vector2(.4f, 0), new Vector2(.6f, .06f), new Color(1, 1, 1, .15f), 40);
+            p._close = UiKit.Btn(safe, "Close", new Vector2(.4f, 0), new Vector2(.6f, .06f), UiKit.Red, 40);
             UiKit.Label(p._close, "×");
             p._close.onClick.AddListener(() => p.gameObject.SetActive(false));
             root.gameObject.SetActive(false);
@@ -67,7 +69,7 @@ namespace MomNext
                 bool on = !first && langs[i] == current;
                 if (img) img.color = on ? Sky : Card;
                 var t = _buttons[i].GetComponentInChildren<Text>(true);
-                if (t) t.color = on ? new Color(.05f, .1f, .2f) : Color.white;
+                if (t) t.color = Color.white;
             }
         }
 

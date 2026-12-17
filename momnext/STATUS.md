@@ -1,5 +1,19 @@
 # MomNext status
 
+## V4 menus and screens (branch claude-ui, 2026-12-17)
+Only what was run is marked PASS. Not compiled in Unity yet on this branch: it calls `Monetize` (written on another branch), so it compiles only after the merge.
+
+| Part | State | Evidence |
+|---|---|---|
+| UI kit: chunky glossy buttons, panels, pills, round icon buttons, badges, popups with ribbon, switches, toasts, tweens (unscaled time), screen fades | WRITTEN, not compiled | `Runtime/UiKit.cs`, `Runtime/UiTween.cs` |
+| 62 original UI sprites (frames and 49 sticker icons), drawn by our own script | PASS (generated, looked at) | `Tools/make_ui_sprites.py` -> `Resources/UI/`, 9-slice borders in `Editor/UiSpriteImport.cs` |
+| Main menu: hero in the middle, logo, coins and gems with +, TAP TO PLAY (endless), side buttons (shop, room, missions, daily gift, wheel, heroes), modes, settings | WRITTEN, not compiled | `Runtime/MainMenuView.cs`, `Runtime/MenuHub.cs` |
+| Shop tabs (coin packs, no ads, season pass, gems to coins, upgrades, pets, free chest by rewarded ad), daily gift (7 days, x2 by ad), lucky wheel (1 free + 2 by ad), missions (swap for 100 coins or an ad), settings, pause, credits | WRITTEN, not compiled | `ShopView.cs`, `RewardViews.cs`, `MenuPopups.cs`, `SettingsView.cs` |
+| Run HUD restyle with pause and mute; result screen with big score and Double coins (rewarded) | WRITTEN, not compiled | `RunHud.cs`, `ResultView.cs`, `HeroRunHud.cs` |
+| Shop rules (`Core/ShopRules.cs`) and the menu strings in five languages (`Core/UiTextMenus.cs`) | PASS (engine-free tests) | PASS: core CI 79/79 on claude-ui (7 new ShopTests), `STATUS-evidence/core-tests.txt` |
+| Heavy static font weights (700 and 900) cut from Cairo | script tested on a made-up variable font only (Cairo download blocked here) | `Tools/font_instances.py`, `Tools/get_font.sh` |
+| On a phone | NOT RUN | |
+
 ## V3: characters, unlocks, languages (2026-12-17)
 Only what was run is marked PASS.
 

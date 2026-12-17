@@ -8,7 +8,7 @@ namespace MomNext
 {
     /// Runs the Hara demo and the endless run: one director owns the rules (HaraDirector, then EndlessDirector);
     /// this class only shows them and feeds them input.
-    public sealed class HaraGame : MonoBehaviour
+    public sealed partial class HaraGame : MonoBehaviour
     {
         public TextAsset HaraJson, VoicesCsv;
         public Transform Kid, Mom, Grandma;
@@ -92,6 +92,7 @@ namespace MomNext
             Hud.SetQuality(QualityTiers.Tier);
             Hud.Retry.onClick.AddListener(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
             KidRig.Play("Idle"); MomRig.Play("Idle");
+            SetupMenus();   // HaraGame.Menus.cs: the main menu, shop, settings, pause and result screens
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }
             else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
             else if (_retryMom) { _retryMom = false; BeginAsMom(); }
@@ -620,7 +621,7 @@ namespace MomNext
                 case "tutorial_complete": PlayerPrefs.SetInt(TutorialKey, 1); PlayerPrefs.Save(); break;
                 case "cue": if (arg.Length > 0) Hud.SetCue(CueText(arg), 2.5f); break;
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
-                case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
+                case "hit": Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "bell": Sfx("ring", .9f); break;
                 case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
@@ -641,7 +642,7 @@ namespace MomNext
             switch (k)
             {
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
-                case "hit": Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
+                case "hit": Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
                 case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
