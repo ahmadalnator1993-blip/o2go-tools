@@ -15,10 +15,10 @@ namespace MomNext.Core
             if(names.Length!=5)throw new FormatException(line);
             Pattern=a[1];Accent=a[2];Light=int.Parse(a[3]);Event=(EventKind)Enum.Parse(typeof(EventKind),a[4]);
             Section=(SectionKind)Enum.Parse(typeof(SectionKind),a[5]);Landmark=a[6];
-            Metres=240+20*(Id-1)+((Id%6==0)?15:0);
-            Bonus=40+Id*10+(Id%6==0?100:0);
+            Metres=Balance.Length(Id);
+            Bonus=Balance.First(Id);
         }
-        public void Layout(EndlessPlanner plan){
+        public void Layout(EndlessPlanner plan,bool hard=false){
             var k=plan.Kin;double duration=0;
             while(k.Dist(duration)<Metres)duration+=.05;
             int n=0;
@@ -31,10 +31,12 @@ namespace MomNext.Core
                 plan.Sections.Add(s);
             }
             if(Event!=EventKind.None)plan.Events.Add(new PlannedEvent{Kind=Event,T0=duration*.34,T1=duration*.64,Section=1,Variant=0});
-            double interval=2.21-.035*Id;
+            double interval=(2.21-.035*Id)*(hard?.82:1);
             int lane=1;
             for(double t=3.6;k.Dist(t)<Metres-24;t+=interval){
-                char key=Pattern[n%Pattern.Length];
+                char key=Pattern[hard?Pattern.Length-1-n%Pattern.Length:n%Pattern.Length];
+                if(hard&&n%6==3)key=n%12==3?'t':'S';
+                if(Id%6==0&&k.Dist(t)>Metres-95)key="tJStg"[n%5];
                 bool full=key=='J'||key=='S';
                 HazType type=key switch{
                     'J'=>HazType.Box,'S'=>HazType.Laundry,'r'=>HazType.Rug,'c'=>HazType.Cat,
@@ -45,7 +47,7 @@ namespace MomNext.Core
                 else{
                     int block=lane;lane=lane==1?((Id+n/2)%2)*2:1;
                     row.Lanes[block]=type;
-                    if(Id>=7&&(n+Id)%3!=0)row.Lanes[3-block-lane]=(Id+n)%2==0?HazType.Box:type;
+                    if(hard||(Id>=7&&(n+Id)%3!=0))row.Lanes[3-block-lane]=(Id+n)%2==0?HazType.Box:type;
                 }
                 int sec=Math.Min(2,(int)(t*3/duration));
                 string tag=key=='S'?"laundry":"street";
@@ -101,13 +103,14 @@ namespace MomNext.Core
     {
         public int[] stars=new int[30];
         public int chests;
+        public bool Complete=>stars[29]>0;
         public int Count(int i){
             int v=stars[i];return (v&1)+((v>>1)&1)+((v>>2)&1);
         }
         public int District(int d){int n=0;for(int i=6*d;i<6*d+6;i++)n+=Count(i);return n;}
         public int Chest(int d){
             if(District(d)<12||(chests&(1<<d))!=0)return 0;
-            chests|=1<<d;return 150;
+            chests|=1<<d;return Balance.Chest;
         }
         public int OpenCount{get{int i=1;while(i<30&&stars[i-1]>0)i++;return i;}}
         public int Win(int id,int hits,int coins){

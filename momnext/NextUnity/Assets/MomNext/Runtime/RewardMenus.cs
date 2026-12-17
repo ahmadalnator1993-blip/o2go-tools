@@ -90,13 +90,13 @@ namespace MomNext
         }
         void RequestVideo(Placement slot,System.Action credit){
             if(offers.Busy)return;
-            offers.Request(Ads,slot,()=>{if(this)credit();},()=>{if(this)UpdateOffers();});
+            offers.Request(Ads,slot,()=>{if(this)credit();},()=>{if(this){UpdateOffers();if(club&&club.activeSelf)RenderClub();}});
             UpdateOffers();
         }
         void UpdateOffers(){
             if(!shieldOffer)return;
             _watching=offers.Busy;
-            bool saved=PlayerPrefs.GetInt(ShieldKey,0)==1;
+            bool saved=PlayerPrefs.GetInt(ShieldKey,0)==1||pass.shields>0;
             shieldOffer.gameObject.SetActive(saved||Available(Placement.StartShield));
             shieldOffer.interactable=!saved&&!_watching;
             BtnLabel(shieldOffer,saved?L("shield_ready"):OfferText(L("start_shield")));
@@ -109,6 +109,8 @@ namespace MomNext
                 float bottom=show?.449f:.385f;
                 Box(Hud.ResultBody,.078f,bottom,.844f,.55f-bottom);
             }
+            if(club)club.GetComponent<CanvasGroup>().interactable=!_watching;
+            if(recover)recover.GetComponent<CanvasGroup>().interactable=!_watching;
             foreach(var panel in new[]{Hud.StartPanel,Picker,Hud.ResultPanel}){
                 var group=panel.GetComponent<CanvasGroup>();if(group)group.interactable=!_watching;
             }
@@ -149,7 +151,7 @@ namespace MomNext
             }
         }
         IEnumerator Preview(Placement slot,System.Action credit,System.Action close){
-            var key=slot==Placement.HeroStep?WatchHero:slot==Placement.StartShield?shieldOffer:doubleOffer;
+            var key=slot==Placement.HeroStep?WatchHero:slot==Placement.StartShield&& !club.activeSelf?shieldOffer:slot==Placement.DoubleRunCoins?doubleOffer:currentAd;
             yield return null;
             for(int n=3;n>0;n--){BtnLabel(key,L("test_ad")+" "+n);yield return new WaitForSecondsRealtime(1);}
             credit();close();

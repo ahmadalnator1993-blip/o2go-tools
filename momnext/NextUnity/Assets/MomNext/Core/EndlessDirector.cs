@@ -25,6 +25,20 @@ namespace MomNext.Core
         public Hero HeroId => Runner.HeroId;
         public bool GuardUsed, ExcuseUsed;
         public int PickedCoins;
+        public int Ride,NearMisses;
+        public float RideLeft,MagnetLeft,Safety;
+        public bool Revived;
+        public bool CanRevive=>Caught&&!Revived;
+        public bool Revive(){
+            if(!CanRevive)return false;
+            Revived=true;Caught=false;Gap=RunRules.StartGap;Safety=3;Anger=0;LossCause="";_accum=0;return true;
+        }
+        public void Mount(int n){
+            if(n<1||n>=Balance.Duration.Length)return;
+            Ride=n;RideLeft=Balance.Duration[n];
+        }
+        public int ActiveRide=>RideLeft>0?Ride:0;
+        bool rideGuard;
         public int Ticks;
         public double Clock => Ticks / 120.0;
         public float Real => (float)(Ticks / 120.0);
@@ -51,9 +65,9 @@ namespace MomNext.Core
         public bool Rain, Blackout;
         public bool Won => !Caught&&Plan.Stage!=null&&Distance>=Plan.Stage.Metres;
         public bool Finished => Caught||Won;
-        public static EndlessDirector ForStage(MapStage stage,Hero hero){
-            var plan=new EndlessPlanner(stage.Seed,(stage.Id-1)*1.7,1,false,false,Heroes.SpeedFactor(hero)){Stage=stage};
-            stage.Layout(plan);
+        public static EndlessDirector ForStage(MapStage stage,Hero hero,bool hard=false){
+            var plan=new EndlessPlanner(stage.Seed,(stage.Id-1)*1.7+(hard?12:0),1,false,false,Heroes.SpeedFactor(hero)){Stage=stage};
+            stage.Layout(plan,hard);
             return new EndlessDirector(plan,false){Runner={HeroId=hero}};
         }
         public float Multiplier => 1f + Math.Min(4, Combo / 5);
@@ -124,6 +138,9 @@ namespace MomNext.Core
         void Tick1()
         {
             Ticks++;
+            if(MagnetLeft>0)MagnetLeft-=Tick;
+            if(Safety>0)Safety-=Tick;
+            if(RideLeft>0)RideLeft-=Tick;
             double now = Clock;
             var a = Buffer.Take(Real, Runner.CanDo);
             if (a != Act.None) Runner.Do(a);
@@ -247,8 +264,8 @@ namespace MomNext.Core
         {
             h.Resolved = true;
             bool inLane = InLane(h);
-            bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
-            if (h.Type == HazType.Pickup) { if (inLane || magnet || (HeroId == Hero.Sami && Math.Abs(Runner.Lane-h.Lane)<=1)) { PickedCoins++; Coins += Heroes.CoinYield(HeroId, PickedCoins); Fire("coin"); } return; }
+            bool magnet = MagnetLeft>0||ActiveRide==3||ActiveRide==7||Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
+            if (h.Type == HazType.Pickup) { if (inLane || magnet || (HeroId == Hero.Sami && Math.Abs(Runner.Lane-h.Lane)<=1)) { PickedCoins++; Coins += Heroes.CoinYield(HeroId, PickedCoins)+(ActiveRide==6?1:0); Fire("coin"); } return; }
             if (h.Type == HazType.Power)
             {
                 if (inLane || magnet)
@@ -273,6 +290,10 @@ namespace MomNext.Core
             bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;
+            if(!clear&&Safety>0){h.Cleared=true;return;}
+            if(!clear&&!rideGuard&&(ActiveRide==1||ActiveRide==7||(ActiveRide==2&&h.Type==HazType.Throw))){
+                rideGuard=true;h.Cleared=true;Fire("power_block:Backpack");return;
+            }
             if (!clear && Power != PowerKind.None)
             {   // powers that turn a hit into a pass; each says so, so the player sees why
                 bool soapPass = Power == PowerKind.Soap && (Moves.Slide(h.Type) || h.Type == HazType.Box);
@@ -297,6 +318,11 @@ namespace MomNext.Core
             h.Cleared = clear;
             if (clear)
             {
+                float edge=Math.Abs(Runner.X-RunRules.LaneX(h.Lane));
+                if(!h.AllLanes&&!inLane&&edge<1.34f){
+                    NearMisses++;Score+=ActiveRide==4?75:25;Fire("near_miss");
+                }
+                if(ActiveRide==5&&(Runner.Airborne||Runner.Sliding))Score+=30;
                 Combo++; BestCombo = Math.Max(BestCombo, Combo); ComboIdle = 0;
                 Score += (int)((HeroId == Hero.Jana && h.Type == HazType.Throw && !inLane ? 20 : 10) * Multiplier * (Power == PowerKind.Shawarma ? 2 : 1));   // reward once per resolved hazard
                 if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); Fire("perfect_dodge"); }

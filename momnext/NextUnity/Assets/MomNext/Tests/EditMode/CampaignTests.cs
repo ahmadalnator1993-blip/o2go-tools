@@ -34,9 +34,9 @@ public class CampaignTests{
         }
         Assert.AreEqual(60,seen.Count);
     }
-    [Test]public void EveryStageCanBeWonWithBasicRunner(){
+    [TestCase(false)] [TestCase(true)]public void EveryStageCanBeWonWithBasicRunner(bool hard){
         foreach(var s in Campaign.Stages){
-            var e=EndlessDirector.ForStage(s,Hero.Boy);e.PowersOn=false;
+            var e=EndlessDirector.ForStage(s,Hero.Boy,hard);e.PowersOn=false;
             int row=0;
             while(!e.Finished&&e.Ticks<24000){
                 if(row<e.Plan.Rows.Count){

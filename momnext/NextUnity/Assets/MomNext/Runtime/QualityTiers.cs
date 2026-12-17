@@ -39,7 +39,7 @@ namespace MomNext
             if (Cam) { var d = Cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = Tier > 0; d.antialiasing = Tier == 2 ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None; }
             if (Post) Post.weight = Tier == 0 ? 0 : Tier == 1 ? .7f : 1;
             if (Fx) Fx.Quality = Tier;
-            Application.targetFrameRate = 60;
+            Application.targetFrameRate = Tier==0?30:60;
         }
     }
 }

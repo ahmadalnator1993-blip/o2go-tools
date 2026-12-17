@@ -1,7 +1,7 @@
 using System;
 namespace MomNext.Core
 {
-    public enum Placement { HeroStep, StartShield, DoubleRunCoins }
+    public enum Placement { HeroStep, StartShield, DoubleRunCoins, Revive, Magnet, RideTrial, DailyChest, BonusMission }
     // Supply a provider only after SDK initialization and audience/consent checks.
     // All callbacks must run on Unity's main thread.
     public interface IRewardVideo

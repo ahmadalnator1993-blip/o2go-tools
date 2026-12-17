@@ -49,7 +49,7 @@ namespace MomNext.EditorTools
                 model.transform.localScale*=scale;
                 root.localRotation=Quaternion.Euler(0,-side*(ride?28f:prop?93f:123f),0);
                 if(!prop&&!ride){
-                    var anim=model.GetComponent<Animator>()??model.AddComponent<Animator>();
+                    var anim=model.GetComponent<Animator>();if(!anim)anim=model.AddComponent<Animator>();
                     anim.runtimeAnimatorController=Controller(id,path+".fbx");
                     anim.applyRootMotion=false;anim.cullingMode=AnimatorCullingMode.CullCompletely;
                 }

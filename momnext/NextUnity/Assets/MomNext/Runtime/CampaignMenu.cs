@@ -51,7 +51,7 @@ namespace MomNext
                     im.color=new Color(.3f,.68f,.85f);Box(im,x+.086f,y-.036f,.016f,.049f);
                 }
                 route[j]=NewKey(p,"Stage"+j,x,y,.762f,.086f,ice);
-                route[j].onClick.AddListener(()=>StartMap(page*6+slot+1));
+                route[j].onClick.AddListener(()=>SelectCard(page*6+slot+1));
             }
             brief=NewLabel(p,32,Color.white);Box(brief,.047f,.11f,.906f,.115f);
             mapBack=NewKey(p,"Return",.058f,.028f,.35f,.071f,ice);
@@ -85,18 +85,18 @@ namespace MomNext
                 BtnLabel(b,m.Id+"   "+m.Name(_lang)+"    "+m.Metres+" m\n"+line);
             }
             ArabicLabel.Set(brief,Local("الوصول للنهاية يفتح المرحلة التالية\nنجمتان إضافيتان لجمع القطع وإنهاء الركضة بلا ضربة","Reach the finish to advance.\nExtra stars for coins and a clean run.","Termine pour avancer.\nÉtoiles bonus pour les pièces et la course sans choc.","Bitir ve ilerle.\nAltınlar ve hasarsız koşu için ek yıldızlar.","Llega a la meta para avanzar.\nEstrellas extra por monedas y correr sin golpes."));
-            BtnLabel(mapBack,L("room_back"));BtnLabel(story,Local("طور القصة","Story run","Histoire","Hikâye","Historia"));
+            StyleAtlas();BtnLabel(mapBack,L("room_back"));BtnLabel(story,Local("طور القصة","Story run","Histoire","Hikâye","Historia"));
         }
-        void ReloadStage(int id){resumeMap=id;SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);}
+        void ReloadStage(int id){resumeHard=hard;resumeMap=id;SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);}
         void StartMap(int id){
             if(id<1||id>book.OpenCount)return;
             stage=Campaign.Stages[id-1];atlas.SetActive(false);
-            _e=EndlessDirector.ForStage(stage,ActiveHero);_e.Girl=Girl;
+            _e=EndlessDirector.ForStage(stage,ActiveHero,hard);_e.Girl=Girl;
             _runSeed=stage.Seed;
-            if(Weather)Weather.SetTimeOfDay(stage.Light);
-            var area=FindFirstObjectByType<Districts>();if(area)area.SetStage(Accent(stage));
+            if(Weather)Weather.SetTimeOfDay(hard?(stage.Light+2)%4:stage.Light);
+            var area=FindFirstObjectByType<Districts>();if(area)area.SetStage(hard?Color.Lerp(Accent(stage),Color.magenta,.4f):Accent(stage));
             StartEndless();
-            _music.clip=Resources.Load<AudioClip>("Audio/run-music");_music.Play();
+            cityLoop=CityMusic.Compose(stage.Id,hard);_music.clip=cityLoop;_music.loop=true;_music.Play();
             Hud.SetCue(stage.Name(_lang)+"\n"+UiText.Format("coins",_lang,stage.Id+4),2.8f);
             FinishArch();
             Debug.Log("[Maps] Start "+id);
@@ -127,9 +127,11 @@ namespace MomNext
             bool won=_e.Won;
             int bonus=won?book.Win(stage.Id,_e.Hits,_e.PickedCoins):0;
             int chest=won?book.Chest((stage.Id-1)/6):0;
+            if(hard)bonus*=2;
+            bool prize=won&&pass.Earn((stage.Id-1)/6,book);
             _progress.BankedCoins+=_e.Coins+bonus+chest;
             _cast.Record(_e.DistanceMetres);
-            PlayerPrefs.SetString(MapKey,JsonUtility.ToJson(book));SaveCast();
+            TrackRun();
             KidRig.Play(won?"LookBackLaugh":"Stumble");MomRig.Play("Idle");
             Sfx(won?"yay":"lose",.84f);
             Hud.PlayHud(false);Hud.ResultPanel.SetActive(true);Hud.Replay.gameObject.SetActive(false);
@@ -140,7 +142,10 @@ namespace MomNext
             if(bonus>0)details+="\n"+Local("أول فوز","First clear","Première victoire","İlk zafer","Primera victoria")+" +"+bonus;
             if(chest>0)details+="\n"+Local("صندوق","Chest","Coffre","Sandık","Cofre")+" +"+chest;
             details+="\n"+UiText.Format("banked",_lang,_progress.BankedCoins);
+            if(prize)details+="\n"+ThemePrize((stage.Id-1)/6);
+            if(won&&stage.Id==30&&!hard)details+="\n"+ExpertTitle+"  +";
             ArabicLabel.Set(Hud.ResultBody,details);
+            if(won){PulsePhone();StartCoroutine(Celebrate(book.Count(stage.Id-1)));}
             Debug.Log("[Maps] End "+stage.Id+" won="+won);
         }
     }

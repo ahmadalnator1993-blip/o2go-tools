@@ -38,3 +38,9 @@ if __name__=='__main__':
     extras=[f for f in sorted(src.glob('*.fbx')) if f.stem not in kids+['mom','grandma','classic_b','classic_g']]
     for f in extras:side(f)
     print('Sidewalk assets',len(extras))
+
+if __name__=='__main__':
+    icons=dst.parent/'Resources/Tour'
+    icons.mkdir(parents=True,exist_ok=True)
+    for icon in (src.parent/'thumbs').glob('*.png'):
+        shutil.copyfile(icon,icons/icon.name)

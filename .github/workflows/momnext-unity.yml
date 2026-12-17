@@ -139,7 +139,7 @@ jobs:
     needs: [build, build_hub]
     if: always() && !cancelled() && (needs.build.result == 'success' || needs.build_hub.result == 'success')
     runs-on: ubuntu-24.04
-    timeout-minutes: 28
+    timeout-minutes: 32
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -160,7 +160,7 @@ jobs:
           sleep 25
           adb install -r game.apk
           adb logcat -c
-          timeout 950 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
+          timeout 1120 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
           adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
           snap(){
             sleep "$2"
@@ -217,6 +217,16 @@ jobs:
           sleep 2
           tap 540 2025
           snap equipped 3
+          tap 850 1140
+          snap rewards 5
+          tap 540 420
+          snap claimed 4
+          tap 803 234
+          snap garage 4
+          tap 540 1784
+          snap trial 7
+          tap 540 2290
+          sleep 4
           tap 235 1150
           snap shield 8
           tap 540 1955
@@ -231,7 +241,14 @@ jobs:
           snap jump 1
           adb shell input swipe 160 650 475 650 120
           snap street 4
-          for i in $(seq 1 50); do
+          continued=0
+          for i in $(seq 1 65); do
+            if [ "$continued" = 0 ] && grep -Fq '[Tour] Revive offered' evidence/game.log; then
+              snap second-chance 4
+              tap 540 1248
+              snap revive 7
+              continued=1
+            fi
             if grep -Fq '[MomNext] endless result' evidence/game.log; then break; fi
             sleep 4
           done
@@ -256,12 +273,19 @@ jobs:
           tap 540 2240
           snap english-map 5
           tap 520 494
+          snap briefing 5
+          tap 540 1965
           snap stage-one 8
-          for i in $(seq 1 26); do
+          for i in $(seq 1 32); do
+            if grep -Fq '[Tour] Revive offered' evidence/game.log; then
+              tap 540 1544
+            fi
             if grep -Fq '[Maps] End' evidence/game.log; then break; fi
             sleep 4
           done
           snap stage-end 4
+          grep -Fq '[Maps] Start 1' evidence/game.log
+          grep -Fq '[Maps] End 1' evidence/game.log
           adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt
           ! grep -E 'FATAL EXCEPTION|MeshCollider|NullReferenceException|MissingReferenceException|IndexOutOfRangeException' evidence/errors.txt
           SCRIPT
@@ -281,7 +305,7 @@ jobs:
           profile: pixel_2
           disable-animations: false
           script: |
-            timeout 960 bash smoke.sh
+            timeout 1140 bash smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
