@@ -351,6 +351,19 @@ def cmd_tt12():
         if it:
             r = call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
             print("submitted", bool(r), r and r["data"]["attributes"]["state"])
+def cmd_tt13():
+    app = get("/v1/apps", **{"filter[bundleId]": "com.ahmad.trusttalk"})["data"][0]
+    vs = get(f"/v1/apps/{app['id']}/appStoreVersions")["data"]
+    ver = [v for v in vs if v["attributes"]["versionString"] == "1.3.0"]
+    if ver: ver = ver[0]
+    else:
+        ver = call("POST", "/v1/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": "1.3.0", "releaseType": "AFTER_APPROVAL"}, "relationships": {"app": {"data": {"type": "apps", "id": app["id"]}}}}})
+        if not ver: return
+        ver = ver["data"]
+    print("version", ver["attributes"]["versionString"], ver["attributes"].get("appStoreState"))
+    b = [x for x in get("/v1/builds", **{"filter[app]": app["id"], "limit": 10, "sort": "-uploadedDate"})["data"] if x["attributes"]["version"] == "53"][0]
+    print("build 53", b["attributes"]["processingState"], "attached", call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}}) is not None)
+    _mkt(ver, "tt", {"en-US": "New privacy settings button, plus fixes and smoother performance.", "ar-SA": "زر جديد لإعدادات الخصوصية، مع إصلاحات وأداء أنعم."})
 def cmd_th():
     a = {"bundle": "com.techevo.tintharbor"}
     app, info, ver = app_ids(a)
