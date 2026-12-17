@@ -58,6 +58,9 @@ namespace MomNext.Core
         public const int Version = 2;
         public uint Seed; public bool Powers = true;
         public string Hero = "";      // the hero the run used ("" = classic / equal rules)
+        /// The shop upgrades and the pet of a normal run, kept in memory for its replay only (never saved: daily routes and
+        /// challenge codes, whose ghosts are saved, run without them).
+        public Upgrades Upg; public PetKind Pet;
         public int Distance, Ticks;   // what the run reached, as recorded
         public readonly List<int> At = new List<int>();
         public readonly List<Act> Acts = new List<Act>();
@@ -108,7 +111,13 @@ namespace MomNext.Core
     public sealed class GhostRunner
     {
         public readonly EndlessDirector Director; readonly GhostRecord _g; int _next;
-        public GhostRunner(GhostRecord g) { _g = g; Director = new EndlessDirector(g.Seed) { PowersOn = g.Powers }; if (g.Hero.Length > 0) Director.ApplyHero(HeroCatalog.Find(g.Hero)); }
+        public GhostRunner(GhostRecord g)
+        {
+            _g = g; Director = new EndlessDirector(g.Seed) { PowersOn = g.Powers };
+            if (g.Hero.Length > 0) Director.ApplyHero(HeroCatalog.Find(g.Hero));
+            if (!g.Upg.Equals(default(Upgrades))) Director.ApplyUpgrades(g.Upg);
+            if (g.Pet != PetKind.None) Director.SetPet(g.Pet);
+        }
 
         public void StepTo(int tick)
         {

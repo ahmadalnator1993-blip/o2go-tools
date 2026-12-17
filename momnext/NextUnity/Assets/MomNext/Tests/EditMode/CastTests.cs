@@ -376,5 +376,20 @@ namespace MomNext.Tests
             TestContext.WriteLine(digests[0]);
             Assert.AreEqual(1, digests.Distinct().Count(), string.Join("\n", digests));
         }
+
+        [Test] public void The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run()
+        {
+            for (uint seed = 1; seed <= 6; seed++)
+            {
+                var up = new Upgrades { Magnet = 2, Pillow = 3, Ride = 1, Excuse = 1, Food = 4, Dad = 2 };
+                var d = new EndlessDirector(seed) { Recording = new GhostRecord { Seed = seed, Upg = up, Pet = PetKind.Cat } };
+                d.ApplyUpgrades(up); d.SetPet(PetKind.Cat);
+                d = new Bot().PlayEndless(d, 120);
+                var r = new GhostRunner(d.Recording); r.StepTo(d.Ticks);
+                Assert.AreEqual(d.Score, r.Director.Score, $"seed {seed}: same score");
+                Assert.AreEqual(d.Coins, r.Director.Coins, $"seed {seed}: same coins");
+                Assert.AreEqual(d.PetGrabs, r.Director.PetGrabs, $"seed {seed}: the pet grabs the same");
+            }
+        }
     }
 }

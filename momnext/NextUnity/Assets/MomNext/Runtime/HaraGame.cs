@@ -8,7 +8,7 @@ namespace MomNext
 {
     /// Runs the Hara demo and the endless run: one director owns the rules (HaraDirector, then EndlessDirector);
     /// this class only shows them and feeds them input.
-    public sealed class HaraGame : MonoBehaviour
+    public sealed partial class HaraGame : MonoBehaviour
     {
         public TextAsset HaraJson, VoicesCsv;
         public Transform Kid, Mom, Grandma;
