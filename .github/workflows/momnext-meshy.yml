@@ -1,0 +1,51 @@
+name: MomNext Meshy cast
+on:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['momnext/Meshy/cast.json', 'momnext/Tools/meshy_pull.py', 'momnext/Blender/merge_meshy.py', '.github/workflows/momnext-meshy.yml']
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'probe or build', default: 'probe' }
+      only: { description: 'comma-separated cast ids to redo (build only)', default: '' }
+permissions:
+  contents: write
+concurrency: { group: momnext-meshy, cancel-in-progress: false }
+jobs:
+  meshy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
+      MESHY_ONLY: ${{ github.event.inputs.only }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is the key there
+        run: if [ -z "$MESHY_API_KEY" ]; then echo "MESHY_API_KEY secret is missing"; exit 1; fi; echo "key present"
+      - name: Probe the account
+        if: github.event_name == 'push' || github.event.inputs.mode == 'probe'
+        run: python3 momnext/Tools/meshy_pull.py probe momnext/Meshy/probe
+      - name: Pull, remesh, rig and animate
+        if: github.event_name == 'push' || github.event.inputs.mode == 'build'
+        run: python3 momnext/Tools/meshy_pull.py build $RUNNER_TEMP/meshy
+      - name: Get Blender 4.2 LTS
+        if: hashFiles('momnext/Meshy/done.json') != ''
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 libxxf86vm1 libegl1 >/dev/null
+          for i in 1 2 3 4 5; do curl -fsSL --retry 3 -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz && xz -t /tmp/b.tar.xz && break; sleep $((i*10)); done
+          mkdir -p /opt/blender && tar -xJf /tmp/b.tar.xz -C /opt/blender --strip-components=1
+      - name: Merge each character into one FBX with named clips
+        if: hashFiles('momnext/Meshy/done.json') != ''
+        run: |
+          mkdir -p momnext/Meshy/out
+          for d in $RUNNER_TEMP/meshy/*/; do
+            [ -f "$d/rig.fbx" ] || continue; id=$(basename $d)
+            /opt/blender/blender -b --factory-startup -P momnext/Blender/merge_meshy.py -- "$d" "momnext/Meshy/out/$id.fbx" 2>&1 | grep -E "CAST|Error|Traceback" || true
+          done
+          ls -la momnext/Meshy/out
+      - name: Keep the results
+        if: always()
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add momnext/Meshy || true
+          git commit -m "MomNext Meshy cast [skip ci]" || echo "no change"
+          for i in 1 2 3 4 5 6; do git pull --rebase -q -X ours origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep $((5*i)); done
