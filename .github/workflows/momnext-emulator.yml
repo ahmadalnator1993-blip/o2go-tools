@@ -1,6 +1,9 @@
 name: MomNext Unity emulator check
 on:
   workflow_dispatch:
+  push:
+    branches: [run-from-your-mom]
+    paths: ['.github/workflows/momnext-emulator.yml']
 jobs:
   emulator:
     runs-on: ubuntu-24.04
