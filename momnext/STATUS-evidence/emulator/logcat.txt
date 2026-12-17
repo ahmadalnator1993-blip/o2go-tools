@@ -1,0 +1,47 @@
+12-17 09:14:25.319  3505  3505 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-17 09:14:25.323  3505  3505 I AndroidRuntime: Using default boot image
+12-17 09:14:25.323  3505  3505 I AndroidRuntime: Leaving lock profiling enabled
+12-17 09:14:25.621  3505  3505 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-17 09:14:25.806   827   863 V WindowManagerShell: Transition requested: android.os.BinderProxy@d4ed25b TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity } baseActivity=ComponentInfo{com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity} topActivity=ComponentInfo{com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity} origActivity=null realActivity=ComponentInfo{com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity} numActivities=1 lastActiveTime=45277 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@c097af8} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{7511bd1 com.unity3d.player.UnityPlayerGameActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-17 09:14:25.818   520  2720 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-17 09:14:25.931   520   550 I ActivityManager: Start proc 3591:com.techevo.runfrommom.next.debug/u0a192 for next-top-activity {com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity}
+12-17 09:14:25.946  3505  3505 I AndroidRuntime: VM exiting with result code 0.
+12-17 09:14:26.672   520   539 V WindowManager: Sent Transition #7 createdAt=12-17 09:14:25.732 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity } baseActivity=ComponentInfo{com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity} topActivity=ComponentInfo{com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity} origActivity=null realActivity=ComponentInfo{com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity} numActivities=1 lastActiveTime=45277 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a62183e Task{fec325a #8 type=standard A=10192:com.techevo.runfrommom.next.debug}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{d1b669f com.unity3d.player.UnityPlayerGameActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-17 09:14:27.754  3591  3591 V Unity   : Context Type: GameActivity
+12-17 09:14:27.912  3591  3671 I Unity   : UnityApplication::CreateInstance
+12-17 09:14:27.912  3591  3671 I Unity   : GameActivity Package Version '3.0.5'
+12-17 09:14:27.916  3591  3671 I Unity   : Starting Game Loop
+12-17 09:14:27.932  3591  3671 I Unity   : Handle cmd APP_CMD_START(11)
+12-17 09:14:27.960  3591  3671 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-17 09:14:28.025   520   886 D CoreBackPreview: Window{3bcdb80 u0 com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4793379, mPriority=0, mIsAnimationCallback=false}
+12-17 09:14:28.086  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:28.086  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:28.086  3591  3671 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-17 09:14:28.088  3591  3671 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-17 09:14:28.091  3591  3671 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-17 09:14:28.457   520   539 I ActivityTaskManager: Displayed com.techevo.runfrommom.next.debug/com.unity3d.player.UnityPlayerGameActivity for user 0: +2s719ms
+12-17 09:14:28.672  3591  3671 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 2, Memory = 2475mb
+12-17 09:14:28.672  3591  3671 I Unity   : ApplicationInfo 'com.techevo.runfrommom.next.debug', Version '0.1.0', Min API Level '24', Target API Level '35'
+12-17 09:14:28.672  3591  3671 I Unity   : Built from '6000.0/staging' branch, Version '6000.0.32f1 (b2e806cf271c)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+12-17 09:14:28.672  3591  3671 I Unity   : Device Model 'Google sdk_gphone64_x86_64', OS 'Android OS 14 (API 34)'
+12-17 09:14:31.270  3591  3671 I Unity   : Company Name: TechEvo
+12-17 09:14:31.270  3591  3671 I Unity   : Product Name: Run From Your Mom NEXT
+12-17 09:14:32.100  3591  3671 I Unity   :     HasWindow = 1, HasFocus = 0
+12-17 09:14:32.100  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-17 09:14:32.100  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-17 09:14:32.100  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.100  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.100  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.100  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.100  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.100  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 09:14:32.101  3591  3671 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
