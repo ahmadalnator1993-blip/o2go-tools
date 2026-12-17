@@ -9,8 +9,8 @@ public class HeroTests {
    free.Record(Heroes.Metres[t]-1); Assert.IsFalse(free.Has(i));free.Record(1);Assert.IsTrue(free.Has(i));
    var coin=new HeroSave();int cash=Heroes.Cost[t]-1;Assert.IsFalse(coin.Buy(i,ref cash));cash++;
    Assert.IsTrue(coin.Buy(i,ref cash));Assert.AreEqual(0,cash);Assert.IsFalse(coin.Buy(i,ref cash));
-   var watch=new HeroSave();for(int j=0;j<Heroes.Ads[t];j++){Assert.IsFalse(watch.Has(i));watch.CompletedTestView(i);}
-   Assert.IsTrue(watch.Has(i));watch.CompletedTestView(i);Assert.AreEqual(Heroes.Ads[t],watch.views[i]);
+   var watch=new HeroSave();for(int j=0;j<Heroes.Ads[t];j++){Assert.IsFalse(watch.Has(i));watch.CreditRewardedView(i);}
+   Assert.IsTrue(watch.Has(i));watch.CreditRewardedView(i);Assert.AreEqual(Heroes.Ads[t],watch.views[i]);
   }
  }
  [Test] public void Bonus(){int total=0;for(int i=1;i<=100;i++)total+=Heroes.CoinYield(Hero.Yazan,i);Assert.AreEqual(115,total);}

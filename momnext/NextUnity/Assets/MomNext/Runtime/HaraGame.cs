@@ -7,7 +7,7 @@ namespace MomNext
 {
     /// Runs the Hara demo and the endless run: one director owns the rules (HaraDirector, then EndlessDirector);
     /// this class only shows them and feeds them input.
-    public sealed class HaraGame : MonoBehaviour
+    public sealed partial class HaraGame : MonoBehaviour
     {
         public TextAsset HaraJson, VoicesCsv;
         public Transform Kid, Mom, Grandma;
@@ -80,7 +80,7 @@ namespace MomNext
         }
         void PulseMenu(){
             if(CamRig.ReducedMotion){Hud.Start.transform.localScale=Vector3.one;return;}
-            if(Hud.StartPanel.activeSelf){
+            if(Hud.StartPanel.activeSelf && !startPress.Held){
                 float pulse=Mathf.Max(0,Mathf.Sin(Time.unscaledTime*2.75f));
                 Hud.Start.transform.localScale=Vector3.one*(1+.024f*pulse*pulse);
             }
@@ -114,7 +114,10 @@ namespace MomNext
                 }
                 _cast.selected=_choice; SaveCast(); CloseCast();
             });
-            WatchHero.onClick.AddListener(()=>{ if (!_watching && !_cast.Has(_choice)) StartCoroutine(TestReward(_choice)); });
+            WatchHero.onClick.AddListener(()=>{ int hero=_choice;
+                if(!_watching&&!_cast.Has(hero))RequestVideo(Placement.HeroStep,()=>{
+                    _cast.CreditRewardedView(hero);SaveCast();
+                }); });
             BackToMenu.onClick.AddListener(()=>SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
             CastLabels();
         }
@@ -159,23 +162,10 @@ namespace MomNext
             ArabicLabel.Set(HeroInfo,status+"   "+UiText.Format("room_coins",_lang,_progress.BankedCoins)+"\n"+L("free_perk"));
             EquipHero.interactable=!_watching && (own || _progress.BankedCoins>=Heroes.Cost[t]);
             BtnLabel(EquipHero,own?L("equip"):UiText.Format(_confirm?"confirm":"outfit_buy",_lang,Heroes.Cost[t]));
-            WatchHero.gameObject.SetActive(!own);
-            BtnLabel(WatchHero,L("test_ad")+" "+_cast.views[i]+"/"+Heroes.Ads[t]);
+            WatchHero.gameObject.SetActive(!own&&Available(Placement.HeroStep));
+            BtnLabel(WatchHero,OfferText(L("hero_video")+" "+_cast.views[i]+"/"+Heroes.Ads[t]));
             PreviousHero.interactable=NextHero.interactable=WatchHero.interactable=!_watching;
         }
-        int _serial;
-        System.Collections.IEnumerator TestReward(int i)
-        {
-            int token=++_serial;
-            _watching=true; RefreshCast();
-            for(int s=3;s>0;s--) {
-                BtnLabel(WatchHero,L("demo")+" "+s);
-                yield return new WaitForSecondsRealtime(1);
-                if(token!=_serial || !_watching || !Picker.activeSelf || i!=_choice) yield break;
-            }
-            _watching=false; _cast.CompletedTestView(i); SaveCast(); RefreshCast();
-        }
-
         void Start()
         {
             Application.targetFrameRate = 60;
@@ -198,7 +188,7 @@ namespace MomNext
             Hud.Start.onClick.AddListener(() => Begin(false));
             Hud.Skip.onClick.AddListener(() => Begin(true));
             if (Hud.Endless) Hud.Endless.onClick.AddListener(BeginEndless);
-            BindControls();SetupWelcome();
+            BindControls();SetupMenus();SetupWelcome();
             if (Hud.Daily) Hud.Daily.onClick.AddListener(BeginDaily);
             if (Hud.AsMom) Hud.AsMom.onClick.AddListener(BeginAsMom);
             if (Hud.Replay) { Hud.Replay.onClick.AddListener(StartReplay); Hud.Replay.gameObject.SetActive(false); }
@@ -277,7 +267,7 @@ namespace MomNext
             _lang=UiText.Language(index);
             PlayerPrefs.SetInt(LangKey,(int)_lang);PlayerPrefs.Save();
             welcomed=true;Welcome.SetActive(false);Hud.StartPanel.SetActive(true);
-            Hud.SetLang(_lang);CastLabels();
+            Hud.SetLang(_lang);CastLabels();UpdateOffers();
         }
         public UnityEngine.UI.Button PauseRun,ResumeRun,LeaveRun,MotionMode;
         public UnityEngine.UI.Text PauseHeading,LiveCombo,TimedPower;
@@ -324,8 +314,13 @@ namespace MomNext
         }
         void OnApplicationPause(bool lost){if(lost)Pause();}
         void OnApplicationFocus(bool focused){if(!focused)Pause();}
-        void OnDestroy(){Unfreeze();}
+        void OnDestroy(){Unfreeze();if(click)Destroy(click);
+#if MOM_REWARD_QA
+            if(Ads is PreviewVideo)Ads=null;
+#endif
+        }
         void LateUpdate(){
+            PollOffers();
             bool show=_running&&!_cine&&!_replaying&&!_paused;
             if(PauseRun.gameObject.activeSelf!=show)PauseRun.gameObject.SetActive(show);
             if(RunStrip.activeSelf!=_running)RunStrip.SetActive(_running);
@@ -353,9 +348,11 @@ namespace MomNext
             if(Input.GetKeyDown(KeyCode.Escape)){
                 if(_paused){if(_delay>0)Pause();else Resume();}
                 else if(_running)Pause();
+                else if(Hud.ResultPanel.activeSelf)BackToMenu.onClick.Invoke();
                 else if(Picker.activeSelf)CloseCast();
                 else if(Bedroom && Bedroom.Open)OpenRoom(false);
                 else if(Welcome.activeSelf&&welcomed)SelectLanguage((int)_lang);
+                else if(_codeOpen)ToggleCode();
                 return true;
             }
             if(!_paused)return false;
@@ -421,6 +418,8 @@ namespace MomNext
             _runSeed = seed;
             if (Weather) Weather.SetTimeOfDay((int)(seed % 4));   // morning, day, sunset or night: the look only, never the street
             _e = new EndlessDirector(seed,false,(_daily || _seededRun || Pilot != null) ? Hero.Boy : ActiveHero) { Girl = Girl, Recording = new GhostRecord { Seed = seed } };
+            usedShield=RewardGate.CanUseShield(PlayerPrefs.GetInt(ShieldKey,0)==1,_daily,_seededRun,Pilot!=null);
+            if(usedShield){ArmShield(_e);PlayerPrefs.SetInt(ShieldKey,0);PlayerPrefs.Save();}
             StartEndless();
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
@@ -497,7 +496,7 @@ namespace MomNext
         void Update()
         {
             float dt = Time.deltaTime;
-            if(HandleBreak())return;
+            if(offers.Busy||HandleBreak())return;
             if (_cine) return;   // the caught scene moves the camera itself
             if (!_running && !_shown)
             {
@@ -616,6 +615,7 @@ namespace MomNext
             var end = _origE ?? _e;
             _origE = end; _replay = new GhostRunner(rec,end.HeroId); _replayEnd = end.Ticks;
             int start = Mathf.Max(0, _replayEnd - 1200);
+            if(usedShield)ArmShield(_replay.Director);
             _replay.StepTo(start); _replayTick = start;
             _e = _replay.Director;
             ReleaseAllViews(); if (Street) Street.Clear();
@@ -910,6 +910,7 @@ namespace MomNext
             PlayerPrefs.Save();
             if (Weather) Weather.Tick(10f, false, false);   // full light for the result screen
             KidRig.Play("Stumble"); MomRig.Play("Idle");
+            var completed=Bedroom?Bedroom.ApplyRun(RunStats.From(_e)):null;
             Hud.ShowEndlessResult(_e.Score, _e.DistanceMetres, _progress.BestDistance, newBest, _e.Coins, _progress.BankedCoins, _e.LossCause);
             if(ownedBefore!=_cast.owned){
                 var added=new List<string>();
@@ -917,7 +918,7 @@ namespace MomNext
                 Hud.AppendResult(UiText.Format("unlocked_now",_lang,string.Join(" + ",added)));
             }
             if (Hud.Replay) Hud.Replay.gameObject.SetActive(_e.Recording != null && _e.Recording.At.Count > 0);
-            if (Bedroom) foreach (var m in Bedroom.ApplyRun(RunStats.From(_e)))
+            if (completed!=null) foreach (var m in completed)
                     Hud.AppendResult(string.Format(UiText.Get("mission_met", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward));
             if (_e.Recording != null)
             {
@@ -930,8 +931,9 @@ namespace MomNext
                     PlayerPrefs.SetInt(DailyBestKey + _runSeed, best); PlayerPrefs.Save();
                     Hud.AppendResult(UiText.Format("daily_best", _lang, best));
                 }
-                Hud.AppendResult(UiText.Format("challenge_code", _lang, ChallengeCode.Encode(_runSeed)));
+
             }
+            ShowAwards();
             int from = Mathf.Max(0, _e.Log.Count - 200);
             Debug.Log("[MomNext] endless result " + _e.Digest() + "\n" + string.Join("\n", _e.Log.GetRange(from, _e.Log.Count - from)));
         }

@@ -120,8 +120,7 @@ namespace MomNext
         {
             PlayHud(false); ResultPanel.SetActive(true);
             ArabicLabel.Set(ResultTitle, UiText.Get(newBest ? "new_best" : "caught", Lang));
-            var body = UiText.Format("distance", Lang, metres) + "\n" + UiText.Format("best_distance", Lang, best)
-                     + "\n" + UiText.Format("score", Lang, score) + "\n" + UiText.Format("coins", Lang, coins) + "   " + UiText.Format("banked", Lang, banked);
+            var body = UiText.Format("best_distance", Lang, best) + "    " + UiText.Format("score", Lang, score);
             if (cause.Length > 0) body += "\n" + UiText.Format("last_hit", Lang, UiText.Get("haz_" + cause, Lang));
             ArabicLabel.Set(ResultBody, _lastBody = body);
         }

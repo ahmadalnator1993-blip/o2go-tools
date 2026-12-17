@@ -31,7 +31,7 @@ namespace MomNext.Core
             if(i<0||i>=16||Has(i)||wallet<Heroes.Cost[i%8]) return false;
             wallet-=Heroes.Cost[i%8]; owned|=1<<i;return true;
         }
-        public void CompletedTestView(int i) {
+        public void CreditRewardedView(int i) {
             if(i<0||i>=16||Has(i))return;
             if(++views[i]>=Heroes.Ads[i%8])owned|=1<<i;
         }

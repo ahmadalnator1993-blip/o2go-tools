@@ -11,6 +11,8 @@ namespace MomNext.Core
     {
         static readonly Dictionary<string, string[]> T = new Dictionary<string, string[]>
         {
+            { "copy_code", new[] {"انسخ الكود  {0}", "Copy code  {0}", "Copier  {0}", "Kopyala  {0}", "Copiar  {0}"} },
+            { "copied_code", new[] {"تم النسخ  {0}", "Copied  {0}", "Copié  {0}", "Kopyalandı  {0}", "Copiado  {0}"} },
             { "duel", new[] {"كود التحدي", "Challenge code", "Code défi", "Yarış kodu", "Código del reto"} },
             { "pause_title", new[] {"استراحة", "Paused", "Pause", "Duraklatıldı", "Pausa"} },
             { "resume", new[] {"كمّل الركضة", "Resume", "Reprendre", "Devam et", "Continuar"} },
@@ -163,6 +165,10 @@ namespace MomNext.Core
             { "equip", new[] { "اختيار", "Select", "Choisir", "Seç", "Elegir" } },
             { "confirm", new[] { "تأكيد مقابل {0} قطعة", "Confirm for {0} coins", "Confirmer pour {0} pièces", "{0} altına onayla", "Confirmar por {0} monedas" } },
             { "test_ad", new[] { "محاكاة إعلان", "Test ad", "Pub test", "Test reklamı", "Anuncio de prueba" } },
+            { "hero_video", new[] {"إعلان لفتح البطل", "Ad to unlock", "Pub pour débloquer", "Reklamla aç", "Anuncio para abrir"} },
+            { "start_shield", new[] {"إعلان لدرع الجري الحر · 25 ث", "Ad · 25s endless shield", "Pub · Bouclier 25 s en libre", "Reklam · Serbest kalkan 25 sn", "Anuncio · Escudo libre 25 s"} },
+            { "shield_ready", new[] {"الدرع جاهز للجري الحر", "Shield ready for free run", "Bouclier prêt en course libre", "Serbest kalkan hazır", "Escudo listo en carrera libre"} },
+            { "double_video", new[] {"إعلان لمضاعفة القطع  +{0}", "Ad · Double coins  +{0}", "Pub · Doubler  +{0}", "Reklam · İkiye katla  +{0}", "Anuncio · Duplicar  +{0}"} },
             { "demo", new[] { "تجربة", "Demo", "Démo", "Deneme", "Prueba" } },
             { "sound_on", new[] { "الصوت مفعّل", "Sound on", "Son activé", "Ses açık", "Sonido activado" } },
             { "sound_off", new[] { "الصوت مغلق", "Sound off", "Son coupé", "Ses kapalı", "Sonido desactivado" } },

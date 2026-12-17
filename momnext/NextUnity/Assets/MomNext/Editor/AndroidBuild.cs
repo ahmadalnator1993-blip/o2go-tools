@@ -40,6 +40,7 @@ namespace MomNext.EditorTools
                 locationPathName = outPath,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
+                extraScriptingDefines = Arg("-rewardQA")=="1" ? new[] {"MOM_REWARD_QA"} : new string[0],
                 options = BuildOptions.None
             });
             var s = report.summary;

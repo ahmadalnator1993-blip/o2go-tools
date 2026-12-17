@@ -146,7 +146,7 @@ jobs:
       - name: Build debug APK
         run: |
           xvfb-run -a "$UE" -batchmode -nographics -quit -projectPath momnext/NextUnity -buildTarget Android \
-            -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -apkPath Builds/Android/MomNext-Codex.apk -logFile - > build.log 2>&1 || true
+            -executeMethod MomNext.EditorTools.AndroidBuild.BuildDebugApk -rewardQA 1 -apkPath Builds/Android/MomNext-Codex.apk -logFile - > build.log 2>&1 || true
           grep -nE "error CS|Exception|BuildResult|Build (succeeded|failed)|Aborting" build.log | head -60 || true
           tail -120 build.log
           ls -la momnext/NextUnity/Builds/Android/MomNext-Codex.apk
@@ -165,7 +165,7 @@ jobs:
     needs: [build, build_hub]
     if: always() && !cancelled() && (needs.build.result == 'success' || needs.build_hub.result == 'success')
     runs-on: ubuntu-24.04
-    timeout-minutes: 19
+    timeout-minutes: 24
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -186,7 +186,7 @@ jobs:
           sleep 25
           adb install -r game.apk
           adb logcat -c
-          timeout 500 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
+          timeout 780 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
           adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
           snap(){
             sleep "$2"
@@ -219,10 +219,14 @@ jobs:
           snap oliver 3
           tap 970 1008
           snap leo 3
+          tap 720 2250
+          snap reward-step 8
           tap 102 1008
           sleep 2
           tap 540 2025
           snap equipped 3
+          tap 235 1150
+          snap shield 8
           tap 540 1955
           snap run 6
           tap 982 140
@@ -235,11 +239,26 @@ jobs:
           snap jump 1
           adb shell input swipe 160 650 475 650 120
           snap street 4
+          for i in $(seq 1 50); do
+            if grep -Fq '[MomNext] endless result' evidence/game.log; then break; fi
+            sleep 4
+          done
+          snap result 6
+          if grep -Fq '[MomNext] endless result' evidence/game.log; then
+            tap 540 1568
+            snap copied 4
+            tap 540 1406
+            snap doubled 10
+          fi
           adb shell am force-stop "$app"
           adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
           snap restart 90
           tap 540 1349
           snap restored 4
+          tap 590 126
+          snap saved-hero 4
+          tap 970 1008
+          snap saved-progress 4
           adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt
           ! grep -E 'FATAL EXCEPTION|MeshCollider|NullReferenceException|MissingReferenceException|IndexOutOfRangeException' evidence/errors.txt
           SCRIPT
@@ -259,10 +278,11 @@ jobs:
           profile: pixel_2
           disable-animations: false
           script: |
-            timeout 600 bash smoke.sh
+            timeout 800 bash smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-smoke
           path: evidence/
           retention-days: 3
+
