@@ -29,6 +29,8 @@ namespace MomNext
         float _z, _zBase; bool _running, _shown;
         Lang _lang;
         static bool _retryEndless;   // one-tap retry goes straight back into endless
+        /// Set by the CI capture (and later the menu's attract mode). A person's swipe always wins over it.
+        public Autopilot Pilot;
 
         const string BestKey = "momnext_best", TutorialKey = "momnext_tutorial", LangKey = "momnext_lang", EndlessKey = "momnext_endless_v1";
 
@@ -109,6 +111,7 @@ namespace MomNext
 
             var a = _input.Poll();
             if (a != Act.None) { _d.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
+            else if (Pilot != null) Pilot.Drive(_d);
             _d.Update(dt);
 
             float v = _d.Speed;
@@ -139,6 +142,7 @@ namespace MomNext
         {
             var a = _input.Poll();
             if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
+            else if (Pilot != null) Pilot.Drive(_e);
             _e.Update(dt);
 
             var plan = _e.Plan;

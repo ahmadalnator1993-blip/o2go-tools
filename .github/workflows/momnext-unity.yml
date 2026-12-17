@@ -117,6 +117,29 @@ jobs:
           grep -nE "error CS|Exception|BuildResult|Build (succeeded|failed)|Aborting" build.log | head -60 || true
           tail -120 build.log
           ls -la momnext/NextUnity/Builds/Android/MomNext-debug.apk
+      - name: Linux player for the gameplay capture
+        if: always()
+        run: |
+          ls "$(dirname "$UE")/Data/PlaybackEngines" || true
+          xvfb-run -a "$UE" -batchmode -nographics -quit -projectPath momnext/NextUnity -buildTarget StandaloneLinux64 \
+            -executeMethod MomNext.EditorTools.LinuxCaptureBuild.Build -logFile - > linux.log 2>&1 || true
+          grep -nE "error CS|Exception|linux build|Aborting" linux.log | head -40 || true
+          ls -la momnext/NextUnity/Builds/Linux/ || tail -80 linux.log
+      - name: Capture real gameplay frames (autopilot, software GL)
+        if: always()
+        run: |
+          [ -x momnext/NextUnity/Builds/Linux/momnext.x86_64 ] || { echo "no linux player"; exit 0; }
+          sudo apt-get install -y -q --no-install-recommends ffmpeg libgl1-mesa-dri mesa-utils >/dev/null || true
+          OUT=$PWD/momnext/STATUS-evidence/capture; rm -rf "$OUT"; mkdir -p "$OUT"
+          for mode in story endless; do
+            timeout 1500 xvfb-run -a -s "-screen 0 540x1170x24" momnext/NextUnity/Builds/Linux/momnext.x86_64 \
+              -screen-width 540 -screen-height 1170 -screen-fullscreen 0 -force-glcore -logFile "$OUT/$mode.log" \
+              -momCapture "$OUT/$mode" -momMode $mode -momSeconds 40 -momFps 20 || echo "player exit $?"
+            grep -E "\[capture\]|Exception|error" "$OUT/$mode.log" | head -20 || true
+            n=$(ls "$OUT/$mode/frames" 2>/dev/null | wc -l); echo "$mode frames: $n"
+            [ "$n" -gt 10 ] && ffmpeg -loglevel error -y -framerate 20 -i "$OUT/$mode/frames/f%05d.png" -vf "scale=540:-2" -c:v libx264 -pix_fmt yuv420p -crf 27 "$OUT/$mode.mp4"
+            rm -rf "$OUT/$mode/frames"; ls -la "$OUT/$mode" "$OUT/$mode.mp4" || true
+          done
       - name: Keep the APK and evidence
         if: always()
         run: |

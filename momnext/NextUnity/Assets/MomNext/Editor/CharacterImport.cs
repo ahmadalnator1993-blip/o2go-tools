@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEngine;
 
 namespace MomNext.EditorTools
 {
@@ -15,6 +16,15 @@ namespace MomNext.EditorTools
             mi.importAnimation = true;
             mi.globalScale = 1f;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+        }
+
+        /// The Blender preview floor ("Plane", material "floor") was exported with older builds and rode along with the
+        /// character as a slab; never keep it in the game model.
+        void OnPostprocessModel(GameObject g)
+        {
+            if (!Ours) return;
+            foreach (var t in g.GetComponentsInChildren<Transform>(true))
+                if (t != g.transform && t.name.StartsWith("Plane")) Object.DestroyImmediate(t.gameObject);
         }
 
         void OnPreprocessAnimation()

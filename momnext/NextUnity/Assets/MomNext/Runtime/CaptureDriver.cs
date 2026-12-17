@@ -1,0 +1,55 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace MomNext
+{
+    /// CI only: started with  -momCapture <dir> [-momMode story|endless] [-momSeconds 40] [-momFps 20]
+    /// Plays the run with the autopilot at a fixed game-time step and saves numbered frames plus a few named stills,
+    /// so the build's real pictures can be looked at without a phone. Does nothing in a normal launch.
+    public sealed class CaptureDriver : MonoBehaviour
+    {
+        string _dir; string _mode = "story"; float _seconds = 40; int _fps = 20; int _frame; float _t; bool _started; HaraGame _game;
+
+        static string Arg(string[] a, string k) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            var a = Environment.GetCommandLineArgs();
+            var dir = Arg(a, "-momCapture");
+            if (string.IsNullOrEmpty(dir)) return;
+            var go = new GameObject("CaptureDriver"); DontDestroyOnLoad(go);
+            var c = go.AddComponent<CaptureDriver>(); c._dir = dir;
+            c._mode = Arg(a, "-momMode") ?? "story";
+            if (float.TryParse(Arg(a, "-momSeconds"), out var s)) c._seconds = s;
+            if (int.TryParse(Arg(a, "-momFps"), out var f)) c._fps = f;
+        }
+
+        void Start()
+        {
+            Directory.CreateDirectory(Path.Combine(_dir, "frames"));
+            Time.captureFramerate = _fps;   // fixed game time per rendered frame, however slow the software renderer is
+            _game = FindFirstObjectByType<HaraGame>();
+            Debug.Log($"[capture] dir={_dir} mode={_mode} seconds={_seconds} fps={_fps} game={(_game != null)}");
+        }
+
+        void Update()
+        {
+            if (_game == null) { _game = FindFirstObjectByType<HaraGame>(); return; }
+            _t += Time.deltaTime;
+            if (!_started && _t > 1.5f)
+            {
+                ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "0-menu.png"));
+                _game.Pilot = new Autopilot();
+                if (_mode == "endless") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
+                _started = true; _t = 0; return;
+            }
+            if (!_started) return;
+            ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png"));
+            foreach (var mark in new[] { 3f, 10f, 20f, 30f, 45f, 60f, 80f })
+                if (_t >= mark && _t - Time.deltaTime < mark) ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"{_mode}-{mark:00}s.png"));
+            if (_t >= _seconds) { Debug.Log($"[capture] done, {_frame} frames"); Application.Quit(0); }
+        }
+    }
+}

@@ -580,12 +580,14 @@ def build(kind):
         shoot(cam, H, f'{kind}-{act.lower()}', .6)
     arm.animation_data.action = None
     for t in arm.animation_data.nla_tracks: t.mute = False
+    for o in [o for o in bpy.data.objects if o.name.startswith('Plane') or o.type in ('CAMERA', 'LIGHT')]:
+        bpy.data.objects.remove(o, do_unlink=True)   # the preview floor must never ship with the character (it rode along as a slab)
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, kind + '.blend'))
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, kind + '.fbx'), use_selection=False, object_types={'ARMATURE', 'MESH'},
                              add_leaf_bones=False, bake_anim=True, bake_anim_use_nla_strips=True, bake_anim_use_all_actions=False, path_mode='COPY', embed_textures=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, kind + '.glb'), export_format='GLB', export_animations=True, export_animation_mode='NLA_TRACKS')
-    stats = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name != 'Plane')
+    stats = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')
     print(f'CHAR {kind}: tris~{stats * 2} bones={len(arm.data.bones)} actions={[a.name for a in bpy.data.actions]}')
 
 for k in (sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv and len(sys.argv) > sys.argv.index('--') + 2 else ['boy', 'girl', 'mom']):
