@@ -1094,7 +1094,7 @@ def build_ride(sp):
         deck = box((0, 0, .1 if e else .07), (.14, L * 1.85, .035))
         out.append(put([deck], arm, 'root', col, 'deck', rough=.4))
         out.append(put([box((0, 0, (.1 if e else .07) + .02), (.13, L * 1.6, .006))], arm, 'root', 0x111111, 'grip', rough=.9))
-        out.append(put([cap((0, -L, .1), (0, -L + .04, .9)), cap((-.24, -L + .04, .9), (.24, -L + .04, .9), .016)], arm, 'steer', col if not e else 0x212121, 'stem', rough=.35, metal=.4))
+        out.append(put([cap((0, -L, .1), (0, -L + .04, .9), .02), cap((-.24, -L + .04, .9), (.24, -L + .04, .9), .016)], arm, 'steer', col if not e else 0x212121, 'stem', rough=.35, metal=.4))
         out.append(put([cap((sg * .24, -L + .04, .9), (sg * .3, -L + .04, .9), .022) for sg in (1, -1)], arm, 'steer', c2, 'grips'))
         out.append(put([box((0, L * .95, .16 if e else .12), (.08, .12, .02))], arm, 'root', c2 if not e else 0x212121, 'fender'))
         if e:
