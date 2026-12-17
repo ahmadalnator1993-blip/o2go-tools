@@ -8,10 +8,10 @@ namespace MomNext.Tests
 {
     public class EndlessPlanTests
     {
-        const double TenMinutes = 600;
+        internal const double TenMinutes = 600;
         const double EventMargin = 1.0;   // no mandatory row within a second of an event, either side
 
-        static EndlessPlanner Planner(uint seed, bool afterStory) => afterStory
+        internal static EndlessPlanner Planner(uint seed, bool afterStory) => afterStory
             ? new EndlessPlanner(seed, 70, (int)(seed % 3), false, true)    // the curve time the Hara finale reaches
             : new EndlessPlanner(seed, 0, 1);
 
@@ -460,8 +460,8 @@ namespace MomNext.Tests
             int storms = 0;
             for (uint seed = 1; seed <= 200; seed++)
             {
-                var p = Planner(seed, seed % 2 == 0); p.PlanUntil(TenMinutes);
-                var list = p.Events.Where(e => e.Kind == EventKind.Storm && e.T0 < TenMinutes).ToList();
+                var p = EndlessPlanTests.Planner(seed, seed % 2 == 0); p.PlanUntil(EndlessPlanTests.TenMinutes);
+                var list = p.Events.Where(e => e.Kind == EventKind.Storm && e.T0 < EndlessPlanTests.TenMinutes).ToList();
                 Assert.GreaterOrEqual(list.Count, 3, $"seed {seed}: the storm should come back during a long run");
                 for (int k = 1; k < list.Count; k++) Assert.GreaterOrEqual(list[k].T0 - list[k - 1].T0, EndlessPlanner.StormEvery - 1e-6);
                 foreach (var e in list)
