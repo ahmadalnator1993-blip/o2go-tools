@@ -10,6 +10,13 @@ namespace MomNext.EditorTools
 
         bool Env => assetPath.Replace('\\', '/').Contains("/MomNext/Environment/");
 
+        void OnPreprocessTexture()
+        {
+            if(!Ours)return;
+            var t=(TextureImporter)assetImporter;
+            t.maxTextureSize=1024;t.mipmapEnabled=true;t.isReadable=false;t.sRGBTexture=true;
+        }
+
         void OnPreprocessModel()
         {
             if (Env)
@@ -27,7 +34,8 @@ namespace MomNext.EditorTools
             mi.animationType = ModelImporterAnimationType.Generic;
             mi.importAnimation = true;
             mi.globalScale = 1f;
-            mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            mi.importCameras=false;mi.importLights=false;mi.isReadable=false;
         }
 
         /// The Blender preview floor ("Plane", material "floor") was exported with older builds and rode along with the

@@ -158,7 +158,7 @@ namespace MomNext.EditorTools
             // ---- characters ----
             var kid = Character("Kid", "boy", new Color(.9f, .22f, .21f));
             var mom = Character("Mom", "mom", new Color(.97f, .97f, .95f)); mom.position = new Vector3(0, 0, -12);
-            var grandma = Character("Grandma", "mom", new Color(.35f, .3f, .45f)); grandma.position = new Vector3(0, 0, 999);
+            var grandma = Character("Grandma", "grandma", new Color(.35f, .3f, .45f)); grandma.position = new Vector3(0, 0, 999);
             rig.Target = kid; street.Runner = kid;
             var blob = KitBuilder.BlobShadow();
             foreach (var c in new[] { kid, mom, grandma }) Blob(c, blob, 1.1f);
@@ -174,12 +174,12 @@ namespace MomNext.EditorTools
                         game.HeroModels = new GameObject[16];
             game.HeroModels[0] = game.KidRig.Anim.gameObject;
             for(int i=1;i<16;i++){
-                string model=((Hero)i).ToString().ToLowerInvariant();
+                string model=(Hero)i==Hero.Omar?"fahd":((Hero)i).ToString().ToLowerInvariant();
                 string path=Chars+"/"+model+".fbx";
                 var asset=AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if(!asset) throw new System.IO.FileNotFoundException(path);
                 var visual=(GameObject)PrefabUtility.InstantiatePrefab(asset);
-                visual.transform.SetParent(kid,false);
+                visual.transform.SetParent(kid,false);FitCast(visual,model);
                 var animator=visual.GetComponent<Animator>(); if(animator==null) animator=visual.AddComponent<Animator>();
                 animator.runtimeAnimatorController=Controller(model,path);
                 animator.applyRootMotion=false; visual.SetActive(false); game.HeroModels[i]=visual;
@@ -548,6 +548,46 @@ namespace MomNext.EditorTools
         }
 
         // ---------- characters ----------
+        static void FitCast(GameObject inst,string id)
+        {
+            var texture=AssetDatabase.LoadAssetAtPath<Texture2D>($"{Chars}/{id}.jpg");
+            if(!texture)throw new FileNotFoundException("Missing Meshy texture "+id);
+            var skin=Mat("Cast_"+id,Color.white,.84f,texture);
+            var root=inst.transform;
+            var bones=inst.GetComponentsInChildren<Transform>(true);
+            Transform Bone(string key)=>bones.FirstOrDefault(b=>b.name.EndsWith(key,System.StringComparison.OrdinalIgnoreCase));
+            var foot=Bone("LeftFoot");var toe=Bone("LeftToeBase");
+            if(foot&&toe && (toe.position-foot.position).z<0)
+                root.localRotation=Quaternion.Euler(0,180,0)*root.localRotation;
+            var renderers=inst.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            if(renderers.Length==0)throw new InvalidDataException("Missing rig "+id);
+            var min=new Vector3(float.PositiveInfinity,float.PositiveInfinity,float.PositiveInfinity);
+            var max=-min;
+            foreach(var r in renderers){
+                r.sharedMaterials=Enumerable.Repeat(skin,Mathf.Max(1,r.sharedMaterials.Length)).ToArray();
+                r.quality=SkinQuality.Bone4;
+                var mesh=new Mesh();
+                r.BakeMesh(mesh,false);
+                foreach(var v in mesh.vertices){
+                    var point=root.parent.InverseTransformPoint(r.transform.TransformPoint(v));
+                    min=Vector3.Min(min,point);max=Vector3.Max(max,point);
+                }
+                Object.DestroyImmediate(mesh);
+            }
+            float height=max.y-min.y;
+            if(!(height>.0001f))throw new InvalidDataException("Invalid height "+id);
+            float factor=(id=="mom"?1.84f:id=="grandma"?1.64f:1.48f)/height;
+            var center=new Vector3((min.x+max.x)*.5f,min.y,(min.z+max.z)*.5f);
+            root.localPosition=(root.localPosition-center)*factor;
+            root.localScale*=factor;
+            var hip=Bone("Hips");
+            if(hip){
+                var lockPose=inst.AddComponent<RunAnchor>();
+                lockPose.Hip=hip;lockPose.Rest=root.parent.InverseTransformPoint(hip.position);
+            }
+            Debug.Log($"[Cast] {id} bind={height:F3} multiplier={factor:F3}");
+        }
+
         static Transform Character(string name, string model, Color placeholder)
         {
             var root = new GameObject(name).transform;
@@ -555,7 +595,7 @@ namespace MomNext.EditorTools
             Animator anim = null;
             if (fbx != null)
             {
-                var inst = (GameObject)PrefabUtility.InstantiatePrefab(fbx); inst.transform.SetParent(root, false);
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(fbx); inst.transform.SetParent(root, false);FitCast(inst,model);
                 anim = inst.GetComponent<Animator>(); if (anim == null) anim = inst.AddComponent<Animator>(); // Unity fake-null: no ?? on components
                 anim.runtimeAnimatorController = Controller(model, $"{Chars}/{model}.fbx");
                 anim.applyRootMotion = false;

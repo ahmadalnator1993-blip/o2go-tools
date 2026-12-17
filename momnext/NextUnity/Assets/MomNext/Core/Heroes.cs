@@ -1,11 +1,11 @@
 using System;
 namespace MomNext.Core
 {
-    // Stable save order. Append only.
+    // Stable save order. Keep the legacy Omar identifier for Fahd and his guard perk.
     public enum Hero { Boy, Sami, Zaid, Laith, Karam, Omar, Rami, Yazan, Girl, Lulu, Noor, Salma, Dana, Mira, Jana, Tala }
     public static class Heroes
     {
-        public static readonly string[] Ar = {"النشمي","سامي","زيد","ليث","كرم","عمر","رامي","يزن","النشمية","لولو","نور","سلمى","دانا","ميرا","جنى","تالا"};
+        public static readonly string[] Ar = {"النشمي","سامي","زيد","ليث","كرم","فهد","رامي","يزن","النشمية","لولو","نور","سلمى","دانا","ميرا","جنى","تالا"};
         // UI names only. The enum order is also used by saves and FBX lookups.
         public static readonly string[] En = {"Max","Oliver","Leo","Finn","Blake","Oscar","Riley","Felix","Mia","Lily","Chloe","Ruby","Skylar","Grace","Zoe","Ivy"};
         public static string DisplayName(Hero hero, bool arabic) => (arabic ? Ar : En)[(int)hero];

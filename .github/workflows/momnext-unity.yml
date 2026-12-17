@@ -2,7 +2,7 @@ name: Codex MomNext Unity Android build
 on:
   push:
     branches: [codex-mom-v3]
-    paths: ['momnext/Blender/build_v3.py', 'momnext/NextUnity/**', 'momnext/Blender/out/*.fbx', '.github/workflows/momnext-unity.yml']
+    paths: ['momnext/Meshy/out/*.fbx', 'momnext/Tools/sync_meshy.py', 'momnext/NextUnity/**', 'momnext/Blender/out/*.fbx', '.github/workflows/momnext-unity.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,24 +29,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
-      - name: Assemble and verify character cast
-        working-directory: momnext/Blender
+      - name: Stage Meshy runners and street assets
         run: |
-          set -euo pipefail
-          file=blender-4.3.2-linux-x64.tar.xz
-          hash=4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6
-          for url in https://download.blender.org/release https://mirrors.dotsrc.org/blender/release https://ftp.nluug.nl/pub/graphics/blender/release https://mirrors.ocf.berkeley.edu/blender/release; do
-            if curl -fsSL --retry 2 --max-time 150 "$url/Blender4.3/$file" -o "$file" && echo "$hash  $file" | sha256sum -c -; then break; fi
-          done
-          echo "$hash  $file" | sha256sum -c -
-          tar xf "$file"
-          ./blender-4.3.2-linux-x64/blender -b -t 3 --python-exit-code 1 -P build_v3.py -- out/v3
-          test "$(ls out/v3/*.fbx | wc -l)" -eq 14
-          mkdir -p ../NextUnity/Assets/MomNext/Characters
-          cp out/v3/*.fbx ../NextUnity/Assets/MomNext/Characters/
-          rm -rf ./blender-4.3.2-linux-x64 "$file"
-      - name: Characters and font
-        run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
+          bash momnext/Tools/sync_characters.sh
+          python3 momnext/Tools/sync_meshy.py
+          momnext/Tools/get_font.sh || echo "Use device font"
       - uses: actions/cache@v4
         with: { path: momnext/NextUnity/Library, key: 'momnext-codex-lib-${{ hashFiles(''momnext/NextUnity/Packages/manifest.json'') }}' }
       - name: EditMode tests in Unity
@@ -81,24 +68,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
-      - name: Assemble and verify character cast
-        working-directory: momnext/Blender
+      - name: Stage Meshy runners and street assets
         run: |
-          set -euo pipefail
-          file=blender-4.3.2-linux-x64.tar.xz
-          hash=4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6
-          for url in https://download.blender.org/release https://mirrors.dotsrc.org/blender/release https://ftp.nluug.nl/pub/graphics/blender/release https://mirrors.ocf.berkeley.edu/blender/release; do
-            if curl -fsSL --retry 2 --max-time 150 "$url/Blender4.3/$file" -o "$file" && echo "$hash  $file" | sha256sum -c -; then break; fi
-          done
-          echo "$hash  $file" | sha256sum -c -
-          tar xf "$file"
-          ./blender-4.3.2-linux-x64/blender -b -t 3 --python-exit-code 1 -P build_v3.py -- out/v3
-          test "$(ls out/v3/*.fbx | wc -l)" -eq 14
-          mkdir -p ../NextUnity/Assets/MomNext/Characters
-          cp out/v3/*.fbx ../NextUnity/Assets/MomNext/Characters/
-          rm -rf ./blender-4.3.2-linux-x64 "$file"
-      - name: Characters and font
-        run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
+          bash momnext/Tools/sync_characters.sh
+          python3 momnext/Tools/sync_meshy.py
+          momnext/Tools/get_font.sh || echo "Use device font"
       - name: Install Unity Hub 3.x (the setup action can't read Hub 4's version) and hold it
         run: |
           wget -qO - https://hub.unity3d.com/linux/keys/public | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg > /dev/null
@@ -205,6 +179,18 @@ jobs:
           snap sami 3
           tap 970 1008
           snap zaid 3
+          tap 970 1008
+          sleep 3
+          tap 970 1008
+          sleep 3
+          tap 970 1008
+          snap fahd 6
+          tap 970 1008
+          sleep 3
+          tap 970 1008
+          sleep 3
+          tap 970 1008
+          snap girl 5
           tap 174 2250
           sleep 3
           for pair in french:1554 turkish:1761 spanish:1967 english:1349; do
