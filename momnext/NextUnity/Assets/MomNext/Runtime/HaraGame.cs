@@ -278,7 +278,7 @@ namespace MomNext
 
             if (_d.Finished && !_shown)
             {
-                if (!_d.Caught && ContinueEndless) ContinueAfterStory();
+                if (!_d.Caught && ContinueEndless) { _shown = true; StartCoroutine(EscapeScene(ContinueAfterStory)); }
                 else if (_d.Caught) { _shown = true; StartCoroutine(CaughtScene(Finish)); }
                 else Finish();
             }
@@ -596,6 +596,36 @@ namespace MomNext
             }
             then();
             _cine = false;
+        }
+
+        /// The comic ending of the story chapter when the kid gets away: the camera runs ahead and turns round, the kid
+        /// looks back laughing while Mom stops for breath far behind, then the run carries on as endless. About 2.2 s; a tap skips it.
+        System.Collections.IEnumerator EscapeScene(System.Action then)
+        {
+            _cine = true; _running = false;
+            var cam = CamRig.transform;
+            Vector3 camFrom = cam.position; Quaternion camRotFrom = cam.rotation;
+            Vector3 kidFrom = Kid.position, momFrom = Mom.position;
+            KidRig.Play("LookBackLaugh"); MomRig.Play("Idle");
+            Hud.CueKey("escape_chapter", 2.2f); Sfx("yay", .9f);
+            float t = 0;
+            while (t < 2.2f)
+            {
+                t += Time.deltaTime;
+                var kid = kidFrom + Vector3.forward * (t * 2.2f);           // still jogging away
+                Kid.position = kid;
+                Mom.position = Vector3.Lerp(momFrom, momFrom + Vector3.forward * 1.5f, Mathf.Clamp01(t / .8f));
+                float c = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / 1.2f));
+                var camTo = kid + new Vector3(1.8f, 1.7f, 4.6f);
+                cam.position = Vector3.Lerp(camFrom, camTo, c);
+                cam.rotation = Quaternion.Slerp(camRotFrom, Quaternion.LookRotation(kid + Vector3.up * 1.1f - cam.position), c);
+                KidRig.Tick(Time.deltaTime, 0, 0, false); MomRig.Tick(Time.deltaTime, 0, 0, false);
+                if (t > .5f && (Input.touchCount > 0 || Input.GetMouseButtonDown(0))) break;
+                yield return null;
+            }
+            Kid.position = kidFrom; Mom.position = momFrom;   // the run picks up from where the story ended
+            _cine = false;
+            then();
         }
 
         void Finish()

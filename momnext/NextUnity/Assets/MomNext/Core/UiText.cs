@@ -107,6 +107,7 @@ namespace MomNext.Core
             { "chase_gap", new[] { "{0} متر", "{0} m" } },
             { "chase_best", new[] { "أسرع مسكة: {0} ثانية", "Fastest catch: {0} s" } },
             { "chase_time", new[] { "مسكتيه بـ {0} ثانية", "Caught in {0} s" } },
+            { "escape_chapter", new[] { "فلت منها هالمرة! بس الحارة لسا طويلة", "Got away this time! But the lane goes on" } },
             { "district_0", new[] { "الحارة القديمة", "The old lane" } },
             { "district_1", new[] { "حي البحر", "The seaside quarter" } },
             { "district_2", new[] { "سوق الخضرة", "The green market" } },
