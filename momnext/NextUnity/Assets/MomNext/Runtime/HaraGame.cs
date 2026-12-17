@@ -71,6 +71,8 @@ namespace MomNext
                 Bedroom.Init(_progress, p => { PlayerPrefs.SetString(EndlessKey, p.Serialize()); PlayerPrefs.Save(); });
                 if (Hud.Room) Hud.Room.onClick.AddListener(() => OpenRoom(true));
                 Bedroom.Back.onClick.AddListener(() => OpenRoom(false));
+                Bedroom.OnOutfit = o => OutfitPaint.Apply(Kid, o);
+                if (Bedroom.Clothes != null) OutfitPaint.Apply(Kid, Bedroom.Clothes.Current);
             }
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
@@ -95,9 +97,21 @@ namespace MomNext
 
         void OpenRoom(bool open)
         {
+            if (open && _roomKid == null)
+            {   // a copy of the kid stands in the room to try outfits on
+                var c = Instantiate(Kid.gameObject, Bedroom.transform); c.name = "RoomKid";
+                foreach (var t in c.GetComponentsInChildren<Transform>(true))
+                    if (t != c.transform && (t.name == "BlobShadow" || t.name == "ShieldBubble" || t.name == "Carpet")) t.gameObject.SetActive(false);
+                c.transform.localPosition = new Vector3(.5f, 0, -.4f); c.transform.localRotation = Quaternion.Euler(0, 15, 0);   // facing the room camera
+                _roomKid = c.GetComponent<CharacterRig>(); if (_roomKid) _roomKid.Play("Idle");
+                Bedroom.Kid = c.transform;
+            }
+            if (_roomKid) _roomKid.gameObject.SetActive(open);
             Bedroom.Show(open, _lang);
             Hud.StartPanel.SetActive(!open);
+            if (!open && Bedroom.Clothes != null) OutfitPaint.Apply(Kid, Bedroom.Clothes.Current);
         }
+        CharacterRig _roomKid;
 
         void ToggleLang()
         {
@@ -519,6 +533,8 @@ namespace MomNext
             if (Weather) Weather.Tick(10f, false, false);   // full light for the result screen
             KidRig.Play("Stumble"); MomRig.Play("Idle");
             Hud.ShowEndlessResult(_e.Score, _e.DistanceMetres, _progress.BestDistance, newBest, _e.Coins, _progress.BankedCoins, _e.LossCause);
+            if (Bedroom) foreach (var m in Bedroom.ApplyRun(RunStats.From(_e)))
+                    Hud.AppendResult(string.Format(UiText.Get("mission_met", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward));
             if (_e.Recording != null)
             {
                 var rec = _e.Recording; rec.Distance = _e.DistanceMetres; rec.Ticks = _e.Ticks;

@@ -430,6 +430,11 @@ namespace MomNext.EditorTools
                 view.Buy[i] = Btn(panel.transform, "Buy" + i, Room.Shop[i].Id, new Vector2(.12f, y), new Vector2(.88f, y + .062f), new Color(.98f, .8f, .35f));
                 view.Buy[i].GetComponentInChildren<Text>().fontSize = 44;
             }
+            view.Missions = Txt(panel.transform, "RoomMissions", new Vector2(.05f, .64f), new Vector2(.95f, .82f), 34, TextAnchor.UpperCenter);
+            view.Missions.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3, -3);
+            view.OutfitNext = Btn(panel.transform, "OutfitNext", "الطقم", new Vector2(.05f, .335f), new Vector2(.55f, .395f), new Color(.55f, .8f, .98f));
+            view.OutfitAct = Btn(panel.transform, "OutfitAct", "البسه", new Vector2(.57f, .335f), new Vector2(.95f, .395f), new Color(.6f, .9f, .55f));
+            view.OutfitNext.GetComponentInChildren<Text>().fontSize = 38; view.OutfitAct.GetComponentInChildren<Text>().fontSize = 38;
             view.Back = Btn(panel.transform, "RoomBack", "رجوع", new Vector2(.3f, .03f), new Vector2(.7f, .085f), new Color(.92f, .92f, .95f));
             panel.SetActive(false);
             return view;
