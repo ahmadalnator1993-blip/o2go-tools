@@ -37,7 +37,8 @@ namespace MomNext
         AudioSource _sfx, _music, _voice; RunAudio _runAudio;
         float _z, _zBase, _carpetLift; bool _running, _shown, _momOnPhone, _cine; int _milestone;
         Lang _lang;
-        static bool _retryEndless;   // one-tap retry goes straight back into endless
+        static bool _retryEndless, _retryMom;
+        MomChase _chase; EndlessDirector _kidRun; Autopilot _kidPilot; const string ChaseBestKey = "momnext_chase_best";   // one-tap retry goes straight back into endless
         /// Set by the CI capture (and later the menu's attract mode). A person's swipe always wins over it.
         public Autopilot Pilot;
 
@@ -66,6 +67,7 @@ namespace MomNext
             if (Hud.Endless) Hud.Endless.onClick.AddListener(BeginEndless);
             if (Hud.LangToggle) Hud.LangToggle.onClick.AddListener(ToggleLang);
             if (Hud.Daily) Hud.Daily.onClick.AddListener(BeginDaily);
+            if (Hud.AsMom) Hud.AsMom.onClick.AddListener(BeginAsMom);
             if (Bedroom)
             {
                 Bedroom.Init(_progress, p => { PlayerPrefs.SetString(EndlessKey, p.Serialize()); PlayerPrefs.Save(); });
@@ -76,10 +78,11 @@ namespace MomNext
             }
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
-            Hud.Retry.onClick.AddListener(() => { _retryEndless = _e != null && !_daily; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
+            Hud.Retry.onClick.AddListener(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
             KidRig.Play("Idle"); MomRig.Play("Idle");
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }
             else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
+            else if (_retryMom) { _retryMom = false; BeginAsMom(); }
         }
 
         /// On the menu the camera stands in front of the kid, so the kid (and Mom behind, in the doorway of the street) sits
@@ -161,6 +164,33 @@ namespace MomNext
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             Hud.CueKey("countdown", 1.5f);
+        }
+
+        /// Play as Mom: the same street, the player is Mom and the kid runs ahead, played by the autopilot a few metres
+        /// further down the same plan, so he dodges the very obstacles Mom is about to meet.
+        void BeginAsMom()
+        {
+            uint seed = Seed + (uint)Random.Range(0, 100000);
+            _runSeed = seed; _ghost = null;
+            _chase = new MomChase(seed); _chase.Run.Girl = Girl;
+            _e = _chase.Run;
+            _kidRun = new EndlessDirector(seed) { Invulnerable = true, PowersOn = false, MischiefOn = false, Girl = Girl };
+            _kidPilot = new Autopilot();
+            if (Weather) Weather.SetTimeOfDay((int)(seed % 3));   // morning, day or sunset: the school run is in daylight
+            StartEndless();
+            CamRig.Target = Mom;
+            _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
+            Hud.CueKey("chase_start", 2.4f);
+        }
+
+        void FinishChase()
+        {
+            _shown = true; _running = false;
+            float best = PlayerPrefs.GetFloat(ChaseBestKey, 0);
+            if (_chase.Won && (best <= 0 || _chase.Seconds < best)) { best = _chase.Seconds; PlayerPrefs.SetFloat(ChaseBestKey, best); PlayerPrefs.Save(); }
+            KidRig.Play(_chase.Won ? "Stumble" : "LookBackLaugh"); MomRig.Play(_chase.Won ? "Throw" : "Idle");
+            Sfx(_chase.Won ? "yay" : "lose", .9f);
+            Hud.ShowChaseResult(_chase.Won, _chase.Seconds, best, _chase.Gap);
         }
 
         /// Endless after the story finale: same speed, gap, score and coins; a new clock and street plan.
@@ -257,7 +287,7 @@ namespace MomNext
             var a = _input.Poll();
             if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
             else if (Pilot != null) Pilot.Drive(_e);
-            _e.Update(dt);
+            if (_chase != null) _chase.Update(dt); else _e.Update(dt);
 
             var plan = _e.Plan;
             float v = _e.Speed;
@@ -274,7 +304,7 @@ namespace MomNext
             float momBack = 4f + _e.Gap * .12f;
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
-            Animate(r, v, _e.Finished, dt);
+            if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
             if (_ghost != null && _ghostView)
             {
                 _ghost.StepTo(_e.Ticks);
@@ -285,7 +315,7 @@ namespace MomNext
                 if (gd.Finished && !_ghostCaughtShown) { _ghostCaughtShown = true; Hud.CueKey("ghost_caught", 2f); }
                 if (gd.Finished && gz < _z - 15) _ghostView.gameObject.SetActive(false);
             }
-            bool phone = _e.Power == PowerKind.Phone;
+            bool phone = _e.Power == PowerKind.Phone && _chase == null;
             if (phone != _momOnPhone) { _momOnPhone = phone; MomRig.Play(phone ? "Idle" : "Run"); }
             if (Street) Street.Sync(plan, _e.Distance, _zBase);
             if (Weather) Weather.Tick(dt, _e.Rain, _e.Blackout);
@@ -301,7 +331,24 @@ namespace MomNext
 
             int ms = _e.DistanceMetres / 500;
             if (ms > _milestone) { _milestone = ms; Hud.SetCue(UiText.Format("milestone", _lang, ms * 500), 1.8f); Sfx("yay", .6f); }
+            if (_chase != null) { if (_chase.Finished && !_shown) FinishChase(); return; }
             if (_e.Finished && !_shown) { _shown = true; StartCoroutine(CaughtScene(FinishEndless)); }
+        }
+
+        /// Play as Mom: the player's runner pose goes to Mom; the kid is the autopilot's run, kept Gap metres ahead.
+        void ChasePoses(RunnerSim r, float baseY, float dt)
+        {
+            Mom.position = new Vector3(r.X, r.Y + baseY, _z);
+            float target = (float)_e.Distance + _chase.Gap;
+            for (int i = 0; i < 360 && _kidRun.Distance < target; i++) { _kidPilot.Drive(_kidRun); _kidRun.Update(1f / 120f); _kidRun.Events.Clear(); }
+            var kr = _kidRun.Runner; var plan = _e.Plan;
+            Kid.position = new Vector3(kr.X, kr.Y + plan.VisualHeightAt(_kidRun.Distance), _zBase + (float)_kidRun.Distance);
+            Kid.localScale = Vector3.one;
+            if (kr.Airborne) KidRig.Play("Jump"); else if (kr.Sliding) KidRig.Play("Slide"); else KidRig.Play("Run");
+            KidRig.Tick(dt, _kidRun.Speed, kr.Y, kr.Sliding);
+            MomRig.Play(r.Airborne || r.Sliding ? "Throw" : "Run");   // her model has no jump or slide clip: a quick lunge reads as one
+            MomRig.Tick(dt, _e.Speed, r.Y, r.Sliding);
+            if (_chase.Seconds > 2.5f) Hud.SetCue(UiText.Format("chase_gap", _lang, Mathf.CeilToInt(_chase.Gap)) + "   " + Mathf.CeilToInt(_chase.SecondsLeft) + "s", .2f);
         }
 
         void Animate(RunnerSim r, float v, bool finished, float dt)

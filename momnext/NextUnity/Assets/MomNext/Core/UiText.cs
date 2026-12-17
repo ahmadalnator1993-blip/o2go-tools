@@ -89,7 +89,7 @@ namespace MomNext.Core
             { "mission_Mischief", new[] { "اعمل {0} مقلب", "Pull {0} pranks" } },
             { "mission_Clean", new[] { "اركض {0} متر بدون ولا ضربة", "Run {0} m without a hit" } },
             { "missions_title", new[] { "المهمات", "Missions" } },
-            { "mission_line", new[] { "{0}  (+{1})", "{0}  (+{1})" } },
+            { "mission_line", new[] { "{0}  (+{1} قطعة)", "{0}  (+{1} coins)" } },
             { "mission_met", new[] { "مهمة خلصت: {0}  +{1} قطعة", "Mission done: {0}  +{1} coins" } },
             { "outfit_classic", new[] { "الطقم الأصلي", "Classic" } },
             { "outfit_school", new[] { "مريول المدرسة", "School uniform" } },

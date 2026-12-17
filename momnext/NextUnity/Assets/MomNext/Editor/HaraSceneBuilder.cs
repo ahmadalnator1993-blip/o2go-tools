@@ -579,7 +579,8 @@ namespace MomNext.EditorTools
             hud.SkipButton = hud.Skip.gameObject;
             hud.Endless = Btn(hud.StartPanel.transform, "Endless", "جري بلا نهاية", new Vector2(.15f, .155f), new Vector2(.85f, .215f), new Color(.13f, .83f, .93f));
             hud.LangToggle = Btn(hud.StartPanel.transform, "Lang", "English", new Vector2(.68f, .93f), new Vector2(.95f, .975f), new Color(.95f, .95f, .95f));
-            hud.Daily = Btn(hud.StartPanel.transform, "Daily", "تحدي اليوم", new Vector2(.15f, .23f), new Vector2(.85f, .29f), new Color(.62f, .45f, .85f));
+            hud.Daily = Btn(hud.StartPanel.transform, "Daily", "تحدي اليوم", new Vector2(.15f, .23f), new Vector2(.49f, .29f), new Color(.62f, .45f, .85f));
+            hud.AsMom = Btn(hud.StartPanel.transform, "AsMom", "العب دور الأم", new Vector2(.51f, .23f), new Vector2(.85f, .29f), new Color(.95f, .5f, .62f));
             hud.Quality = Btn(hud.StartPanel.transform, "Quality", "الرسم", new Vector2(.05f, .93f), new Vector2(.42f, .975f), new Color(.95f, .95f, .95f));
             hud.Quality.GetComponentInChildren<Text>().fontSize = 40;
             hud.Room = Btn(hud.StartPanel.transform, "Room", "غرفتي", new Vector2(.3f, .425f), new Vector2(.7f, .475f), new Color(.98f, .55f, .45f));

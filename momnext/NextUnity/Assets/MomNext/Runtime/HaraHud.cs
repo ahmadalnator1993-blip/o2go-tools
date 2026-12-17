@@ -12,7 +12,7 @@ namespace MomNext
         public Text Distance, Best, Title;                 // endless
         public Image GapFill, AngerFill;
         public GameObject ResultPanel, StartPanel, SkipButton;
-        public Button Retry, Start, Skip, Endless, LangToggle, Daily, Quality, Room;
+        public Button Retry, Start, Skip, Endless, LangToggle, Daily, Quality, Room, AsMom;
         public InputField Code;
         public Lang Lang;
         float _bubbleT, _cueT;
@@ -27,7 +27,7 @@ namespace MomNext
             Lang = lang;
             ArabicLabel.Set(Title, UiText.Get("title", lang));
             Label(Start, "start_story"); Label(Skip, "start_skip"); Label(Endless, "start_endless");
-            Label(Retry, "retry"); Label(LangToggle, "lang_toggle"); Label(Daily, "start_daily"); Label(Room, "start_room");
+            Label(Retry, "retry"); Label(LangToggle, "lang_toggle"); Label(Daily, "start_daily"); Label(Room, "start_room"); Label(AsMom, "start_mom");
             if (Code && Code.placeholder is Text ph) ArabicLabel.Set(ph, UiText.Get("code_hint", lang));
             SetQuality(QualityTiers.Tier);
         }
@@ -94,6 +94,16 @@ namespace MomNext
             if (caught && cause.Length > 0) body += "\n" + UiText.Format("last_hit", Lang, UiText.Get("haz_" + cause, Lang));
             if (prank.Length > 0) body += "\n" + UiText.Get("prank_bell", Lang);
             ArabicLabel.Set(ResultBody, body);
+        }
+
+        public void ShowChaseResult(bool won, float seconds, float best, float gap)
+        {
+            ResultPanel.SetActive(true);
+            ArabicLabel.Set(ResultTitle, UiText.Get(won ? "chase_won" : "chase_lost", Lang));
+            var body = won ? UiText.Format("chase_time", Lang, seconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))
+                           : UiText.Format("chase_gap", Lang, Mathf.CeilToInt(gap));
+            if (best > 0) body += "\n" + UiText.Format("chase_best", Lang, best.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+            ArabicLabel.Set(ResultBody, _lastBody = body);
         }
 
         public void ShowEndlessResult(int score, int metres, int best, bool newBest, int coins, int banked, string cause)
