@@ -27,20 +27,23 @@ jobs:
             mkdir -p /tmp/emu
             adb install -r apk/MomNext-debug.apk
             adb logcat -c || true
+            adb shell settings put secure immersive_mode_confirmations confirmed || true
             adb shell monkey -p com.techevo.runfrommom.next.debug -c android.intent.category.LAUNCHER 1
-            sleep 5;  adb shell screencap -p /sdcard/s0.png && adb pull /sdcard/s0.png /tmp/emu/0-launch.png || true
-            sleep 25; adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png /tmp/emu/1-start.png || true
+            sleep 10; adb shell screencap -p /sdcard/s0.png && adb pull /sdcard/s0.png /tmp/emu/0-launch.png || true
+            sleep 40; adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png /tmp/emu/1-start.png || true
             adb shell input tap 540 2050 || true
-            sleep 8;  adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png /tmp/emu/2-after-tap.png || true
+            sleep 10; adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png /tmp/emu/2-after-tap.png || true
             adb shell input swipe 300 1600 800 1600 120 || true
-            sleep 12; adb shell screencap -p /sdcard/s3.png && adb pull /sdcard/s3.png /tmp/emu/3-running.png || true
-            adb shell pidof com.techevo.runfrommom.next.debug > /tmp/emu/pid.txt || echo "not running" > /tmp/emu/pid.txt
+            sleep 15; adb shell screencap -p /sdcard/s3.png && adb pull /sdcard/s3.png /tmp/emu/3-running.png || true
+            P=$(adb shell pidof com.techevo.runfrommom.next.debug | tr -d '\r'); echo "${P:-not running}" > /tmp/emu/pid.txt
             adb logcat -d > /tmp/emu/logcat-full.txt || true
+            [ -n "$P" ] && adb logcat -d --pid=$P > /tmp/emu/logcat-app.txt || true
       - name: Commit phone screenshots
         if: always()
         run: |
           D=momnext/STATUS-evidence/emulator; mkdir -p $D && cp /tmp/emu/*.png /tmp/emu/pid.txt $D/ || true
-          grep -iE 'Unity|AndroidRuntime|FATAL|CRASH|il2cpp|momnext' /tmp/emu/logcat-full.txt | tail -200 > $D/logcat.txt || true
+          grep -E 'Unity|AndroidRuntime|FATAL|il2cpp|momnext|DEBUG  ' /tmp/emu/logcat-full.txt | grep -v crashrecovery | tail -300 > $D/logcat.txt || true
+          tail -300 /tmp/emu/logcat-app.txt > $D/logcat-app.txt 2>/dev/null || true
           echo "pid:"; cat /tmp/emu/pid.txt || true; grep -iE 'FATAL|AndroidRuntime|CRASH|Exception' $D/logcat.txt | head -30 || true
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           git add $D; git commit -m "MomNext Unity emulator check [skip ci]" || echo "no change"
