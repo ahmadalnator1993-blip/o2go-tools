@@ -416,10 +416,10 @@ def balcony(g, x, w, zf, trim, plant_side=1, seed=0, depth=.85):
     rh = 1.0; zr = zf + .14
     path = [(x0 + .06, .0, 0), (x0 + .06, -depth + .06, 0), (x1 - .06, -depth + .06, 0), (x1 - .06, 0, 0)]
     for zz, rr in ((zr + rh, .03), (zr + .1, .018)):
-        tube(g, 'metal_dark', [(p[0], p[1], zz) for p in path], rr, seg=6)
+        tube(g, 'metal_dark', [(p[0], p[1], zz) for p in path], rr, seg=5)
     segs = [(path[i], path[i + 1]) for i in range(3)]
     for a, b in segs:
-        L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(2, int(L / .17))
+        L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(2, int(L / .2))
         for i in range(n + 1):
             t = i / n; px, py = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
             quadbar(g, 'metal_dark', (px, py, zr), (px, py, zr + rh), .018)
@@ -449,9 +449,9 @@ def bougainvillea(g, x, ztop, spread, seed, dirx=1):
     for i, (dx, cz, r) in enumerate(spots):
         cx = x + dirx * dx
         blob(g, 'plant_dark' if i % 3 else 'plant', (cx, -.22, cz), r, 1, (1.3, .55, .95), .25, seed + i)
-        for k in range(2):
-            a = rnd.uniform(-.4, PI + .4)
-            blob(g, 'fabric_red', (cx + math.cos(a) * r * .75, -.22 - r * .42, cz + math.sin(a) * r * .5), rnd.uniform(.16, .23), 0, (1.25, .7, 1), .12, seed * 31 + i * 7 + k)
+        for k in range(3):
+            a = rnd.uniform(-.5, PI + .5)
+            blob(g, 'fabric_red', (cx + math.cos(a) * r * .8, -.22 - r * .45, cz + math.sin(a) * r * .55), rnd.uniform(.1, .14), 0, (1.3, .7, 1), .15, seed * 31 + i * 7 + k)
 
 # ---------------------------------------------------------------- roof
 def tank(g, kind, x, y, z, r=.55, h=1.05):
@@ -462,7 +462,7 @@ def tank(g, kind, x, y, z, r=.55, h=1.05):
         zz = .06 + (h - .12) * i / nr; prof.append((r, zz))
         if i < nr: prof.append((r * 1.035, zz + (h - .12) / nr / 2))
     prof += [(r * .97, h), (r * .8, h + .1), (r * .38, h + .15), (r * .38, h + .22), (0, h + .24)]
-    lathe(g, mat, prof, 12, TR(x, y, z))
+    lathe(g, mat, prof, 10, TR(x, y, z))
     cyl(g, 'metal_light', (x + r * .7, y - r * .5, z + .12), (x + r * 1.2, y - r * .9, z + .12), .03, seg=5, caps=False)
 
 def stand(g, x, y, z, w, d, h):
@@ -478,7 +478,7 @@ def stand(g, x, y, z, w, d, h):
 def dish(g, x, y, z, s=1.):
     cyl(g, 'metal_light', (x, y, z), (x, y, z + .7 * s), .025, seg=6)
     M = TR(x, y - .08, z + .75 * s, rx=1.0, s=s)
-    lathe(g, 'white', [(0, -.03), (.22, -.01), (.4, .06), (.42, .09), (.21, .025), (0, .005)], 14, M)
+    lathe(g, 'white', [(0, -.03), (.22, -.01), (.4, .06), (.42, .09), (.21, .025), (0, .005)], 10, M)
     tube(g, 'metal_light', [M @ V3(0, -.38, -.0), M @ V3(0, -.2, .2), M @ V3(0, 0, .34)], .012, seg=4)
     box(g, 'metal_dark', (0, 0, .36), (.06, .06, .1), M=M)
 
@@ -490,7 +490,7 @@ def solar_heater(g, x, y, z):
     box(g, 'glass', (0, .5, .065), (1.8, .95, .02), M=M)
     for k in range(1, 6):
         box(g, 'metal_light', (-.9 + 1.8 * k / 6, .5, .08), (.02, .95, .02), M=M)
-    lathe(g, 'tank_white', [(0, 0), (.24, 0), (.27, .05), (.27, 1.85), (.24, 1.9), (0, 1.9)], 12, TR(x - .95, y + .35, z + .95, ry=PI / 2))
+    lathe(g, 'tank_white', [(0, 0), (.24, 0), (.27, .05), (.27, 1.85), (.24, 1.9), (0, 1.9)], 10, TR(x - .95, y + .35, z + .95, ry=PI / 2))
 
 def rebar_column(g, x, y, z, h, rnd):
     bx(g, 'stone_dark', x - .16, x + .16, y - .16, y + .16, z, z + h)
@@ -879,9 +879,9 @@ def loft(g, mat, secs, matf=None, caps=True):
     g.mesh(V, F, FM)
 
 def wheel(g, x, y, r, w, side, hub='chrome'):
-    prof = [(r * .6, -w / 2), (r * .9, -w / 2), (r, -w / 2 + .05), (r, w / 2 - .05), (r * .9, w / 2), (r * .6, w / 2)]
+    prof = [(r * .6, -w / 2), (r * .93, -w / 2), (r, -w / 2 + .05), (r, w / 2 - .05), (r * .93, w / 2), (r * .6, w / 2)]
     M = TR(x, y, r, ry=PI / 2 * side)
-    lathe(g, 'rubber', prof, 12, M, caps=False)
+    lathe(g, 'rubber', prof, 10, M, caps=False)
     lathe(g, hub, [(r * .6, 0), (r * .5, .03), (r * .2, .06), (0, .07)], 8, M @ TR(0, 0, w / 2), caps=False)
     lathe(g, 'rubber', [(0, 0), (r * .6, 0)], 8, M @ TR(0, 0, -w / 2), caps=False)
 
@@ -1520,23 +1520,12 @@ def build_haz_slipper():
     return {'haz_slipper_geo': g}
 
 def build_coin():
+    """chunky collectible: thick rim, recessed face, domed centre boss ringed by a raised bead, both faces alike"""
     g = Geo(); R = .3
-    prof = [(0, -.024), (.205, -.024), (.222, -.052), (.282, -.052), (R, -.036), (R, .036), (.282, .052), (.222, .052), (.205, .024), (0, .024)]
-    lathe(g, 'fruit_yellow', prof, 24, TR(rx=PI / 2))
-    # stylised flip-flop: foot-shaped sole (wide toe) with a V strap, on both faces
-    sole = []
-    for i in range(22):
-        t = 2 * PI * i / 22; u = (1 - math.cos(t)) / 2          # 0 heel .. 1 toe
-        w = .048 + .034 * u ** .7 - .012 * math.exp(-((u - .4) / .16) ** 2)
-        sole.append((math.sin(t) * w, -.16 + .32 * u))
-    for y0, sgn in ((-.024, -1), (.024, 1)):
-        sub = Geo(); prism(sub, 'fruit_yellow', sole, .03, TR(0, -.03, 0))
-        post = V3(0, -.042, .1)
-        for sx in (-1, 1):
-            cyl(sub, 'fruit_yellow', post, V3(sx * .062, -.042, -.01), .017, seg=6)
-        sphere(sub, 'fruit_yellow', tuple(post), .024, seg=8, rings=4)
-        M = TR(0, y0, 0, ry=-.45) if sgn < 0 else TR(0, y0, 0, ry=.45) @ TR(s=(1, -1, 1))
-        g.extend(sub, M)
+    half = [(0, .05), (.07, .048), (.115, .043), (.13, .036), (.135, .026), (.158, .026), (.163, .036), (.172, .036), (.177, .026),
+            (.205, .026), (.222, .054), (.282, .054), (R, .038)]
+    prof = [(r, -z) for r, z in half] + [(r, z) for r, z in half[::-1]]
+    lathe(g, 'fruit_yellow', prof, 20, TR(rx=PI / 2), caps=False)
     return {'coin_geo': g}
 
 def build_haz_stall():
