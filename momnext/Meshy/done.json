@@ -331,6 +331,42 @@
   "ok": true,
   "rig": "01a2854d-9f9d-76bc-bb12-c8cbf3b0c373"
  },
+ "prop_barrels": {
+  "model": "01a2856a-813f-72f3-b7fd-c507be8c53a4",
+  "ok": true
+ },
+ "prop_bread_cart": {
+  "model": "01a2856a-813c-7515-a5bb-c91fe48d2269",
+  "ok": true
+ },
+ "prop_crates": {
+  "model": "01a2856a-8140-74a7-ae94-65332d36e6f4",
+  "ok": true
+ },
+ "prop_lanterns": {
+  "model": "01a2856a-8140-71e8-b4b6-d347d5f6bcc2",
+  "ok": true
+ },
+ "prop_pots": {
+  "model": "01a2856a-8140-7019-be17-c7aca7b68306",
+  "ok": true
+ },
+ "prop_sacks": {
+  "model": "01a2856a-813e-73bc-ac79-14f8bca1a3d4",
+  "ok": true
+ },
+ "prop_sign": {
+  "model": "01a2856b-3d79-768c-a571-a906a0724f37",
+  "ok": true
+ },
+ "prop_tyres": {
+  "model": "01a2856a-813c-717a-8c3d-23e8baa451fe",
+  "ok": true
+ },
+ "prop_veg_cart": {
+  "model": "01a2856a-8140-71e6-be2a-a9f912338fc8",
+  "ok": true
+ },
  "rami": {
   "anims": {
    "Idle": "01a2854b-2008-720e-8da8-29a00fbcabfe",
