@@ -1,0 +1,314 @@
+{
+ "aunt": {
+  "anims": {
+   "Idle": "01a2854d-f381-731e-a3af-084240957d40",
+   "LookBackLaugh": "01a2854d-f58b-74fd-8eac-71f9da60d70b",
+   "Run": "01a2854d-f45c-72f0-a4e1-dbc4c9a005c6",
+   "Stumble": "01a2854d-f4f4-77a1-8032-a6aaefac027e"
+  },
+  "model": "01a2854c-74bb-70da-91d9-2113a4d30782",
+  "ok": true,
+  "rig": "01a2854d-a56e-71c9-b567-f6a62203c706"
+ },
+ "boy": {
+  "anims": {
+   "Idle": "01a2854a-6621-74e1-a491-37f674b8e62c",
+   "Jump": "01a2854a-683b-7441-84b0-644bdbd51248",
+   "LookBackLaugh": "01a2854a-6bbd-7152-8845-322c246855dc",
+   "Roll": "01a2854a-6a2d-7413-b45a-5653f63fb008",
+   "Run": "01a2854a-66de-7765-823b-a166acbe8907",
+   "Slide": "01a2854a-691a-7439-bf48-acd55dc6375b",
+   "Sprint": "01a2854a-678a-74f7-8a35-6a10713a6785",
+   "Stumble": "01a2854a-6b13-74a0-b868-33f9d75e172b"
+  },
+  "model": "01a28548-74e5-711e-bf78-656d006b65ad",
+  "ok": true,
+  "rig": "01a2854a-1af6-7730-8624-36af10183cb2"
+ },
+ "dad": {
+  "anims": {
+   "Idle": "01a2854d-b5e3-7176-9e12-5d4bcf65eb3d",
+   "LookBackLaugh": "01a2854d-b7f2-7132-a6a0-b90c6712cb6b",
+   "Run": "01a2854d-b6b5-747b-b646-192c49b60eac",
+   "Stumble": "01a2854d-b75e-7794-ad4a-103f25b03c18"
+  },
+  "model": "01a2854c-39f9-7343-981f-17ded156a725",
+  "ok": true,
+  "rig": "01a2854d-6a3a-70fc-802c-aee0854ad63d"
+ },
+ "dana": {
+  "anims": {
+   "Idle": "01a2854c-6362-75b8-a622-d0cbeeccab28",
+   "Jump": "01a2854c-6553-77a8-9c27-d7a566897b51",
+   "LookBackLaugh": "01a2854c-6821-7513-b098-d15ed7f2c170",
+   "Roll": "01a2854c-66d8-7573-af10-449c77723c5d",
+   "Run": "01a2854c-640e-7150-ab8d-d018d42afcac",
+   "Slide": "01a2854c-6611-7499-85af-0cfc048dac6f",
+   "Sprint": "01a2854c-64ad-76e0-bbe8-9c4214dc8893",
+   "Stumble": "01a2854c-676b-744b-b707-ffa9b6b47b77"
+  },
+  "model": "01a2854a-aeb4-769b-bc79-360685b3c5c4",
+  "ok": true,
+  "rig": "01a2854c-18f2-765c-80a5-6c0ef0f1bfc1"
+ },
+ "fahd": {
+  "anims": {
+   "Idle": "01a2854a-67d1-7485-ac48-3f08bdccdfa8",
+   "Jump": "01a2854a-69da-7322-b572-03ffff1b45ce",
+   "LookBackLaugh": "01a2854a-8bf7-710b-857e-dd3ed39a79b5",
+   "Roll": "01a2854a-6b19-7392-a562-1208216ef5b8",
+   "Run": "01a2854a-6897-7473-a14b-a700a843ac24",
+   "Slide": "01a2854a-6a70-77f1-b0d3-f0161a3c4b6e",
+   "Sprint": "01a2854a-6930-706c-accc-132e45534962",
+   "Stumble": "01a2854a-6bce-733d-99fc-e6ecfaff37db"
+  },
+  "model": "01a28548-74eb-75f0-8125-cc916c6a026e",
+  "ok": true,
+  "rig": "01a2854a-1abc-77ab-a06f-a0ecef218ced"
+ },
+ "girl": {
+  "anims": {
+   "Idle": "01a2854a-66a3-762f-9210-2c0919cec1ea",
+   "Jump": "01a2854a-687a-75b2-bba9-d4fd8968bbca",
+   "LookBackLaugh": "01a2854a-6b71-71bf-9539-223052142b34",
+   "Roll": "01a2854a-6a1e-7643-b276-5afef5813227",
+   "Run": "01a2854a-6734-7684-90ef-896d2412f134",
+   "Slide": "01a2854a-695b-7076-94dc-612ca6ad71f2",
+   "Sprint": "01a2854a-67e1-7645-873b-8584d33008e8",
+   "Stumble": "01a2854a-6ad8-7454-b00b-dd04a09dfb4d"
+  },
+  "model": "01a28548-74f4-76ac-82ee-ec4d27236da1",
+  "ok": true,
+  "rig": "01a2854a-1b8f-72ad-94c6-81485cdee83b"
+ },
+ "grandma": {
+  "anims": {
+   "Idle": "01a2854e-25ac-76ac-9305-1461a6c70176",
+   "LookBackLaugh": "01a2854e-28b8-764b-ab30-30d33da7786e",
+   "Run": "01a2854e-275d-76b0-bcf7-1451d51ea5dc",
+   "Stumble": "01a2854e-2811-77ce-84f9-808a30f13dae"
+  },
+  "model": "01a2854c-aa20-740d-98ab-406e243a2cae",
+  "ok": true,
+  "rig": "01a2854d-dae6-763c-baa3-11c1c54563e7"
+ },
+ "jana": {
+  "anims": {
+   "Idle": "01a2854d-1ca6-73cf-becd-8e9f6d03cf57",
+   "Jump": "01a2854d-1e99-770f-b5a4-4c45faa29d6c",
+   "LookBackLaugh": "01a2854d-218e-7348-ae45-d727e514fc0f",
+   "Roll": "01a2854d-1fe6-7049-8de9-55227f7d3762",
+   "Run": "01a2854d-1d41-708d-8625-0cb1083ddeb3",
+   "Slide": "01a2854d-1f50-715f-a424-1e0d4b790750",
+   "Sprint": "01a2854d-1e1c-7054-a21b-80093b232ec9",
+   "Stumble": "01a2854d-20c4-7615-b1f9-2178164df378"
+  },
+  "model": "01a2854b-67df-75b5-96ef-1c6765873441",
+  "ok": true,
+  "rig": "01a2854c-d1fe-717e-b16a-371a04cd1154"
+ },
+ "karam": {
+  "anims": {
+   "Idle": "01a2854a-2e06-75d2-a4f7-a5c921c82984",
+   "Jump": "01a2854a-305c-7294-b118-f0dcd174e16a",
+   "LookBackLaugh": "01a2854a-343f-72e9-ad7d-583e1d23995e",
+   "Roll": "01a2854a-322f-7246-9ae2-ec447183fc8e",
+   "Run": "01a2854a-2ec3-745a-bfdd-f3eca855ca32",
+   "Slide": "01a2854a-3153-7299-8f34-74cdf76f9357",
+   "Sprint": "01a2854a-2fa1-7784-81be-732497b6f242",
+   "Stumble": "01a2854a-3355-7463-938b-4127a788e9b7"
+  },
+  "model": "01a28548-74e5-7388-9008-599ddce15798",
+  "ok": true,
+  "rig": "01a28549-e12e-7777-a66c-1b04ad02ea36"
+ },
+ "laith": {
+  "anims": {
+   "Idle": "01a2854c-2d07-739f-ba72-3cf7915768c4",
+   "Jump": "01a2854c-2f34-742f-a6fa-d55219a59bc6",
+   "LookBackLaugh": "01a2854c-31af-77ff-9806-44029181884c",
+   "Roll": "01a2854c-3071-70ef-b666-dfe60608c080",
+   "Run": "01a2854c-2dbf-72f3-a3f9-c850c232c4e7",
+   "Slide": "01a2854c-2fcf-7322-a6cd-e6f9d6874066",
+   "Sprint": "01a2854c-2e71-777a-9055-030a2cc88620",
+   "Stumble": "01a2854c-3119-7387-aa4e-0ccb794c9423"
+  },
+  "model": "01a2854a-781d-733f-b39e-922237cf10e0",
+  "ok": true,
+  "rig": "01a2854b-e142-7167-b7bb-867e93aa748e"
+ },
+ "lulu": {
+  "anims": {
+   "Idle": "01a2854a-66cf-76e2-b4cf-b61e84c22589",
+   "Jump": "01a2854a-6912-7548-b3c8-131315a1453d",
+   "LookBackLaugh": "01a2854a-6bcc-70b4-92e8-824c593f1b28",
+   "Roll": "01a2854a-6a75-7727-8b15-69977a1f628a",
+   "Run": "01a2854a-6798-720b-9fee-972a896daeaa",
+   "Slide": "01a2854a-69cb-7084-8e53-1fdbc643cf30",
+   "Sprint": "01a2854a-686b-76f1-8454-43f420e88ddf",
+   "Stumble": "01a2854a-6b3e-73cf-bf27-928b1f86f7cd"
+  },
+  "model": "01a28548-74e2-779b-918a-561e9e1636bf",
+  "ok": true,
+  "rig": "01a2854a-1aed-7739-8851-559e588e81cc"
+ },
+ "mira": {
+  "anims": {
+   "Idle": "01a2854c-847c-76ec-8463-cb80c70ff4a5",
+   "Jump": "01a2854c-86aa-70ac-bd38-e33a3330b2ff",
+   "LookBackLaugh": "01a2854c-8948-716e-99af-2535f72a6c4f",
+   "Roll": "01a2854c-87ee-7698-8d78-2a2cc909c517",
+   "Run": "01a2854c-8547-73a8-98f3-55432263661b",
+   "Slide": "01a2854c-8746-7787-9f6c-4cfa36f85172",
+   "Sprint": "01a2854c-85f6-70ee-a7d6-387d2145181c",
+   "Stumble": "01a2854c-8897-71d4-9f4f-cacac2564c6d"
+  },
+  "model": "01a2854a-ce13-7783-a74e-b9fe4b3d0da6",
+  "ok": true,
+  "rig": "01a2854c-38cd-70f8-8d36-41283bc17bc4"
+ },
+ "mom": {
+  "anims": {
+   "Idle": "01a2854a-2b1c-713a-853c-940ddf981725",
+   "Jump": "01a2854a-2c6f-735a-9488-a27df8f4bc1d",
+   "LookBackLaugh": "01a2854a-2e3e-721d-be81-47b53d0024da",
+   "Run": "01a2854a-2bbd-76ed-b68a-005319e1ff25",
+   "Stumble": "01a2854a-2dad-7277-a8aa-d33853907f95",
+   "Throw": "01a2854a-2d14-754b-8688-1d1ad96836ca"
+  },
+  "model": "01a28548-74e9-77d8-9a11-49b7482a1cab",
+  "ok": true,
+  "rig": "01a28549-e0cf-73b2-9492-3d988032177c"
+ },
+ "noor": {
+  "anims": {
+   "Idle": "01a2854c-627a-779f-be3b-bf641d755a11",
+   "Jump": "01a2854c-64d1-7344-a13f-9735f5314018",
+   "LookBackLaugh": "01a2854c-67a3-7109-80fb-ecfba1644347",
+   "Roll": "01a2854c-664a-73a3-bbc7-34d16c05ce44",
+   "Run": "01a2854c-636e-7530-874a-1bb594cc822e",
+   "Slide": "01a2854c-6598-749f-a878-f035d0d6d942",
+   "Sprint": "01a2854c-6424-77f5-a5b0-5646ae096758",
+   "Stumble": "01a2854c-66fb-7028-8ebc-298d43ec7ae0"
+  },
+  "model": "01a2854a-add5-70a5-9477-1620213ba170",
+  "ok": true,
+  "rig": "01a2854c-16ef-7081-b14d-0ebc437bfdd1"
+ },
+ "omar": {
+  "error": "omar model: FAILED {'type': 'invalid_input', 'code': 'provider_content_refused', 'message': 'This content was declined by a safety check. Please adjust your input and retry.', 'doc_url': 'https://docs.meshy.ai/en/api/errors#invalid-input'}",
+  "model": "01a28548-74e1-7334-9cbc-b2454fb3bed6"
+ },
+ "pet_cat": {
+  "anims": {
+   "Idle": "01a2854d-db37-771a-8e27-0dc4c0603e7c",
+   "Jump": "01a2854d-de2d-7158-a6e6-9786c5ab9e22",
+   "LookBackLaugh": "01a2854d-df92-7144-9bb7-62cbb0ecf3d2",
+   "Run": "01a2854d-dcd2-775a-a3ec-f7ac2fa5817a"
+  },
+  "model": "01a2854c-ab7d-7166-9005-84703ddb3ad1",
+  "ok": true,
+  "rig": "01a2854d-9e68-7786-97be-f71e99c049ed"
+ },
+ "pet_dog": {
+  "anims": {
+   "Idle": "01a2854e-1788-764c-ad0d-65461fac9f82",
+   "Jump": "01a2854e-1b9a-71a6-898b-db9939d2b6bc",
+   "LookBackLaugh": "01a2854e-1cd4-751f-aac6-31dcc2492075",
+   "Run": "01a2854e-19fe-740a-8d57-ba6f1690dd92"
+  },
+  "model": "01a2854c-abb2-7041-a826-d240e230df98",
+  "ok": true,
+  "rig": "01a2854d-9f9d-76bc-bb12-c8cbf3b0c373"
+ },
+ "rami": {
+  "anims": {
+   "Idle": "01a2854b-2008-720e-8da8-29a00fbcabfe",
+   "Jump": "01a2854b-221d-74b9-9d5b-f54a27ef3153",
+   "LookBackLaugh": "01a2854b-24b6-7275-a246-0fcda736ddbd",
+   "Roll": "01a2854b-2377-749c-8bcb-6455a2abf7d4",
+   "Run": "01a2854b-20c2-76a8-80a5-702359a71417",
+   "Slide": "01a2854b-22cd-7215-823b-40c352b3ae6d",
+   "Sprint": "01a2854b-2171-7189-95cd-accfbbc3b7ec",
+   "Stumble": "01a2854b-2418-772b-85ea-b9fab9a24c00"
+  },
+  "model": "01a28549-2f61-7372-b62b-5637392e9f76",
+  "ok": true,
+  "rig": "01a2854a-d42b-7798-bb63-dcf53f7cf501"
+ },
+ "salma": {
+  "anims": {
+   "Idle": "01a2854c-64a8-75c4-8645-52d825e78f0b",
+   "Jump": "01a2854c-66a5-73d0-9490-e4b82b75cd3c",
+   "LookBackLaugh": "01a2854c-696b-7531-986e-bad3a4de4326",
+   "Roll": "01a2854c-6811-757b-a9be-97e5f8e377e2",
+   "Run": "01a2854c-654f-7039-903a-4b4457de4947",
+   "Slide": "01a2854c-6759-719c-83d6-cf3b73abcaba",
+   "Sprint": "01a2854c-6606-751d-a4ed-526d69f99f1d",
+   "Stumble": "01a2854c-68b7-70be-949d-2ebf961ca9b0"
+  },
+  "model": "01a2854a-ae2a-7718-b09a-43528fc5c379",
+  "ok": true,
+  "rig": "01a2854c-1855-7542-a9dd-289080e77472"
+ },
+ "sami": {
+  "anims": {
+   "Idle": "01a28549-f367-7362-9ac0-7aee6e46d6df",
+   "Jump": "01a28549-f596-7457-9a0e-12b673bf76c6",
+   "LookBackLaugh": "01a28549-f7fa-7317-a778-25c2f11fedff",
+   "Roll": "01a28549-f6aa-765d-ba84-2b4947f99bce",
+   "Run": "01a28549-f425-71d0-9923-62fade0bf281",
+   "Slide": "01a28549-f625-7122-a66e-7a01cf31ff28",
+   "Sprint": "01a28549-f4db-7071-b5c9-ff512bc0a528",
+   "Stumble": "01a28549-f746-77e0-86b1-0ac546d2a0c7"
+  },
+  "model": "01a28548-74e4-75e5-8f33-b8e54dab8ebf",
+  "ok": true,
+  "rig": "01a28549-a5ae-74a5-8d13-cf069e9cc27b"
+ },
+ "tala": {
+  "anims": {
+   "Idle": "01a2854d-eb5c-741c-8bec-3f229c3ba334",
+   "Jump": "01a2854d-eda1-7522-a068-92ccd84c6105",
+   "LookBackLaugh": "01a2854d-f0b4-716c-a57b-87b19bfabd75",
+   "Roll": "01a2854d-ef1e-7242-a915-6da371bf26ee",
+   "Run": "01a2854d-ec46-7489-927c-5d2f8f2ad172",
+   "Slide": "01a2854d-ee5c-748c-8bdd-11095ecbc9b9",
+   "Sprint": "01a2854d-ecfa-77bb-a8bf-479947e32343",
+   "Stumble": "01a2854d-eff8-76a7-bbd7-eaf7aca6b6fb"
+  },
+  "model": "01a2854c-31db-7051-8d82-e16322747bb4",
+  "ok": true,
+  "rig": "01a2854d-9c04-75df-961e-67ca6370a583"
+ },
+ "yazan": {
+  "anims": {
+   "Idle": "01a2854b-f245-7313-9c4e-ef7e70d0668d",
+   "Jump": "01a2854b-f463-7732-a231-58782b093926",
+   "LookBackLaugh": "01a2854b-f72e-7349-a8f4-3ee2de1cb7b7",
+   "Roll": "01a2854b-f5dd-75c3-a169-9fd0b1945804",
+   "Run": "01a2854b-f30e-750f-92b2-9fb0350c6cc3",
+   "Slide": "01a2854b-f52e-732a-aaf7-ba0170f7a072",
+   "Sprint": "01a2854b-f3bc-7183-b2a7-509f6a0388f3",
+   "Stumble": "01a2854b-f680-763d-a273-ea30cee5f051"
+  },
+  "model": "01a2854a-3c32-72a2-a54f-8d70dff31703",
+  "ok": true,
+  "rig": "01a2854b-a541-740d-ab49-571bdd2e9774"
+ },
+ "zaid": {
+  "anims": {
+   "Idle": "01a2854b-e960-709e-9405-d3bee3fd10b8",
+   "Jump": "01a2854b-eba1-7087-bbad-53f46cd6a51d",
+   "LookBackLaugh": "01a2854b-ee98-776b-bf94-3d54d3abcab3",
+   "Roll": "01a2854b-ecfa-75ec-b795-0568a2041bbe",
+   "Run": "01a2854b-ea0f-748e-9479-7f0c6b2a9e3c",
+   "Slide": "01a2854b-ec33-7285-b6d1-85a8ff0bbb06",
+   "Sprint": "01a2854b-eadf-740a-811e-0960ba6ea0d9",
+   "Stumble": "01a2854b-ede9-77d9-a19f-487afb83f438"
+  },
+  "model": "01a2854a-6f6a-76d1-9c52-d97edb6df91d",
+  "ok": true,
+  "rig": "01a2854b-9e5c-7169-bf29-c9fe37166e9a"
+ }
+}
