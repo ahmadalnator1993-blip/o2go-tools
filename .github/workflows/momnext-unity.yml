@@ -66,14 +66,15 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; df -h / | tail -1
       - name: Characters and font
         run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
-      - name: Install Unity Hub where the setup action looks for it
+      - name: Install Unity Hub 3.x (the setup action can't read Hub 4's version) and hold it
         run: |
           wget -qO - https://hub.unity3d.com/linux/keys/public | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg > /dev/null
           echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] https://hub.unity3d.com/linux/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list
-          sudo apt-get update -q && sudo apt-get install -y -q unityhub
-          H=$(readlink -f /usr/bin/unityhub); echo "hub: $H"; ls -la /opt/unityhub 2>/dev/null | head || true
-          if [ ! -e /opt/unityhub/unityhub ]; then sudo mkdir -p /opt/unityhub; sudo ln -sf "$H" /opt/unityhub/unityhub; fi
-          ls -la /opt/unityhub/unityhub
+          sudo apt-get update -q
+          apt-cache madison unityhub | head -8
+          V=$(apt-cache madison unityhub | awk '{print $3}' | grep '^3\.' | sort -V | tail -1); echo "picked hub $V"
+          sudo apt-get install -y -q --allow-downgrades "unityhub=$V" && sudo apt-mark hold unityhub
+          ls -la /opt/unityhub/unityhub; /opt/unityhub/unityhub --version 2>&1 | tail -2 || true
       - uses: buildalon/unity-setup@v2
         with:
           unity-version: 6000.0.32f1
