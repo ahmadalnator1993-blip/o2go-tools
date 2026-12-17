@@ -29,6 +29,17 @@
   <key>SKAdNetworkItems</key>
   <array>
     <dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>
+    <dict><key>SKAdNetworkIdentifier</key><string>v9wttpbfk9.skadnetwork</string></dict>
+    <dict><key>SKAdNetworkIdentifier</key><string>n38lu8286q.skadnetwork</string></dict>
+  </array>
+  <key>FacebookAppID</key><string>$(FB_APP_ID)</string>
+  <key>FacebookClientToken</key><string>$(FB_CLIENT_TOKEN)</string>
+  <key>FacebookDisplayName</key><string>Tint Harbor</string>
+  <key>FacebookAutoLogAppEventsEnabled</key><true/>
+  <key>FacebookAdvertiserIDCollectionEnabled</key><true/>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict><key>CFBundleURLSchemes</key><array><string>fb$(FB_APP_ID)</string></array></dict>
   </array>
 </dict>
 </plist>

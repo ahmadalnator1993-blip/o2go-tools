@@ -32,6 +32,7 @@ def upload(ops, data):
         requests.request(op["method"], op["url"], headers=h, data=data[o:o + n]).raise_for_status()
 
 if sys.argv[1] == "setup":
+    VER = os.environ.get("TH_VERSION", "1.0.0")
     bundle, listing, shots_dir, review_png = sys.argv[2:6]
     L = json.load(open(listing))
     apps = req("GET", "/v1/apps", params={"filter[bundleId]": bundle}).json().get("data", [])
@@ -54,11 +55,11 @@ if sys.argv[1] == "setup":
     vers = req("GET", f"/v1/apps/{app}/appStoreVersions", params={"filter[platform]": "IOS"}).json().get("data", [])
     ver = next((v for v in vers if v["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")), None)
     if not ver:
-        ver = ok(req("POST", "/v1/appStoreVersions", json={"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": "1.0.0"},
-            "relationships": {"app": {"data": {"type": "apps", "id": app}}}}}), "create version 1.0.0").get("data")
-    if ver and ver["attributes"]["versionString"] != "1.0.0" and ver["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION":
+        ver = ok(req("POST", "/v1/appStoreVersions", json={"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": VER},
+            "relationships": {"app": {"data": {"type": "apps", "id": app}}}}}), "create version " + VER).get("data")
+    if ver and ver["attributes"]["versionString"] != VER and ver["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION":
         ok(req("PATCH", f"/v1/appStoreVersions/{ver['id']}", json={"data": {"type": "appStoreVersions", "id": ver["id"],
-            "attributes": {"versionString": "1.0.0"}}}), "version number 1.0.0 (same as the build)")
+            "attributes": {"versionString": VER}}}), "version number " + VER + " (same as the build)")
     if ver:
         print("version", ver["attributes"]["versionString"], ver["attributes"]["appStoreState"])
         locs = req("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations").json().get("data", [])
@@ -66,6 +67,9 @@ if sys.argv[1] == "setup":
             ok(req("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", json={"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {
                 "description": L["description"], "keywords": L["keywords"], "promotionalText": L["promotionalText"], "supportUrl": L["supportUrl"]}}}),
                "description, keywords, support URL " + loc["attributes"]["locale"])
+            if VER != "1.0.0":
+                ok(req("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", json={"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {
+                    "marketingUrl": L["marketingUrl"], "whatsNew": L["whatsNew"]}}}), "developer website + what's new " + loc["attributes"]["locale"])
             # iPhone 6.7-inch screenshots, only when the set is still empty
             sets = req("GET", f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets").json().get("data", [])
             s67 = next((s for s in sets if s["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)

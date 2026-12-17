@@ -5,17 +5,27 @@ options:
     iOS: "16.0"
 settings:
   base:
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "1.1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1"
     # AdMob ids for iOS. Real ids of the "Tint Harbor iOS" app in AdMob.
     TH_ADMOB_APP_ID: "ca-app-pub-4647899953334911~7984954614"
     TH_REWARDED_UNIT: "ca-app-pub-4647899953334911/1008482724"
+    OTHER_LDFLAGS: "$(inherited) -ObjC"
+    # Meta app for install ads; filled in once the Meta developer app exists.
+    FB_APP_ID: "0"
+    FB_CLIENT_TOKEN: "none"
 packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
     exactVersion: 11.13.0
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk.git
+    majorVersion: 11.4.0
+  Facebook:
+    url: https://github.com/facebook/facebook-ios-sdk.git
+    majorVersion: 17.4.0
 targets:
   TintHarbor:
     type: application
@@ -27,6 +37,10 @@ targets:
         buildPhase: resources
     dependencies:
       - package: GoogleMobileAds
+      - package: Firebase
+        product: FirebaseAnalytics
+      - package: Facebook
+        product: FacebookCore
     settings:
       base:
         PRODUCT_NAME: "Tint Harbor"

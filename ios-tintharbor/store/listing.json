@@ -6,8 +6,28 @@
   "promotionalText": "Sail paint boats around the canal and bring faded pictures back to color. Calm, offline, and no ad unless you ask for one.",
   "description": "Every picture in the harbor town has lost its color. Your paint boats can bring it back!\n\nTAP, SAIL, PAINT\nTap a boat and it sails around the picture, painting every tile of its color it can see. Plan the order so each boat uses all its paint.\n\nMIND THE HARBOR\nBoats with paint left come home and wait in the harbor. Fill all the spots and the level is lost, so think a move ahead.\n\nMIX NEW COLORS\nDrag one paint pot onto another: red and yellow make orange, blue and yellow make green, red and blue make purple.\n\nUNDO ANY MISTAKE\nThree free undos every level, plus hints and a magic rainbow boat when you are stuck.\n\nICE, ROCKS, CRATES AND BOSSES\nNew puzzles as you go: icy tiles need two coats, rocks hide tiles from your boats, crates open only with a gold key boat, and every tenth picture is a big boss level.\n\nSTARS BUILD YOUR TOWN\nFinish clean for 3 stars and spend them to rebuild the harbor town: a lighthouse, a bakery, a windmill and more, each in three stages.\n\nWEEKLY PICTURE\nA huge picture comes every week in four parts. Paint them all to win a trophy for your museum.\n\nYOUR OWN MUSEUM\nEvery picture you finish hangs in your museum. A new picture of the day waits every morning, with a daily gift that grows all week.\n\nMADE FOR EVERYONE\nColor symbols for colorblind players, English and Arabic, works fully offline, and no ad ever pops up unless you ask for one.",
   "iaps": [
-    {"sku": "no_ads_pass", "type": "NON_CONSUMABLE", "name": "No-Ads Pass", "desc": "Every video reward becomes instant.", "price": "4.99"},
-    {"sku": "coins_small", "type": "CONSUMABLE", "name": "Bag of coins", "desc": "1,000 coins for hints and boats.", "price": "1.99"},
-    {"sku": "coins_big", "type": "CONSUMABLE", "name": "Chest of coins", "desc": "3,000 coins. The best value.", "price": "4.99"}
-  ]
+    {
+      "sku": "no_ads_pass",
+      "type": "NON_CONSUMABLE",
+      "name": "No-Ads Pass",
+      "desc": "Every video reward becomes instant.",
+      "price": "4.99"
+    },
+    {
+      "sku": "coins_small",
+      "type": "CONSUMABLE",
+      "name": "Bag of coins",
+      "desc": "1,000 coins for hints and boats.",
+      "price": "1.99"
+    },
+    {
+      "sku": "coins_big",
+      "type": "CONSUMABLE",
+      "name": "Chest of coins",
+      "desc": "3,000 coins. The best value.",
+      "price": "4.99"
+    }
+  ],
+  "marketingUrl": "https://ahmadalnator1993-blip.github.io",
+  "whatsNew": "Smoother play and small fixes."
 }

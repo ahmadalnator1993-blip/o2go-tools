@@ -53,6 +53,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          TH_VERSION: "1.1.0"
         run: /tmp/py/bin/python ios-tintharbor/ci/asc.py setup com.techevo.tintharbor ios-tintharbor/store/listing.json ios-tintharbor/store/captioned ios-tintharbor/store/iap-review-shop.png 2>&1 | tee /tmp/listing.txt
       - name: Archive and upload to App Store Connect
         id: up
