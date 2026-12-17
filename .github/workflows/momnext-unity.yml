@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: { group: momnext-unity-codex, cancel-in-progress: true }
+concurrency: { group: momnext-unity-codex, cancel-in-progress: false }
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -66,6 +66,7 @@ jobs:
             momnext/NextUnity/Builds/Android/MomNext-Codex.apk
             momnext/Codex-evidence/unity-tests/*.xml
             momnext/Codex-evidence/**/*.mp4
+            momnext/Codex-evidence/**/*.png
 
   # Route B: Personal licence activated by signing in to Unity Hub on the runner (email + password, no .ulf file).
   # Unity's own docs only support Personal activation through the Hub, which is what these actions drive.
@@ -109,7 +110,7 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends xvfb libgtk2.0-0 libglu1-mesa pulseaudio || true
           sudo sed -i 's/^\(.*DISPLAY=:.*XAUTHORITY=.*\)\( "\$@" \)2>&1$/\1\2/' /usr/bin/xvfb-run
           printf '#!/bin/bash\nxvfb-run --auto-servernum %s "$@" 2>/dev/null\n' "$H" | sudo tee /usr/bin/unity-hub
-          sudo chmod 777 /usr/bin/unity-hub
+          sudo chmod 755 /usr/bin/unity-hub
           unity-hub --headless help | head -5 || true
       - name: Placeholder ProjectSettings.asset for the setup action's Android SDK check (removed right after)
         run: touch momnext/NextUnity/ProjectSettings/ProjectSettings.asset
@@ -178,3 +179,78 @@ jobs:
             momnext/NextUnity/Builds/Android/MomNext-Codex.apk
             momnext/Codex-evidence/unity-tests/*.xml
             momnext/Codex-evidence/**/*.mp4
+            momnext/Codex-evidence/**/*.png
+
+  emulator:
+    needs: [build, build_hub]
+    if: always() && !cancelled() && (needs.build.result == 'success' || needs.build_hub.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: codex-qa
+          path: qa
+      - name: Prepare smoke test
+        run: |
+          mkdir -p evidence
+          cp "$(find qa -name MomNext-Codex.apk -print -quit)" game.apk
+          cat > smoke.sh <<'SCRIPT'
+          set -euo pipefail
+          app=com.techevo.runfrommom.next.codex
+          adb shell wm size 1080x2400
+          adb shell settings put secure immersive_mode_confirmations confirmed
+          adb install -r game.apk
+          adb logcat -c
+          trap 'adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt' EXIT
+          adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
+          snap(){
+            sleep "$2"
+            adb shell pidof "$app"
+            adb exec-out screencap -p > "evidence/$1.png"
+            test -s "evidence/$1.png"
+          }
+          snap menu 45
+          adb shell input tap 885 126
+          snap english 3
+          adb shell input tap 590 126
+          snap picker 4
+          adb shell input tap 970 1008
+          snap oliver 3
+          adb shell input tap 970 1008
+          snap leo 3
+          adb shell input tap 102 1008
+          sleep 2
+          adb shell input tap 540 2025
+          snap equipped 3
+          adb shell input tap 540 1955
+          snap run 6
+          adb shell input swipe 500 1700 500 700 140
+          snap jump 1
+          adb shell input swipe 320 1300 950 1300 120
+          snap street 4
+          adb shell am force-stop "$app"
+          adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
+          snap restart 32
+          adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt
+          ! grep -E 'FATAL EXCEPTION|NullReferenceException|MissingReferenceException|IndexOutOfRangeException' evidence/errors.txt
+          SCRIPT
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            bash smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-smoke
+          path: evidence/
+          retention-days: 3

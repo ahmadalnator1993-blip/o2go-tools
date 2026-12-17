@@ -118,7 +118,7 @@ namespace MomNext
         {
             int i=_choice, t=i%8;
             bool own=_cast.Has(i);
-            string name=Arabic? Heroes.Ar[i]:((Hero)i).ToString();
+            string name=Heroes.DisplayName((Hero)i, Arabic);
             string desc=Arabic? Heroes.PerkAr[i]:Heroes.PerkEn[i];
             string status=own?(Arabic?"مفتوح":"Unlocked") : _cast.metres+" / "+Heroes.Metres[t]+(Arabic?" متر":" m");
             ArabicLabel.Set(HeroInfo,name+"   "+(i+1)+" / 16\n"+desc+"\n"+status+"   "+(Arabic?"رصيدك ":"Coins ")+_progress.BankedCoins+"\n"+(Arabic?"القدرات في الجري الحر":"Perks in free endless runs"));

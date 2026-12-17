@@ -26,3 +26,68 @@ public class HeroTests {
   }
  }
 }
+public class AbilityTests {
+ static EndlessDirector Run(Hero h, HazType type, int lane=1, float gap=50, bool rain=false){
+  var d=new EndlessDirector(11,false,h){Gap=gap,Rain=rain};
+  d.Hazards.Add(new Hazard{Type=type,Lane=lane,T=0,Tag=type==HazType.Power?"Carpet":""});d.Step();return d;
+ }
+ [Test] public void MagnetRange(){
+  Assert.AreEqual(1, Run(Hero.Sami,HazType.Pickup,0).Coins);
+  Assert.AreEqual(0, Run(Hero.Boy,HazType.Pickup,0).Coins);
+ }
+ [Test] public void ShieldOnlyOnce(){
+  var d=Run(Hero.Omar,HazType.Box);
+  Assert.IsTrue(d.GuardUsed);Assert.AreEqual(0,d.Hits);
+  d.Hazards.Add(new Hazard{Type=HazType.Box,Lane=1,T=0});d.Step();Assert.AreEqual(1,d.Hits);
+  Assert.IsFalse(Run(Hero.Omar,HazType.Throw).GuardUsed);
+ }
+ [Test] public void RainOnly(){
+  Assert.AreEqual(0,Run(Hero.Dana,HazType.Box,rain:true).Hits);
+  Assert.AreEqual(1,Run(Hero.Dana,HazType.Box).Hits);
+ }
+ [Test] public void LastChance(){
+  var d=Run(Hero.Mira,HazType.Box,gap:1);Assert.IsTrue(d.ExcuseUsed);Assert.IsFalse(d.Caught);
+  d.Gap=1;d.Hazards.Add(new Hazard{Type=HazType.Box,Lane=1});d.Step();Assert.IsTrue(d.Caught);
+ }
+ [Test] public void ReducedPenalty(){
+  Assert.AreEqual(RunRules.HitGapLoss*.3f,Run(Hero.Salma,HazType.Box).Gap-Run(Hero.Girl,HazType.Box).Gap,.001f);
+ }
+ [Test] public void CarpetTime(){
+  Assert.AreEqual(Run(Hero.Boy,HazType.Power).PowerLeft*1.25f,Run(Hero.Rami,HazType.Power).PowerLeft,.001f);
+ }
+ [Test] public void Dash(){
+  var a=new RunnerSim();var b=new RunnerSim{HeroId=Hero.Karam};
+  a.Do(Act.Right);b.Do(Act.Right);a.Step(.01f);b.Step(.01f);Assert.Greater(b.X,a.X);
+ }
+ [Test] public void Dodge(){
+  Assert.AreEqual(2*Run(Hero.Girl,HazType.Throw,0).Score,Run(Hero.Jana,HazType.Throw,0).Score);
+ }
+ [Test] public void LongerActions(){
+  var a=new RunnerSim{HeroId=Hero.Lulu};a.Do(Act.Jump);a.Step(RunRules.JumpTime*1.1f);
+  Assert.IsTrue(a.Airborne);a.Step(.5f);Assert.IsFalse(a.Airborne);
+  a.Do(Act.Slide);a.Step(RunRules.SlideTime*1.1f);Assert.IsTrue(a.Sliding);
+ }
+}
+
+public class RosterLanguageTests {
+ [Test] public void BilingualNamesCoverAllRunners(){
+  int n=System.Enum.GetValues(typeof(Hero)).Length;
+  Assert.AreEqual(n,Heroes.En.Length);Assert.AreEqual(n,Heroes.Ar.Length);
+  var names=new System.Collections.Generic.HashSet<string>();
+  for(int i=0;i<n;i++){
+   var hero=(Hero)i;string en=Heroes.DisplayName(hero,false);
+   Assert.IsTrue(names.Add(en));
+   Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch(en, "^[A-Z][a-z]+$"));
+   Assert.AreNotEqual(hero.ToString(),en);
+   Assert.AreEqual(Heroes.Ar[i],Heroes.DisplayName(hero,true));
+  }
+ }
+ [Test] public void ArabicAndEnglishShareTheSameUnlock(){
+  var s=new HeroSave();int wallet=800;
+  Assert.IsTrue(s.Buy((int)Hero.Zaid,ref wallet));s.selected=(int)Hero.Zaid;
+  Assert.AreEqual("Leo",Heroes.DisplayName((Hero)s.selected,false));
+  Assert.AreEqual("زيد",Heroes.DisplayName((Hero)s.selected,true));
+  Assert.IsTrue(s.Has(s.selected));Assert.AreEqual(0,wallet);
+  Assert.AreEqual(1.07f,Heroes.SpeedFactor((Hero)s.selected),.001f);
+ }
+}

@@ -6,6 +6,9 @@ namespace MomNext.Core
     public static class Heroes
     {
         public static readonly string[] Ar = {"النشمي","سامي","زيد","ليث","كرم","عمر","رامي","يزن","النشمية","لولو","نور","سلمى","دانا","ميرا","جنى","تالا"};
+        // UI names only. The enum order is also used by saves and FBX lookups.
+        public static readonly string[] En = {"Max","Oliver","Leo","Finn","Blake","Oscar","Riley","Felix","Mia","Lily","Chloe","Ruby","Skylar","Grace","Zoe","Ivy"};
+        public static string DisplayName(Hero hero, bool arabic) => (arabic ? Ar : En)[(int)hero];
         public static readonly string[] PerkAr = {"متوازن","يجمع من المسرب المجاور","بداية أسرع ٧٪","قفزة أعلى ١٨٪","تبديل المسرب بوقت أقل ٢٠٪","يحميك من أول عائق","بساط أطول ٢٥٪","عملات إضافية ١٥٪","متوازنة","قفز وانزلاق أطول ٢٠٪","تحذير أبكر بنصف ثانية","ضرر أقل ٣٠٪","حماية وقت المطر","نجاة أخيرة مرة واحدة","نقاط مضاعفة لتفادي الرمية","قفزة ثانية كل ١٥ ثانية"};
         public static readonly string[] PerkEn = {"Balanced","Collect adjacent coins","+7% starting speed","+18% jump height","20% shorter lane change","Block first obstacle","+25% carpet time","+15% coins","Balanced","+20% jump and slide time","0.5s earlier warning","30% less damage","Rain protection","One last escape","Double throw dodge score","Air jump every 15s"};
         public static readonly int[] Metres={0,0,1000,2500,4500,7500,11000,16000};
