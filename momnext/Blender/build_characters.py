@@ -590,6 +590,7 @@ def build(kind):
     stats = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')
     print(f'CHAR {kind}: tris~{stats * 2} bones={len(arm.data.bones)} actions={[a.name for a in bpy.data.actions]}')
 
-for k in (sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv and len(sys.argv) > sys.argv.index('--') + 2 else ['boy', 'girl', 'mom']):
-    build(k)
-print('BLENDER BUILD OK')
+if __name__ == '__main__':
+    for k in (sys.argv[sys.argv.index('--') + 2:] if '--' in sys.argv and len(sys.argv) > sys.argv.index('--') + 2 else ['boy', 'girl', 'mom']):
+        build(k)
+    print('BLENDER BUILD OK')

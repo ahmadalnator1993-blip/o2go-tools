@@ -1,0 +1,50 @@
+name: MomNext Blender cast
+on:
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: 'JSON list of build sets: group names or space-separated ids'
+        default: '["boys","girls","adults","others"]'
+      keep:
+        description: 'commit the fbx and previews (yes/no)'
+        default: 'yes'
+permissions:
+  contents: write
+concurrency: { group: momnext-cast, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        set: ${{ fromJSON(github.event.inputs.sets) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Blender 4.2 LTS
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 libxxf86vm1 libegl1 >/dev/null
+          curl -sSL -o /tmp/b.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          mkdir -p /opt/blender && tar -xJf /tmp/b.tar.xz -C /opt/blender --strip-components=1
+      - name: Build ${{ matrix.set }}
+        run: |
+          OUT=$RUNNER_TEMP/cast; mkdir -p $OUT
+          /opt/blender/blender -b --factory-startup -P momnext/Blender/build_cast.py -- $OUT ${{ matrix.set }} 2>&1 | tee $OUT/log-$(echo "${{ matrix.set }}" | tr ' ' _).txt | grep -E "CAST|OK|Error|Traceback|line [0-9]" || true
+          ls -la $OUT | head -80
+          echo "OUT=$OUT" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cast-${{ strategy.job-index }}
+          path: ${{ env.OUT }}
+          retention-days: 30
+      - name: Keep the fbx and previews
+        if: github.event.inputs.keep == 'yes'
+        run: |
+          D=momnext/Blender/out/cast; mkdir -p $D/previews
+          cp $OUT/*.fbx $D/ 2>/dev/null || true
+          cp $OUT/previews/*.png $D/previews/ 2>/dev/null || true
+          cp $OUT/log-*.txt $D/ 2>/dev/null || true
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add $D; git commit -m "MomNext Blender cast: ${{ matrix.set }} [skip ci]" || echo "no change"
+          for i in 1 2 3 4 5 6; do git pull --rebase -q -X ours origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME} && break; sleep $((5*i)); done
