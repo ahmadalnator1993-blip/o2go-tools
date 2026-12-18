@@ -539,6 +539,10 @@ namespace MomNext.Core
                 tb = l1 + 0.9;
             }
             slots.Add(Authored(Math.Min(tb, t0 + len - 4.2), One(free, HazType.Balloon), "balloon"));
+            // Mom keeps throwing over the cars: her slipper comes down the first car lane just after its last car, marked
+            // while the kid is still up on the roofs, so he can jump to another roof or the free lane (no random draw added)
+            slots.Add(Authored(t0 + len - 0.7, One(a, HazType.Throw), "mom", warn: 1.3f));
+            MomThrows++;
             return len;
         }
 

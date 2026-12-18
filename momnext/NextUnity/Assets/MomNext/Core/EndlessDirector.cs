@@ -456,9 +456,10 @@ namespace MomNext.Core
                 }
                 return;
             }
-            if (h.Type == HazType.Ramp || h.Type == HazType.Line) return;   // the plank and the line only help
+            if (h.Type == HazType.Ramp || h.Type == HazType.Line) { ResolvedHazards++; return; }   // the plank and the line only help
             if (h.Type == HazType.Balloon)
             {
+                ResolvedHazards++;
                 if (inLane && !Runner.Hanging && Runner.FeetY < 2f) { Runner.Lift(RunRules.BalloonTime); Score += 20; }
                 return;
             }
