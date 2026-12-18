@@ -13,7 +13,7 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 
   /* ---------------- language (follows the phone) ---------------- */
-  const lang0 = ((window.HalaqatNative && HalaqatNative.lang && HalaqatNative.lang()) || window.__hLang || navigator.language || 'ar').slice(0, 2).toLowerCase();
+  const lang0 = ((window.HalaqatNative && HalaqatNative.lang && HalaqatNative.lang()) || window.__hLang || new URLSearchParams(location.search).get('lang') || navigator.language || 'ar').slice(0, 2).toLowerCase();
   const AR = lang0 === 'ar';
   document.documentElement.lang = AR ? 'ar' : 'en';
   document.documentElement.dir = AR ? 'rtl' : 'ltr';

@@ -24,7 +24,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .coin.lg{width:30px;height:30px}
 
 /* hero */
-.hero{margin:4px 16px 18px;border-radius:22px;overflow:hidden;position:relative;aspect-ratio:3/4;max-height:62vh}
+.hero{margin:4px 16px 18px;border-radius:22px;overflow:hidden;position:relative;height:min(62vh,120vw)}
+.hero .art b,.hero .art em{display:none}
+.hero .art .glyph{font-size:96px}
 .hero .poster{position:absolute;inset:0}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(11,11,15,.92))}
 .hero .info{position:absolute;inset-inline:18px;bottom:18px}
@@ -35,6 +37,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .dots b.on{width:18px;background:var(--gold)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:14px;font-weight:800;font-size:15px}
 .btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1206}
+.btn svg{width:20px;height:20px;flex:none}
 .btn.dark{background:rgba(255,255,255,.12);backdrop-filter:blur(10px)}
 .btn.line{border:1px solid var(--line);background:var(--bg2)}
 .btn.vip{background:linear-gradient(135deg,#E9D5FF,var(--vip));color:#1d1030}
