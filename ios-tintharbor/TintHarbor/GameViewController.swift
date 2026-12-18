@@ -72,7 +72,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
       window.TH_IOS = true;
       window.Android = {
         showRewarded: tag => post('showRewarded', [String(tag)]),
-        showInterstitial: () => {},
+        showInterstitial: () => post('showInterstitial'),
         buy: sku => post('buy', [String(sku)]),
         restore: () => post('restore'),
         privacyOptions: () => post('privacyOptions'),
@@ -89,6 +89,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
         func s(_ i: Int) -> String { i < a.count ? (a[i] as? String ?? "") : "" }
         switch m {
         case "showRewarded": ads.showRewarded(tag: s(0))
+        case "showInterstitial": ads.showInterstitial()
         case "buy": store.buy(s(0))
         case "restore": store.restore(announce: true)
         case "privacyOptions": ads.privacyOptions()

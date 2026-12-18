@@ -43,6 +43,7 @@ final class Store {
     }
 
     private func tell(_ sku: String, _ ok: Bool, _ why: String) {
+        if sku == "no_ads_pass" && ok { UserDefaults.standard.set(true, forKey: "th_noads") }   // Ads.swift reads this
         send?("window.onPurchase && onPurchase(\(GameViewController.q(sku)),\(ok),\(GameViewController.q(why)))")
     }
 

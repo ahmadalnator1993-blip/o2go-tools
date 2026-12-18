@@ -5,13 +5,15 @@ options:
     iOS: "16.0"
 settings:
   base:
-    MARKETING_VERSION: "1.1.0"
+    MARKETING_VERSION: "1.2.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1"
     # AdMob ids for iOS. Real ids of the "Tint Harbor iOS" app in AdMob.
     TH_ADMOB_APP_ID: "ca-app-pub-4647899953334911~7984954614"
     TH_REWARDED_UNIT: "ca-app-pub-4647899953334911/1008482724"
+    TH_INTERSTITIAL_UNIT: "ca-app-pub-4647899953334911/7158101871"
+    TH_APP_OPEN_UNIT: "ca-app-pub-4647899953334911/9421623937"
     OTHER_LDFLAGS: "$(inherited) -ObjC"
     # Meta app for install ads; filled in once the Meta developer app exists.
     FB_APP_ID: "0"

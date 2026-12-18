@@ -26,6 +26,8 @@
   <key>ITSAppUsesNonExemptEncryption</key><false/>
   <key>GADApplicationIdentifier</key><string>$(TH_ADMOB_APP_ID)</string>
   <key>THRewardedUnit</key><string>$(TH_REWARDED_UNIT)</string>
+  <key>THInterstitialUnit</key><string>$(TH_INTERSTITIAL_UNIT)</string>
+  <key>THAppOpenUnit</key><string>$(TH_APP_OPEN_UNIT)</string>
   <key>SKAdNetworkItems</key>
   <array>
     <dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>
