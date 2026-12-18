@@ -124,18 +124,30 @@ namespace MomNext
                 shift = -(_seat.z + .02f);
             }
             else
-            {   // deck: the highest point of the low middle part
-                _deckY = lo.y; float dlo = hi.z, dhi = lo.z;
-                foreach (var p in pts) if (Mathf.Abs(p.z - mid) < .3f * L && p.y < lo.y + .4f * H && p.y > _deckY) _deckY = p.y;
-                foreach (var p in pts) if (Mathf.Abs(p.y - _deckY) < .03f && Mathf.Abs(p.x) < .12f) { dlo = Mathf.Min(dlo, p.z); dhi = Mathf.Max(dhi, p.z); }
-                if (dhi <= dlo) { dlo = mid - .3f * L; dhi = mid + .3f * L; }
-                _deckMid = (dlo + dhi) * .5f; _deckLen = dhi - dlo;
+            {   // deck: the highest level in the lower half that runs along most of the ride's length (wheels only cover
+                // its two ends, the stem only its front)
+                const int cells = 24; float best = -1; float dlo = mid - .3f * L, dhi = mid + .3f * L;
+                for (float y = lo.y + .5f * H; y >= lo.y; y -= .01f)
+                {
+                    var hit = new bool[cells]; int n = 0; float a = hi.z, b = lo.z;
+                    foreach (var p in pts)
+                    {
+                        if (p.y < y - .012f || p.y > y + .012f || Mathf.Abs(p.x) > .12f) continue;
+                        int c = Mathf.Clamp((int)((p.z - lo.z) / L * cells), 0, cells - 1);
+                        if (!hit[c]) { hit[c] = true; n++; }
+                        a = Mathf.Min(a, p.z); b = Mathf.Max(b, p.z);
+                    }
+                    if (n >= cells * .45f) { best = y; dlo = a; dhi = b; break; }
+                }
+                _deckY = best >= 0 ? best : lo.y + .15f * H;
+                // the run of the deck itself: the longest unbroken stretch of cells around the middle at that level
+                _deckMid = (dlo + dhi) * .5f; _deckLen = Mathf.Clamp(dhi - dlo, .3f * L, .8f * L);
                 shift = -_deckMid;
             }
             ride.localPosition += new Vector3(0, 0, shift);
             _gripL.z += shift; _gripR.z += shift; _seat.z += shift; _crank.z += shift; _deckMid += shift;
             _fit = true;
-            Debug.Log($"[MomNext] ride fit {k}: turned={(f < 0)} size={L:0.00}x{H:0.00} gripL={_gripL:F2} gripR={_gripR:F2} seat={_seat:F2} crank={_crank:F2} pedal={_pedalR:0.00} deckY={_deckY:0.00} deckLen={_deckLen:0.00}");
+            Debug.Log($"[MomNext] ride fit {k}: turned={(f < 0)} size={L:0.00}x{H:0.00} lo={lo:F2} hi={hi:F2} gripL={_gripL:F2} gripR={_gripR:F2} seat={_seat:F2} crank={_crank:F2} pedal={_pedalR:0.00} deckY={_deckY:0.00} deckLen={_deckLen:0.00}");
         }
 
         List<Vector3> Points(Transform ride)

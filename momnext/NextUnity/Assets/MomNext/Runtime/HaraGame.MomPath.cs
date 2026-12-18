@@ -10,8 +10,8 @@ namespace MomNext
     /// stall never stands between her and the camera. Picture only: the director's rules do not move.
     public sealed partial class HaraGame
     {
-        float _momJumpT = -1, _momDuck, _momLaneX; bool _momLaneSet; ThobeLift _momHem; bool _momHemLooked;
-        const float MomJumpLen = .62f, MomJumpHigh = 1.05f;
+        float _momJumpT = -1, _momDuck, _momLaneX; bool _momLaneSet; int _momLogs; readonly System.Collections.Generic.HashSet<int> _momPassed = new System.Collections.Generic.HashSet<int>(); ThobeLift _momHem; bool _momHemLooked;
+        const float MomJumpLen = .7f, MomJumpHigh = 1.15f;
 
         static bool MomJumps(HazType t) => Moves.Jump(t) || t == HazType.Melon || t == HazType.Ball || t == HazType.Cat || t == HazType.Food;
         static bool MomDucks(HazType t) => Moves.Slide(t);
@@ -56,7 +56,7 @@ namespace MomNext
                     bool inPath = h.AllLanes || Mathf.Abs((h.AllLanes ? 0 : RunRules.LaneX(h.Lane)) - mx) < 1.1f;
                     if (!inPath) continue;
                     float rel = _z + h.Dist - momZ;
-                    if (MomJumps(h.Type) && rel > .2f && rel < Mathf.Max(1.4f, _e.GroundSpeed * .2f)) { _momJumpT = 0; break; }
+                    if (MomJumps(h.Type) && rel > .1f && rel < Mathf.Max(2f, _e.GroundSpeed * .3f)) { _momJumpT = 0; if (_momLogs++ < 12) Debug.Log($"[MomNext] Mom jumps {h.Type} rel={rel:0.0} speed={_e.GroundSpeed:0.0}"); break; }
                 }
             foreach (var h in _e.Hazards)
             {
@@ -75,6 +75,15 @@ namespace MomNext
                 else { lift = Mathf.Sin(u * Mathf.PI) * MomJumpHigh; if (MomRig && MomRig.Has("Jump") && u < .1f) MomRig.Play("Jump", .05f); }
             }
             bool air = _momJumpT >= 0;
+            if (_momLogs < 24)
+                foreach (var h in _e.Hazards)
+                {
+                    if (!MomJumps(h.Type) || _momPassed.Contains(h.Id)) continue;
+                    float rel = _z + h.Dist - momZ;
+                    if (rel > 0) continue;
+                    _momPassed.Add(h.Id); _momLogs++;
+                    Debug.Log($"[MomNext] Mom passes {h.Type} lane={h.Lane} all={h.AllLanes} momX={mx:0.0} lift={lift:0.00} jumping={air} free={free} speed={_e.GroundSpeed:0.0}");
+                }
             if (!_momPoseLooked && Mom) { _momPoseLooked = true; _momPose = Mom.GetComponentInChildren<MomRunPose>(); }
             if (_momPose) _momPose.Airborne = air;
             if (!_momHemLooked && Mom) { _momHemLooked = true; _momHem = Mom.GetComponentInChildren<ThobeLift>(); }
@@ -85,6 +94,9 @@ namespace MomNext
         }
 
         /// A hazard view she has already passed leaves the picture, so it never covers her from the camera behind her.
-        bool BehindMom(Vector3 at) => _chase == null && _e != null && Mom && at.z < Mom.position.z - .6f;
+        /// Tall things (a wall, a stall, a rug or washing line, a crowd) go just before she reaches them, so the camera
+        /// behind her never looks through one; low ones go once they are under her heels.
+        bool BehindMom(Vector3 at, HazType t) => _chase == null && _e != null && Mom && at.z < Mom.position.z + (Tall(t) ? .3f : -.15f);
+        static bool Tall(HazType t) => MomAvoids(t) || MomDucks(t);
     }
 }
