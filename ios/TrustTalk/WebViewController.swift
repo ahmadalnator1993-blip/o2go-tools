@@ -20,6 +20,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         cam = CamEngine(js: makeJS())
         store = Store()
         ads = Ads(host: self)
+        ads.busy = { [weak self] in self?.cam.recording ?? false }
         ads.onVisible = { [weak self] v in self?.web?.evaluateJavaScript("window.onBanner&&window.onBanner(\(v))", completionHandler: nil) }
         store.onChange = { [weak self] in self?.pushState() }
         cam.preview.frame = view.bounds
@@ -151,13 +152,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         case "camSave":
             if a.count >= 3 {
                 let r = cam.save(name: a[0] as? String ?? "", share: (a[2] as? Bool) ?? false, from: self)
-                if r == "ok" { store.useFreeVideo() }
+                if r == "ok" { store.useFreeVideo(); ads.afterSave() }
             }
         case "begin": Saver.shared.begin(name: a.count > 1 ? (a[1] as? String ?? "TrustTalk.mp4") : "TrustTalk.mp4")
         case "chunk": if let s = a.first as? String { Saver.shared.chunk(s) }
         case "finish":
             Saver.shared.finish(share: a.first as? Bool ?? false, from: self)
-            store.useFreeVideo()
+            store.useFreeVideo(); ads.afterSave()
         case "state": pushState()
         case "buy":
             let sku = a.first as? String ?? ""

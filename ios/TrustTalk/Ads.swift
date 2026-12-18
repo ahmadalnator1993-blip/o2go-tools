@@ -9,7 +9,19 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
     // TODO: replace with the real iOS AdMob ids once the iOS app is added in AdMob (these are Google's test ids)
     static let bannerUnit = "ca-app-pub-4647899953334911/5561669936"
     static let rewardedUnit = "ca-app-pub-4647899953334911/7582464083"
+    static let interstitialUnit = "ca-app-pub-4647899953334911/6726857034"
+    static let appOpenUnit = "ca-app-pub-4647899953334911/5511491054"
+    static let interGap: TimeInterval = 180          // never two full-screen ads within 3 minutes
+    static let appOpenGap: TimeInterval = 4 * 3600   // app-open ad at most once every 4 hours
     private var rewarded: GADRewardedAd?
+    private var inter: GADInterstitialAd?
+    private var appOpen: GADAppOpenAd?
+    private var appOpenAt = Date.distantPast         // when the app-open ad was loaded (they expire after 4h)
+    private var lastFull = Date.distantPast          // last time any full-screen ad closed
+    private var showingFull = false
+    private var wasBackground = false
+    /// true while the camera is recording: nothing full-screen may appear then
+    var busy: (() -> Bool)?
     private var ready = false, earned = false
     private var rewardDone: ((Bool) -> Void)?
     private weak var host: UIViewController?
@@ -18,9 +30,19 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
     private var wantShow = false
     private var loaded = false          // an ad has actually arrived; an empty banner must never cover the page
     var onVisible: ((Bool) -> Void)?
-    var disabled = false { didSet { apply() } }
+    var disabled = false { didSet { apply(); if disabled { inter = nil; appOpen = nil } else { loadFull() } } }
 
-    init(host: UIViewController) { self.host = host }
+    init(host: UIViewController) {
+        self.host = host
+        super.init()
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.wasBackground = true }
+        }
+        nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.cameBack() }
+        }
+    }
 
     func start() {
         guard !started, let vc = host else { return }
@@ -35,6 +57,7 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
                         self?.ready = true
                         self?.makeBanner()
                         self?.loadRewarded(nil)
+                        self?.loadFull()
                     }
                 }
             }
@@ -73,16 +96,68 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
         if !started { start() }
         loadRewarded { [weak self] ok in
             guard let s = self, ok, let ad = s.rewarded, let vc = s.host, vc.presentedViewController == nil else { done(false); return }
-            s.rewarded = nil; s.earned = false; s.rewardDone = done
+            s.rewarded = nil; s.earned = false; s.rewardDone = done; s.showingFull = true
             ad.present(fromRootViewController: vc) { s.earned = true }
         }
     }
 
+    /// interstitial + app-open ads: only for users who still see ads (not Pro, not No Ads)
+    private func loadFull() {
+        guard ready, !disabled else { return }
+        if inter == nil {
+            GADInterstitialAd.load(withAdUnitID: Self.interstitialUnit, request: GADRequest()) { [weak self] ad, _ in
+                DispatchQueue.main.async { self?.inter = ad; ad?.fullScreenContentDelegate = self }
+            }
+        }
+        if appOpen == nil || Date().timeIntervalSince(appOpenAt) > 4 * 3600 - 300 {
+            GADAppOpenAd.load(withAdUnitID: Self.appOpenUnit, request: GADRequest()) { [weak self] ad, _ in
+                DispatchQueue.main.async {
+                    guard let ad = ad else { return }
+                    self?.appOpen = ad; self?.appOpenAt = Date(); ad.fullScreenContentDelegate = self
+                }
+            }
+        }
+    }
+
+    private var canFull: Bool {
+        guard ready, !disabled, !showingFull, busy?() != true, let vc = host else { return false }
+        return vc.presentedViewController == nil && vc.view.window != nil
+    }
+
+    /// called after a video was saved: a natural break. Skipped when a share sheet is up or an ad was seen recently.
+    func afterSave() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let s = self, s.canFull, let ad = s.inter, let vc = s.host,
+                  Date().timeIntervalSince(s.lastFull) > Self.interGap else { self?.loadFull(); return }
+            s.inter = nil; s.showingFull = true
+            ad.present(fromRootViewController: vc)
+        }
+    }
+
+    /// app came back from the background: app-open ad, at most once every 4 hours
+    private func cameBack() {
+        guard wasBackground else { return }
+        wasBackground = false
+        let last = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "tt_ao"))
+        guard canFull, let ad = appOpen, let vc = host,
+              Date().timeIntervalSince(appOpenAt) < 4 * 3600 - 300,
+              Date().timeIntervalSince(last) > Self.appOpenGap,
+              Date().timeIntervalSince(lastFull) > Self.interGap else { loadFull(); return }
+        appOpen = nil; showingFull = true
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "tt_ao")
+        ad.present(fromRootViewController: vc)
+    }
+
+    private func fullClosed(_ ok: Bool) {
+        showingFull = false; lastFull = Date()
+        let d = rewardDone; rewardDone = nil; d?(ok && earned)
+        loadRewarded(nil); loadFull()
+    }
     nonisolated func adDidDismissFullScreenContent(_ ad: GADFullScreenPresentingAd) {
-        Task { @MainActor in let d = self.rewardDone; self.rewardDone = nil; d?(self.earned); self.loadRewarded(nil) }
+        Task { @MainActor in self.fullClosed(true) }
     }
     nonisolated func ad(_ ad: GADFullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
-        Task { @MainActor in let d = self.rewardDone; self.rewardDone = nil; d?(false); self.loadRewarded(nil) }
+        Task { @MainActor in self.fullClosed(false) }
     }
 
     /// Privacy settings entry point: Google's consent form where it applies, otherwise the app's page in iOS Settings (tracking permission).
