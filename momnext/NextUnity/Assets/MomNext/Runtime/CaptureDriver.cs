@@ -119,6 +119,26 @@ namespace MomNext
                 yield return Shot("daily-" + tag); hub.CloseAll();
                 hub.OpenModes(); for (int f = 0; f < 20; f++) yield return null;
                 yield return Shot("modes-" + tag); hub.CloseAll();
+                // the new screens (Ahmad 18 Dec, the 44 ideas): the album and its trophies, the hara, the word, the family
+                // missions, the season outfits, the mood wheel and the settings with the volume sliders and the backup code
+                hub.OpenAlbum(0); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("album-" + tag); hub.CloseAll();
+                hub.OpenAlbum(4); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("trophies-" + tag); hub.CloseAll();
+                hub.OpenHara(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("hara-" + tag); hub.CloseAll();
+                hub.OpenWord(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("word-" + tag); hub.CloseAll();
+                hub.OpenMissions(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("missions-" + tag); hub.CloseAll();
+                hub.OpenShop(5); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("shop-events-" + tag); hub.CloseAll();
+                SweetStore.Jar.Add(2); hub.Push(MoodWheelView.Open(hub)); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("moodwheel-" + tag); hub.CloseAll();
+                hub.OpenSettings(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("settings-" + tag); hub.CloseAll();
+                hub.OpenSibling(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("sibling-" + tag); hub.CloseAll();
                 for (int f = 0; f < 6; f++) yield return null;
             }
             Debug.Log("[capture] menus done"); Application.Quit(0);
