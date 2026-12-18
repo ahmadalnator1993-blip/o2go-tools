@@ -84,7 +84,9 @@ namespace MomNext.Tests
             for (uint seed = 1; seed <= 300; seed++)
             {
                 var p = new EndlessPlanner(seed, 0, 1); p.PlanUntil(600);
-                Assert.IsFalse(p.Rows.Any(r => r.Row.Lanes.Any(l => l == HazType.Cat)), "no cat in the kid's lanes");
+                // the cast's cat event never puts a cat in a lane; the only cats there are the play study's strays (#28):
+                // one cat in one lane, tagged, stepped round like any obstacle in a lane
+                Assert.IsTrue(p.Rows.Where(r => r.Row.Lanes.Any(l => l == HazType.Cat)).All(r => r.Tag == "cat" && r.Row.Lanes.Count(l => l.HasValue) == 1), "no cat in the kid's lanes but a lone stray");
             }
             var (d, e) = WithEvent(EventKind.Cat);
             RunTo(d, e.T0 + 1.0);

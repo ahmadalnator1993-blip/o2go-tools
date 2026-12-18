@@ -142,6 +142,9 @@ namespace MomNext
             var sandal = new GameObject("sandal").transform; sandal.SetParent(w, false);
             Tint(Prim(PrimitiveType.Cube, sandal, Vector3.zero, new Vector3(.2f, .04f, .5f), m), new Color(.45f, .28f, .18f));
             Tint(Prim(PrimitiveType.Cube, sandal, new Vector3(0, .05f, .08f), new Vector3(.22f, .06f, .06f), m), new Color(.3f, .18f, .12f));
+            var pillow = new GameObject("pillow").transform; pillow.SetParent(w, false);   // the sofa cushion: big, soft and slow
+            Tint(Prim(PrimitiveType.Cube, pillow, Vector3.zero, new Vector3(.75f, .22f, .55f), m), new Color(.95f, .55f, .65f));
+            Tint(Prim(PrimitiveType.Sphere, pillow, new Vector3(0, .1f, 0), new Vector3(.5f, .14f, .38f), m), new Color(1f, .7f, .78f));
             return w;
         }
 

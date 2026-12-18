@@ -75,7 +75,8 @@ namespace MomNext.Core
             StartWith(Stash.Magnet);
             double t = Math.Max(0, Clock) + (Level != null ? 5.2 : 4.4);
             double m = Plan.Kin.Dist(t); int lane = Runner.Lane;
-            Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Balloon, Lane = lane, T = t, At = m, Dist = (float)(m - Distance), Lit = Blackout, Tag = "boost" });
+            var b = new Hazard { Id = _nextId++, Type = HazType.Balloon, Lane = lane, T = t, At = m, Dist = (float)(m - Distance), Lit = Blackout, Tag = "boost" };
+            Hazards.Add(b); _extra.Add(b.Id);
             for (int c = 1; c <= 9; c++)
             {
                 double tc = t + 0.3 + c * 0.28, mc = Plan.Kin.Dist(tc);
@@ -88,6 +89,7 @@ namespace MomNext.Core
         // ---------- per tick (after the cast, before the street spawns) ----------
         void PlayTick(double now)
         {
+            CountShort(now);
             if (!_worldOn)
             {
                 _worldOn = true;
@@ -139,6 +141,14 @@ namespace MomNext.Core
             h.Resolved = true; h.Cleared = true; ResolvedHazards++; ShortThrows++; Fire("throw_short");
         }
 
+        /// The director's own extras (live throws, the boost's balloons) are not the plan's street: they do not count as
+        /// resolved planned hazards, so "the director resolved the plan" still holds.
+        readonly HashSet<int> _extra = new HashSet<int>();
+        public Hazard LastLive;
+        void Uncount(Hazard h) { if (_extra.Remove(h.Id)) ResolvedHazards--; }
+        readonly Queue<double> _shortT = new Queue<double>(); readonly Queue<int> _shortN = new Queue<int>();
+        void CountShort(double now) { while (_shortT.Count > 0 && now >= _shortT.Peek() - 1e-9) { _shortT.Dequeue(); ResolvedHazards += _shortN.Dequeue(); } }
+
         bool LaneSafe(int lane, Hazard h)
         {
             foreach (var o in Hazards)
@@ -161,7 +171,8 @@ namespace MomNext.Core
             if (Level != null && Distance > Plan.QuietFrom - 80) return;
             double t = now + ShoutLead + LiveWarn + Mods.WarnLead + 0.05, m = Plan.Kin.Dist(t);
             if (!LiveClearAt(t, m)) { _liveAt = now + 0.3; return; }
-            Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Throw, Lane = Runner.Lane, T = t, At = m, Dist = (float)(m - Distance), Warn = LiveWarn, Lit = Blackout, Tag = "mom" });
+            var live = new Hazard { Id = _nextId++, Type = HazType.Throw, Lane = Runner.Lane, T = t, At = m, Dist = (float)(m - Distance), Warn = LiveWarn, Lit = Blackout, Tag = "mom" };
+            Hazards.Add(live); _extra.Add(live.Id); LastLive = live;
             LiveThrows++; Fire("live_throw");
             float close = Math.Max(0f, Math.Min(1f, (LiveNear - Gap) / LiveNear));
             _liveAt = now + LiveEvery - LiveEveryNear * close;
@@ -190,6 +201,9 @@ namespace MomNext.Core
             _farSkip = !_farSkip;
             if (!_farSkip) return false;
             ShortThrows++; Fire("throw_short");
+            int n = 0;   // it falls short: the planned row is done with when it would have landed, as if it had
+            if (r.AllLanes) n = 1; else foreach (var l in r.Row.Lanes) if (l.HasValue) n++;
+            _shortT.Enqueue(r.T); _shortN.Enqueue(n);
             return true;
         }
 

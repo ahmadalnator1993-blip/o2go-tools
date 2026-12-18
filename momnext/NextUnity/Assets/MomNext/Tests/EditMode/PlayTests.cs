@@ -31,7 +31,7 @@ namespace MomNext.Tests
                     bot.Drive(d); d.Step();
                     if (d.Events.Contains("live_throw"))
                     {
-                        var h = d.Hazards[d.Hazards.Count - 1];
+                        var h = d.LastLive;
                         Assert.AreEqual(HazType.Throw, h.Type);
                         Assert.GreaterOrEqual(h.Warn, 1.3f - 1e-4f, "every live throw is marked 1.3 s ahead");
                         Assert.Greater(h.T - d.Clock, h.Warn + EndlessDirector.ShoutLead - 0.02, "and her shout comes first");

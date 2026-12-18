@@ -288,19 +288,20 @@ namespace MomNext.Core
 
         SectionKind ChooseIntense()
         {
-            if (_intenseCount == 0) return SectionKind.Straight;   // the first intense stretch is a plain street
             if (Level != null && Level.Def.Sets != null && Level.Def.Sets.Length > 0)
-            {   // the stages are where Play goes first: the parked cars (roofs, plank, washing line, balloons) come as the
-                // second stretch of every stage and every third one after it (Ahmad 18 Dec: «وين البساط وين العمودي»)
-                if (_intenseCount % 3 == 1) return SectionKind.Parking;
-                // every third stretch after that: the staircase street, the gas lorry or the souk, in turn from stage to stage
-                if (_intenseCount % 3 == 0) return NewSets[(Level.Def.Id + _intenseCount / 3) % NewSets.Length];
+            {   // the stages are where Play goes first: the parked cars (roofs, plank, washing line, balloons) come straight
+                // after the stage's longer warm-up and every third stretch after it (Ahmad 18 Dec: «وين البساط وين العمودي»),
+                // so even the shortest stage has them before its finish line
+                if (_intenseCount % 3 == 0) return SectionKind.Parking;
+                // the third stretch of each three: the staircase street, the gas lorry or the souk, in turn from stage to stage
+                if (_intenseCount % 3 == 2) return NewSets[(Level.Def.Id + _intenseCount / 3) % NewSets.Length];
                 return Level.Def.Sets[_setIdx++ % Level.Def.Sets.Length];
             }
+            if (_intenseCount == 0) return SectionKind.Straight;   // the first intense stretch is a plain street
             if (_intenseCount == 1) { _lastSpecial = SectionKind.Parking; return SectionKind.Parking; }   // the cars come early
             int roll = _rng.Range(0, 100);
-            var k = roll < 12 ? SectionKind.Straight : roll < 21 ? SectionKind.Bend : roll < 32 ? SectionKind.Rooftop : roll < 42 ? SectionKind.Clothesline
-                  : roll < 51 ? SectionKind.Restaurant : roll < 79 ? SectionKind.Parking : roll < 86 ? SectionKind.Stairs : roll < 93 ? SectionKind.GasTruck
+            var k = roll < 10 ? SectionKind.Straight : roll < 18 ? SectionKind.Bend : roll < 28 ? SectionKind.Rooftop : roll < 37 ? SectionKind.Clothesline
+                  : roll < 45 ? SectionKind.Restaurant : roll < 80 ? SectionKind.Parking : roll < 87 ? SectionKind.Stairs : roll < 94 ? SectionKind.GasTruck
                   : SectionKind.Souk;   // the upper level is the most common set piece; the stairs, the gas lorry and the souk (#26)
             if (k >= SectionKind.Rooftop)
             {

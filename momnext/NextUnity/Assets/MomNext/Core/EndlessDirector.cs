@@ -457,7 +457,7 @@ namespace MomNext.Core
 
         void ResolveCore(Hazard h)
         {
-            h.Resolved = true;
+            h.Resolved = true; Uncount(h);
             bool inLane = InLane(h);
             bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet || (GarageRide && Garage.Magnetic(Ride));
             if (CastResolve(h, inLane, magnet)) return;
