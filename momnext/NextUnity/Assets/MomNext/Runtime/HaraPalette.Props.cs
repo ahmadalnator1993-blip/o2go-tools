@@ -33,9 +33,11 @@ namespace MomNext
         public static string Variant(HazType t, double metres, int id)
         {
             int q = (int)(System.Math.Max(0, metres) / EndlessDirector.StageMetres);
+            uint hash = (uint)id * 2654435761u;
             var p = PropFor(t, q);
-            if (p.Length == 0 || (id * 2654435761u >> 28) % 4 == 0 || !HeroModels.Has(p)) return "";
-            return p;
+            // the quarter's Meshy prop a third of the time, else one of its six built looks (HaraPalette.Variety.cs)
+            if (p.Length > 0 && HeroModels.Has(p) && (hash >> 28) % 3 == 0) return p;
+            return Look(t, q, hash);
         }
 
         public GameObject Get(HazType t, string prop)
@@ -44,7 +46,7 @@ namespace MomNext
             if (_root == null) _root = new GameObject("Hazards").transform;
             string key = t + "#" + prop;
             if (_propPool.TryGetValue(key, out var s) && s.Count > 0) { var g = s.Pop(); g.SetActive(true); return g; }
-            var go = prop == "walker" ? BuildWalker() : BuildProp(t, prop);
+            var go = prop == "walker" ? BuildWalker() : prop.StartsWith("v_") ? BuildLook(t, prop) : BuildProp(t, prop);
             if (go == null) return Get(t);
             go.transform.SetParent(_root, false); go.name = key; return go;
         }
