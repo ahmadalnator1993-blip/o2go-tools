@@ -534,9 +534,13 @@ namespace MomNext.EditorTools
             return root;
         }
 
+        // Mom and Grandma are built from the same mom.fbx: making Grandma's controller used to delete Mom's (same path), so
+        // Mom's animator lost every clip and she glided along with no run (Ahmad 18 Dec). One controller per model per build.
+        static readonly System.Collections.Generic.Dictionary<string, RuntimeAnimatorController> _built = new System.Collections.Generic.Dictionary<string, RuntimeAnimatorController>();
         static RuntimeAnimatorController Controller(string model, string fbxPath)
         {
             var path = $"{Gen}/{model}.controller";
+            if (_built.TryGetValue(path, out var made) && made != null) return made;
             AssetDatabase.DeleteAsset(path);
             var ac = AnimatorController.CreateAnimatorControllerAtPath(path);
             var sm = ac.layers[0].stateMachine;
@@ -545,6 +549,8 @@ namespace MomNext.EditorTools
                 var s = sm.AddState(CharacterImport.Short(clip.name)); s.motion = clip;
                 if (s.name == "Idle") sm.defaultState = s;
             }
+            _built[path] = ac;
+            Debug.Log("[MomNext] scene controller " + model + ": " + string.Join(",", ac.layers[0].stateMachine.states.Select(x => x.state.name)));
             return ac;
         }
 

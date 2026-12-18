@@ -48,7 +48,7 @@ namespace MomNext
         // ---- a stride that always shows (Ahmad 18 Dec: "the mom still slides along the street") ----
         // If the run clip leaves the feet still under the hips (the clip not reaching the leg bones), the legs are swung here
         // after the animator, so the gown, which is skinned to the thighs and shins, takes real steps. Logged once when used.
-        Transform _upL, _upR, _knL, _knR, _ftL, _ftR; Vector3 _ftLast; float _strideWatch, _strideMoved, _phase, _diagT; bool _strideFallback; int _diag;
+        Transform _upL, _upR, _knL, _knR, _ftL, _ftR; Vector3 _ftLast; float _strideWatch, _strideMoved, _phase, _diagT; bool _strideFallback, _noClipTold; int _diag;
         void Stride(float k)
         {
             if (_upL == null || _upR == null || _ftL == null) return;
@@ -79,7 +79,11 @@ namespace MomNext
 
         void LateUpdate()
         {
-            if (!HasClips || !Anim.isInitialized || Anim.speed == 0) return;
+            if (!HasClips || !Anim.isInitialized || Anim.speed == 0)
+            {
+                if (!_noClipTold && Time.timeSinceLevelLoad > 5) { _noClipTold = true; Debug.Log("[MomNext] rig " + name + " not animating: anim=" + (Anim ? Anim.name : "none") + " controller=" + (Anim && Anim.runtimeAnimatorController ? Anim.runtimeAnimatorController.name : "none") + " init=" + (Anim && Anim.isInitialized) + " speed=" + (Anim ? Anim.speed : 0)); }
+                return;
+            }
             if (_bonesAnim != Anim) FindBones();
             if (_hip == null) return;
             if (!_bonesFor) { _bonesFor = true; _hipRest = transform.InverseTransformPoint(_hip.position); }   // bind pose, before the first frame plays
