@@ -180,6 +180,8 @@ namespace MomNext
             if (_stageHud) _stageHud.Hide();
             if (_heroHud) _heroHud.Hide();
             AdGate.RunEnded(GetInstanceID());
+            ProgressAfterRun(true, won);   // HaraGame.Progress.cs
+            AlbumAfterRun(true);           // HaraGame.Album.cs
             StageResultView.Show(_menu, this, o, _e.Coins, _e.DistanceMetres);
             Debug.Log("[MomNext] stage result " + _stageId + (_stageHard ? " hard" : "") + (won ? " won" : " caught") + " coins " + _e.Coins + " hits " + _e.Hits
                       + " stars " + StageOutcome.Count(o.StarsNow) + " first " + o.FirstWinCoins + "\n" + _e.Digest());

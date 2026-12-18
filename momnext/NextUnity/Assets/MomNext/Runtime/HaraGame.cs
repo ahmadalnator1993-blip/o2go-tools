@@ -932,6 +932,8 @@ namespace MomNext
                 if (won.Count > 0) Hud.AppendResult(UiText.Format("ladder_rank", _lang, lad.Rank, WeeklyLadder.Count + 1));
             }
             SeasonResult();
+            ProgressAfterRun(false, false);   // HaraGame.Progress.cs: family missions, sweets, the mood wheel, challenges
+            AlbumAfterRun(false);             // HaraGame.Album.cs: stickers, failure trophies, the word hunt, the hara
             Hud.AppendResult(HeroStore.Book.NextUnlockLine(_lang));
             if (_unlocked.Count > 0 && _heroes) _heroes.Celebrate(new List<string>(_unlocked), _lang);
             if (_heroHud) _heroHud.Hide();
