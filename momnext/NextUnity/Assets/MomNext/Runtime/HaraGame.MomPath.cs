@@ -97,6 +97,21 @@ namespace MomNext
         /// Tall things (a wall, a stall, a rug or washing line, a crowd) go just before she reaches them, so the camera
         /// behind her never looks through one; low ones go once they are under her heels.
         bool BehindMom(Vector3 at, HazType t) => _chase == null && _e != null && Mom && at.z < Mom.position.z + (Tall(t) ? .3f : -.15f);
+
+        /// A tall prop (stall, hanging rug, wall) is hidden once any part of it reaches Mom, not only its middle:
+        /// a deep stall or a rug seen from the chase camera otherwise covers her while its centre is still ahead.
+        bool BehindMom(GameObject g, HazType t)
+        {
+            var at = g.transform.position;
+            if (BehindMom(at, t)) return true;
+            if (!Tall(t) || _chase != null || _e == null || !Mom || !g.activeSelf) return false;
+            float momZ = Mom.position.z;
+            if (at.z > momZ + 4f) return false;
+            _rends.Clear(); g.GetComponentsInChildren(false, _rends);
+            foreach (var r in _rends) if (r.enabled && r.bounds.min.z < momZ + .45f) return true;
+            return false;
+        }
+        readonly System.Collections.Generic.List<Renderer> _rends = new();
         static bool Tall(HazType t) => MomAvoids(t) || MomDucks(t);
     }
 }
