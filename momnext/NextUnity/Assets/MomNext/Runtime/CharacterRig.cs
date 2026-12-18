@@ -40,6 +40,41 @@ namespace MomNext
             }
             _low = low.ToArray();
             _bonesFor = false;
+            Transform B(string key, string not = null) { foreach (var t in all) if (t.name.EndsWith(key) && (not == null || !t.name.EndsWith(not))) return t; return null; }
+            _upL = B("LeftUpLeg"); _upR = B("RightUpLeg"); _knL = B("LeftLeg", "UpLeg"); _knR = B("RightLeg", "UpLeg"); _ftL = B("LeftFoot"); _ftR = B("RightFoot");
+            _strideWatch = 0; _strideMoved = 0; _strideFallback = false; _diag = 0;
+        }
+
+        // ---- a stride that always shows (Ahmad 18 Dec: "the mom still slides along the street") ----
+        // If the run clip leaves the feet still under the hips (the clip not reaching the leg bones), the legs are swung here
+        // after the animator, so the gown, which is skinned to the thighs and shins, takes real steps. Logged once when used.
+        Transform _upL, _upR, _knL, _knR, _ftL, _ftR; Vector3 _ftLast; float _strideWatch, _strideMoved, _phase, _diagT; bool _strideFallback; int _diag;
+        void Stride(float k)
+        {
+            if (_upL == null || _upR == null || _ftL == null) return;
+            bool run = _state == "Run" || _state == "Sprint";
+            var fl = _hip.InverseTransformPoint(_ftL.position);
+            if (run && !_strideFallback)
+            {
+                _strideMoved += (fl - _ftLast).magnitude; _strideWatch += Time.deltaTime;
+                if (_strideWatch > .6f)
+                {
+                    if (_strideMoved < .05f * k / Mathf.Max(.01f, _hip.lossyScale.y)) { _strideFallback = true; Debug.Log("[MomNext] stride fallback on " + name + ": the run clip moved the left foot " + _strideMoved.ToString("F3") + " in " + _strideWatch.ToString("F2") + " s, swinging the legs here"); }
+                    _strideWatch = 0; _strideMoved = 0;
+                }
+            }
+            _ftLast = fl;
+            if (_diag < 6 && run && Time.time > _diagT) { _diagT = Time.time + 1.7f; _diag++; var ci = Anim.GetCurrentAnimatorClipInfo(0); Debug.Log("[MomNext] stride " + name + " state=" + _state + " clip=" + (ci.Length > 0 && ci[0].clip ? ci[0].clip.name + " w" + ci[0].weight.ToString("F2") : "none") + " speed=" + Anim.speed.ToString("F2") + " upL=" + _upL.localEulerAngles.ToString("F0") + " knL=" + (_knL ? _knL.localEulerAngles.ToString("F0") : "-") + " footL=" + fl.ToString("F2") + " fallback=" + _strideFallback); }
+            if (!_strideFallback || !run) return;
+            _phase += Time.deltaTime * Anim.speed * Mathf.PI * 2 * 1.7f;
+            var right = transform.right;
+            Swing(_upL, _knL, right, _phase); Swing(_upR, _knR, right, _phase + Mathf.PI);
+        }
+        static void Swing(Transform up, Transform knee, Vector3 right, float p)
+        {
+            float s = Mathf.Sin(p), c = Mathf.Cos(p);
+            up.rotation = Quaternion.AngleAxis(-34f * s, right) * up.rotation;                       // thigh forward and back
+            if (knee) knee.rotation = Quaternion.AngleAxis(12f + 52f * Mathf.Max(0, c), right) * knee.rotation;   // shin folds back as the leg comes through
         }
 
         void LateUpdate()
@@ -55,6 +90,7 @@ namespace MomNext
             p.x = _hipRest.x + Mathf.Clamp(p.x - _hipRest.x, -lx, lx);
             p.z = _hipRest.z + Mathf.Clamp(p.z - _hipRest.z, -lz, lz);
             _hip.position = transform.TransformPoint(p);
+            Stride(k);
             if (_state != "Slide" && _state != "Roll") return;
             float ground = transform.position.y, lowest = float.MaxValue;
             foreach (var b in _low) if (b) lowest = Mathf.Min(lowest, b.position.y);

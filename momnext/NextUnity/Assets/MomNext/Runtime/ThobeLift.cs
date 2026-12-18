@@ -49,7 +49,7 @@ namespace MomNext
             if (!_anim || !_hip || !_arm || !_elbow || !_hand || !_cloth || !_cloth.sharedMesh || !_cloth.sharedMesh.isReadable) { Debug.Log("[MomNext] ThobeLift off on " + name + ": anim=" + (bool)_anim + " hip=" + (bool)_hip + " arm=" + (bool)_arm + " cloth=" + (bool)_cloth + " readable=" + (_cloth && _cloth.sharedMesh && _cloth.sharedMesh.isReadable)); enabled = false; return; }
             try { Bake(); _ready = _shape >= 0; if (_ready && ShowLegs) BuildLegs(bones); }
             catch (System.Exception e) { Debug.LogWarning("[" + name + "] hem lift off: " + e.Message); }
-            Debug.Log("[MomNext] ThobeLift on " + name + " side=" + Side + " ready=" + _ready + " legs=" + _legParts.Length);
+            Debug.Log("[MomNext] ThobeLift on " + name + " side=" + Side + " ready=" + _ready + " legs=" + _legParts.Length + " cloth=" + _cloth.name + " bones=" + _cloth.bones.Length + " legBones=" + _cloth.bones.Count(b => b && b.name.Contains("Leg")) + " renderers=" + GetComponentsInChildren<SkinnedMeshRenderer>(true).Length);
             if (!_ready) { enabled = false; return; }
             _anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             _gArm = new PoseGuard(_arm); _gElbow = new PoseGuard(_elbow);
