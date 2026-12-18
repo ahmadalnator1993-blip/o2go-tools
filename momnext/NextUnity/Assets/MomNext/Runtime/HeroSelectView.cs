@@ -27,6 +27,7 @@ namespace MomNext
         Lang _lang; bool _girl; int _index; List<HeroDef> _list;
         Transform _stage, _turn; GameObject _model; float _spin, _spinVel;
         GameObject _panel, _confirm, _party;
+        Image _abilityPic;
         Text _title, _wallet, _name, _state, _ability, _abilityIcon, _compare, _note, _confirmText, _partyName, _partyTitle;
         Button _back, _tabB, _tabG, _prev, _next, _equip, _play, _coins, _gems, _adBtn, _buy, _restore, _yes, _no, _partyEquip, _partyPlay, _partySkip;
         readonly Text[] _statLabel = new Text[4], _statPct = new Text[4];
@@ -91,7 +92,9 @@ namespace MomNext
             _name = UiKit.Txt(card, "Name", new Vector2(.25f, .86f), new Vector2(.97f, .99f), 54, TextAnchor.MiddleRight, Gold);
             _state = UiKit.Txt(card, "State", new Vector2(.03f, .87f), new Vector2(.3f, .98f), 30, TextAnchor.MiddleLeft, Pale);
             var icon = UiKit.Img(card, "AbilityIcon", new Vector2(.86f, .7f), new Vector2(.97f, .84f), Plum);
+            icon.sprite = UiKit.Spr("ui_circle"); icon.preserveAspect = true;
             _abilityIcon = UiKit.Txt(icon.transform, "Glyph", Vector2.zero, Vector2.one, 40, TextAnchor.MiddleCenter);
+            _abilityPic = UiKit.Icon(icon.transform, "Pic", "star", new Vector2(.14f, .14f), new Vector2(.86f, .86f));
             _ability = UiKit.Txt(card, "Ability", new Vector2(.03f, .69f), new Vector2(.84f, .86f), 32, TextAnchor.MiddleRight);
             _compare = UiKit.Txt(card, "Compare", new Vector2(.03f, .62f), new Vector2(.97f, .69f), 24, TextAnchor.MiddleCenter, new Color(.8f, .8f, .85f));
             for (int i = 0; i < 4; i++)
@@ -249,7 +252,8 @@ namespace MomNext
             _state.color = on ? new Color(.5f, 1f, .6f) : owns ? Pale : new Color(1f, .6f, .55f);
             ArabicLabel.Set(_ability, h.Desc(_lang));
             _ability.alignment = _lang == Lang.Ar ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            _abilityIcon.text = Glyph(h.Stat);
+            _abilityPic.sprite = UiKit.IconSprite(AbilityIcon(h.Stat)) ?? UiKit.IconSprite("star"); _abilityPic.color = Color.white;
+            _abilityIcon.text = _abilityPic.sprite != null ? "" : Glyph(h.Stat);
             ArabicLabel.Set(_compare, UiText.Get("compare", _lang));
             var stats = HeroMods.For(h).Stats();
             for (int i = 0; i < 4; i++)
@@ -297,6 +301,27 @@ namespace MomNext
 
         string _noteText = ""; float _noteUntil;
         void Note(string s) { _noteText = s; _noteUntil = Time.unscaledTime + 3f; ArabicLabel.Set(_note, s); }
+
+        /// A drawn icon for the ability card (the text glyph stays as a fallback when a sprite is missing).
+        static string AbilityIcon(HeroStat s)
+        {
+            switch (s)
+            {
+                case HeroStat.RunSpeed: case HeroStat.StartBoost: return "flame";
+                case HeroStat.JumpHeight: case HeroStat.DoubleJump: case HeroStat.AirTime: return "arrow_up";
+                case HeroStat.LaneDuration: return "hand";
+                case HeroStat.ObstacleShield: return "shield";
+                case HeroStat.RideDuration: return "scooter";
+                case HeroStat.RunCoins: return "coins_pile";
+                case HeroStat.WarningLead: return "info";
+                case HeroStat.StunDuration: return "sparkle";
+                case HeroStat.PuddleImmunity: return "shoe";
+                case HeroStat.ExtraExcuses: return "chat";
+                case HeroStat.NearMissScore: return "trophy";
+                case HeroStat.Magnet: return "magnet";
+            }
+            return "star";
+        }
 
         static string Glyph(HeroStat s)
         {

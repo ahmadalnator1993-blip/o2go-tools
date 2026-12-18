@@ -83,6 +83,8 @@ namespace MomNext
             if (_throwBtn == null || _chase == null) return;
             if (Input.GetKeyDown(KeyCode.T)) ThrowSlipper();
             bool ready = _chase.CanThrow;
+            // the capture autopilot throws when he is in Mom's lane, or when she is about to reach him anyway
+            if (Pilot != null && ready && _kidRun != null && (_kidRun.Runner.Lane == _e.Runner.Lane || _chase.Gap < 4f)) { ThrowSlipper(); ready = _chase.CanThrow; }
             _throwBtn.interactable = !_chase.Finished;
             if (_throwFill) _throwFill.fillAmount = _chase.ThrowReadyIn > 0 ? _chase.ThrowReadyIn / MomChase.ThrowCooldown : ready ? 0 : 1f;
             if (_throwPulse) _throwPulse.enabled = ready;

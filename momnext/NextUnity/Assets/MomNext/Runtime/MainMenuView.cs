@@ -75,12 +75,15 @@ namespace MomNext
             _wheel = Side(root, "Wheel", "wheel", .44f, true, UiKit.Sun, _hub.OpenWheel);
             _heroes = Side(root, "Heroes", "hero", .32f, true, UiKit.Leaf, () => _hub.Go(g.MenuHeroes));
             // a super run for a rewarded ad (every shop upgrade at the top for one run), and the week's street legends
-            _super = Side(root, "Super", "flame", .155f, false, UiKit.Pink, SuperRun);
+            _super = Side(root, "Super", "flame", .32f, false, UiKit.Pink, SuperRun);
             _super.gameObject.AddComponent<UiPulse>().Amount = .05f;
-            _legends = Side(root, "Legends", "crown", .155f, true, UiKit.Orange, () => _hub.Push(LadderView.Open(_hub)));
+            _legends = Side(root, "Legends", "crown", .32f, true, UiKit.Orange, () => _hub.Push(LadderView.Open(_hub)));
             // the campaign's garage and goals, on top of each column
             _garage = Side(root, "Garage", "scooter", .675f, false, UiKit.Red, () => _hub.OpenGarage());
             _goals = Side(root, "Goals", "check", .675f, true, UiKit.Purple, () => _hub.OpenGoals());
+            // the old missions list and the side heroes circle repeat the goals board and the big heroes button: one way in to each
+            _missions.transform.parent.gameObject.SetActive(false);
+            _heroes.transform.parent.gameObject.SetActive(false);
             _dailyBadge = UiKit.Badge(_daily.transform); _wheelBadge = UiKit.Badge(_wheel.transform); _goalsBadge = UiKit.Badge(_goals.transform);
 
             // hero name (tap: the heroes screen)

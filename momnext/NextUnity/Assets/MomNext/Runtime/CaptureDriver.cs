@@ -54,6 +54,7 @@ namespace MomNext
                     _started = true; _t = 0; return;
                 }
                 _game.Pilot = new Autopilot();
+                if (_mode == "mom") { _game.MenuPlayMom(); _started = true; _t = 0; return; }   // Play as Mom: the autopilot runs Mom and throws the slipper
                 if (_mode == "endless") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
                 if (_time >= 0 && _game.Weather) _game.Weather.SetTimeOfDay(_time);   // CI: show a chosen time of day
                 _started = true; _t = 0; return;
@@ -62,7 +63,7 @@ namespace MomNext
             if (_mode == "stage" && !_resultShot && GameObject.Find("StageResult") != null)
             {
                 _resultWait += Time.deltaTime;
-                if (_resultWait > 2.6f) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "stage-result.png")); _resultShot = true; _seconds = _t + 1.5f; }
+                if (_resultWait > 2.6f) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "stage-result.png")); _resultShot = true; _seconds = _t + 1.5f; return; }   // one request per frame, or the frame shot replaces it
             }
             ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png"));
             foreach (var mark in new[] { 3f, 10f, 20f, 30f, 45f, 60f, 80f })

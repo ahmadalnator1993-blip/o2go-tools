@@ -39,7 +39,7 @@ namespace MomNext
     /// stars. A stage that opened since the map was last seen pops open. Tapping a stop opens its card.
     public static class WorldMapView
     {
-        const float Step = 250f, Bottom = 260f, WorldGap = 330f;   // pixels on the 1080x1920 canvas
+        const float Step = 250f, Bottom = 300f, WorldGap = 330f;   // pixels on the 1080x1920 canvas
         const string SeenKey = "momnext_map_seen";
 
         public static GameObject Open(MenuHub hub, bool hard = false)
@@ -81,7 +81,7 @@ namespace MomNext
                 var band = Band(content, "World" + (w + 1), y0, y1, hard ? WorldLook.HardTint(WorldLook.Sky[w]) : WorldLook.Sky[w]);
                 Ground(band, hard ? WorldLook.HardTint(WorldLook.Ground[w]) : WorldLook.Ground[w]);
                 Decor(band, w, y1 - y0);
-                Banner(content, w, ys[first] - 150f, camp, hard, l);
+                Banner(content, w, ys[first] - (w == 0 ? 205f : 235f), camp, hard, l);
                 Rewards(hub, content, w, ys[last] + 175f, camp, hard, self);
             }
 

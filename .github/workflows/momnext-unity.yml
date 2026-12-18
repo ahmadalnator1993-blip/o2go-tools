@@ -143,14 +143,14 @@ jobs:
           [ -x momnext/NextUnity/Builds/Linux/momnext.x86_64 ] || { echo "no linux player"; exit 0; }
           sudo apt-get install -y -q --no-install-recommends ffmpeg libgl1-mesa-dri mesa-utils >/dev/null || true
           OUT=$PWD/momnext/STATUS-evidence/capture; rm -rf "$OUT"; mkdir -p "$OUT"
-          for run in menus:60:-1 stage:120:-1 heroes:60:-1 story:40:-1 endless:40:-1 night:20:3; do
+          for run in menus:60:-1 stage:120:-1 mom:45:-1 heroes:60:-1 story:40:-1 endless:40:-1 night:20:3; do
             IFS=: read mode secs tod <<< "$run"; game=$mode; [ "$mode" = night ] && game=endless
             timeout 1500 xvfb-run -a -s "-screen 0 540x1170x24" momnext/NextUnity/Builds/Linux/momnext.x86_64 \
               -screen-width 540 -screen-height 1170 -screen-fullscreen 0 -force-glcore -logFile "$OUT/$mode.log" \
               -momCapture "$OUT/$mode" -momMode $game -momSeconds $secs -momTime $tod -momFps 20 || echo "player exit $?"
             grep -E "\[capture\]|Exception|error" "$OUT/$mode.log" | head -20 || true
             n=$(ls "$OUT/$mode/frames" 2>/dev/null | wc -l); echo "$mode frames: $n"
-            [ "$n" -gt 10 ] && ffmpeg -loglevel error -y -framerate 20 -i "$OUT/$mode/frames/f%05d.png" -vf "scale=540:-2" -c:v libx264 -pix_fmt yuv420p -crf 27 "$OUT/$mode.mp4"
+            [ "$n" -gt 10 ] && ffmpeg -loglevel error -y -framerate 20 -pattern_type glob -i "$OUT/$mode/frames/f*.png" -vf "scale=540:-2" -c:v libx264 -pix_fmt yuv420p -crf 27 "$OUT/$mode.mp4"
             rm -rf "$OUT/$mode/frames"; ls -la "$OUT/$mode" "$OUT/$mode.mp4" || true
           done
       - name: Keep the APK and evidence

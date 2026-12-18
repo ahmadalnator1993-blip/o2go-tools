@@ -22,7 +22,7 @@ namespace MomNext
             if (_comboPop == null)
             {
                 var safe = (RectTransform)Hud.StartPanel.transform.parent;
-                _comboPop = UiKit.Title(safe, "ComboPop", new Vector2(.1f, .6f), new Vector2(.9f, .68f), 78, UiKit.Sun);
+                _comboPop = UiKit.Title(safe, "ComboPop", new Vector2(.1f, .47f), new Vector2(.9f, .55f), 78, UiKit.Sun);
                 _comboPop.raycastTarget = false;
                 _comboGroup = _comboPop.gameObject.AddComponent<CanvasGroup>(); _comboGroup.blocksRaycasts = false;
             }
