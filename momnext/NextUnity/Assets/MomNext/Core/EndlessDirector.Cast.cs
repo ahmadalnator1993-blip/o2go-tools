@@ -143,6 +143,7 @@ namespace MomNext.Core
             float up = BaseRegain - ChaserSlow * (ChasersUp - 1);
             if (MomDown > 0) up += MomDownRate;
             if (MomStop > 0) up += NeighbourRate;
+            else up -= AngerSlow * AngerBand;   // the angrier she is, the harder she pushes
             if (DadLeft > 0 && BetrayLeft <= 0) up += DadRate;
             if (Power == PowerKind.Grandma) up += GrandmaHold;   // Teta stands in Mom's way and talks to her: the kid pulls away
             float down = 0;
@@ -152,6 +153,7 @@ namespace MomNext.Core
                 if (KissLeft > 0) down += KissRate;
                 if (SisterLeft > 0) down += SisterRate;
                 if (NoisyLeft > 0) down += NoisyRate;
+                if (MomRage > 0 && MomStop <= 0 && MomDown <= 0) down += RageRate;
             }
             if (Invulnerable) down = 0;
             Gap = Math.Min(RunRules.MaxGap, Gap + (up - down) * Tick);

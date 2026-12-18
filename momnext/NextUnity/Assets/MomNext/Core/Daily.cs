@@ -99,7 +99,7 @@ namespace MomNext.Core
                 {
                     if (e.Length < 2) return null;
                     int a = e[e.Length - 1] - 'a';
-                    if (a < 1 || a > (int)Act.Excuse || !int.TryParse(e.Substring(0, e.Length - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int t)) return null;
+                    if (a < 1 || a > (int)Act.Chat || !int.TryParse(e.Substring(0, e.Length - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int t)) return null;
                     g.Add(t, (Act)a);
                 }
             if (p.Length > 6 && HeroCatalog.Find(p[6]) != null) g.Hero = p[6];

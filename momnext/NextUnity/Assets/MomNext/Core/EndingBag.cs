@@ -74,7 +74,7 @@ namespace MomNext.Core
     {
         public const int MaxPerRun = 3;
         public const int BaseCost = 250;
-        public const float OfferSeconds = 4f;       // the countdown on the offer
+        public const float OfferSeconds = 3f;       // the countdown on the offer (deep study: back to running in seconds)
         public const float MinRunSeconds = 8f;      // no offer for a catch in the first seconds
         public const float Gap = 60f;               // Mom's distance after a revive (the web game's S.gap = 60)
         public const float Grace = 2f;              // seconds in which nothing can hit the kid

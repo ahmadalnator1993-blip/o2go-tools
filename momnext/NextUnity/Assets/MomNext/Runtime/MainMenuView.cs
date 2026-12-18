@@ -13,8 +13,10 @@ namespace MomNext
     {
         MenuHub _hub;
         Text _coins, _gems, _best, _tap, _hero, _modesLabel, _heroesLabel;
-        Button _shop, _room, _missions, _daily, _wheel, _settings, _modes, _heroes, _play, _super, _legends, _garage, _goals;
-        GameObject _dailyBadge, _wheelBadge, _goalsBadge;
+        Button _shop, _room, _missions, _daily, _wheel, _settings, _modes, _heroes, _play, _super, _legends, _garage, _goals, _gift;
+        GameObject _dailyBadge, _wheelBadge, _goalsBadge, _giftBadge;
+        const string GiftKey = "momnext.timedgift", SeenKey = "momnext.unlock.";
+        float _nextTick;
         readonly List<Transform> _anim = new List<Transform>();
         int _lastCoins = -1, _lastGems = -1, _lastBest = -1; string _lastHero;
 
@@ -86,6 +88,9 @@ namespace MomNext
             // the old missions list and the side heroes circle repeat the goals board and the big heroes button: one way in to each
             _missions.transform.parent.gameObject.SetActive(false);
             _heroes.transform.parent.gameObject.SetActive(false);
+            // a gift every six hours, in the left column where the room used to be (deep study: a reason to come back)
+            _gift = Side(root, "Gift6h", "gift", .44f, false, UiKit.Leaf, ClaimGift);
+            _giftBadge = UiKit.Badge(_gift.transform);
             _dailyBadge = UiKit.Badge(_daily.transform); _wheelBadge = UiKit.Badge(_wheel.transform); _goalsBadge = UiKit.Badge(_goals.transform);
 
             // hero name (tap: the heroes screen)
@@ -115,7 +120,7 @@ namespace MomNext
             heroesBig.onClick.AddListener(() => _hub.Go(g.MenuHeroes));
 
             _anim.AddRange(new Transform[] { _settings.transform.parent, _coins.transform.parent, _gems.transform.parent, _best.transform.parent,
-                _shop.transform.parent, _room.transform.parent, _missions.transform.parent, _daily.transform.parent, _wheel.transform.parent, _heroes.transform.parent, _super.transform.parent, _legends.transform.parent, _garage.transform.parent, _goals.transform.parent,
+                _shop.transform.parent, _room.transform.parent, _gift.transform.parent, _missions.transform.parent, _daily.transform.parent, _wheel.transform.parent, _heroes.transform.parent, _super.transform.parent, _legends.transform.parent, _garage.transform.parent, _goals.transform.parent,
                 _modes.transform, _play.transform.parent, heroesBig.transform, heroPill });
         }
 
@@ -180,7 +185,7 @@ namespace MomNext
             Cap(_shop, "m_shop"); Cap(_room, "start_room"); Cap(_missions, "m_missions");
             Cap(_daily, "m_daily_gift"); Cap(_wheel, "m_wheel"); Cap(_heroes, "heroes");
             Cap(_super, "m_super"); Cap(_legends, "m_ladder"); Cap(_garage, "g_garage"); Cap(_goals, "q_goals");
-            foreach (var b in new[] { _shop, _room, _missions, _daily, _wheel, _heroes, _super, _legends, _garage, _goals })
+            foreach (var b in new[] { _shop, _room, _missions, _daily, _wheel, _heroes, _super, _legends, _garage, _goals, _gift })
             {
                 var r = (RectTransform)b.transform.parent;
                 bool end = b == _daily || b == _wheel || b == _heroes || b == _legends || b == _goals;
@@ -208,6 +213,64 @@ namespace MomNext
             _dailyBadge.SetActive(DailyGiftView.Load().Ready(today));
             _wheelBadge.SetActive(WheelView.Load().FreeReady(today));
             _goalsBadge.SetActive(GoalsView.AnyReady());
+            GiftRefresh();
+            Doors();
+        }
+
+        void Update()
+        {
+            if (Time.unscaledTime < _nextTick) return;
+            _nextTick = Time.unscaledTime + 1f;
+            GiftRefresh();
+        }
+
+        static long NowMinutes => (long)System.Math.Floor((System.DateTime.UtcNow - new System.DateTime(2026, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)).TotalMinutes);
+
+        void GiftRefresh()
+        {
+            if (_gift == null) return;
+            var g = TimedGift.Parse(PlayerPrefs.GetString(GiftKey, ""));
+            long now = NowMinutes; bool ready = g.Ready(now);
+            _giftBadge.SetActive(ready);
+            var cap = UiKit.Caption(_gift);
+            if (cap)
+            {
+                long w = g.Wait(now);
+                ArabicLabel.Set(cap, ready ? "+" + g.Next : (w / 60) + ":" + (w % 60).ToString("00"));
+            }
+        }
+
+        void ClaimGift()
+        {
+            var g = TimedGift.Parse(PlayerPrefs.GetString(GiftKey, ""));
+            long now = NowMinutes;
+            if (!g.Claim(now, out int coins)) { _hub.Toast(UiText.Format("gift_timed_wait", _hub.Lang, (g.Wait(now) / 60) + ":" + (g.Wait(now) % 60).ToString("00"))); return; }
+            PlayerPrefs.SetString(GiftKey, g.Serialize()); PlayerPrefs.Save();
+            Wallet.AddCoins(coins); _hub.Sfx("yay", .7f);
+            _hub.Toast(UiText.Format("gift_timed_ready", _hub.Lang, coins));
+            UiTween.Pop(_gift.transform.parent, 0, .6f);
+            Refresh();
+        }
+
+        /// Doors that open with play (deep study: a few features at a time keeps the first days clear and brings news later).
+        void Doors()
+        {
+            int runs = Wallet.Runs;
+            Door(_goals, runs, Unlocks.Missions, "q_goals"); Door(_super, runs, Unlocks.Shop, "m_super"); Door(_wheel, runs, Unlocks.Shop, "m_wheel");
+            Door(_garage, runs, Unlocks.Garage, "g_garage"); Door(_legends, runs, Unlocks.Ladder, "m_ladder");
+        }
+
+        void Door(Button b, int runs, int need, string nameKey)
+        {
+            if (b == null) return;
+            var go = b.transform.parent.gameObject; bool open = Unlocks.Open(runs, need);
+            if (go.activeSelf != open) go.SetActive(open);
+            if (!open) return;
+            var key = SeenKey + b.transform.parent.name;
+            if (PlayerPrefs.GetInt(key, 0) == 1) return;
+            PlayerPrefs.SetInt(key, 1); PlayerPrefs.Save();
+            if (need > 0 && runs - need < 2) {   // only a door that just opened, not every door on an old save
+                UiTween.Pop(go.transform, .2f, .4f); _hub.Toast(UiText.Get("unlock_new", _hub.Lang) + " " + UiText.Get(nameKey, _hub.Lang)); }
         }
     }
 }

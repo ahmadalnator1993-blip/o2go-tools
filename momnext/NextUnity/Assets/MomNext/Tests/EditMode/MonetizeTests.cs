@@ -13,7 +13,9 @@ namespace MomNext.Tests
             CollectionAssert.AreEqual(new[] { "no_ads", "coins_1000", "coins_3000", "coins_8000", "season_pass" }, StoreCatalog.Products);
             Assert.IsFalse(StoreCatalog.IsConsumable("no_ads"), "no_ads is kept for good");
             Assert.IsTrue(StoreCatalog.IsPermanent("no_ads"));
-            foreach (var c in new[] { "coins_1000", "coins_3000", "coins_8000", "season_pass" })
+            Assert.IsFalse(StoreCatalog.IsConsumable("season_pass"), "the season pass is kept: it doubles season tokens");
+            Assert.IsTrue(StoreCatalog.IsPermanent("season_pass"));
+            foreach (var c in new[] { "coins_1000", "coins_3000", "coins_8000" })
             {
                 Assert.IsTrue(StoreCatalog.IsConsumable(c), c);
                 Assert.IsFalse(StoreCatalog.IsPermanent(c), c);

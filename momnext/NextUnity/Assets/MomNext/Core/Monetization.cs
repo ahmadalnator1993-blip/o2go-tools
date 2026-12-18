@@ -15,10 +15,10 @@ namespace MomNext.Core
         public static readonly string[] Products = { NoAds, Coins1000, Coins3000, Coins8000, SeasonPass };
 
         /// Consumed after the grant (exactly like the old app's Billing.java: coins and the season pass).
-        public static bool IsConsumable(string id) => id == Coins1000 || id == Coins3000 || id == Coins8000 || id == SeasonPass;
+        public static bool IsConsumable(string id) => id == Coins1000 || id == Coins3000 || id == Coins8000;   // season_pass is kept: it doubles season tokens for good
 
         /// Kept for good and restored on every start: no_ads, plus any hero product id the catalogue names.
-        public static bool IsPermanent(string id) => id == NoAds || (!string.IsNullOrEmpty(id) && id.StartsWith("mom.hero.", StringComparison.Ordinal));
+        public static bool IsPermanent(string id) => id == NoAds || id == SeasonPass || (!string.IsNullOrEmpty(id) && id.StartsWith("mom.hero.", StringComparison.Ordinal));
 
         /// Coins a product adds to the wallet (0 when it isn't a coin pack).
         public static int CoinsFor(string id) => id switch { Coins1000 => 1000, Coins3000 => 3000, Coins8000 => 8000, _ => 0 };

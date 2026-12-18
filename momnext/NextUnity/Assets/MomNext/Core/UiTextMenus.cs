@@ -50,7 +50,7 @@ namespace MomNext.Core
             { "m_pack", new[] { "{0} قطعة", "{0} coins", "{0} monedas", "{0} pièces", "{0} altın" } },
             { "m_pack_sub", new[] { "بتنضاف لمحفظتك على طول", "Added to your wallet right away", "Se suman a tu cartera al instante", "Ajoutées tout de suite à ton porte-monnaie", "Hemen cüzdanına eklenir" } },
             { "m_season", new[] { "تذكرة الموسم", "Season pass", "Pase de temporada", "Pass de saison", "Sezon bileti" } },
-            { "m_season_sub", new[] { "مكافآت زيادة طول الموسم", "Extra rewards all season", "Premios extra toda la temporada", "Récompenses en plus toute la saison", "Sezon boyunca ekstra ödül" } },
+            { "m_season_sub", new[] { "ضعف رموز كل موسم، للأبد", "Double season tokens, for good", "Fichas de temporada dobles, para siempre", "Jetons de saison doublés, pour toujours", "Sezon jetonları kalıcı olarak iki kat" } },
             { "m_owned", new[] { "عندك", "Owned", "Tuyo", "Acquis", "Sende var" } },
             { "m_gems_title", new[] { "حوّل الجواهر لقطع", "Turn gems into coins", "Cambia gemas por monedas", "Change des gemmes en pièces", "Elmasları altına çevir" } },
             { "m_gems_rate", new[] { "{0} جواهر = {1} قطعة", "{0} gems = {1} coins", "{0} gemas = {1} monedas", "{0} gemmes = {1} pièces", "{0} elmas = {1} altın" } },

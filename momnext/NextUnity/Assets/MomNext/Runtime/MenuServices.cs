@@ -42,6 +42,7 @@ namespace MomNext
         static void Save(EndlessProgress w) { PlayerPrefs.SetString(Key, w.Serialize()); PlayerPrefs.Save(); }
 
         public static int Coins => W.BankedCoins;
+        public static int Runs => W.Runs;
         public static int Gems => HeroStore.Book.Gems;
 
         public static void AddCoins(int n)

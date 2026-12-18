@@ -92,8 +92,12 @@ namespace MomNext
             if (Best) { Best.enabled = true; ArabicLabel.Set(Best, UiText.Format("best_distance", Lang, Mathf.Max(best, metres))); }
         }
 
+        int _coinsShown = -1; float _coinPunch;
         void Common(float dt, int score, int coins, float gap, float anger, int band)
         {
+            if (coins > _coinsShown && _coinsShown >= 0) _coinPunch = 1f;   // the counter jumps as a coin lands in it
+            _coinsShown = coins;
+            if (Coins) { _coinPunch = Mathf.MoveTowards(_coinPunch, 0, dt * 6f); float s = 1f + .28f * _coinPunch; Coins.rectTransform.localScale = new Vector3(s, s, 1); }
             ArabicLabel.Set(Score, UiText.Format("score", Lang, score));
             ArabicLabel.Set(Coins, UiText.Format("coins", Lang, coins));
             ArabicLabel.Set(Band, UiText.Format("mood", Lang, UiText.Get("mood_" + Mathf.Clamp(band, 0, 4), Lang)));

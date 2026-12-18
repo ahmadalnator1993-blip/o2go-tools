@@ -7,7 +7,7 @@ using System.Globalization;
 
 namespace MomNext.Core
 {
-    public enum MissionKind { Metres, Coins, Combo, Powers, Mischief, Clean, Storms, Stage }
+    public enum MissionKind { Metres, Coins, Combo, Powers, Mischief, Clean, Storms, Stage, Roofs, Lines, Balloons, Dodges }
 
     public sealed class Mission
     {
@@ -18,24 +18,33 @@ namespace MomNext.Core
     /// What one finished run achieved, as the missions see it.
     public struct RunStats
     {
-        public int Metres, Coins, BestCombo, Powers, Mischief, CleanMetres, Storms, Stage;
+        public int Metres, Coins, BestCombo, Powers, Mischief, CleanMetres, Storms, Stage, Roofs, Lines, Balloons, Dodges;
         public static RunStats From(EndlessDirector e) => new RunStats
         {
             Metres = e.DistanceMetres, Coins = e.Coins, BestCombo = e.BestCombo, Powers = e.PowersTaken, Mischief = e.Mischief, CleanMetres = e.CleanMetres,
-            Storms = e.StormsSurvived, Stage = e.Stage
+            Storms = e.StormsSurvived, Stage = e.Stage,
+            Roofs = e.RoofRuns, Lines = e.Runner.Hangs, Balloons = e.Runner.Balloons, Dodges = e.SlipperDodges
         };
     }
 
     public sealed class MissionBook
     {
-        public const int Version = 1, Slots = 3;
-        static readonly MissionKind[] Order = { MissionKind.Metres, MissionKind.Coins, MissionKind.Combo, MissionKind.Powers, MissionKind.Mischief, MissionKind.Clean, MissionKind.Storms, MissionKind.Stage };
+        public const int Version = 2, Slots = 3;   // 2: the upper-level and dodge goals joined the sequence
+        // the upper level and the slipper dodges come in among the classic goals (deep study: missions that use the new moves)
+        static readonly MissionKind[] Order = { MissionKind.Metres, MissionKind.Coins, MissionKind.Combo, MissionKind.Powers, MissionKind.Roofs, MissionKind.Mischief, MissionKind.Lines, MissionKind.Clean, MissionKind.Dodges, MissionKind.Storms, MissionKind.Balloons, MissionKind.Stage };
         public static int Kinds => Order.Length;
 
         public readonly int[] Active = new int[Slots];   // sequence indexes in the slots
         public int Next = Slots, Done;
 
         public MissionBook() { for (int i = 0; i < Slots; i++) Active[i] = i; }
+
+        /// The mischief level (deep study: sets of three goals raise a lasting multiplier): one level for every three goals met.
+        public int Level => Done / Slots;
+        /// The level's score bonus for a run: 10% a level, up to double.
+        public static float BonusFor(int level) => Math.Min(1f, 0.1f * Math.Max(0, level));
+        /// Goals still to meet before the next level.
+        public int ToNextLevel => Slots - Done % Slots;
 
         /// The i-th mission of the sequence: kinds rotate, every full round raises the bar a step.
         public static Mission At(int i)
@@ -51,6 +60,10 @@ namespace MomNext.Core
                 case MissionKind.Mischief: target = 1 + tier; break;
                 case MissionKind.Storms: target = 1 + tier; break;
                 case MissionKind.Stage: target = 1 + tier; break;
+                case MissionKind.Roofs: target = 2 + tier * 2; break;
+                case MissionKind.Lines: target = 1 + tier; break;
+                case MissionKind.Balloons: target = 1 + tier; break;
+                case MissionKind.Dodges: target = 2 + tier * 2; break;
                 default: target = 150 + tier * 150; break;   // Clean: metres in a row without a hit
             }
             return new Mission { Kind = k, Target = target, Reward = 40 + tier * 20, Index = i };
@@ -69,6 +82,10 @@ namespace MomNext.Core
                 case MissionKind.Mischief: return r.Mischief;
                 case MissionKind.Storms: return r.Storms;
                 case MissionKind.Stage: return r.Stage;
+                case MissionKind.Roofs: return r.Roofs;
+                case MissionKind.Lines: return r.Lines;
+                case MissionKind.Balloons: return r.Balloons;
+                case MissionKind.Dodges: return r.Dodges;
                 default: return r.CleanMetres;
             }
         }

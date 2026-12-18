@@ -171,13 +171,14 @@ namespace MomNext.Core
         public const double StormFrom = 70, StormEvery = 75, StormLength = 7.5;
         public double LastStormAt = -1; public int Storms;
 
+        int _startLane = 1;
         public EndlessPlanner(uint seed, double carryT, int startLane, bool hold = false, bool afterStory = false)
         {
             Seed = seed; Hold = hold; AfterStory = afterStory;
             Kin = new Kinematics(carryT, hold);
             _rng = new Rng(seed * 2654435761u ^ 0x5bd1e995u);
             Gen = new FairGenerator(seed ^ 0x27d4eb2fu, 0f);
-            Gen.Reset(Math.Max(0, Math.Min(2, startLane)));
+            Gen.Reset(Math.Max(0, Math.Min(2, startLane))); _startLane = Math.Max(0, Math.Min(2, startLane));
             _heldDifficulty = (float)LiveDifficulty(0);
         }
 
@@ -305,7 +306,9 @@ namespace MomNext.Core
             var s = new Section { Index = idx, Kind = kind, Intensity = Intensity.Breathing, T0 = t0 };
             if (kind == SectionKind.Bend) s.Side = _pendingIntense == SectionKind.Restaurant ? (_pendingSide == 0 ? -1 : 1) : (_rng.Value() < 0.5f ? -1 : 1);
 
-            double len = idx == 0 ? (AfterStory ? 4 : 3) : 4 + _rng.Value() * 1.5;   // short breaths: the street never goes quiet for long
+            // deep study: a safe warm-up - the first street opens with a coin trail and nothing to hit for three seconds
+            bool warm = idx == 0 && !AfterStory && Level == null;
+            double len = idx == 0 ? (AfterStory ? 4 : warm ? 5 : 3) : 4 + _rng.Value() * 1.5;   // short breaths: the street never goes quiet for long
             if (kind == SectionKind.Courtyard) len = Math.Max(len, 7);
             var ev = ChooseEvent(t0);
             double dur = EventDuration(ev);
@@ -404,7 +407,7 @@ namespace MomNext.Core
                 Events.Add(pe);
             }
 
-            for (double t = t0 + 0.9; t <= s.T1 - 0.6; t += 1.45 + _rng.Value() * 0.35)
+            for (double t = t0 + (warm ? 3.2 : 0.9); t <= s.T1 - 0.6; t += 1.45 + _rng.Value() * 0.35)
             {
                 if (pe != null && t >= pe.T0 - 0.8 && t <= pe.T1 + 0.8) continue;   // the event is the content
                 slots.Add(new Slot { T = t, Base = true });
@@ -414,6 +417,7 @@ namespace MomNext.Core
             Process(slots, idx, sparse: true);
 
             var coins = new List<PlannedPickup>();
+            if (warm) Trail(coins, t0 + 0.6, 6, 0.3, _startLane, idx, first);
             if (ev == EventKind.Wedding) Trail(coins, pe.T0 + 0.6, 6, 0.35, pe.Variant, idx, first);
             if (ev == EventKind.Chips) AddFood(coins, pe.T0 + 1.6, pe.Variant, "chips", idx, first);
             if (ev == EventKind.Sister)

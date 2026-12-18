@@ -42,7 +42,7 @@ namespace MomNext
             AuntJoined = UncleJoined = false; _introReason = -1;
             if (_e == null) return;
             if (_chase == null) StartCoroutine(RunWatch(_e));
-            if (EnsureCineUi() && _chase == null && !_e.AfterStory && !_replaying) StartCoroutine(IntroPlay(_e));
+            if (EnsureCineUi() && _chase == null && !_e.AfterStory && !_replaying && _progress.Runs < 3) StartCoroutine(IntroPlay(_e));   // after three runs straight into the run
         }
 
         // ------------------------------------------------------------------ the capture endings
@@ -56,7 +56,7 @@ namespace MomNext
             var bag = EndingBag.Parse(PlayerPrefs.GetString(EndBagKey, ""));
             int idx = ForcedEnding >= 0 ? ForcedEnding % EndingShots.Count : bag.Next(n => Random.Range(0, n));
             PlayerPrefs.SetString(EndBagKey, bag.Serialize()); PlayerPrefs.Save();
-            bool canSkip = bag.Seen;   // only once an ending has been watched to the end (the web game's skipCap)
+            bool canSkip = bag.Seen || _progress.Runs >= 2;   // once an ending has been watched to the end, or from the third run: restarting is quick
             if (_music) _music.Pause();
             if (_heroHud) _heroHud.Hide();
             var s = _shots = NewShots();

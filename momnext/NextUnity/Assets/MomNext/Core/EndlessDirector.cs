@@ -49,7 +49,7 @@ namespace MomNext.Core
         /// Share of a knock's gap loss (1 in play; tests that study long lazy runs soften it).
         public float HitLossMul = 1f;
         public PowerKind Power; public float PowerLeft; public bool PowersOn = true; public int PowersTaken, PowerSaves;
-        public float PowerFraction => Power == PowerKind.None ? 0 : PowerLeft / Powers.Duration(Power);
+        public float PowerFraction => Power == PowerKind.None ? 0 : Math.Min(1f, PowerLeft / Powers.Duration(Power));
 
         // ---------- V3: heroes, rides, puddles, excuses, near misses, stumbles ----------
         /// What the chosen hero changes (HeroMods.Neutral for the classic kid and for every equal-rules run).
@@ -84,6 +84,29 @@ namespace MomNext.Core
         public float FinishLeft => Level == null ? 0 : (float)Math.Max(0, Level.Metres - Distance);
         public float FinishFraction => Level == null ? 0 : (float)Math.Min(1, Distance / Math.Max(1, Level.Metres));
         public float Multiplier => 1f + Math.Min(4, Combo / 5);
+        /// The mission level's lasting score bonus (MissionBook.Level, set by the game before the first tick). Score only:
+        /// the street, the gap and every move stay the same, so ghosts and replays still verify.
+        public float LevelBonus;
+        /// Score added for this run's mission level when it ends (shown on the result screen).
+        public int LevelScore => (int)Math.Round((Score - StartScore) * LevelBonus);
+        bool _levelPaid;
+        /// Adds the mission level's bonus to the score once, when the run is over; returns what it added.
+        public int PayLevelBonus() { if (_levelPaid || LevelBonus <= 0) return 0; _levelPaid = true; int s = LevelScore; Score += s; return s; }
+
+        // ---------- the coin meter (deep study: a meter filled by coins that buys a breather) ----------
+        /// Every coin fills it; when full the kid can call out to Um Mohammad from the balcony, who stops Mom for a chat.
+        public const int MeterFull = 40; public const float ChatTime = NeighbourTime + 2f;
+        public int Meter, Chats;
+        public bool CanChat => Meter >= MeterFull && MomStop <= 0 && !Finished;
+        bool _chatPending;
+
+        // ---------- the upper level and dodges, counted for the missions ----------
+        public int RoofRuns, SlipperDodges;
+
+        // ---------- Mom's temper (deep study #1: anger must cost something) ----------
+        /// Each band of anger slows the kid's regain a little; boiling over sends Mom on a short sprint.
+        public const float AngerSlow = 0.4f * WebRate, RageTime = 3f, RageRate = 16f * WebRate;
+        public float MomRage;
         public int DistanceMetres => (int)Math.Floor(Distance);
         /// Longest stretch of this run without a hit, in metres (the "clean run" mission).
         public int CleanMetres => Math.Max(_cleanBest, (int)Math.Floor(Distance - _cleanFrom));
@@ -144,6 +167,12 @@ namespace MomNext.Core
         public void Input(Act a)
         {
             if (a == Act.None || Finished || InputLocked) return;   // hiding: the kid keeps still until Mom has passed
+            if (a == Act.Chat)
+            {   // like the excuse: on the next tick, recorded so ghosts repeat it
+                _chatPending = true; Recording?.Add(Ticks, a);
+                Log.Add(string.Format(CultureInfo.InvariantCulture, "in {0:0.000} {1}", Real, a));
+                return;
+            }
             if (a == Act.Excuse)
             {   // handled on the next tick, recorded like any input so replays and ghosts repeat it
                 _excusePending = true; Recording?.Add(Ticks, a);
@@ -189,6 +218,12 @@ namespace MomNext.Core
                 }
             }
             if (ExcuseLeft > 0) { ExcuseLeft -= Tick; if (ExcuseLeft <= 0) { ExcuseLeft = 0; Fire("excuse_end"); } }
+            if (_chatPending)
+            {
+                _chatPending = false;
+                if (CanChat) { Meter = 0; Chats++; MomStop = Math.Max(MomStop, ChatTime); Fire("meter_chat"); }
+            }
+            if (MomRage > 0 && (MomRage -= Tick) <= 0) { MomRage = 0; Fire("rage_end"); }
             if (Stun > 0)
             {
                 Stun -= Tick;
@@ -345,6 +380,9 @@ namespace MomNext.Core
                 else if (rel >= 0.3 && !r.Hanging && !r.Floating && !Finished) inside = h;   // came into the lane low, beside a car
             }
             r.Floor = floor;
+            bool roof = floor > RunRules.StepUp && r.Y >= floor - 0.05f;
+            if (roof && !_wasRoof) { RoofRuns++; Fire("roof"); }
+            _wasRoof = roof;
             if (inside != null && floor <= 0) Bump(inside);
             if (r.Hanging && line == null) { r.Release(); Fire("hang_end"); }
             else if (!r.Hanging && line != null && r.Airborne && r.JumpT > 0.08f && r.Y + RunRules.LineReach >= line.Height - 0.12f)
@@ -355,7 +393,7 @@ namespace MomNext.Core
             if (!r.Floating && _wasFloating) Fire("balloon_end");
             _wasFloating = r.Floating;
         }
-        bool _wasFloating;
+        bool _wasFloating, _wasRoof;
 
         /// A knock on a parked car's bumper: the kid bounces into a lane next to it that has no car here (the plan always
         /// leaves one), so he never runs on inside the car.
@@ -441,7 +479,7 @@ namespace MomNext.Core
                 if (inLane || magnet)
                 {
                     if (Power != PowerKind.None) Fire("power_end:" + Power);
-                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = Powers.Duration(Power); PowersTaken++;
+                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = Powers.Duration(Power) * (Power == PowerKind.Shawarma ? 1f + .15f * Upg.Magnet : 1f); PowersTaken++;   // the shop's magnet makes the shawarma pull last longer, as its card says
                     Fire("power:" + Power);
                 }
                 return;
@@ -452,7 +490,7 @@ namespace MomNext.Core
                 {
                     Mischief++; Score += MischiefScore; Anger = Math.Min(100, Anger + MischiefAnger);
                     Fire("mischief:" + h.Tag);
-                    if (Anger >= 100) Fire("boil_over");
+                    if (Anger >= 100) { Fire("boil_over"); MomRage = RageTime; Anger = 70; }   // she sprints, then simmers
                 }
                 return;
             }
@@ -499,7 +537,7 @@ namespace MomNext.Core
                     Fire("near_miss");
                 }
                 Score += (int)(10 * Multiplier * (Power == PowerKind.Shawarma ? 2 : 1));   // reward once per resolved hazard
-                if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); Fire("perfect_dodge"); }
+                if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); SlipperDodges++; Fire("perfect_dodge"); }
                 else if ((Moves.Jump(h.Type) || Moves.Slide(h.Type)) && inLane) { Anger = Math.Max(0, Anger - 5); Fire("skill"); }
                 if (h.Tag == "shortcut" && inLane) _shortcutCleared++;
             }
@@ -540,6 +578,7 @@ namespace MomNext.Core
             _coinFrac += n * Math.Round((double)Mods.CoinMul, 4);
             int whole = (int)Math.Floor(_coinFrac + 1e-6);
             Coins += whole; _coinFrac -= whole;
+            if (whole > 0 && Meter < MeterFull) { Meter = Math.Min(MeterFull, Meter + whole); if (Meter >= MeterFull) Fire("meter_full"); }
         }
 
         public void StartRide(RideKind k)

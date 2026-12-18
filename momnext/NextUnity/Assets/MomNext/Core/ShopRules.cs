@@ -102,6 +102,47 @@ namespace MomNext.Core
         }
     }
 
+    /// A free gift every six hours (deep study: short timed gifts bring players back through the day). Time is in whole
+    /// minutes since 1970 (UTC); a clock turned back never opens it early, and it never stacks more than one gift.
+    public sealed class TimedGift
+    {
+        public const int Version = 1, Minutes = 6 * 60;
+        public static readonly int[] Coins = { 30, 40, 60, 40, 80, 50 };
+        public long Last = long.MinValue; public int Claimed;
+
+        public bool Ready(long now) => Last == long.MinValue || now - Last >= Minutes;
+        /// Minutes until the next gift (0 when it is ready).
+        public long Wait(long now) => Ready(now) ? 0 : Math.Max(1, Minutes - Math.Max(0, now - Last));
+        public int Next => Coins[Claimed % Coins.Length];
+
+        public bool Claim(long now, out int coins)
+        {
+            coins = 0;
+            if (!Ready(now)) return false;
+            coins = Next; Claimed++; Last = now;
+            return true;
+        }
+
+        public string Serialize() => string.Format(CultureInfo.InvariantCulture, "t{0};{1};{2}", Version, Last == long.MinValue ? "x" : Last.ToString(CultureInfo.InvariantCulture), Claimed);
+
+        public static TimedGift Parse(string s)
+        {
+            var g = new TimedGift();
+            var p = (s ?? "").Split(';');
+            if (p.Length != 3 || p[0] != "t" + Version) return g;
+            if (p[1] != "x" && long.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var last)) g.Last = last;
+            if (int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var c)) g.Claimed = Math.Max(0, c);
+            return g;
+        }
+    }
+
+    /// When each menu door opens (deep study #30: a few features at a time keeps the first days clear and gives news later).
+    public static class Unlocks
+    {
+        public const int Missions = 1, Shop = 2, Heroes = 3, Garage = 3, Ladder = 5, Seasons = 5;
+        public static bool Open(int runs, int need) => runs >= need;
+    }
+
     public struct WheelPrize
     {
         public int Coins, Gems, Weight;

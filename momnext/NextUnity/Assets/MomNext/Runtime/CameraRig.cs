@@ -15,10 +15,12 @@ namespace MomNext
         /// Visual ground height under the runner (endless rooftops). The runner's own jump height is never followed.
         public float BaseY;
         float _baseY;
-        Camera _cam; float _shake, _near; Vector3 _vel;
+        Camera _cam; float _shake, _near; Vector3 _vel, _kick;
 
         void Awake() { _cam = GetComponent<Camera>(); }
         public void Shake(float amount) { if (!NoShake && !ReducedMotion) _shake = Mathf.Max(_shake, amount); }
+        /// A punch in one direction (a knock from the side pushes the picture the other way), springing back in a few frames.
+        public void Kick(Vector3 dir) { if (!NoShake && !ReducedMotion) _kick = dir; }
 
         public void Follow(float speed, float gap, float dt, bool calm)
         {
@@ -32,6 +34,7 @@ namespace MomNext
             transform.rotation = Quaternion.LookRotation(look - transform.position);
             float fov = calm || ReducedMotion ? 60f : 60f + Mathf.Clamp((speed - 9.5f) * .55f, 0, 9);
             _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, fov, dt * 3f);
+            if (_kick.sqrMagnitude > 1e-5f) { transform.position += _kick; _kick = Vector3.Lerp(_kick, Vector3.zero, Mathf.Clamp01(dt * 14f)); }
             if (_shake > 0)
             {
                 float t = Time.time * 31f;

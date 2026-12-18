@@ -4,7 +4,7 @@ using System;
 
 namespace MomNext.Core
 {
-    public enum Act { None, Left, Right, Jump, Slide, Excuse }
+    public enum Act { None, Left, Right, Jump, Slide, Excuse, Chat }
 
     public static class RunRules
     {

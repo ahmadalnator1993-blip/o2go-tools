@@ -149,6 +149,7 @@ namespace MomNext
             _heroes.Closed = () => { if (!_running && !_shown) Hud.StartPanel.SetActive(true); };
             _heroHud = HeroRunHud.Create(safe);
             _heroHud.OnExcuse = () => { if (_e != null && _chase == null && !_replaying && _running) _e.Input(Act.Excuse); };
+            _heroHud.OnChat = () => { if (_e != null && _chase == null && !_replaying && _running) _e.Input(Act.Chat); };
             _heroHud.transform.SetSiblingIndex(Mathf.Max(0, Hud.ResultPanel.transform.GetSiblingIndex()));
             _cast = new GameObject("EventCast").AddComponent<EventCast>();
             if (Hud.Room) Hud.Room.gameObject.SetActive(false);   // the room is dropped (Ahmad, 18 Dec)
@@ -296,7 +297,9 @@ namespace MomNext
                 _e.ApplyHero(h); _e.Recording.Hero = h != null && !h.Free ? h.Id : "";
             }
             if (_heroRun) CastSetup();   // the shop's upgrades and pet (HaraGame.Cast.cs)
+            if (_heroRun && Bedroom && Bedroom.Book != null) _e.LevelBonus = MissionBook.BonusFor(Bedroom.Book.Level);   // the mischief level adds to the score
             StartEndless();
+            if (_heroRun && _progress.Runs == 0) { _e.StartWith(MomNext.Core.Stash.Magnet); Hud.CueKey("first_run_boost", 2.4f); }   // the very first run starts strong
             if (_heroRun) EnsureStageHud().Begin(_e, null, false, _lang, StageRideKind());   // endless: the garage ride button only
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
@@ -381,6 +384,7 @@ namespace MomNext
             if (_life) { var plan0 = _e != null ? _e.Plan : null; double d0 = _e != null ? _e.Distance : 0; _life.HeightAt = plan0 == null ? null : (System.Func<double, float>)(m => plan0.VisualHeightAt(d0 + m)); _life.Reduced = CamRig && CamRig.ReducedMotion; _life.BeginRun(_zBase, _e != null && _chase == null ? _e.ActiveSeason : MomNext.Core.Season.None); }
             if (_seasonDef != null && _e != null && _chase == null) Hud.SetCue(UiText.Format("season_title", _lang, UiText.Get(_seasonDef.Key, _lang)), 2.6f);
             CastBegin();
+            MarkersBegin();   // the best-distance and rival lines on the road (HaraGame.Feel.cs)
         }
 
         void Update()
@@ -449,6 +453,7 @@ namespace MomNext
             else
             {
                 var a = _input.Poll();
+                if (_resuming) a = Act.None;   // the three-two-one after a pause
                 if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
                 else if (Pilot != null) Pilot.Drive(_e);
                 if (_chase != null) _chase.Update(dt); else _e.Update(dt);
@@ -472,7 +477,7 @@ namespace MomNext
 
             if (_e.Ride != _rideShown) ShowRide(_e.Ride);
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
-            if (_chase == null) CastUpdate(dt, baseY);
+            if (_chase == null) { CastUpdate(dt, baseY); MarkersTick(); }
             else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
             if (_heroHud) _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying);
             ComboTick();
@@ -706,9 +711,18 @@ namespace MomNext
             {
                 case "season_token": Sfx("pick", .8f); if (Fx) Fx.Coin(Kid.position + Vector3.up * .4f); if (_seasonDef != null && ++_seasonTokensShown % 5 == 0) Hud.SetCue(UiText.Format("season_run_tokens", _lang, _seasonTokensShown + " " + UiText.Get("token_" + _seasonDef.Token, _lang)), 1.2f); break;
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
-                case "hit": Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
+                case "hit":
+                    Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed);
+                    HitStop(.08f); CamRig.Kick(new Vector3(_e.Runner.X > 0 ? -.22f : .22f, -.1f, -.35f));   // a frozen beat, then the picture is punched back
+                    break;
                 case "throw_warning": Sfx("warn", .8f); MomArmThrow(); if (!(_momPose && _momPose.Live)) MomRig.Play("Throw"); break;
-                case "perfect_dodge": Sfx("near", .7f); if (_look) _look.Taunt(); break;   // a cheeky look back after the slipper misses
+                case "perfect_dodge": Sfx("near", .7f); if (_look) _look.Taunt(); HitStop(.05f); break;   // a cheeky look back after the slipper misses
+                case "meter_full": Hud.CueKey("meter_full", 2f); Sfx("ring", .8f); Haptics.Buzz(); break;
+                case "meter_chat":
+                    Hud.CueKey("meter_chat_cue", 2.2f); Sfx("ring", 1f); if (MomRig) MomRig.Play("Idle"); if (Fx) Fx.Land(Mom.position, Mom.position.y);
+                    SayAs("who_mom", UiText.Get("who_mom", _lang), UiText.Get("meter_chat_mom", _lang)); break;
+                case "rage_end": break;
+                case "roof": Sfx("yay", .45f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
                 case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
                 case "grace_pass": Hud.SetCue(EndingText.Get("close_call", _lang, Girl), .8f); Sfx("near", .5f); break;   // a hazard passed through during the revive's grace
                 case "excuse":
@@ -734,7 +748,7 @@ namespace MomNext
                 case "power_block": Hud.CueKey("power_block", 1.2f); Sfx("near", .8f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
                 case "power_pass": Sfx("near", .5f); break;
                 case "mischief": Hud.CueKey("mischief_" + arg, 1.6f); Sfx(arg == "doorbell" ? "ring" : arg == "splash" ? "crunch" : "thump", .8f); if (Fx) Fx.Coin(Kid.position); break;
-                case "boil_over": Hud.CueKey("boil_over", 2f); Sfx("warn", .9f); MomRig.Play("Throw"); break;
+                case "boil_over": Hud.CueKey("rage_cue", 2f); Sfx("warn", 1f); CamRig.Shake(.3f); Haptics.Buzz(); MomRig.Play("Throw"); break;   // she speeds up for three seconds
                 case "storm_start": Sfx("warn", 1f); CamRig.Shake(.35f); MomRig.Play("Throw"); break;
                 case "storm_survived": Hud.CueKey("storm_survived", 2.4f); Sfx("yay", 1f); if (Fx) { Fx.Coin(Kid.position); Fx.Coin(Kid.position + Vector3.up * .4f); } break;
                 case "storm_over": Hud.CueKey("storm_over", 1.8f); break;
@@ -862,9 +876,10 @@ namespace MomNext
             if (_seasonDef == null || _e == null || _chase != null) return;
             var now = System.DateTime.Now; var key = MomNext.Core.Seasons.SaveKey(_e.ActiveSeason, now);
             var sp = MomNext.Core.SeasonProgress.Parse(PlayerPrefs.GetString(key, ""));
-            int newly = sp.AddRun(_seasonDef, _e.SeasonTokens, _e.DistanceMetres);
+            int got = _e.SeasonTokens * (Monetize.SeasonPass ? 2 : 1);   // the season pass doubles every run's tokens
+            int newly = sp.AddRun(_seasonDef, got, _e.DistanceMetres);
             var tok = UiText.Get("token_" + _seasonDef.Token, _lang);
-            Hud.AppendResult(UiText.Format("season_title", _lang, UiText.Get(_seasonDef.Key, _lang)) + " · " + UiText.Format("season_run_tokens", _lang, _e.SeasonTokens + " " + tok));
+            Hud.AppendResult(UiText.Format("season_title", _lang, UiText.Get(_seasonDef.Key, _lang)) + " · " + UiText.Format("season_run_tokens", _lang, got + " " + tok) + (Monetize.SeasonPass ? " ×2" : ""));
             for (int i = 0; i < newly; i++) Hud.AppendResult(UiText.Get("season_goal_done", _lang));
             if (sp.CanClaim(_seasonDef))
             {
@@ -879,6 +894,8 @@ namespace MomNext
         {
             _shown = true; _running = false;
             CreditRun(true);
+            int levelBonus = _chase == null ? _e.PayLevelBonus() : 0;
+            int levelBefore = Bedroom && Bedroom.Book != null ? Bedroom.Book.Level : 0;
             bool newBest = _progress.Record(_e.DistanceMetres, _e.Coins);
             if (_chase == null) CountGoals(RunTally.From(_e));   // the daily and weekly goals count every run (HaraGame.Campaign.cs)
             if (_stageHud) _stageHud.Hide();
@@ -889,11 +906,18 @@ namespace MomNext
             KidRig.Play("Stumble"); MomRig.Play("Idle");
             Hud.ShowEndlessResult(_e.Score, _e.DistanceMetres, _progress.BestDistance, newBest, _e.Coins, _progress.BankedCoins, _e.LossCause);
             if (Hud.Replay) Hud.Replay.gameObject.SetActive(_e.Recording != null && _e.Recording.At.Count > 0);
+            if (levelBonus > 0) Hud.AppendResult(UiText.Format("level_bonus", _lang, levelBonus));
             if (Bedroom)
             {
                 var met = Bedroom.ApplyRun(RunStats.From(_e));
                 foreach (var m in met) Hud.AppendResult(string.Format(UiText.Get("mission_met", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward));
                 if (met.Count > 0) { HeroStore.AddGems(met.Count * HeroStore.GemsPerMission); Hud.AppendResult(UiText.Format("mission_gems", _lang, met.Count * HeroStore.GemsPerMission)); }
+                var book = Bedroom.Book;
+                if (book != null && _chase == null)
+                {
+                    if (book.Level > levelBefore) Hud.AppendResult(UiText.Format("mission_level_up", _lang, book.Level));
+                    Hud.AppendResult(UiText.Format("mission_level", _lang, book.Level, Mathf.RoundToInt(MissionBook.BonusFor(book.Level) * 100)) + " · " + UiText.Format("mission_level_next", _lang, book.ToNextLevel));
+                }
             }
             {   // Street Legends: each neighbour passed for the first time this week pays once
                 var lad = WeeklyLadder.Parse(PlayerPrefs.GetString(WeeklyLadder.Key, ""));

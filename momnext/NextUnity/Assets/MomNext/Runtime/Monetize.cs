@@ -80,7 +80,7 @@ namespace MomNext
                 using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
                 using (var java = new AndroidJavaClass(MonetizeHost.JavaClass))
                 {
-                    var keep = new List<string> { StoreCatalog.NoAds };
+                    var keep = new List<string> { StoreCatalog.NoAds, StoreCatalog.SeasonPass };
                     keep.AddRange(HeroProductIds());
                     var used = new List<string>();
                     foreach (var p in StoreCatalog.Products) if (StoreCatalog.IsConsumable(p)) used.Add(p);

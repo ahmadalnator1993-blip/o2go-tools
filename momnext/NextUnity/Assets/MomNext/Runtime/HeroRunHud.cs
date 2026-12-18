@@ -10,7 +10,8 @@ namespace MomNext
     {
         Button _excuse; Text _excuseText; Image _dj, _ride; Text _djText, _rideText, _shield;
         GameObject _djRoot, _rideRoot;
-        public System.Action OnExcuse;
+        Button _chat; Text _chatText; Image _chatFill; bool _chatWasFull;
+        public System.Action OnExcuse, OnChat;
 
         public static HeroRunHud Create(Transform safe)
         {
@@ -21,6 +22,13 @@ namespace MomNext
             h._excuse.GetComponentInChildren<Text>().rectTransform.anchorMin = new Vector2(.24f, .14f);
             h._excuseText = h._excuse.GetComponentInChildren<Text>();
             h._excuse.onClick.AddListener(() => h.OnExcuse?.Invoke());
+            // the coin meter: forty coins fill it, a tap calls Um Mohammad, who stops Mom for a chat
+            h._chat = UiKit.Btn(root, "Chat", new Vector2(.67f, .245f), new Vector2(.97f, .315f), UiKit.Sky, 28);
+            h._chatText = h._chat.GetComponentInChildren<Text>();
+            UiKit.Icon(h._chat.transform, "Icon", "chat", new Vector2(.03f, .2f), new Vector2(.22f, .94f));
+            h._chatText.rectTransform.anchorMin = new Vector2(.22f, .28f);
+            h._chatFill = UiKit.Meter(h._chat.transform, "Fill", new Vector2(.06f, .07f), new Vector2(.94f, .24f), new Color(1f, .83f, .25f));
+            h._chat.onClick.AddListener(() => h.OnChat?.Invoke());
             h._djRoot = UiKit.Rect("DoubleJump", root, new Vector2(.7f, .17f), new Vector2(.97f, .21f)).gameObject;
             h._dj = UiKit.Meter(h._djRoot.transform, "Bar", new Vector2(0, 0), new Vector2(1, .35f), new Color(.95f, .5f, .62f));
             h._djText = UiKit.Txt(h._djRoot.transform, "Text", new Vector2(0, .4f), new Vector2(1, 1.2f), 26, TextAnchor.MiddleCenter);
@@ -34,7 +42,7 @@ namespace MomNext
 
         public void Hide()
         {
-            _excuse.gameObject.SetActive(false); _djRoot.SetActive(false); _rideRoot.SetActive(false); _shield.gameObject.SetActive(false);
+            _excuse.gameObject.SetActive(false); _chat.gameObject.SetActive(false); _chatWasFull = false; _djRoot.SetActive(false); _rideRoot.SetActive(false); _shield.gameObject.SetActive(false);
         }
 
         public void Tick(EndlessDirector e, Lang lang, bool excuses, bool heroRun)
@@ -46,6 +54,17 @@ namespace MomNext
             {
                 _excuse.interactable = e.CanExcuse;
                 ArabicLabel.Set(_excuseText, UiText.Get("excuse", lang) + " ×" + e.Excuses);
+            }
+            bool chat = excuses && !e.Finished;
+            _chat.gameObject.SetActive(chat);
+            if (chat)
+            {
+                bool full = e.CanChat;
+                _chat.interactable = full;
+                UiKit.SetMeter(_chatFill, Mathf.Clamp01(e.Meter / (float)EndlessDirector.MeterFull));
+                ArabicLabel.Set(_chatText, full ? UiText.Get("meter_chat", lang) : e.Meter + "/" + EndlessDirector.MeterFull);
+                if (full && !_chatWasFull) UiTween.Pop(_chat.transform, 0, .5f);
+                _chatWasFull = full;
             }
             bool dj = heroRun && e.Mods.DoubleJumpCooldown > 0 && !e.Finished;
             _djRoot.SetActive(dj);

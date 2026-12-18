@@ -87,9 +87,11 @@ namespace MomNext
             if (on == Paused) return;
             if (on && !MenuInRun) return;
             Paused = on;
-            Time.timeScale = on ? 0 : 1;
             AudioListener.pause = on;
-            if (!on) _input.Reset();
+            if (on) { Time.timeScale = 0; return; }
+            _input.Reset();
+            if (_running && !_cine && !_replaying) StartCoroutine(ResumeCount());   // back in with a three-two-one, not straight into a hazard
+            else Time.timeScale = 1;
         }
 
         /// Back to the main menu. A run left half-way still banks its coins and metres, so leaving is never a loss.
