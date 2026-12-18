@@ -22,8 +22,10 @@ namespace MomNext.Tests
             Assert.AreEqual(4, MissionBook.Parse("m2;5,6,7;9;4").Done, "a version 2 save keeps its count");
             foreach (var f in Family.All)
             {
-                Assert.Greater(MissionBook.At(f, MissionBook.Round).Target, MissionBook.At(f, 0).Target, f + ": the next round asks more");
-                Assert.Greater(MissionBook.At(f, MissionBook.Round).Reward, MissionBook.At(f, 0).Reward);
+                int pool = MissionBook.PoolSize(f), again = (MissionBook.Round + pool - 1) / pool * pool;   // the same kind, one round on
+                Assert.AreEqual(MissionBook.At(f, 0).Kind, MissionBook.At(f, again).Kind);
+                Assert.Greater(MissionBook.At(f, again).Target, MissionBook.At(f, 0).Target, f + ": the next round asks more");
+                Assert.Greater(MissionBook.At(f, again).Reward, MissionBook.At(f, 0).Reward);
                 foreach (var l in UiText.AllLangs) Assert.AreNotEqual(Family.Key(f), UiText.Get(Family.Key(f), l), f + " has a name in " + l);
             }
             Assert.Greater(MissionBook.At(FamilyMember.Teta, 0).Reward, MissionBook.At(FamilyMember.Dad, 0).Reward, "the long goal pays more");
