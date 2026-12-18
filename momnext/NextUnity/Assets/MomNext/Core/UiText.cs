@@ -291,6 +291,7 @@ namespace MomNext.Core
             if (C5.TryGetValue(key, out var c5)) return c5[(int)lang];   // UiTextCampaign.cs: the same, for the campaign
             if (S5.TryGetValue(key, out var s5)) return s5[(int)lang];   // UiTextSeasons.cs: seasons and the living street
             if (G5.TryGetValue(key, out var g5)) return g5[(int)lang];   // UiTextPlay.cs: the street's new moves and set pieces
+            if (MO5.TryGetValue(key, out var mo5)) return mo5[(int)lang];   // UiTextMom.cs: Play as Mom's slipper button and lesson
             if (P5.TryGetValue(key, out var p5)) return p5[(int)lang];   // UiTextProgress.cs: missions, revive, wheel, seasons, challenges
             if (A5.TryGetValue(key, out var a5)) return a5[(int)lang];   // UiTextAlbum.cs: album, trophies, word hunt, the hara, siblings, settings
             if (lang >= Lang.Es && X.TryGetValue(key, out var x)) return x[lang - Lang.Es];
@@ -299,7 +300,7 @@ namespace MomNext.Core
         }
 
         /// True when the key has its own text in that language (Arabic and English always do for UiText keys).
-        public static bool Has(string key, Lang lang) => M5.ContainsKey(key) || C5.ContainsKey(key) || S5.ContainsKey(key) || G5.ContainsKey(key) || P5.ContainsKey(key) || A5.ContainsKey(key) || (lang >= Lang.Es ? X.ContainsKey(key) : T.ContainsKey(key));
+        public static bool Has(string key, Lang lang) => M5.ContainsKey(key) || C5.ContainsKey(key) || S5.ContainsKey(key) || G5.ContainsKey(key) || MO5.ContainsKey(key) || P5.ContainsKey(key) || A5.ContainsKey(key) || (lang >= Lang.Es ? X.ContainsKey(key) : T.ContainsKey(key));
 
         public static readonly Lang[] AllLangs = { Lang.Ar, Lang.En, Lang.Es, Lang.Fr, Lang.Tr };
 
