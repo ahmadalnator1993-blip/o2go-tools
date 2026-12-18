@@ -381,10 +381,13 @@ namespace MomNext
                 _nextDecor += DecorEvery;
             }
             float glow = Weather ? Weather.Glow : 0;
+            // the strings hang at about the chase camera's height, so they come down before they reach its lens
+            // (otherwise a star or a balloon fills the screen for a moment as it passes over Mom)
+            var cam = Camera.main; float cut = cam && cam.transform.forward.z > .3f ? Mathf.Max(z - 12f, cam.transform.position.z + 5f) : z - 12f;
             foreach (var d in _decor)
             {
                 if (!d.Go.activeSelf) continue;
-                if (d.Z < z - 12f) { d.Go.SetActive(false); continue; }
+                if (d.Z < cut) { d.Go.SetActive(false); continue; }
                 for (int i = 0; i < d.Hang.Count; i++)
                 {   // swaying in the wind
                     float a = Reduced ? 0 : Mathf.Sin(_t * 1.7f + i * .7f + d.Z) * 9f;
