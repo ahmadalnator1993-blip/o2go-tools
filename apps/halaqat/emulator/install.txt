@@ -1,0 +1,19 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.techevo.halaqat/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.techevo.halaqat/.MainActivity
+TotalTime: 7820
+WaitTime: 7870
+Complete
+Starting: Intent { act=android.intent.action.VIEW dat=halaqat://series/... pkg=com.techevo.halaqat }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.techevo.halaqat/.MainActivity
+TotalTime: 0
+WaitTime: 39
+Complete
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
