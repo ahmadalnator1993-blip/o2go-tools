@@ -20,6 +20,9 @@ namespace MomNext
         /// Called by the game every running frame.
         public void Drive(float lean, bool air, bool slide, RideKind ride, bool reduced) { Lean = lean; Air = air; Slide = slide; Ride = ride; Reduced = reduced; _driven = Time.time; }
         public RideKind Ride;
+        /// Hands up over the head: hanging from a washing line or holding a bunch of balloons (Core/Upper.cs). Set each frame.
+        public bool HandsUp;
+        float _up;
         public int Style;            // the hero's number: small differences in timing and which hand waves
         Animator _anim; Transform _basis, _head, _body, _hip, _spine; Chain[] _arms, _legs; KidLookBack _look;
         // the mounted ride's real shape, measured from its mesh in the basis' frame (Fit): grips, saddle, crank, deck
@@ -291,6 +294,19 @@ namespace MomNext
                 _hip.position -= up * (dip * .057f);
                 if (_body) _body.rotation = Quaternion.AngleAxis(-_bank * 12, fwd) * Quaternion.AngleAxis(dip * 13, right) * _body.rotation;
                 if (_head && !looking) _head.rotation = Quaternion.AngleAxis(_bank * 13, up) * _head.rotation;
+            }
+            _up = Mathf.MoveTowards(_up, HandsUp ? 1 : 0, dt * 8);
+            if (_up > 0 && _head)
+            {   // both hands up to a point over his head (the line or the balloons' strings), legs hanging a little bent
+                float sway = Reduced ? 0 : Mathf.Sin(_elapsed * 5.5f) * .04f;
+                for (int i = 0; i < 2; i++)
+                {
+                    float sd = i == 0 ? -1 : 1;
+                    var hand = _basis.position + up * RunRules.LineReach + right * sd * .14f + fwd * sway;
+                    _arms[i].Aim(hand, right * sd - fwd, _up);
+                    var foot = _basis.position + up * .1f + right * sd * .1f - fwd * (.12f + sd * sway);
+                    _legs[i].Aim(foot, fwd + up * .3f, _up * .7f);
+                }
             }
             if (_weight <= 0) return;
             if (_fit && _last == _fitKind) { Mounted(dt, up, right, fwd); return; }

@@ -5,7 +5,9 @@ using System.Collections.Generic;
 
 namespace MomNext.Core
 {
-    public enum SectionKind { Straight, Bend, Courtyard, Rooftop, Restaurant, Clothesline }
+    /// Parking (Ahmad 18 Dec): a street of parked cars to run across, plank ramps up onto them, a washing line to hang from
+    /// and balloons; the upper level (Upper.cs).
+    public enum SectionKind { Straight, Bend, Courtyard, Rooftop, Restaurant, Clothesline, Parking }
     public enum Intensity { Breathing, Intense }
     /// Aunt and Uncle are not in the rotation: they join the chase once (aunt from 26 s, uncle from 42 s) and stay behind Mom.
     public enum EventKind { None, Wedding, Cat, Aunt, Uncle, Dad, School, Rain, Blackout, Fruit, Hide, Sister, Chips, Football, Neighbour, Teta, Storm }
@@ -71,6 +73,8 @@ namespace MomNext.Core
         /// A surprise: one lane's hazard arrives on the move (Moves.Kinds). The lane and the answer are the same as a still
         /// one; only the picture differs, and it shows up at least MoveTell seconds before it reaches the kid.
         public string Move = ""; public int MoveLane = -1;
+        /// The upper level (Moves.Span): metres a run of cars or a washing line goes on along its lane from this row.
+        public float Length;
         public bool Mandatory => FairGenerator.Mandatory(Row);
     }
 
@@ -98,6 +102,8 @@ namespace MomNext.Core
     public sealed class PlannedPickup
     {
         public double T, M; public int Lane; public int Section;
+        /// Height above the street: 0 on the street, a car roof, along a washing line, up with the balloons.
+        public float Y;
         /// null: a coin. Otherwise a food (Core/Cast.cs Foods): the sister's bribes, Abu Samir's chips.
         public string Food;
     }
@@ -249,7 +255,7 @@ namespace MomNext.Core
 
         struct Slot
         {
-            public double T; public bool Base; public Row Row; public bool AllLanes; public string Tag; public int TagLane; public float Warn;
+            public double T; public bool Base; public Row Row; public bool AllLanes; public string Tag; public int TagLane; public float Warn; public float Length;
         }
 
         static Slot Authored(double t, Row r, string tag, bool allLanes = false, int tagLane = -1, float warn = 0)
@@ -262,8 +268,10 @@ namespace MomNext.Core
         {
             if (_intenseCount == 0) return SectionKind.Straight;   // the first intense stretch is a plain street
             if (Level != null && Level.Def.Sets != null && Level.Def.Sets.Length > 0) return Level.Def.Sets[(_intenseCount - 1) % Level.Def.Sets.Length];
+            if (_intenseCount == 1 && Level == null) { _lastSpecial = SectionKind.Parking; return SectionKind.Parking; }   // the cars come early
             int roll = _rng.Range(0, 100);
-            var k = roll < 28 ? SectionKind.Straight : roll < 46 ? SectionKind.Bend : roll < 64 ? SectionKind.Rooftop : roll < 82 ? SectionKind.Clothesline : SectionKind.Restaurant;
+            var k = roll < 20 ? SectionKind.Straight : roll < 34 ? SectionKind.Bend : roll < 49 ? SectionKind.Rooftop : roll < 63 ? SectionKind.Clothesline
+                  : roll < 76 ? SectionKind.Restaurant : SectionKind.Parking;
             if (k >= SectionKind.Rooftop)
             {
                 if (k == _lastSpecial) k = SectionKind.Straight;     // never the same set piece twice running
@@ -464,6 +472,10 @@ namespace MomNext.Core
                         fillTo = t0 + len - 0.4;
                         break;
                     }
+                case SectionKind.Parking:
+                    len = PlanParking(slots, t0, D);
+                    fillTo = t0 - 1;   // every row here is placed by hand: the car lanes stay clear while the cars go on
+                    break;
                 default:
                     len = 11 + 4 * D + _rng.Value() * 1.5;
                     if (kind == SectionKind.Bend) s.Side = _rng.Value() < 0.5f ? -1 : 1;
@@ -488,6 +500,7 @@ namespace MomNext.Core
 
             var coins = new List<PlannedPickup>();
             if (kind == SectionKind.Restaurant) Trail(coins, t0 + 0.8, 12, 0.35, s.Side, idx, first);
+            else if (kind == SectionKind.Parking) UpperCoins(coins, first, idx);
             else Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 4, 0.3, -1, idx, first);
             Commit(coins);
             StageTopUp(t0, s.T1, idx, first);   // stages: keep pace with the coin star
@@ -495,6 +508,92 @@ namespace MomNext.Core
             _intenseCount++;
             _end = s.T1; s.M0 = Kin.Dist(s.T0); s.M1 = Kin.Dist(s.T1);
             Sections.Add(s);
+        }
+
+        // ---------------------------------------------------------------- the upper level (Upper.cs)
+
+        /// A street of parked cars (Ahmad, 18 Dec): one lane always has no cars; one or two lanes have runs of cars to jump
+        /// onto and run across (the first with a plank up to it, and a long run split so the kid jumps from roof to roof);
+        /// the free lane has a washing line to jump and hang from over two boxes, and a bunch of balloons. Returns the length.
+        double PlanParking(List<Slot> slots, double t0, float D)
+        {
+            double len = 10 + 2.5 * D;
+            int free = _rng.Range(0, 3), a = (free + 1) % 3, b = (free + 2) % 3;
+            if (_rng.Value() < 0.5f) { int x = a; a = b; b = x; }
+            bool two = D > 0.3f || _rng.Value() < 0.5f, rampB = _rng.Value() < 0.35f, line = _rng.Value() < 0.7f;
+            float split = _rng.Value(), offB = _rng.Value();
+            Cars(slots, a, t0 + 1.0, t0 + len - 1.6, true, split);
+            if (two) Cars(slots, b, t0 + 2.3 + 0.6 * offB, t0 + len - 1.2, rampB, 1 - split);
+            else
+            {   // no second run of cars: the lane gets a box and a rug
+                slots.Add(Authored(t0 + 2.6, One(b, HazType.Box), "street"));
+                slots.Add(Authored(t0 + 4.6, One(b, HazType.Rug), "street"));
+            }
+            double tb = t0 + 2.0;
+            if (line)
+            {
+                double l0 = t0 + 1.5, l1 = l0 + 2.6;
+                slots.Add(new Slot { T = l0, Row = One(free, HazType.Line), Tag = "line", TagLane = -1, Length = (float)(Kin.Dist(l1) - Kin.Dist(l0)) });
+                slots.Add(Authored(l0 + 0.95, One(free, HazType.Box), "under_line"));
+                slots.Add(Authored(l0 + 2.0, One(free, HazType.Box), "under_line"));
+                tb = l1 + 0.9;
+            }
+            slots.Add(Authored(Math.Min(tb, t0 + len - 4.2), One(free, HazType.Balloon), "balloon"));
+            return len;
+        }
+
+        /// Runs of parked cars in one lane from t0 to t1: one run, or two with a gap to jump when it is long.
+        void Cars(List<Slot> slots, int lane, double t0, double t1, bool ramp, float split)
+        {
+            if (t1 - t0 < 1.2) return;
+            if (t1 - t0 > 4.2)
+            {
+                double mid = t0 + (t1 - t0) * (0.42 + 0.16 * split);
+                Run(slots, lane, t0, mid - 0.45, ramp);
+                Run(slots, lane, mid + 0.45, t1, false);   // a gap between two runs: jump from roof to roof
+            }
+            else Run(slots, lane, t0, t1, ramp);
+        }
+
+        void Run(List<Slot> slots, int lane, double t0, double t1, bool ramp)
+        {
+            float metres = (float)(Kin.Dist(t1) - Kin.Dist(t0));
+            float length = Upper.Length(Upper.Cars(metres));
+            slots.Add(new Slot { T = t0, Row = One(lane, ramp ? HazType.Ramp : HazType.Car), Tag = "cars", TagLane = -1, Length = length });
+        }
+
+        /// The clock time at m metres along the run (inverse of Kin.Dist).
+        double TimeAt(double m)
+        {
+            double lo = 0, hi = 1;
+            while (Kin.Dist(hi) < m && hi < 1e6) hi *= 2;
+            for (int i = 0; i < 48; i++) { double mid = (lo + hi) / 2; if (Kin.Dist(mid) < m) lo = mid; else hi = mid; }
+            return hi;
+        }
+
+        /// Coins up high: along each run of car roofs, along the washing line at the hanging kid's height, and up in the sky
+        /// where the balloons carry him. Only for the rows that made it into the plan.
+        void UpperCoins(List<PlannedPickup> into, int first, int idx)
+        {
+            for (int i = first; i < Rows.Count; i++)
+            {
+                var r = Rows[i]; int lane = -1;
+                for (int l = 0; l < 3; l++) if (r.Row.Lanes[l].HasValue) { lane = l; break; }
+                if (lane < 0) continue;
+                var t = r.Row.Lanes[lane].Value;
+                if (t == HazType.Car || t == HazType.Ramp)
+                {
+                    double end = TimeAt(r.M + r.Length - 1.0);
+                    for (double c = r.T + 0.32; c <= end; c += 0.3) into.Add(new PlannedPickup { T = c, M = Kin.Dist(c), Lane = lane, Section = idx, Y = Upper.CarTop });
+                }
+                else if (t == HazType.Line)
+                {
+                    double end = TimeAt(r.M + r.Length - 0.8);
+                    for (double c = r.T + 0.3; c <= end; c += 0.25) into.Add(new PlannedPickup { T = c, M = Kin.Dist(c), Lane = lane, Section = idx, Y = Upper.HangFeet });
+                }
+                else if (t == HazType.Balloon)
+                    for (double c = r.T + 0.55; c <= r.T + RunRules.BalloonTime - 0.2; c += 0.28) into.Add(new PlannedPickup { T = c, M = Kin.Dist(c), Lane = lane, Section = idx, Y = RunRules.BalloonY });
+            }
         }
 
         /// Which breathing section gets which event: nothing before 26 s from the menu, then the aunt, then the uncle (from 42 s),
@@ -574,16 +673,16 @@ namespace MomNext.Core
                 else if (Gen.TryAccept(sl.Row, gap))
                 {
                     _lastRowT = sl.T;
-                    Add(sl.T, sl.Row, sl.AllLanes, sl.Tag, sl.TagLane, idx, sl.Warn);
+                    Add(sl.T, sl.Row, sl.AllLanes, sl.Tag, sl.TagLane, idx, sl.Warn, sl.Length);
                 }
                 else DroppedRows++;
             }
         }
 
-        void Add(double t, Row r, bool allLanes, string tag, int tagLane, int idx, float warn)
+        void Add(double t, Row r, bool allLanes, string tag, int tagLane, int idx, float warn, float length = 0)
         {
             if (Kin.Dist(t) >= QuietFrom) return;   // a stage's run-in to the finish line stays clear
-            var pr = new PlannedRow { T = t, M = Kin.Dist(t), Row = r, AllLanes = allLanes, Tag = tag ?? "", TagLane = tagLane, Section = idx, Warn = warn };
+            var pr = new PlannedRow { T = t, M = Kin.Dist(t), Row = r, AllLanes = allLanes, Tag = tag ?? "", TagLane = tagLane, Section = idx, Warn = warn, Length = length };
             if (string.IsNullOrEmpty(tag) && !allLanes) Surprise(pr);
             Rows.Add(pr);
         }

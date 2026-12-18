@@ -67,6 +67,7 @@ namespace MomNext.Core
             { "section_rooftop", new[] { "عالسطوح! شوف وين بتنزل", "Rooftops! Watch the landing" } },
             { "section_restaurant", new[] { "اختصر من المطعم؟", "Shortcut through the restaurant?" } },
             { "section_clothesline", new[] { "حبال الغسيل! انزل لتحت", "Washing lines! Slide under" } },
+            { "section_parking", new[] { "شارع السيارات! اطلع فوقها", "Parked cars! Run over the roofs" } },
             { "section_courtyard", new[] { "استراحة بالحوش", "A breather in the courtyard" } },
             { "landing", new[] { "انزل هون", "Land here" } },
             { "shortcut_bonus", new[] { "اختصار نظيف +30", "Clean shortcut +30" } },
@@ -166,6 +167,7 @@ namespace MomNext.Core
             // hazards, for the result screen
             { "haz_Box", new[] { "صندوق", "box" } },
             { "haz_Rug", new[] { "سجادة", "rug" } },
+            { "haz_Car", new[] { "سيارة صافّة", "parked car" } },
             { "haz_Wall", new[] { "عربة", "cart" } },
             { "haz_Throw", new[] { "الشبشب", "the slipper" } },
             { "haz_Melon", new[] { "بطيخة", "melon" } },

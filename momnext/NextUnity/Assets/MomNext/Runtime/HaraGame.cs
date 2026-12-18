@@ -559,12 +559,15 @@ namespace MomNext
             if (CastKidPose(r, v, dt)) return;
             if (_e != null && _e.Ride == RideKind.None && StumblePose(dt)) { KidRig.Tick(dt, v, r.Y, r.Sliding); MomRig.Tick(dt, v, 0, false); return; }
             if (_e != null && _e.Ride != RideKind.None && !finished) KidRig.Play("Ride_" + _e.Ride);
+            else if (r.Hanging || r.Floating) KidRig.Play("Jump");   // RunnerBody puts his hands up on the line or the strings
             else if (r.Airborne && Time.time < _djUntil) KidRig.Play("DoubleJump");
             else if (r.Airborne) KidRig.Play("Jump");
             else if (r.Sliding) KidRig.Play("Slide");
             else if (!finished) KidRig.Play("Run");
             KidRig.Tick(dt, v, r.Y, r.Sliding);
             MomRig.Tick(dt, v, 0, false);
+            if (_bodyAct) _bodyAct.HandsUp = r.Hanging || r.Floating;
+            KidBalloons(r);
             if (_bodyAct) _bodyAct.Drive(Mathf.Clamp(RunRules.LaneX(r.Lane) - r.X, -1, 1), r.Airborne, r.Sliding, _e != null && !finished ? _e.Ride : RideKind.None, CamRig && CamRig.ReducedMotion);
         }
 
@@ -577,10 +580,12 @@ namespace MomNext
                 if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type, HazardProp(h)); _views[h.Id] = g; g.transform.rotation = Quaternion.identity; }
                 float x = h.AllLanes ? 0 : RunRules.LaneX(h.Lane);
                 float y = baseY == null ? 0 : baseY(h);
+                if (h.Type == HazType.Pickup || h.Type == HazType.Food) y += h.Height;   // coins up on the car roofs, along a washing line, in the sky
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
-                if (h.Type != HazType.Throw && BehindMom(g, h.Type)) { if (g.activeSelf) g.SetActive(false); continue; }
+                if (h.Type != HazType.Throw && BehindMom(g, h.Type, h.Length)) { if (g.activeSelf) g.SetActive(false); continue; }
+                if (h.Length > 0) UpperView(h, g);
                 if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 200 * Time.deltaTime, 0, Space.World); if (_life) _life.ShowToken(g, _e != null && _e.ActiveSeason != MomNext.Core.Season.None && MomNext.Core.Seasons.IsToken(h.Id)); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
                 if (h.Type == HazType.Power)
                 {
@@ -675,6 +680,10 @@ namespace MomNext
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
                 case "hit": Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "bell": Sfx("ring", .9f); break;
+                case "car_bump": Sfx("thump", .7f); Haptics.Buzz(); CamRig.Shake(.25f); break;   // knocked off a parked car's bumper into the next lane
+                case "hang": Sfx("swipe", .6f); break;
+                case "balloon": Sfx("yay", .6f); break;
+                case "balloon_end": Sfx("pick", .4f); break;
                 case "throw_warning": Sfx("warn", .8f); MomArmThrow(); if (!(_momPose && _momPose.Live)) MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); if (_look) _look.Taunt(); break;   // a cheeky look back after the slipper misses
                 case "voice": Voice(arg); break;

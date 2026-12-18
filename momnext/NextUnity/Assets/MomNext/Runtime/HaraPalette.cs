@@ -62,7 +62,7 @@ namespace MomNext
         GameObject Build(HazType t)
         {
             var root = new GameObject(); var r = root.transform;
-            if (BuildCast(t, r) || BuildModel(t, r)) { AddGlow(t, r); return root; }   // the cast's views: HaraPalette.Cast.cs
+            if (BuildCast(t, r) || BuildUpper(t, r) || BuildModel(t, r)) { AddGlow(t, r); return root; }   // the cast's views: HaraPalette.Cast.cs
             switch (t)
             {
                 case HazType.Box:       // amber striped low box: jump

@@ -116,8 +116,18 @@ namespace MomNext.Tests
             }
         }
 
+        /// A run of parked cars along this lane soon: changing into it on the street only knocks him off the bumper.
+        static bool Parked(EndlessDirector d, int lane, float within)
+        {
+            float v = Math.Max(1f, d.Speed);
+            foreach (var h in d.Hazards)
+                if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Lane == lane && h.Dist - h.RampLen < within * v && h.Dist + h.Length > -0.5f) return true;
+            return false;
+        }
+
         static bool NoBlocker(EndlessDirector d, int lane, float within)
         {
+            if (d.Runner.Floor <= 0 && Parked(d, lane, within)) return false;
             foreach (var h in d.Hazards)
             {
                 if (h.Resolved || !Moves.Blocks(h.Type) || !(h.AllLanes || h.Lane == lane)) continue;
@@ -129,6 +139,7 @@ namespace MomNext.Tests
 
         static bool Quiet(EndlessDirector d, int lane, float within)
         {
+            if (d.Runner.Floor <= 0 && Parked(d, lane, within)) return false;
             foreach (var h in d.Hazards)
             {
                 if (h.Resolved || Moves.Harmless(h.Type) || !(h.AllLanes || h.Lane == lane)) continue;

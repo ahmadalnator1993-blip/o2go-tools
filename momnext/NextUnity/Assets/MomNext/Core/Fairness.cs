@@ -3,20 +3,26 @@ using System.Collections.Generic;
 
 namespace MomNext.Core
 {
-    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food }
+    /// Car, Ramp, Line and Balloon are the street's upper level (Ahmad 18 Dec: "we can't just keep running on the ground"):
+    /// a row of parked cars to jump onto and run across, the same with a plank ramp up to it, a washing line to jump and hang
+    /// from, and a bunch of balloons that lifts the kid over everything for a few seconds.
+    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food, Car, Ramp, Line, Balloon }
 
     /// What each hazard asks of the runner. New endless types map onto the same three answers as the Hara ones,
     /// so the fairness model and the bot read them the same way.
     public static class Moves
     {
         /// Cleared by having the feet above RunRules.BoxClear: amber box, gap between roofs.
-        public static bool Jump(HazType t) => t == HazType.Box || t == HazType.RoofGap || t == HazType.Puddle;
+        public static bool Jump(HazType t) => t == HazType.Box || t == HazType.RoofGap || t == HazType.Puddle || t == HazType.Car;
         /// Cleared by having the head below RunRules.RugClear: plum rug, low laundry.
         public static bool Slide(HazType t) => t == HazType.Rug || t == HazType.Laundry;
         /// Harmless markers (pickups, the optional doorbell) and the cast's optional spots: a hiding place, Dad, the football,
         /// food. Running into them helps; missing them costs nothing.
         public static bool Harmless(HazType t) => t == HazType.Pickup || t == HazType.Bell || t == HazType.Power || t == HazType.Ride
-            || t == HazType.Hide || t == HazType.Dad || t == HazType.Ball || t == HazType.Food;
+            || t == HazType.Hide || t == HazType.Dad || t == HazType.Ball || t == HazType.Food
+            || t == HazType.Ramp || t == HazType.Line || t == HazType.Balloon;
+        /// The upper level's long things: a run of parked cars (Car, or Ramp when a plank leads up onto it) and a washing line.
+        public static bool Span(HazType t) => t == HazType.Car || t == HazType.Ramp || t == HazType.Line;
         /// Only a lane change avoids it: cart, slipper, melon, cat, wedding stall, school barrier.
         public static bool Blocks(HazType t) => !Jump(t) && !Slide(t) && !Harmless(t);
     }

@@ -11,6 +11,9 @@ namespace MomNext.Core
         // endless only: planned arrival on the endless clock and along the run, and blackout lighting
         public double T, At; public bool Lit;
         public string Move = "";   // endless surprise (MoveKinds): how it arrives, picture only
+        /// The upper level (Moves.Span): metres the thing runs on along the lane from its front, the line's height, the plank
+        /// ramp's length before the front. A coin's height above the street (0 on the street).
+        public float Length, Height, RampLen;
     }
 
     public enum Phase { Training, Story, Grandma, Result }

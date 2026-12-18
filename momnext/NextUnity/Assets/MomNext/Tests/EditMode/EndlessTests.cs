@@ -60,6 +60,50 @@ namespace MomNext.Tests
             TestContext.WriteLine("sections " + string.Join(", ", sections.OrderBy(k => k.Key).Select(k => k.Key + " " + k.Value)));
         }
 
+        [Test] public void Parking_Street_Leaves_A_Free_Lane_And_Takes_The_Kid_Up()
+        {
+            int parking = 0, roofSeeds = 0, balloons = 0, hangs = 0, bumps = 0, highCoins = 0;
+            for (uint seed = 1; seed <= 20; seed++)
+            {
+                var p = Planner(seed, false); p.PlanUntil(200);
+                foreach (var s in p.Sections)
+                {
+                    if (s.Kind != SectionKind.Parking) continue;
+                    parking++;
+                    // at every metre of the section, at least one lane has no car and no plank on it
+                    for (double m = s.M0; m < s.M1; m += 0.5)
+                    {
+                        int busy = 0;
+                        for (int l = 0; l < 3; l++)
+                            foreach (var r in p.Rows)
+                            {
+                                if (r.Section != s.Index || !r.Row.Lanes[l].HasValue) continue;
+                                var t = r.Row.Lanes[l].Value;
+                                if ((t == HazType.Car || t == HazType.Ramp) && m >= r.M - (t == HazType.Ramp ? Upper.RampLen : 0) && m <= r.M + r.Length) { busy++; break; }
+                            }
+                        Assert.Less(busy, 3, $"seed {seed}: cars in all three lanes at {m:0} m");
+                    }
+                }
+                foreach (var c in p.Pickups) if (c.Y > 0.5f) highCoins++;
+
+                var d = new EndlessDirector(seed); var bot = new Bot(); bool roof = false;
+                while (!d.Finished && d.Clock < 120)
+                {
+                    bot.Drive(d); d.Update(1f / 60f);
+                    foreach (var e in d.Events) if (e == "car_bump") bumps++;
+                    d.Events.Clear();
+                    if (d.Runner.Floor >= Upper.CarTop - 0.01f && !d.Runner.Airborne) roof = true;
+                }
+                if (roof) roofSeeds++;
+                balloons += d.Runner.Balloons; hangs += d.Runner.Hangs;
+            }
+            TestContext.WriteLine($"parking streets {parking}, seeds with a roof run {roofSeeds}/20, balloons {balloons}, hangs {hangs}, bumps {bumps}, high coins {highCoins}");
+            Assert.Greater(parking, 10, "the parked-car street comes up in every run");
+            Assert.GreaterOrEqual(roofSeeds, 12, "the bot ends up running on the car roofs in most runs");
+            Assert.Greater(balloons, 0, "balloons carry the kid up");
+            Assert.Greater(highCoins, 100, "coins up on the roofs, the lines and in the sky");
+        }
+
         [Test] public void Intense_And_Breathing_Sections_Alternate()
         {
             double intenseCells = 0, intenseTime = 0, breathCells = 0, breathTime = 0;

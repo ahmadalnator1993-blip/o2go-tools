@@ -201,6 +201,7 @@ namespace MomNext.Core
                 if (RideLeft <= 0) EndRide(false);
             }
             Distance = Plan.Kin.Dist(now);
+            Supports();
             Plan.PlanUntil(now + PlanAhead);
             if (Level != null && Distance >= Level.Metres && !Caught) { Won = true; Fire("finish"); return; }
             int st = Level != null ? 0 : (int)Math.Floor(Distance / StageMetres);
@@ -221,7 +222,7 @@ namespace MomNext.Core
                     Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Food, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout, Tag = p.Food });
                     continue;
                 }
-                Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout });
+                Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout, Height = p.Y });
                 StreetFood(p);
                 var pw = _dealer.Next();   // dealt for every coin so the sequence never depends on PowersOn
                 var mk = _dealer.Mischief();
@@ -258,7 +259,7 @@ namespace MomNext.Core
                 if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn + Mods.WarnLead && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
                 if (h.Move.Length > 0 && !h.Resolved && h.T - now <= EndlessPlanner.MoveTell + .3 && _warned.Add(h.Id)) Fire("move_warning:" + h.Move);
                 if (!h.Resolved && now >= h.T - 1e-9) Resolve(h);
-                if (h.Dist < -12) { Hazards.RemoveAt(i); _warned.Remove(h.Id); }
+                if (h.Dist + h.Length < -12) { Hazards.RemoveAt(i); _warned.Remove(h.Id); }
             }
             while (_mandatory.Count > 0 && _mandatory.Peek() <= now + 1e-9) { _mandatory.Dequeue(); MandatoryAt.Add(now); }
 
@@ -320,7 +321,58 @@ namespace MomNext.Core
         Hazard Add(HazType t, int lane, PlannedRow r)
         {
             var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
+            if (Moves.Span(t)) { h.Length = r.Length; h.Height = t == HazType.Line ? Upper.LineHeight : Upper.CarTop; h.RampLen = t == HazType.Ramp ? Upper.RampLen : 0; }
             Hazards.Add(h); return h;
+        }
+
+        // ---------- the upper level: car roofs, planks, washing lines, balloons ----------
+        /// Car roofs and planks under the feet in the kid's lane, and the washing line he holds: set every tick after the
+        /// street moves. A roof only carries him once his feet are near its top (he jumped up, or walked up a plank);
+        /// otherwise the car's front bumper is a knock (Resolve) and he is pushed out of its lane.
+        void Supports()
+        {
+            var r = Runner; float floor = 0; Hazard line = null, inside = null;
+            for (int i = 0; i < Hazards.Count; i++)
+            {
+                var h = Hazards[i];
+                if (h.Length <= 0) continue;
+                double rel = Distance - h.At;
+                if (rel < -h.RampLen || rel > h.Length) continue;
+                if (Math.Abs(r.X - RunRules.LaneX(h.Lane)) >= 0.95f) continue;
+                if (h.Type == HazType.Line) { if (rel >= 0 && rel <= h.Length - 0.5) line = h; continue; }
+                float top = Upper.CarProfile(rel, h.RampLen);
+                if (r.Y >= top - RunRules.StepUp) floor = Math.Max(floor, top);
+                else if (rel >= 0.3 && !r.Hanging && !r.Floating && !Finished) inside = h;   // came into the lane low, beside a car
+            }
+            r.Floor = floor;
+            if (inside != null && floor <= 0) Bump(inside);
+            if (r.Hanging && line == null) { r.Release(); Fire("hang_end"); }
+            else if (!r.Hanging && line != null && r.Airborne && r.JumpT > 0.08f && r.Y + RunRules.LineReach >= line.Height - 0.12f)
+            {
+                r.Hang(line.Height - RunRules.LineReach); Fire("hang");
+            }
+            if (r.Floating && !_wasFloating) Fire("balloon");
+            if (!r.Floating && _wasFloating) Fire("balloon_end");
+            _wasFloating = r.Floating;
+        }
+        bool _wasFloating;
+
+        /// A knock on a parked car's bumper: the kid bounces into a lane next to it that has no car here (the plan always
+        /// leaves one), so he never runs on inside the car.
+        void Bump(Hazard car)
+        {
+            var r = Runner; int best = -1;
+            foreach (int to in new[] { car.Lane - 1, car.Lane + 1, car.Lane - 2, car.Lane + 2 })
+            {
+                if (to < 0 || to > 2) continue;
+                bool busy = false;
+                foreach (var h in Hazards)
+                    if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Lane == to && Distance - h.At > -h.RampLen - 3 && Distance - h.At < h.Length) { busy = true; break; }
+                if (!busy) { best = to; break; }
+            }
+            if (best < 0) return;
+            r.FromLane = r.Lane; r.SinceLane = 0; r.Lane = best;
+            Fire("car_bump");
         }
 
         void Spawn(PlannedRow r)
@@ -347,6 +399,13 @@ namespace MomNext.Core
 
         void Resolve(Hazard h)
         {
+            bool under = h.Type == HazType.Car && InLane(h) && Runner.FeetY < RunRules.CarFrontClear && !Runner.Hanging && !Runner.Floating;
+            ResolveCore(h);
+            if (under && !Finished) Bump(h);
+        }
+
+        void ResolveCore(Hazard h)
+        {
             h.Resolved = true;
             bool inLane = InLane(h);
             bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet || (GarageRide && Garage.Magnetic(Ride));
@@ -354,7 +413,9 @@ namespace MomNext.Core
             if (h.Type == HazType.Pickup)
             {
                 bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
-                if (inLane || magnet || reach || Ride != RideKind.None && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 2.9f) { GainCoins(1); Fire("coin"); if (ActiveSeason != Season.None && Seasons.IsToken(h.Id)) { SeasonTokens++; Fire("season_token"); } }
+                // a coin up on a car roof, along a washing line or in the balloons' sky is only for the kid up there
+                bool level = h.Height <= 0.2f ? Runner.FeetY < 2.2f : Math.Abs(Runner.FeetY - h.Height) < 1.0f;
+                if (magnet || (level && (inLane || reach || Ride != RideKind.None && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 2.9f))) { GainCoins(1); Fire("coin"); if (ActiveSeason != Season.None && Seasons.IsToken(h.Id)) { SeasonTokens++; Fire("season_token"); } }
                 else PetCoin(h);
                 return;
             }
@@ -395,8 +456,18 @@ namespace MomNext.Core
                 }
                 return;
             }
+            if (h.Type == HazType.Ramp || h.Type == HazType.Line) return;   // the plank and the line only help
+            if (h.Type == HazType.Balloon)
+            {
+                if (inLane && !Runner.Hanging && Runner.FeetY < 2f) { Runner.Lift(RunRules.BalloonTime); Score += 20; }
+                return;
+            }
             ResolvedHazards++;
-            bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
+            bool high = Runner.Hanging || Runner.Floating;
+            bool clear = high && Runner.FeetY >= RunRules.OverAll ? true
+                       : high && Moves.Blocks(h.Type) && h.Type != HazType.Throw && Runner.FeetY >= RunRules.OverBlock ? true
+                       : h.Type == HazType.Car ? !inLane || Runner.FeetY >= RunRules.CarFrontClear
+                       : Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;
             if (!clear && Grace > 0) { h.Cleared = true; Fire("grace_pass"); return; }   // just revived: nothing hits, nothing is earned

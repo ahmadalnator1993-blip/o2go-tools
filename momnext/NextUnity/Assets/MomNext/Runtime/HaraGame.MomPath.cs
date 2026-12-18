@@ -13,9 +13,9 @@ namespace MomNext
         float _momJumpT = -1, _momDuck, _momLaneX; bool _momLaneSet; int _momLogs; readonly System.Collections.Generic.HashSet<int> _momPassed = new System.Collections.Generic.HashSet<int>(); ThobeLift _momHem; bool _momHemLooked;
         const float MomJumpLen = .7f, MomJumpHigh = 1.15f;
 
-        static bool MomJumps(HazType t) => Moves.Jump(t) || t == HazType.Melon || t == HazType.Ball || t == HazType.Cat || t == HazType.Food;
+        static bool MomJumps(HazType t) => (Moves.Jump(t) && t != HazType.Car) || t == HazType.Melon || t == HazType.Ball || t == HazType.Cat || t == HazType.Food;
         static bool MomDucks(HazType t) => Moves.Slide(t);
-        static bool MomAvoids(HazType t) => t == HazType.Wall || t == HazType.Stall || t == HazType.Crowd || t == HazType.Dabke || t == HazType.Dad || t == HazType.Hide;
+        static bool MomAvoids(HazType t) => t == HazType.Car || t == HazType.Ramp || t == HazType.Wall || t == HazType.Stall || t == HazType.Crowd || t == HazType.Dabke || t == HazType.Dad || t == HazType.Hide;
 
         /// Where Mom runs this frame (x and the lift over the ground) for the endless chase.
         Vector3 MomPath(RunnerSim r, float groundY, float momZ, float dt)
@@ -32,7 +32,7 @@ namespace MomNext
                 {
                     if (!MomAvoids(h.Type) || (!h.AllLanes && h.Lane != lane)) continue;
                     float rel = _z + h.Dist - momZ;
-                    if (rel > -.9f && rel < 7f) return true;
+                    if (rel > -.9f - h.Length && rel < 7f + h.RampLen) return true;   // a run of cars: the whole run
                 }
                 return false;
             }
@@ -100,10 +100,12 @@ namespace MomNext
 
         /// A tall prop (stall, hanging rug, wall) is hidden once any part of it reaches Mom, not only its middle:
         /// a deep stall or a rug seen from the chase camera otherwise covers her while its centre is still ahead.
-        bool BehindMom(GameObject g, HazType t)
+        bool BehindMom(GameObject g, HazType t) => BehindMom(g, t, 0);
+        bool BehindMom(GameObject g, HazType t, float length)
         {
-            var at = g.transform.position;
+            var at = g.transform.position + new Vector3(0, 0, length);   // a run of cars or a washing line goes once its far end is behind her
             if (BehindMom(at, t)) return true;
+            if (length > 0) return false;
             if (!Tall(t) || _chase != null || _e == null || !Mom || !g.activeSelf) return false;
             float momZ = Mom.position.z;
             if (at.z > momZ + 4f) return false;
