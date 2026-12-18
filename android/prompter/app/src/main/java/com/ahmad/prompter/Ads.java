@@ -5,5 +5,6 @@ final class Ads {
     static final String BANNER = BuildConfig.AD_BANNER;
     static final String INTERSTITIAL = BuildConfig.AD_INTERSTITIAL;
     static final String REWARDED = BuildConfig.AD_REWARDED;
+    static final String APP_OPEN = BuildConfig.AD_APP_OPEN;
     private Ads() { }
 }

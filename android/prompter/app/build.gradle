@@ -20,6 +20,7 @@ android {
             buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-3940256099942544/9214589741"'
             buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-3940256099942544/1033173712"'
             buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
+            buildConfigField 'String', 'AD_APP_OPEN', '"ca-app-pub-3940256099942544/9257395921"'
         }
         // Release (Play Store) uses the real TrustTalk AdMob IDs.
         release {
@@ -30,6 +31,7 @@ android {
             buildConfigField 'String', 'AD_BANNER', '"ca-app-pub-4647899953334911/9496715941"'
             buildConfigField 'String', 'AD_INTERSTITIAL', '"ca-app-pub-4647899953334911/7285485573"'
             buildConfigField 'String', 'AD_REWARDED', '"ca-app-pub-4647899953334911/1496703351"'
+            buildConfigField 'String', 'AD_APP_OPEN', '"ca-app-pub-4647899953334911/2899292666"'
         }
     }
     buildFeatures { buildConfig true }

@@ -52,6 +52,7 @@ import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.appopen.AppOpenAd;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
@@ -91,6 +92,9 @@ public class MainActivity extends Activity {
     private boolean bannerWanted = false;
     private int saves = 0;
     private long lastInterstitial = 0;
+    private AppOpenAd appOpen;
+    private long appOpenAt = 0, stoppedAt = 0, lastFull = 0;   // elapsedRealtime
+    private boolean appOpenLoading = false, fullShowing = false;
     private final AtomicBoolean adsStarted = new AtomicBoolean(false);
     private ConsentInformation consent;
     private SurfaceView camView;
@@ -180,6 +184,17 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStop() { super.onStop(); if (!fullShowing) stoppedAt = SystemClock.elapsedRealtime(); }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        long away = stoppedAt == 0 ? 0 : SystemClock.elapsedRealtime() - stoppedAt;
+        stoppedAt = 0;
+        if (away >= 30 * 1000) maybeShowAppOpen(); else loadAppOpen();
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
         if (camOn) { camOn = false; nc.close(); camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); js("window.onCamLost && onCamLost()"); }
@@ -205,7 +220,7 @@ public class MainActivity extends Activity {
 
     private void startAds() {
         if (!adsStarted.compareAndSet(false, true)) return;
-        MobileAds.initialize(this, st -> runOnUiThread(() -> { loadInterstitial(); loadRewarded(null); updateBanner(); }));
+        MobileAds.initialize(this, st -> runOnUiThread(() -> { loadInterstitial(); loadRewarded(null); loadAppOpen(); updateBanner(); }));
     }
 
     private void loadInterstitial() {
@@ -214,6 +229,35 @@ public class MainActivity extends Activity {
             @Override public void onAdLoaded(@NonNull InterstitialAd ad) { inter = ad; }
             @Override public void onAdFailedToLoad(@NonNull LoadAdError e) { inter = null; }
         });
+    }
+
+    /* App-open ad: when the user comes back after 30 s or more away, at most once every 4 hours, never right after another full-screen ad. */
+    private void loadAppOpen() {
+        if (noAds() || !adsStarted.get() || appOpenLoading) return;
+        long now = SystemClock.elapsedRealtime();
+        if (appOpen != null && now - appOpenAt < 4 * 3600 * 1000L - 5 * 60 * 1000L) return;
+        appOpenLoading = true; appOpen = null;
+        AppOpenAd.load(this, Ads.APP_OPEN, new AdRequest.Builder().build(), new AppOpenAd.AppOpenAdLoadCallback() {
+            @Override public void onAdLoaded(@NonNull AppOpenAd ad) { appOpen = ad; appOpenAt = SystemClock.elapsedRealtime(); appOpenLoading = false; }
+            @Override public void onAdFailedToLoad(@NonNull LoadAdError e) { appOpen = null; appOpenLoading = false; }
+        });
+    }
+
+    private void maybeShowAppOpen() {
+        long now = SystemClock.elapsedRealtime(), wall = System.currentTimeMillis();
+        android.content.SharedPreferences sp = getSharedPreferences("tt_ads", MODE_PRIVATE);
+        long last = sp.getLong("ao", 0);
+        boolean fresh = appOpen != null && now - appOpenAt < 4 * 3600 * 1000L - 5 * 60 * 1000L;
+        if (noAds() || fullShowing || camOn || !fresh || Math.abs(wall - last) < 4 * 3600 * 1000L
+                || (lastFull != 0 && now - lastFull < 3 * 60 * 1000)) { loadAppOpen(); return; }
+        AppOpenAd ad = appOpen; appOpen = null;
+        sp.edit().putLong("ao", wall).apply();
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override public void onAdDismissedFullScreenContent() { fullShowing = false; lastFull = SystemClock.elapsedRealtime(); loadAppOpen(); }
+            @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { fullShowing = false; loadAppOpen(); }
+        });
+        fullShowing = true;
+        ad.show(this);
     }
 
     /* Rewarded ad: opens one Pro feature for the current video (the page decides which). Offered to everyone who is not Pro. */
@@ -235,9 +279,10 @@ public class MainActivity extends Activity {
             if (ad == null) { js("window.onReward && onReward('" + k + "',false)"); return; }
             rewarded = null;
             ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-                @Override public void onAdDismissedFullScreenContent() { js("window.onReward && onReward('" + k + "'," + earned[0] + ")"); loadRewarded(null); }
-                @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { js("window.onReward && onReward('" + k + "',false)"); loadRewarded(null); }
+                @Override public void onAdDismissedFullScreenContent() { fullShowing = false; lastFull = SystemClock.elapsedRealtime(); js("window.onReward && onReward('" + k + "'," + earned[0] + ")"); loadRewarded(null); }
+                @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { fullShowing = false; js("window.onReward && onReward('" + k + "',false)"); loadRewarded(null); }
             });
+            fullShowing = true;
             ad.show(this, item -> earned[0] = true);
         };
         if (rewarded != null) show.run(); else if (rewardedLoading) js("window.onReward && onReward('" + k + "',false)"); else loadRewarded(show);
@@ -249,9 +294,10 @@ public class MainActivity extends Activity {
         if (saves % 2 != 0 || now - lastInterstitial < 3 * 60 * 1000) return;   // every 2nd save, max once per 3 min
         lastInterstitial = now;
         inter.setFullScreenContentCallback(new FullScreenContentCallback() {
-            @Override public void onAdDismissedFullScreenContent() { inter = null; loadInterstitial(); }
-            @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { inter = null; loadInterstitial(); }
+            @Override public void onAdDismissedFullScreenContent() { fullShowing = false; lastFull = SystemClock.elapsedRealtime(); inter = null; loadInterstitial(); }
+            @Override public void onAdFailedToShowFullScreenContent(@NonNull com.google.android.gms.ads.AdError e) { fullShowing = false; inter = null; loadInterstitial(); }
         });
+        fullShowing = true;
         inter.show(this);
     }
 
