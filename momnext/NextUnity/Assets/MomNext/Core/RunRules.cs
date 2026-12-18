@@ -9,8 +9,8 @@ namespace MomNext.Core
     public static class RunRules
     {
         public static readonly float[] Lanes = { -1.9f, 0f, 1.9f };
-        public const float StartSpeed = 11f;        // m/s, stage one
-        public const float Accel = 0.22f;           // m/s per second
+        public const float StartSpeed = 13f;        // m/s, stage one (runners open fast: the first seconds must already feel quick)
+        public const float Accel = 0.17f;           // m/s per second (top speed after ~76 s)
         public const float MaxSpeed = 26f;
         public const float StartGap = 70f;          // Mom distance meter, out of MaxGap
         public const float MaxGap = 100f;
@@ -22,7 +22,7 @@ namespace MomNext.Core
         public const float InputBuffer = 0.12f;     // 120 ms
         public const float BoxClear = 0.55f;        // feet must be above this to clear an amber box
         public const float RugClear = 0.9f;         // head must be below this to pass under a plum rug
-        public const float HitGapLoss = 18f;        // gap lost per collision outside training
+        public const float HitGapLoss = 30f;        // gap lost per collision outside training: two quick knocks and Mom has him
         public const float ComboIdle = 3f;
 
         public static float LaneX(int lane) => Lanes[Math.Max(0, Math.Min(2, lane))];

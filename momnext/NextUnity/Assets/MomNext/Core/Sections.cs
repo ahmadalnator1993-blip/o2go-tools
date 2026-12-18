@@ -68,7 +68,31 @@ namespace MomNext.Core
         public int TagLane = -1;     // >= 0: the tag belongs to that lane only (restaurant shortcut)
         public int Section;
         public float Warn;           // throws: seconds the slipper is in the air
+        /// A surprise: one lane's hazard arrives on the move (Moves.Kinds). The lane and the answer are the same as a still
+        /// one; only the picture differs, and it shows up at least MoveTell seconds before it reaches the kid.
+        public string Move = ""; public int MoveLane = -1;
         public bool Mandatory => FairGenerator.Mandatory(Row);
+    }
+
+    /// The kinds of surprise a plain row's hazard can arrive as. Pure names for the picture and the sound; the rules stay
+    /// those of the hazard type (Wall: change lane, Box: jump, Rug: slide).
+    public static class MoveKinds
+    {
+        public const string Cart = "cart";        // the vegetable seller's cart rolls in from the pavement and stops across the lane
+        public const string Walker = "walker";    // a neighbour crosses with her shopping bags
+        public const string Oncoming = "oncoming";// a handcart of gas cylinders coming the wrong way down the lane
+        public const string Drop = "drop";        // a flower pot or a melon falls off a balcony and lands in the lane (jump it)
+        public const string Sheet = "sheet";      // a blanket drops from a washing line and hangs low (slide under)
+        public static string For(HazType t, float r)
+        {
+            switch (t)
+            {
+                case HazType.Wall: return r < 0.4f ? Cart : r < 0.7f ? Walker : Oncoming;
+                case HazType.Box: return Drop;
+                case HazType.Rug: return r < 0.5f ? Sheet : null;
+            }
+            return null;
+        }
     }
 
     public sealed class PlannedPickup
@@ -273,7 +297,7 @@ namespace MomNext.Core
             var s = new Section { Index = idx, Kind = kind, Intensity = Intensity.Breathing, T0 = t0 };
             if (kind == SectionKind.Bend) s.Side = _pendingIntense == SectionKind.Restaurant ? (_pendingSide == 0 ? -1 : 1) : (_rng.Value() < 0.5f ? -1 : 1);
 
-            double len = idx == 0 ? (AfterStory ? 6 : 5) : 6 + _rng.Value() * 2;
+            double len = idx == 0 ? (AfterStory ? 4 : 3) : 4 + _rng.Value() * 1.5;   // short breaths: the street never goes quiet for long
             if (kind == SectionKind.Courtyard) len = Math.Max(len, 7);
             var ev = ChooseEvent(t0);
             double dur = EventDuration(ev);
@@ -372,7 +396,7 @@ namespace MomNext.Core
                 Events.Add(pe);
             }
 
-            for (double t = t0 + 0.9; t <= s.T1 - 0.6; t += 2.0 + _rng.Value() * 0.6)
+            for (double t = t0 + 0.9; t <= s.T1 - 0.6; t += 1.45 + _rng.Value() * 0.35)
             {
                 if (pe != null && t >= pe.T0 - 0.8 && t <= pe.T1 + 0.8) continue;   // the event is the content
                 slots.Add(new Slot { T = t, Base = true });
@@ -441,7 +465,7 @@ namespace MomNext.Core
                         break;
                     }
                 default:
-                    len = 9 + 4 * D + _rng.Value() * 1.5;
+                    len = 11 + 4 * D + _rng.Value() * 1.5;
                     if (kind == SectionKind.Bend) s.Side = _rng.Value() < 0.5f ? -1 : 1;
                     fillTo = t0 + len - 0.4;
                     PlanMomThrows(slots, t0, len, D);
@@ -449,8 +473,8 @@ namespace MomNext.Core
             }
             s.T1 = t0 + len;
 
-            double g0 = 1.35 - 0.3 * D;
-            for (double t = fillFrom; t <= fillTo; t += g0 + _rng.Value() * 0.12)
+            double g0 = 1.12 - 0.32 * D;   // a row every 1.1 s at the start, every 0.8 s at full pace
+            for (double t = fillFrom; t <= fillTo; t += g0 + _rng.Value() * 0.1)
             {
                 bool near = false;
                 foreach (var a in slots) if (!a.Base && Math.Abs(a.T - t) < AuthoredSpacing) { near = true; break; }
@@ -559,7 +583,32 @@ namespace MomNext.Core
         void Add(double t, Row r, bool allLanes, string tag, int tagLane, int idx, float warn)
         {
             if (Kin.Dist(t) >= QuietFrom) return;   // a stage's run-in to the finish line stays clear
-            Rows.Add(new PlannedRow { T = t, M = Kin.Dist(t), Row = r, AllLanes = allLanes, Tag = tag ?? "", TagLane = tagLane, Section = idx, Warn = warn });
+            var pr = new PlannedRow { T = t, M = Kin.Dist(t), Row = r, AllLanes = allLanes, Tag = tag ?? "", TagLane = tagLane, Section = idx, Warn = warn };
+            if (string.IsNullOrEmpty(tag) && !allLanes) Surprise(pr);
+            Rows.Add(pr);
+        }
+
+        /// Street surprises on plain rows (Ahmad, 18 Dec): the vegetable seller pushing his cart across the road, a flower pot
+        /// knocked off a balcony, a neighbour crossing with her shopping, the gas truck's cylinders rolling the wrong way.
+        /// Never in the first three seconds, at most one lane per row, and never two in a row too close for the tell.
+        public const double SurpriseFrom = 3, MoveTell = 1.0;
+        double _lastSurpriseT = -100;
+        public int Surprises;
+        void Surprise(PlannedRow pr)
+        {
+            if (pr.T < SurpriseFrom || pr.T - _lastSurpriseT < 1.6) return;
+            float D = Difficulty(pr.T);
+            if (_rng.Value() >= 0.3f + 0.3f * D) return;
+            int start = _rng.Range(0, 3);
+            for (int k = 0; k < 3; k++)
+            {
+                int l = (start + k) % 3; var h = pr.Row.Lanes[l];
+                if (!h.HasValue) continue;
+                string m = MoveKinds.For(h.Value, _rng.Value());
+                if (m == null) continue;
+                pr.Move = m; pr.MoveLane = l; _lastSurpriseT = pr.T; Surprises++;
+                return;
+            }
         }
 
         /// A coin trail in one lane, skipping any coin that would sit within 0.45 s of a hazard in that lane.

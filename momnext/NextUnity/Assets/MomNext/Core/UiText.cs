@@ -148,7 +148,14 @@ namespace MomNext.Core
             { "boil_over", new[] { "أمك فاضت! ديير بالك", "Mom is boiling over! Careful" } },
             { "milestone", new[] { "{0} متر! كمّل", "{0} m! Keep going" } },
             // powers (Core/Powers.cs)
-            { "power_Grandma", new[] { "ستّك بتحميك!", "Grandma has your back!" } },
+            { "power_Grandma", new[] { "ستّك وقفت بوجه أمك!", "Grandma is holding Mom back!" } },
+            { "grandma_block", new[] { "ستّك: خلّيه يا بنتي!", "Grandma: Let him be, dear!" } },
+            // street surprises (Core/Sections.cs MoveKinds): said once a run, the first time each one shows up
+            { "warn_cart", new[] { "عربية الخضرة قاطعة!", "Veggie cart crossing!" } },
+            { "warn_walker", new[] { "دير بالك عالجارة!", "Mind the neighbour!" } },
+            { "warn_oncoming", new[] { "عربية جاية بوجهك!", "Cart coming at you!" } },
+            { "warn_drop", new[] { "انتبه فوق راسك!", "Look out above!" } },
+            { "warn_sheet", new[] { "الحرام نازل عن الحبل!", "Blanket falling!" } },
             { "power_Phone", new[] { "أمك ردّت عالتلفون!", "Mom took a phone call!" } },
             { "power_Shawarma", new[] { "شاورما! نقاط دبل", "Shawarma! Double points" } },
             { "power_Carpet", new[] { "البساط الطاير!", "Flying carpet!" } },

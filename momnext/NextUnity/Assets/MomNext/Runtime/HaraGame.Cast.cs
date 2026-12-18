@@ -241,6 +241,13 @@ namespace MomNext
             var spot = g.transform.position + Vector3.up * .15f;
             if (!flying) { proj.position = spot; return; }
             float k = Mathf.Clamp01(1 - h.Dist / lead);
+            string who = Cast.Thrower(h.Tag);
+            if (who != "aunt" && who != "uncle" && who != "sandal" && _momPose && _momPose.Live)
+            {   // Mom's own: it stays in her raised hand through the wind-up and leaves it as her arm whips forward
+                float kRel = Mathf.Clamp(MomRunPose.ReleaseAt * speed / lead, 0, .6f);
+                if (k < kRel) { proj.gameObject.SetActive(false); return; }
+                k = (k - kRel) / (1 - kRel);
+            }
             var from = ThrowFrom(h.Tag, spot);
             proj.position = Vector3.Lerp(from, spot, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 2.2f;
             if (!slipper) proj.Rotate(540 * Time.deltaTime, 0, 0, Space.World);   // the slipper already spins (SyncHazards)
@@ -291,6 +298,7 @@ namespace MomNext
                         if (who == "sandal") { Sfx("warn", .8f); Hud.CueKey("cast_weapon_sandal", 1.2f); return true; }
                         if (_e.MomDown > 0 || _e.MomStop > 0) return true;   // on the ground or talking: nothing leaves her hand
                         if (weapon != "slipper") Hud.CueKey("cast_weapon_" + weapon, 1.2f);
+                        MomArmThrow();
                         if (_weapons) _weapons.Throw(weapon);
                         return false;   // the warning sound and her throw swing as before
                     }

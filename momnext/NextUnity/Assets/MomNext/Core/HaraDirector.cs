@@ -10,6 +10,7 @@ namespace MomNext.Core
         public float Warn;   // seconds of visible warning before arrival (throws)
         // endless only: planned arrival on the endless clock and along the run, and blackout lighting
         public double T, At; public bool Lit;
+        public string Move = "";   // endless surprise (MoveKinds): how it arrives, picture only
     }
 
     public enum Phase { Training, Story, Grandma, Result }

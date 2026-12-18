@@ -66,6 +66,8 @@ namespace MomNext
             _music.clip = Resources.Load<AudioClip>("Audio/menu-music"); _music.Play();
             _runAudio = gameObject.AddComponent<RunAudio>(); _runAudio.Music = _music;
             DecorFade.Runner = Kid; DecorFade.Cam = CamRig.GetComponent<Camera>();
+            if (Street) Street.FadeMat = Art ? Art.Fade : null;   // the washing lines over the clothesline street fade when the camera meets them
+            SetUpMomRun();
             if (Weather) Weather.Runner = Kid;
             int li = PlayerPrefs.GetInt(LangKey, 0);
             _lang = li >= 0 && li < UiText.AllLangs.Length ? (Lang)li : Lang.Ar;
@@ -272,7 +274,7 @@ namespace MomNext
         {
             _runSeed = seed;
             if (Weather) Weather.SetTimeOfDay((int)(seed % 4));   // morning, day, sunset or night: the look only, never the street
-            _e = new EndlessDirector(seed) { Girl = Girl, Recording = new GhostRecord { Seed = seed } };
+            _e = new EndlessDirector(seed) { Girl = Girl, Recording = new GhostRecord { Seed = seed } }; ResetSurprises();
             // the hero's ability only in a normal endless run; daily routes and challenge codes are equal rules for everyone
             _heroRun = !_daily && !_seededRun;
             if (_heroRun)
@@ -355,7 +357,7 @@ namespace MomNext
 
         void ContinueAfterStory()
         {
-            _e = EndlessDirector.ContinueFrom(_d);
+            _e = EndlessDirector.ContinueFrom(_d); ResetSurprises();
             CastSetup();
             StartEndless();
         }
@@ -449,7 +451,7 @@ namespace MomNext
             }
 
             var plan = _e.Plan;
-            float v = _e.Speed;
+            float v = _e.GroundSpeed;                                // slower under him while he stumbles
             _z = _zBase + (float)_e.Distance;                       // world z follows the director exactly
             float baseY = plan.VisualHeightAt(_e.Distance);          // rooftops lift the picture, never the rules
             var r = _e.Runner;
@@ -457,10 +459,10 @@ namespace MomNext
             Kid.position = new Vector3(r.X, r.Y + baseY + _carpetLift, _z);
             if (Shield) Shield.SetActive(_e.Power == PowerKind.Backpack || _e.Power == PowerKind.Grandma);
             if (Carpet) Carpet.SetActive(_carpetLift > .05f);
-            if (Grandma && _e.Power == PowerKind.Grandma) Grandma.position = new Vector3(Mathf.Lerp(Grandma.position.x, r.X * .5f, dt * 4), baseY, _z - 2.2f);
-            else if (Grandma && Grandma.position.z > _z - 40 && Grandma.position.z < _z) Grandma.position = new Vector3(0, 0, 999);
             Kid.localScale = !KidRig.HasClips && r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;   // the Slide clip does the ducking when the model is in
-            float momBack = 4f + _e.Gap * .12f;
+            float momBack = MomBack(_e.Gap, dt);                     // always in the picture, on his heels after a knock
+            GrandmaTick(r, baseY, momBack, v, dt);
+            DangerTick(_e.Gap, dt, _chase == null && !_e.Finished && !_replaying);
             Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
             if (_e.Ride != _rideShown) ShowRide(_e.Ride);
@@ -549,6 +551,7 @@ namespace MomNext
         void Animate(RunnerSim r, float v, bool finished, float dt)
         {
             if (CastKidPose(r, v, dt)) return;
+            if (_e != null && _e.Ride == RideKind.None && StumblePose(dt)) { KidRig.Tick(dt, v, r.Y, r.Sliding); MomRig.Tick(dt, v, 0, false); return; }
             if (_e != null && _e.Ride != RideKind.None && !finished) KidRig.Play("Ride_" + _e.Ride);
             else if (r.Airborne && Time.time < _djUntil) KidRig.Play("DoubleJump");
             else if (r.Airborne) KidRig.Play("Jump");
@@ -564,7 +567,7 @@ namespace MomNext
             foreach (var h in list)
             {
                 live.Add(h.Id);
-                if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type, HaraPalette.Variant(h.Type, _e != null ? _e.Distance + h.Dist : 0, h.Id)); _views[h.Id] = g; }
+                if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type, HazardProp(h)); _views[h.Id] = g; g.transform.rotation = Quaternion.identity; }
                 float x = h.AllLanes ? 0 : RunRules.LaneX(h.Lane);
                 float y = baseY == null ? 0 : baseY(h);
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
@@ -619,6 +622,8 @@ namespace MomNext
                     if (fb) fb.localPosition = h.Resolved && h.Tag == "football" && h.Dist < 0 ? new Vector3(0, -h.Dist * .3f, -h.Dist * 1.6f) : Vector3.zero;   // kicked down the street
                 }
                 CastView(h, g, speed);
+                MoveView(h, g, speed, x);   // street surprises arrive on the move
+                KnockView(h, g);            // a knocked thing flies out of the lane
                 var gl = g.transform.Find("glow");
                 bool lit = h.Lit || (Weather && Weather.Night);
                 if (gl && gl.gameObject.activeSelf != lit) gl.gameObject.SetActive(lit);
@@ -631,6 +636,8 @@ namespace MomNext
         void Drop(int id)
         {
             var g = _views[id]; _views.Remove(id);
+            ForgetView(id);
+            g.transform.rotation = Quaternion.identity; g.transform.localScale = Vector3.one;
             Art.Release(g.name, g);
         }
 
@@ -659,7 +666,7 @@ namespace MomNext
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
                 case "hit": Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "bell": Sfx("ring", .9f); break;
-                case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
+                case "throw_warning": Sfx("warn", .8f); MomArmThrow(); if (!(_momPose && _momPose.Live)) MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
                 case "voice": Voice(arg); break;
                 case "route": Hud.CueKey(arg == "stairs" ? "route_stairs" : "route_market", 1.6f); break;
@@ -681,7 +688,7 @@ namespace MomNext
             {
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
                 case "hit": Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
-                case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
+                case "throw_warning": Sfx("warn", .8f); MomArmThrow(); if (!(_momPose && _momPose.Live)) MomRig.Play("Throw"); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
                 case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
                 case "grace_pass": Hud.SetCue(EndingText.Get("close_call", _lang, Girl), .8f); Sfx("near", .5f); break;   // a hazard passed through during the revive's grace
@@ -692,7 +699,8 @@ namespace MomNext
                 case "hero_shield": Hud.CueKey("hero_shield", 1.6f); Sfx("near", .9f); CamRig.Shake(.25f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
                 case "hero_dry": Hud.CueKey("hero_dry", 1.4f); Sfx("near", .5f); break;
                 case "slip": Hud.CueKey("slip", 1.4f); Sfx("hit", .7f); CamRig.Shake(.3f); KidRig.Play("Fall"); break;
-                case "stumble": KidRig.Play("Stumble"); break;
+                case "stumble": OnKnock(); break;
+                case "move_warning": OnSurpriseWarning(arg); break;
                 case "double_jump": _djUntil = Time.time + .6f; KidRig.Play("DoubleJump"); Sfx("jump", .7f); Hud.CueKey("double_jump", .8f); break;
                 case "ride": Hud.SetCue(UiText.Format("ride_on", _lang, UiText.Get("ride_" + arg, _lang)), 1.6f); Sfx("yay", .7f); break;
                 case "ride_crash": Hud.SetCue(UiText.Format("ride_crash", _lang, UiText.Get("ride_" + arg, _lang)), 1.6f); Sfx("hit", .8f); KidRig.Play("Ride_Crash"); break;
@@ -701,6 +709,9 @@ namespace MomNext
                 case "event": { var key = UiText.ForEvent(e); if (key != null) Hud.CueKey(key, 2.6f); Sfx(EventSfx(arg), .7f); if (_cast && _chase == null && !_replaying) _cast.Event(arg, _z, _e.Plan.VisualHeightAt(_e.Distance)); break; }
                 case "shortcut_bonus": Hud.CueKey("shortcut_bonus", 1.6f); Sfx("yay", .8f); break;
                 case "power": Hud.CueKey("power_" + arg, 2.2f); Sfx("yay", .8f); if (Fx) Fx.Coin(Kid.position); break;
+                case "power_block" when arg == "Grandma":
+                    _grandmaBlockUntil = Time.time + .9f; Hud.CueKey("grandma_block", 1.4f); Sfx("near", .8f); if (MomRig) MomRig.Play("Stumble");
+                    if (Fx && Grandma) Fx.Land(Grandma.position, Grandma.position.y); break;
                 case "power_block": Hud.CueKey("power_block", 1.2f); Sfx("near", .8f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
                 case "power_pass": Sfx("near", .5f); break;
                 case "mischief": Hud.CueKey("mischief_" + arg, 1.6f); Sfx(arg == "doorbell" ? "ring" : arg == "splash" ? "crunch" : "thump", .8f); if (Fx) Fx.Coin(Kid.position); break;

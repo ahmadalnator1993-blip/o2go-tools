@@ -24,6 +24,8 @@ namespace MomNext
         [Tooltip("A pair of washing-line poles with high decorative lines, placed at each low line.")]
         public GameObject ClothesPoles;
 
+        /// Set by HaraGame: the see-through material decor switches to when it comes between the camera and the runner.
+        public Material FadeMat;
         public const float GapHalf = 1.1f;      // half the drop between roofs, matches the RoofGap hazard picture
         public float ViewAhead = 170f, KeepBehind = 40f;
 
@@ -117,6 +119,7 @@ namespace MomNext
                         if (row.Section > s.Index) break;
                         if (row.Tag != "laundry") continue;
                         var g = Take(ClothesPoles, list); if (g == null) break;
+                        if (FadeMat && !g.GetComponent<DecorFade>()) g.AddComponent<DecorFade>().Faded = FadeMat;   // the camera never drives through the sheets
                         g.transform.position = new Vector3(0, 0, z0 + (float)row.M);
                     }
                     break;

@@ -44,7 +44,7 @@ namespace MomNext
             if (_root == null) _root = new GameObject("Hazards").transform;
             string key = t + "#" + prop;
             if (_propPool.TryGetValue(key, out var s) && s.Count > 0) { var g = s.Pop(); g.SetActive(true); return g; }
-            var go = BuildProp(t, prop);
+            var go = prop == "walker" ? BuildWalker() : BuildProp(t, prop);
             if (go == null) return Get(t);
             go.transform.SetParent(_root, false); go.name = key; return go;
         }
@@ -57,6 +57,35 @@ namespace MomNext
             g.SetActive(false);
             if (!_propPool.TryGetValue(name, out var s)) _propPool[name] = s = new Stack<GameObject>();
             s.Push(g);
+        }
+
+        /// The dark spot on the lane that tells where a falling pot will land (MoveKinds.Drop).
+        public GameObject DropShadow()
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(g.GetComponent<Collider>());
+            g.name = "dropShadow"; g.transform.localEulerAngles = new Vector3(90, 0, 0);
+            var r = g.GetComponent<Renderer>(); r.sharedMaterial = Or(Shadow, Warning);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            return g;
+        }
+
+        /// A neighbour crossing the street with her shopping (MoveKinds.Walker): change lane, like a cart.
+        GameObject BuildWalker()
+        {
+            var root = new GameObject(); var r = root.transform;
+            var w = new GameObject("walker").transform; w.SetParent(r, false);
+            int pick = Random.Range(0, 2);
+            var p = Person(pick == 0 ? "guest_woman1" : "guest_man1", w, Vector3.zero, pick == 0 ? new Color(.85f, .3f, .45f) : new Color(.25f, .45f, .8f), "Walk");
+            p.name = "person";
+            foreach (var sx in new[] { -.42f, .42f })
+            {   // a full shopping bag in each hand
+                var bag = Prim(PrimitiveType.Cube, w, new Vector3(sx, .45f, .05f), new Vector3(.26f, .34f, .16f), Or(Awning, Festive));
+                Tint(bag, sx < 0 ? new Color(.95f, .95f, .9f) : new Color(.3f, .7f, .35f));
+                Prim(PrimitiveType.Sphere, w, new Vector3(sx, .66f, .05f), new Vector3(.2f, .12f, .14f), Or(Pickup, Glass));   // the vegetables on top
+            }
+            Ground(r, 2.6f);
+            AddGlow(HazType.Wall, r);
+            return root;
         }
 
         GameObject BuildProp(HazType t, string prop)

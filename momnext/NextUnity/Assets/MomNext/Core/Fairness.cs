@@ -71,7 +71,7 @@ namespace MomNext.Core
         Row Random()
         {
             var r = new Row();
-            int filled = 1 + (_rng.Value() < 0.35f + 0.45f * Difficulty ? 1 : 0) + (_rng.Value() < 0.25f * Difficulty ? 1 : 0);
+            int filled = 1 + (_rng.Value() < 0.55f + 0.35f * Difficulty ? 1 : 0) + (_rng.Value() < 0.15f + 0.4f * Difficulty ? 1 : 0);
             for (int i = 0; i < filled; i++)
             {
                 int lane = _rng.Range(0, 3);
@@ -103,6 +103,11 @@ namespace MomNext.Core
                 int lane = _rng.Range(0, 3);
                 float p = _rng.Value();
                 r.Lanes[lane] = p < 0.4f ? HazType.Box : p < 0.75f ? HazType.Rug : HazType.Wall;
+                if (_rng.Value() < 0.45f)
+                {   // a second thing in another lane: still never a mandatory move, but the free lane has to be found
+                    int l2 = (lane + 1 + _rng.Range(0, 2)) % 3; float q = _rng.Value();
+                    r.Lanes[l2] = q < 0.4f ? HazType.Box : q < 0.7f ? HazType.Rug : HazType.Wall;
+                }
                 var reach = Survivors(_reach, r, rowGap);
                 if (Any(reach)) { _reach = reach; return r; }
                 Retries++;

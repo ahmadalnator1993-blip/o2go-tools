@@ -23,11 +23,17 @@ namespace MomNext.Core
         public readonly bool AfterStory;
 
         public int Ticks;
-        public double Clock => Ticks / 120.0;
+        /// The street's clock. It runs at StumblePace while the kid stumbles, so a knock really costs him ground: the world
+        /// (and the plan laid on it) slows under him while Mom keeps running. Real time stays Ticks / 120.
+        public double Clock => _plan;
+        double _plan;
+        public const double StumblePace = 0.35;
         public float Real => (float)(Ticks / 120.0);
         public double Distance;                  // metres run in this endless segment
         public float Speed => (float)Plan.Kin.Speed(Clock);
         public float Difficulty => Plan.Difficulty(Clock);
+        /// How fast the street goes by right now (slower while stumbling): for the picture, the camera and the run cycle.
+        public float GroundSpeed => Speed * (Stun > 0 ? (float)StumblePace : 1f);
         public float Gap = RunRules.StartGap, Anger;
         public int AngerBand => Math.Min(4, (int)(Anger / 20f));
         public int Score, Coins, Combo, BestCombo, Hits;
@@ -163,6 +169,7 @@ namespace MomNext.Core
         void Tick1()
         {
             Ticks++;
+            _plan += (Stun > 0 ? StumblePace : 1.0) / 120.0;
             double now = Clock;
             var a = InputLocked ? Act.None : Buffer.Take(Real, Runner.CanDo);
             if (a != Act.None) Runner.Do(a);
@@ -247,6 +254,7 @@ namespace MomNext.Core
                 var h = Hazards[i];
                 h.Dist = (float)(h.At - Distance);
                 if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn + Mods.WarnLead && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
+                if (h.Move.Length > 0 && !h.Resolved && h.T - now <= EndlessPlanner.MoveTell + .3 && _warned.Add(h.Id)) Fire("move_warning:" + h.Move);
                 if (!h.Resolved && now >= h.T - 1e-9) Resolve(h);
                 if (h.Dist < -12) { Hazards.RemoveAt(i); _warned.Remove(h.Id); }
             }
@@ -327,6 +335,7 @@ namespace MomNext.Core
                     if (!r.Row.Lanes[l].HasValue) continue;
                     var h = Add(r.Row.Lanes[l].Value, l, r);
                     h.Tag = r.TagLane < 0 || r.TagLane == l ? r.Tag : "street";
+                    if (r.MoveLane == l) h.Move = r.Move;
                 }
             }
             if (r.Mandatory) _mandatory.Enqueue(r.T);

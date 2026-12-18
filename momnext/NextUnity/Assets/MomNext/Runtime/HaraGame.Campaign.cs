@@ -55,7 +55,7 @@ namespace MomNext
             CampaignStore.LoadConfig();
             _stageId = id; _stageHard = hard; _daily = _seededRun = false; _ghost = null; _stageBanked = 0;
             _runSeed = def.Seed(hard);
-            _e = new EndlessDirector(new StagePlan(def, hard)) { Girl = Girl, MaxRevives = 1, ReviveGrace = GameConfig.ReviveShieldSeconds };
+            _e = new EndlessDirector(new StagePlan(def, hard)) { Girl = Girl, MaxRevives = 1, ReviveGrace = GameConfig.ReviveShieldSeconds }; ResetSurprises();
             _heroRun = true;
             if (_trialModel)
             {

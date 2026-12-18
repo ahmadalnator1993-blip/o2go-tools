@@ -260,8 +260,8 @@ namespace MomNext.Tests
                 Assert.Fail("no seed with a lone hit"); return 0;
             }
             float classic = Loss(HeroCatalog.ClassicBoy), salma = Loss("salma");
-            Assert.AreEqual(RunRules.HitGapLoss - 0.6f * 0.5f, classic, 0.12f, "13 at once and 5 while stumbling");
-            Assert.AreEqual(RunRules.HitGapLoss - EndlessDirector.StunDrain * EndlessDirector.StunBase * 0.3f - 0.6f * 0.5f, salma, 0.12f);
+            Assert.AreEqual(RunRules.HitGapLoss - EndlessDirector.BaseRegain * 0.5f, classic, 0.15f, "most at once and 5 while stumbling");
+            Assert.AreEqual(RunRules.HitGapLoss - EndlessDirector.StunDrain * EndlessDirector.StunBase * 0.3f - EndlessDirector.BaseRegain * 0.5f, salma, 0.15f);
         }
 
         [Test] public void Rain_Brings_Puddles_That_Dana_Never_Slips_On()

@@ -10,7 +10,7 @@ namespace MomNext
     /// so the build's real pictures can be looked at without a phone. Does nothing in a normal launch.
     public sealed class CaptureDriver : MonoBehaviour
     {
-        string _dir; string _mode = "story"; float _seconds = 40; int _fps = 20; int _frame; int _time = -1; float _t; bool _menuShot, _started, _resultShot; float _resultWait; HaraGame _game;
+        string _dir; string _mode = "story"; float _seconds = 40; int _fps = 20; int _frame; int _time = -1; float _t; bool _menuShot, _started, _resultShot; float _resultWait; HaraGame _game; Autopilot _pilot;
 
         static string Arg(string[] a, string k) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
@@ -55,7 +55,8 @@ namespace MomNext
                 }
                 _game.Pilot = new Autopilot();
                 if (_mode == "mom") { _game.MenuPlayMom(); _started = true; _t = 0; return; }   // Play as Mom: the autopilot runs Mom and throws the slipper
-                if (_mode == "endless") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
+                _pilot = _game.Pilot;
+                if (_mode == "endless" || _mode == "knock") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
                 if (_time >= 0 && _game.Weather) _game.Weather.SetTimeOfDay(_time);   // CI: show a chosen time of day
                 _started = true; _t = 0; return;
             }
@@ -64,6 +65,13 @@ namespace MomNext
             {
                 _resultWait += Time.deltaTime;
                 if (_resultWait > 2.6f) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "stage-result.png")); _resultShot = true; _seconds = _t + 1.5f; return; }   // one request per frame, or the frame shot replaces it
+            }
+            if (_mode == "knock")
+            {   // the autopilot lets go for a moment every 8 s, so the run shows real knocks: the stumble, the thing flying
+                // aside, Mom lunging, and the second knock that gets him caught
+                float w = _t % 8f; _game.Pilot = w > 4.6f && w < 6.4f ? null : _pilot;
+                foreach (var mk in new[] { 5.2f, 5.6f, 6.0f, 13.2f, 13.6f, 14.0f })
+                    if (_t >= mk && _t - Time.deltaTime < mk) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, $"knock-{mk * 10:000}.png")); return; }
             }
             ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "frames", $"f{_frame++:00000}.png"));
             foreach (var mark in new[] { 3f, 10f, 20f, 30f, 45f, 60f, 80f })

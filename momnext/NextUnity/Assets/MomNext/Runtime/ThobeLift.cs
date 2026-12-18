@@ -14,22 +14,30 @@ namespace MomNext
         Animator _anim; SkinnedMeshRenderer _cloth; Transform _arm, _elbow, _hand, _hip, _root;
         float _side, _amount, _scale = 1; int _shape = -1; bool _ready;
 
-        public static void Attach(GameObject model)
+        /// "Right" (Fahd) or "Left" (Mom holds the hem of her prayer gown up with her left hand; the right waves the slipper).
+        public string Side = "Right";
+        /// How high and how far out the hem is gathered, relative to Fahd's.
+        public float Lift = 1f;
+
+        public static ThobeLift Attach(GameObject model, string side = "Right", float lift = 1f)
         {
-            if (model != null && model.GetComponent<ThobeLift>() == null) model.AddComponent<ThobeLift>();
+            if (model == null) return null;
+            var t = model.GetComponent<ThobeLift>();
+            if (t == null) { t = model.AddComponent<ThobeLift>(); t.Side = side; t.Lift = lift; }
+            return t;
         }
 
-        void Awake()
+        void Start()
         {
             _anim = GetComponent<Animator>();
             _root = transform;
             var bones = GetComponentsInChildren<Transform>(true);
             Transform Bone(string key) => bones.FirstOrDefault(b => b.name.EndsWith(key, System.StringComparison.OrdinalIgnoreCase));
-            _hip = Bone("Hips"); _arm = Bone("RightArm"); _elbow = Bone("RightForeArm"); _hand = Bone("RightHand");
+            _hip = Bone("Hips"); _arm = Bone(Side + "Arm"); _elbow = Bone(Side + "ForeArm"); _hand = Bone(Side + "Hand");
             _cloth = GetComponentsInChildren<SkinnedMeshRenderer>(true).OrderByDescending(r => r.sharedMesh ? r.sharedMesh.vertexCount : 0).FirstOrDefault();
             if (!_anim || !_hip || !_arm || !_elbow || !_hand || !_cloth || !_cloth.sharedMesh || !_cloth.sharedMesh.isReadable) { enabled = false; return; }
             try { Bake(); _ready = _shape >= 0; }
-            catch (System.Exception e) { Debug.LogWarning("[Fahd] thobe lift off: " + e.Message); }
+            catch (System.Exception e) { Debug.LogWarning("[" + name + "] hem lift off: " + e.Message); }
             if (!_ready) enabled = false;
         }
 
@@ -54,7 +62,7 @@ namespace MomNext
                         * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(wy + .12f * k, wy - .08f * k, p.y))
                         * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.308f * k, .225f * k, s));
                 if (w <= 0) continue;
-                float lift = Mathf.Lerp(.16f, .06f, Mathf.InverseLerp(.24f * k, wy, p.y)) * k;
+                float lift = Mathf.Lerp(.16f, .06f, Mathf.InverseLerp(.24f * k, wy, p.y)) * k * Lift;
                 var d = new Vector3(_side * (.042f + .009f * Mathf.Sin(p.y / k * 54)) * k, lift, .018f * k) * w;
                 delta[i] = _cloth.transform.InverseTransformVector(_root.TransformVector(d)); n++;
             }
@@ -77,7 +85,7 @@ namespace MomNext
             if (_amount <= 0) return;
             var basis = _root.parent ? _root.parent : _root;
             Vector3 outward = basis.right * _side, fwd = basis.forward;
-            var wish = _hip.position + (outward * .225f + fwd * .06f + Vector3.up * (.008f + .027f * bounce)) * _scale;
+            var wish = _hip.position + (outward * .225f + fwd * .06f + Vector3.up * (.008f + .027f * bounce) * Lift) * _scale;
             var a = _arm.position; float upper = Vector3.Distance(a, _elbow.position), lower = Vector3.Distance(_hand.position, _elbow.position);
             if (upper < .01f || lower < .01f) return;
             var axis = (wish - a).normalized;

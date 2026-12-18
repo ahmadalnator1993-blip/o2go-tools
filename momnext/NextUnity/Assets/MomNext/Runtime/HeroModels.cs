@@ -25,6 +25,7 @@ namespace MomNext
             var p = Prefab(id); if (p == null) return null;
             var g = Object.Instantiate(p, parent, false); g.name = id;
             if (id == "fahd") ThobeLift.Attach(g);
+            if (id == "mom") { ThobeLift.Attach(g, "Left", 1.35f); MomRunPose.Attach(g); }   // gown hem up in one hand, slipper up in the other
             g.transform.localPosition = localPos; g.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             return g;
         }

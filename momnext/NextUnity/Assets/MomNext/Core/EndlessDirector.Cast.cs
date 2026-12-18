@@ -12,7 +12,9 @@ namespace MomNext.Core
     public sealed partial class EndlessDirector
     {
         public const float WebRate = 0.25f;
-        public const float BaseRegain = 0.6f, ChaserSlow = 0.6f * WebRate;        // every extra chaser on her feet: 0.15/s less
+        /// Teta's power (Powers.cs): while she follows she holds Mom back, so the gap grows (on top of blocking every knock).
+        public const float GrandmaHold = 3f;
+        public const float BaseRegain = 1.4f, ChaserSlow = 0.6f * WebRate;        // every extra chaser on her feet: 0.15/s less
         public const float MomDownTime = 1.6f, MomTripGap = 12f, MomDownRate = 9f * WebRate;
         public const float RelativeDownTime = 3f, RelativeBallGap = 20f, MomBallGap = 12f;
         public const float HideTime = 2.8f, HideGap = 35f;
@@ -142,6 +144,7 @@ namespace MomNext.Core
             if (MomDown > 0) up += MomDownRate;
             if (MomStop > 0) up += NeighbourRate;
             if (DadLeft > 0 && BetrayLeft <= 0) up += DadRate;
+            if (Power == PowerKind.Grandma) up += GrandmaHold;   // Teta stands in Mom's way and talks to her: the kid pulls away
             float down = 0;
             if (ExcuseLeft <= 0 && !Hiding)
             {

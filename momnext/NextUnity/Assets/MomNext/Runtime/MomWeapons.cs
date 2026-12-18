@@ -7,6 +7,7 @@ namespace MomNext
     public sealed class MomWeapons : MonoBehaviour
     {
         public HaraPalette Art;
+        public float SlipperScale = 1.8f;
         Transform _mom, _hand; GameObject _held; string _heldWhat = "";
         float _releaseAt = -1, _refillAt = -1;
 
@@ -38,7 +39,7 @@ namespace MomNext
         {
             if (_hand == null) return;
             Show(weapon);
-            _releaseAt = Time.time + .3f; _refillAt = -1;
+            _releaseAt = Time.time + MomRunPose.ReleaseAt; _refillAt = -1;   // gone from her hand the moment her arm lets go
         }
 
         public void SetVisible(bool on) { if (_held != null && _held.activeSelf != on) _held.SetActive(on); }
@@ -62,6 +63,7 @@ namespace MomNext
             Clear();
             if (Art == null || _hand == null) return;
             _held = Art.HandProp(what, _hand); _heldWhat = _held != null ? what : "";
+            if (_held != null && what == "slipper") _held.transform.localScale *= SlipperScale;   // big enough to read from behind the kid
         }
     }
 }

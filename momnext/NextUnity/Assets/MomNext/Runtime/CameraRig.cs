@@ -7,7 +7,9 @@ namespace MomNext
     public sealed class CameraRig : MonoBehaviour
     {
         public Transform Target;
-        public Vector3 Offset = new Vector3(0, 6.2f, -9.5f);
+        /// Lower and further back than before (6.2 high, 9.5 back): Mom, a few metres behind the kid, is in the picture,
+        /// and the camera passes under the washing lines instead of through them.
+        public Vector3 Offset = new Vector3(0, 5.3f, -10.8f);
         public float LookAhead = 5f;
         public bool ReducedMotion, NoShake;
         /// Visual ground height under the runner (endless rooftops). The runner's own jump height is never followed.

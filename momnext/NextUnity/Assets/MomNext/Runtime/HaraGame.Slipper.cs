@@ -31,6 +31,13 @@ namespace MomNext
             if (_throwBtn != null) _throwBtn.transform.parent.gameObject.SetActive(on);
         }
 
+        /// Her own arm throws (MomRunPose) when the rig has one; otherwise the old Throw clip.
+        void MomArmThrow()
+        {
+            if (!_momPoseLooked && Mom) { _momPoseLooked = true; _momPose = Mom.GetComponentInChildren<MomRunPose>(); }
+            if (_momPose && _momPose.Live) _momPose.Throw();
+        }
+
         void ThrowSlipper()
         {
             if (_chase == null || !_running || _replaying) return;
@@ -42,6 +49,7 @@ namespace MomNext
             bool same = _kidRun != null && _kidRun.Runner.Lane == _e.Runner.Lane;
             bool hit = _chase.Throw(same);
             _momThrowUntil = Time.time + .45f;
+            MomArmThrow();
             if (_weapons) _weapons.Throw("slipper");
             Sfx("swipe", .9f); Haptics.Buzz();
             StartCoroutine(SlipperFlight(hit));
@@ -49,7 +57,9 @@ namespace MomNext
 
         IEnumerator SlipperFlight(bool hit)
         {
-            Vector3 from = _weapons ? _weapons.Hand : Mom.position + Vector3.up * 1.4f;
+            // the slipper stays in her raised hand through the wind-up, and only leaves it as her arm whips forward
+            for (float w = 0; w < MomRunPose.ReleaseAt; w += Time.deltaTime) yield return null;
+            Vector3 from = _momPose && _momPose.Live ? _momPose.HandPos : _weapons ? _weapons.Hand : Mom.position + Vector3.up * 1.4f;
             var s = HeroModels.Spawn("slipper", null, from);
             if (s == null)
             {
@@ -89,7 +99,7 @@ namespace MomNext
             if (_throwFill) _throwFill.fillAmount = _chase.ThrowReadyIn > 0 ? _chase.ThrowReadyIn / MomChase.ThrowCooldown : ready ? 0 : 1f;
             if (_throwPulse) _throwPulse.enabled = ready;
             if (_throwCap) _throwCap.color = ready ? Color.white : new Color(1, 1, 1, .6f);
-            if (Time.time < _momThrowUntil && MomRig.Has("Throw")) MomRig.Play("Throw", .05f);
+            if (Time.time < _momThrowUntil && !(_momPose && _momPose.Live) && MomRig.Has("Throw")) MomRig.Play("Throw", .05f);
             if (Time.time < _kidHitUntil) KidRig.Play("Stumble", .05f);
         }
     }
