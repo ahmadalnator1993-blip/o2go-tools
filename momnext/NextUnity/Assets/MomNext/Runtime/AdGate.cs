@@ -4,16 +4,26 @@ using UnityEngine;
 
 namespace MomNext
 {
-    /// The one forced ad: an interstitial when the player leaves the result screen, every AdPacer.Every finished runs
+    /// The ads on leaving a result screen: the skippable bonus (a rewarded interstitial after BonusIntro's 5 s countdown, on
+    /// the first run after a forced ad), or the forced one: an interstitial when the player leaves the result screen, every AdPacer.Every finished runs
     /// (not on the first day, never with no_ads, skipped when a rewarded ad was watched in that run). Ahmad asked for it.
     public static class AdGate
     {
         static AdPacer _p;
-        static bool _due, _showing, _watched;
+        static bool _due, _showing, _watched, _bonus;
+
+        /// Set by the menus: shows the skippable bonus intro over the result screen and calls back with whether the player
+        /// let it run (true: show the rewarded interstitial) or skipped it (false).
+        public static Action<Action<bool>> BonusIntro;
+        /// Set by the menus: credits the bonus the player earned from the rewarded interstitial.
+        public static Action BonusEarned;
+
+        /// The player's first day of play: no forced ads then.
+        public static bool FirstDay => P.IsFirstDay(AdPacer.DayOf(DateTime.Now));
         static int _countedFor;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { _p = null; _due = _showing = _watched = false; _countedFor = 0; }
+        static void ResetStatics() { _p = null; _due = _showing = _watched = _bonus = false; _countedFor = 0; BonusIntro = null; BonusEarned = null; }
 
         static AdPacer P => _p ?? (_p = AdPacer.Parse(PlayerPrefs.GetString(AdPacer.Key, "")));
 
@@ -26,6 +36,7 @@ namespace MomNext
             if (game == _countedFor) return;
             _countedFor = game;
             _due = P.RunEnded(AdPacer.DayOf(DateTime.Now), Monetize.NoAds, _watched);
+            _bonus = P.BonusDue;
             _watched = false;
             PlayerPrefs.SetString(AdPacer.Key, P.Serialize()); PlayerPrefs.Save();
         }
@@ -34,6 +45,23 @@ namespace MomNext
         public static void Then(Action next)
         {
             if (_showing) return;
+            Monetize.HideNative();
+            if (_bonus && !_watched && !Monetize.NoAds && Monetize.RewardedInterReady && BonusIntro != null)
+            {
+                _bonus = _due = false; _showing = true;
+                BonusIntro(go =>
+                {
+                    if (!go) { _showing = false; next?.Invoke(); return; }
+                    Monetize.ShowRewardedInter(earned =>
+                    {
+                        _showing = false;
+                        if (earned) { try { BonusEarned?.Invoke(); } catch (Exception e) { Debug.LogException(e); } }
+                        next?.Invoke();
+                    });
+                });
+                return;
+            }
+            _bonus = false;
             if (!_due || _watched || Monetize.NoAds) { _due = false; next?.Invoke(); return; }
             _due = false; _showing = true;
             Monetize.ShowInterstitial(() => { _showing = false; next?.Invoke(); });

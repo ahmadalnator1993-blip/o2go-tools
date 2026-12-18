@@ -9,14 +9,15 @@ namespace MomNext
     /// Android players talk to Assets/Plugins/Android/MomMonetize.java; the Editor and the Linux capture player show a short
     /// fake ad (labelled as a test) and have no store, so every flow can be tried without a phone.
     ///
-    /// Rewarded ads show only when the player taps for a reward (opt-in). The one forced ad is an interstitial on leaving
-    /// the result screen, paced by AdGate/AdPacer (every 3 runs, not on the first day, skipped after a rewarded ad) and
-    /// never shown with no_ads. No banners. Rewarded ads stay available after no_ads because the player chooses them.
+    /// Rewarded ads show only when the player taps for a reward (opt-in). The forced interstitial comes on leaving the
+    /// result screen, paced by AdGate/AdPacer (every 3 runs, not on the first day, skipped after a rewarded ad) and never
+    /// with no_ads. The banner, app-open, bonus rewarded interstitial and native card are in Monetize.Formats.cs.
+    /// Rewarded ads stay available after no_ads because the player chooses them.
     ///
     /// Purchases: coins_1000 / coins_3000 / coins_8000 and season_pass are consumed by Play and handed to OnPurchased (the
     /// game adds the coins: see CoinsFor). season_pass also sets PlayerPrefs momnext_season_pass=1. no_ads and hero
     /// products are kept for good and restored at every start. Grants wait in a saved queue until OnPurchased is set.
-    public static class Monetize
+    public static partial class Monetize
     {
 #if MOM_REAL_ADS
         /// Real "Run From Your Mom" rewarded unit. Only the release AAB (AndroidBuild.BuildReleaseAab) has MOM_REAL_ADS.
@@ -59,6 +60,7 @@ namespace MomNext
         {
             _host = null; _desk.Cancel(); _rewardDone = null; _prices.Clear(); _buying.Clear(); _restoring.Clear();
             _grants = new GrantQueue(); _onPurchased = null; _adReady = _privacyRequired = _storeReady = _noAds = false; Changed = null; _interDone = null;
+            ResetFormats();
         }
 
         /// Call once at startup (more calls do nothing). Shows Google's consent form when the law needs it, then loads ads;
@@ -84,6 +86,11 @@ namespace MomNext
                     foreach (var p in StoreCatalog.Products) if (StoreCatalog.IsConsumable(p)) used.Add(p);
                     java.CallStatic("init", activity, go.name, RewardedUnit, MonetizeWire.Csv(used), MonetizeWire.Csv(keep));
                     if (InterstitialUnit.Length > 0 && !_noAds) java.CallStatic("setInterstitial", InterstitialUnit);
+                }
+                using (var more = new AndroidJavaClass(MoreAdsClass))
+                {
+                    // no_ads turns off every ad the player didn't ask for (banner, app open, bonus, native); rewarded stays
+                    if (!_noAds) more.CallStatic("setUnits", BannerUnit, AppOpenUnit, RewardedInterUnit, NativeUnit);
                 }
             }
             catch (Exception e) { Debug.LogWarning("[MomNext] ads and store unavailable: " + e.Message); }
@@ -134,6 +141,7 @@ namespace MomNext
         {
             if (paused) return;
             if (_interDone != null && Time.realtimeSinceStartup - _interSince > 90f) InterstitialAnswer("timeout");
+            CheckFormatsStuck();
             if (_desk.Busy == null) return;
             if (Time.realtimeSinceStartup - _rewardSince > 150f) RewardAnswer(_desk.Busy, false, "timeout");
         }
@@ -284,7 +292,7 @@ namespace MomNext
         {
             if (sku == StoreCatalog.NoAds)
             {
-                if (!_noAds) { _noAds = true; PlayerPrefs.SetInt(NoAdsKey, 1); PlayerPrefs.Save(); Fire(); }
+                if (!_noAds) { _noAds = true; PlayerPrefs.SetInt(NoAdsKey, 1); PlayerPrefs.Save(); FormatsOff(); Fire(); }
             }
             else if (sku == StoreCatalog.SeasonPass) { PlayerPrefs.SetInt(SeasonPassKey, 1); PlayerPrefs.Save(); }
             else GrantHero(sku, restored, token);

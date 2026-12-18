@@ -28,6 +28,7 @@ namespace MomNext
             _run = RunHud.Create(this, game.Hud);
             _result = ResultView.Attach(this, game.Hud);
             GameSettings.Changed += OnSettings;
+            BonusIntro.Hook(this);
             ScreenFader.FadeInIfPending(Root);
         }
 

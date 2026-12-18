@@ -17,6 +17,8 @@ namespace MomNext
 
         readonly List<Action> _later = new List<Action>();
         bool _paused;
+        float _pausedAt = -1;
+        GameObject _fakeSlots; RectTransform _fakeBanner, _fakeNative;
         GameObject _fake; Coroutine _fakeRun; string _fakePlacement;
 
         /// Runs a on the next frame (callers' done callbacks are never called inside their own call).
@@ -35,6 +37,13 @@ namespace MomNext
         void OnApplicationPause(bool paused)
         {
             _paused = paused;
+            if (paused) _pausedAt = Time.realtimeSinceStartup;
+            else if (_pausedAt >= 0)
+            {
+                // a full-screen ad pauses the game too: TryAppOpen refuses while one is open or just closed (Java side)
+                double away = Time.realtimeSinceStartup - _pausedAt; _pausedAt = -1;
+                Later(() => Monetize.TryAppOpen(false, away));
+            }
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (!paused) Monetize.Java("resume");   // finishes purchases that cleared while the game was away (pending payments)
 #endif
@@ -48,6 +57,11 @@ namespace MomNext
         void OnPurchase(string s) => Monetize.PurchaseAnswer(s);
         void OnRestoreDone(string s) => Monetize.RestoreAnswer(s);
         void OnInterstitial(string s) => Monetize.InterstitialAnswer(s);
+        void OnBanner(string s) => Monetize.BannerState(s);
+        void OnAppOpen(string s) => Monetize.AppOpenAnswer(s);
+        void OnRiState(string s) => Monetize.RiState(s);
+        void OnRewardInter(string s) => Monetize.RewardInterAnswer(s);
+        void OnNativeState(string s) => Monetize.NativeState(s);
         void OnReward(string s)
         {
             if (MonetizeWire.TryParseReward(s, out var placement, out var earned, out var reason)) Monetize.RewardAnswer(placement, earned, reason);
@@ -97,6 +111,47 @@ namespace MomNext
             var close = UiKit.Btn(panel.transform, "Close", new Vector2(.2f, .15f), new Vector2(.8f, .22f), new Color(.95f, .95f, .95f), 36);
             close.onClick.AddListener(() => EndFakeAd(false));
             _fake.SetActive(false);
+        }
+
+        // ---- fake banner and native card (Editor and desktop players), so captures show where the real ones go ----
+        RectTransform FakeSlot(string name, ref RectTransform slot, string text)
+        {
+            if (_fakeSlots == null)
+            {
+                _fakeSlots = new GameObject("FakeAdSlots");
+                _fakeSlots.transform.SetParent(transform, false);
+                var c = _fakeSlots.AddComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 31000;
+            }
+            if (slot == null)
+            {
+                var img = UiKit.Img(_fakeSlots.transform, name, Vector2.zero, Vector2.zero, new Color(1, 1, 1, .94f), false);
+                img.sprite = null; img.type = Image.Type.Simple;
+                slot = img.rectTransform; slot.pivot = Vector2.zero;
+                var t = UiKit.Txt(slot, "Text", new Vector2(.03f, .05f), new Vector2(.97f, .95f), 26, TextAnchor.MiddleCenter, new Color(.3f, .25f, .4f));
+                t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = 30;
+            }
+            slot.GetComponentInChildren<Text>().text = text;
+            return slot;
+        }
+
+        /// A grey box the size of the banner at the bottom of the safe area (0: none).
+        public void FakeBanner(int heightPx)
+        {
+            if (heightPx <= 0) { if (_fakeBanner) _fakeBanner.gameObject.SetActive(false); return; }
+            var r = FakeSlot("FakeBanner", ref _fakeBanner, "Test banner (Google ad on Android)");
+            r.gameObject.SetActive(true);
+            r.anchorMin = r.anchorMax = Vector2.zero;
+            r.anchoredPosition = new Vector2(0, Screen.safeArea.yMin); r.sizeDelta = new Vector2(Screen.width, heightPx);
+        }
+
+        /// A white card where the native ad goes (rect from the top-left in pixels; label null: none).
+        public void FakeNative(RectInt topLeft, string label)
+        {
+            if (label == null || topLeft.width <= 0) { if (_fakeNative) _fakeNative.gameObject.SetActive(false); return; }
+            var r = FakeSlot("FakeNative", ref _fakeNative, label + "  ·  Test native ad (Google ad on Android)");
+            r.gameObject.SetActive(true);
+            r.anchorMin = r.anchorMax = Vector2.zero;
+            r.anchoredPosition = new Vector2(topLeft.x, Screen.height - topLeft.y - topLeft.height); r.sizeDelta = new Vector2(topLeft.width, topLeft.height);
         }
 
         static Lang CurrentLang()

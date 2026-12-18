@@ -57,7 +57,7 @@ public final class MomMonetize {
     private static final String TAG = "MomMonetize";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
-    private static Activity activity;
+    static Activity activity;
     private static String receiver = "MomMonetize";
     private static String rewardedUnit = "";
     private static final Set<String> consumables = new HashSet<>();
@@ -65,7 +65,8 @@ public final class MomMonetize {
     private static boolean started;
 
     // ---- ads ----
-    private static boolean adsStarted, loading;
+    static boolean adsStarted;
+    private static boolean loading;
     private static int loadFailures;
     private static RewardedAd rewarded;
     // the one forced ad (paced by the game: every 3 runs, never with no_ads)
@@ -109,7 +110,7 @@ public final class MomMonetize {
         for (String s : csv.split(",")) { String t = s.trim(); if (t.length() > 0) into.add(t); }
     }
 
-    private static void send(String method, String payload) {
+    static void send(String method, String payload) {
         try { UnityPlayer.UnitySendMessage(receiver, method, payload == null ? "" : payload); }
         catch (Throwable t) { Log.w(TAG, "UnitySendMessage " + method, t); }
     }
@@ -148,7 +149,8 @@ public final class MomMonetize {
     private static void startAds() {
         if (adsStarted) return;
         adsStarted = true;
-        MobileAds.initialize(activity, status -> MAIN.post(() -> { loadRewarded(); loadInterstitial(); }));
+        MomMoreAds.configure();
+        MobileAds.initialize(activity, status -> MAIN.post(() -> { loadRewarded(); loadInterstitial(); MomMoreAds.started(); }));
     }
 
     private static void loadRewarded() {
@@ -185,16 +187,19 @@ public final class MomMonetize {
                         // the reward callback normally comes first; wait a moment in case it arrives just after the close
                         MAIN.postDelayed(() -> {
                             if (answered[0]) return; answered[0] = true;
+                            MomMoreAds.fullScreenClosed();
                             send("OnReward", placement + (earned[0] ? "|1|" : "|0|closed"));
                             loadRewarded();
                         }, 250);
                     }
                     @Override public void onAdFailedToShowFullScreenContent(AdError e) {
                         if (answered[0]) return; answered[0] = true;
+                        MomMoreAds.fullScreenClosed();
                         send("OnReward", placement + "|0|show_failed");
                         loadRewarded();
                     }
                 });
+                MomMoreAds.fullScreenOpened();
                 ad.show(activity, item -> earned[0] = true);
             } catch (Throwable t) {
                 Log.w(TAG, "show rewarded", t);
@@ -238,13 +243,16 @@ public final class MomMonetize {
                 ad.setFullScreenContentCallback(new FullScreenContentCallback() {
                     @Override public void onAdDismissedFullScreenContent() {
                         if (answered[0]) return; answered[0] = true;
+                        MomMoreAds.fullScreenClosed();
                         send("OnInterstitial", "1"); loadInterstitial();
                     }
                     @Override public void onAdFailedToShowFullScreenContent(AdError e) {
                         if (answered[0]) return; answered[0] = true;
+                        MomMoreAds.fullScreenClosed();
                         send("OnInterstitial", "0"); loadInterstitial();
                     }
                 });
+                MomMoreAds.fullScreenOpened();
                 ad.show(activity);
             } catch (Throwable t) {
                 Log.w(TAG, "show interstitial", t);

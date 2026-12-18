@@ -27,6 +27,7 @@ namespace MomNext
             v._hub = hub;
             v.Build(root);
             v.Relabel();
+            MenuBannerSpace.Attach(hub, root);   // room for the banner under the menu, never on its buttons
             return v;
         }
 

@@ -83,6 +83,7 @@ namespace MomNext
             }
             _home = UiKit.IconBtn(p, "Home", "home", new Vector2(.03f, .065f), new Vector2(.2f, .17f), UiKit.Orange);
             _home.onClick.AddListener(() => AdGate.Then(_hub.Home));
+            ResultNativeSlot.Attach(_hub, p);   // the native ad card in the empty band at the top
         }
 
         void OnEnable()

@@ -15,6 +15,10 @@ namespace MomNext.Core
 
         public int FirstDay = int.MinValue;   // the local day of the first finished run
         public int Runs;                      // finished runs counted since the last forced ad (first day not counted)
+        /// Set by RunEnded: the skippable "bonus" rewarded interstitial may be offered on leaving this run's result screen.
+        /// It comes on the first run after a forced ad (Runs == 1), so a player sees at most one full-screen ad in three runs
+        /// that he didn't ask for, plus one he can skip; never on the first day, after no_ads or a watched rewarded ad.
+        public bool BonusDue;
 
         public static int DayOf(DateTime local) => (int)Math.Floor((local.Date - Day0).TotalDays);
 
@@ -22,14 +26,18 @@ namespace MomNext.Core
         /// rewarded ad during this run or on its result screen.
         public bool RunEnded(int today, bool noAds, bool watchedRewarded)
         {
+            BonusDue = false;
             if (FirstDay == int.MinValue) FirstDay = today;
             if (noAds || today <= FirstDay) return false;
             if (watchedRewarded) { Runs = 0; return false; }
             Runs++;
-            if (Runs < Every) return false;
+            if (Runs < Every) { BonusDue = Runs == 1; return false; }
             Runs = 0;
             return true;
         }
+
+        /// The player's first day of play (no forced ads yet): no finished run counted, or today is that day.
+        public bool IsFirstDay(int today) => FirstDay == int.MinValue || today <= FirstDay;
 
         public string Serialize() => "p1;" + FirstDay.ToString(CultureInfo.InvariantCulture) + ";" + Runs.ToString(CultureInfo.InvariantCulture);
 
@@ -43,5 +51,22 @@ namespace MomNext.Core
             if (int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var r)) p.Runs = Math.Max(0, Math.Min(r, Every));
             return p;
         }
+    }
+
+    /// When the app-open ad may show: when the player comes back after at least MinAwaySeconds (or at a cold start), not
+    /// within GapSeconds of the last one, never on the first day, after no_ads or while a run or another ad is going.
+    public sealed class AppOpenPacer
+    {
+        public const double MinAwaySeconds = 30, GapSeconds = 240;
+        public double Last = double.NegativeInfinity;
+
+        public bool Due(double now, double away, bool cold, bool firstDay, bool noAds, bool busy)
+        {
+            if (noAds || firstDay || busy) return false;
+            if (!cold && away < MinAwaySeconds) return false;
+            return now - Last >= GapSeconds;
+        }
+
+        public void Shown(double now) => Last = now;
     }
 }
