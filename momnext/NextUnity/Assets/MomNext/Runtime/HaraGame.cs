@@ -930,7 +930,7 @@ namespace MomNext
             }
             {   // Street Legends: each neighbour passed for the first time this week pays once
                 var lad = WeeklyLadder.Parse(PlayerPrefs.GetString(WeeklyLadder.Key, ""));
-                var won = lad.Apply(_e.DistanceMetres, WeeklyLadder.ThisWeek());
+                var won = lad.ApplyChecked(_e.DistanceMetres, _e.Ticks, _e.Speed, WeeklyLadder.ThisWeek());   // an impossible distance for its clock earns nothing (Core/WeeklyLadder.cs)
                 PlayerPrefs.SetString(WeeklyLadder.Key, lad.Serialize()); PlayerPrefs.Save();
                 foreach (var r in won) { Wallet.AddCoins(r.Coins); Hud.AppendResult(UiText.Format("ladder_beat", _lang, UiText.Get(r.NameKey, _lang), r.Coins)); }
                 if (won.Count > 0) Hud.AppendResult(UiText.Format("ladder_rank", _lang, lad.Rank, WeeklyLadder.Count + 1));

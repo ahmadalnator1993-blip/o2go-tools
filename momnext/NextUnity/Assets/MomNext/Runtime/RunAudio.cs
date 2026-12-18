@@ -1,3 +1,4 @@
+using MomNext.Core;
 using UnityEngine;
 
 namespace MomNext
@@ -11,7 +12,60 @@ namespace MomNext
         AudioSource _steps, _wind, _scrape;
         AudioClip[] _step; float _phase; int _foot; bool _wasAir; int _lastFrame;
 
-        void LateUpdate() { if (Time.frameCount != _lastFrame) Tick(Time.deltaTime, 0, false, false); }   // menus and cinematics: let the run sound die away
+        void LateUpdate()
+        {
+            if (Time.frameCount != _lastFrame) Tick(Time.deltaTime, 0, false, false);   // menus and cinematics: let the run sound die away
+            ApplyAudioSettings();
+        }
+
+        // ---- audio settings (idea 36): the two volumes, the theme, and the music carried over a scene reload ----
+        // The game asks for a track by setting Music.clip; the theme may swap it for the other shipped track. The retry after
+        // a result (and its forced ad) reloads the scene: the same track then goes on from where it was instead of restarting.
+        static readonly System.Collections.Generic.Dictionary<string, Vector2> _carry = new System.Collections.Generic.Dictionary<string, Vector2>();   // track → (time, when)
+        AudioClip _asked, _playing;
+        readonly System.Collections.Generic.List<AudioSource> _others = new System.Collections.Generic.List<AudioSource>();
+        int _othersFrame = -1000;
+
+        void ApplyAudioSettings()
+        {
+            float sfx = GameSettings.SfxVolume;
+            if (Time.frameCount - _othersFrame > 120)
+            {   // the game's own effect and voice sources on this object (the music and the run sounds are handled here)
+                _othersFrame = Time.frameCount; _others.Clear();
+                foreach (var s in GetComponents<AudioSource>()) if (s != Music && s != _steps && s != _wind && s != _scrape) _others.Add(s);
+            }
+            foreach (var s in _others) if (s) s.volume = sfx;
+            if (!Music) return;
+            Music.volume = MusicTheme.MusicBase * GameSettings.MusicVolume;
+            if (Music.clip != _playing)
+            {   // the game asked for another track
+                _asked = Music.clip; _playing = Music.clip;
+                if (_asked)
+                {
+                    string want = MusicTheme.Clip(GameSettings.Theme, _asked.name);
+                    if (want != _asked.name)
+                    {
+                        var c = Resources.Load<AudioClip>("Audio/" + want);
+                        if (c) { bool was = Music.isPlaying; Music.clip = c; _playing = c; if (was) Music.Play(); }
+                    }
+                    if (_playing && _playing.length > 1 && _carry.TryGetValue(_playing.name, out var c0) && Time.realtimeSinceStartup - c0.y < 45)
+                        Music.time = Mathf.Repeat(c0.x, _playing.length - .1f);   // the same track again within moments: go on, not restart
+                }
+            }
+            if (_playing && Music.isPlaying) _carry[_playing.name] = new Vector2(Music.time, Time.realtimeSinceStartup);
+        }
+
+        /// The settings screen changed the theme: play the asked track again through the new theme.
+        public void ThemeChanged()
+        {
+            if (!Music || _asked == null) return;
+            float t = Music.time; bool was = Music.isPlaying;
+            string want = MusicTheme.Clip(GameSettings.Theme, _asked.name);
+            var c = want == _asked.name ? _asked : Resources.Load<AudioClip>("Audio/" + want);
+            if (!c || c == Music.clip) return;
+            Music.clip = c; _playing = c;
+            if (was) { Music.Play(); if (c.length > 1) Music.time = Mathf.Repeat(t, c.length - .1f); }
+        }
         const int Rate = 22050;
 
         void Awake()
@@ -41,10 +95,12 @@ namespace MomNext
             }
             if (_wasAir && !airborne && speed > .5f) _steps.PlayOneShot(_step[0], .9f);   // landing
             _wasAir = airborne;
-            _wind.volume = Mathf.MoveTowards(_wind.volume, speed > .5f ? Mathf.Lerp(.05f, .22f, Mathf.InverseLerp(6, 18, speed)) : 0, dt * .5f);
+            float fx = GameSettings.SfxVolume;
+            _wind.volume = Mathf.MoveTowards(_wind.volume, speed > .5f ? Mathf.Lerp(.05f, .22f, Mathf.InverseLerp(6, 18, speed)) * fx : 0, dt * .5f);
             _wind.pitch = Mathf.Lerp(.8f, 1.3f, Mathf.InverseLerp(6, 18, speed));
-            _scrape.volume = Mathf.MoveTowards(_scrape.volume, sliding && speed > .5f ? .3f : 0, dt * 4f);
-            if (Music) Music.pitch = Mathf.MoveTowards(Music.pitch, speed > .5f ? Mathf.Lerp(1f, 1.06f, Mathf.InverseLerp(8, 18, speed)) : 1f, dt * .05f);
+            _scrape.volume = Mathf.MoveTowards(_scrape.volume, sliding && speed > .5f ? .3f * fx : 0, dt * 4f);
+            float tempo = MusicTheme.Pitch(GameSettings.Theme);   // the theme's calm or fast tempo on top of the run's lift
+            if (Music) Music.pitch = Mathf.MoveTowards(Music.pitch, (speed > .5f ? Mathf.Lerp(1f, 1.06f, Mathf.InverseLerp(8, 18, speed)) : 1f) * tempo, dt * .05f);
         }
 
         // ---- tiny synthesisers ----

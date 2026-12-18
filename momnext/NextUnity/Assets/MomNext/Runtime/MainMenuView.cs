@@ -13,7 +13,8 @@ namespace MomNext
     {
         MenuHub _hub;
         Text _coins, _gems, _best, _tap, _hero, _modesLabel, _heroesLabel;
-        Button _shop, _room, _missions, _daily, _wheel, _settings, _modes, _heroes, _play, _super, _legends, _garage, _goals, _gift;
+        Button _shop, _room, _missions, _daily, _wheel, _settings, _modes, _heroes, _play, _super, _legends, _garage, _goals, _gift, _album, _hara;
+        RectTransform _word; string _wordShown;   // the word hunt's strip under the logo
         GameObject _dailyBadge, _wheelBadge, _goalsBadge, _giftBadge;
         const string GiftKey = "momnext.timedgift", SeenKey = "momnext.unlock.";
         float _nextTick;
@@ -92,6 +93,13 @@ namespace MomNext
             _gift = Side(root, "Gift6h", "gift", .44f, false, UiKit.Leaf, ClaimGift);
             _giftBadge = UiKit.Badge(_gift.transform);
             _dailyBadge = UiKit.Badge(_daily.transform); _wheelBadge = UiKit.Badge(_wheel.transform); _goalsBadge = UiKit.Badge(_goals.transform);
+            // the album (stickers and fail trophies) and the hara to fix up, on top of the two columns; today's word under the logo
+            _album = Side(root, "Album", "book", .79f, false, UiKit.Pink, () => _hub.OpenAlbum());
+            _hara = Side(root, "Hara", "home", .79f, true, UiKit.Leaf, _hub.OpenHara);
+            _word = UiKit.Rect("WordStrip", root, new Vector2(.3f, .748f), new Vector2(.7f, .785f));
+            var wb = _word.gameObject.AddComponent<Image>(); wb.color = new Color(0, 0, 0, 0); wb.raycastTarget = true;
+            var wbtn = _word.gameObject.AddComponent<Button>(); wbtn.transition = Selectable.Transition.None;
+            wbtn.onClick.AddListener(() => { UiKit.Click?.Invoke(); _hub.OpenWord(); });
 
             // hero name (tap: the heroes screen)
             var heroPill = UiKit.Rect("HeroName", root, new Vector2(.28f, .235f), new Vector2(.72f, .275f));
@@ -121,6 +129,7 @@ namespace MomNext
 
             _anim.AddRange(new Transform[] { _settings.transform.parent, _coins.transform.parent, _gems.transform.parent, _best.transform.parent,
                 _shop.transform.parent, _room.transform.parent, _gift.transform.parent, _missions.transform.parent, _daily.transform.parent, _wheel.transform.parent, _heroes.transform.parent, _super.transform.parent, _legends.transform.parent, _garage.transform.parent, _goals.transform.parent,
+                _album.transform.parent, _hara.transform.parent, _word,
                 _modes.transform, _play.transform.parent, heroesBig.transform, heroPill });
         }
 
@@ -185,10 +194,11 @@ namespace MomNext
             Cap(_shop, "m_shop"); Cap(_room, "start_room"); Cap(_missions, "m_missions");
             Cap(_daily, "m_daily_gift"); Cap(_wheel, "m_wheel"); Cap(_heroes, "heroes");
             Cap(_super, "m_super"); Cap(_legends, "m_ladder"); Cap(_garage, "g_garage"); Cap(_goals, "q_goals");
-            foreach (var b in new[] { _shop, _room, _missions, _daily, _wheel, _heroes, _super, _legends, _garage, _goals, _gift })
+            Cap(_album, "al_album"); Cap(_hara, "al_hara"); _wordShown = null;
+            foreach (var b in new[] { _shop, _room, _missions, _daily, _wheel, _heroes, _super, _legends, _garage, _goals, _gift, _album, _hara })
             {
                 var r = (RectTransform)b.transform.parent;
-                bool end = b == _daily || b == _wheel || b == _heroes || b == _legends || b == _goals;
+                bool end = b == _daily || b == _wheel || b == _heroes || b == _legends || b == _goals || b == _hara;
                 bool right = end != rtl;
                 r.anchorMin = new Vector2(right ? .815f : .025f, r.anchorMin.y); r.anchorMax = new Vector2(right ? .975f : .185f, r.anchorMax.y);
             }
@@ -215,7 +225,26 @@ namespace MomNext
             _goalsBadge.SetActive(GoalsView.AnyReady());
             GiftRefresh();
             Doors();
+            WordRefresh();
         }
+
+        /// Today's word as letter tiles (found ones gold); drawn again when a letter, the day or the language changes.
+        void WordRefresh()
+        {
+            if (_word == null) return;
+            bool open = Unlocks.Open(Wallet.Runs, AlbumDoor);
+            if (_word.gameObject.activeSelf != open) _word.gameObject.SetActive(open);
+            if (!open) return;
+            var w = AlbumStore.Word;
+            string key = w.Day + ":" + w.Got;
+            if (key == _wordShown) return;
+            _wordShown = key;
+            var tiles = _word.Find("Tiles") as RectTransform;
+            if (tiles == null) tiles = UiKit.Rect("Tiles", _word, Vector2.zero, Vector2.one);
+            WordStrip.Draw(tiles, w, _hub.Rtl, 40);
+        }
+
+        const int AlbumDoor = Unlocks.Missions, HaraDoor = Unlocks.Shop;   // the album after the first run, the hara after the second
 
         void Update()
         {
@@ -258,6 +287,7 @@ namespace MomNext
             int runs = Wallet.Runs;
             Door(_goals, runs, Unlocks.Missions, "q_goals"); Door(_super, runs, Unlocks.Shop, "m_super"); Door(_wheel, runs, Unlocks.Shop, "m_wheel");
             Door(_garage, runs, Unlocks.Garage, "g_garage"); Door(_legends, runs, Unlocks.Ladder, "m_ladder");
+            Door(_album, runs, AlbumDoor, "al_album"); Door(_hara, runs, HaraDoor, "al_hara");
         }
 
         void Door(Button b, int runs, int need, string nameKey)

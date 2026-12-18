@@ -64,6 +64,25 @@ namespace MomNext.Core
             return won;
         }
 
+        /// Simple anti-cheat (idea 40): a distance this board takes must fit the run that made it. The street's distance is a
+        /// closed-form function of the run's clock, which never runs faster than its ticks and never above RunRules.MaxSpeed,
+        /// so a run of `ticks` cannot cover more than MaxSpeed * ticks / 120 metres (plus a metre of rounding). A top speed
+        /// above MaxSpeed is just as impossible.
+        public static bool Plausible(int metres, int ticks, float topSpeed)
+        {
+            if (metres < 0 || ticks < 0) return false;
+            if (metres == 0) return true;
+            if (float.IsNaN(topSpeed) || topSpeed > RunRules.MaxSpeed + .01f) return false;
+            return metres <= Math.Ceiling(RunRules.MaxSpeed * (ticks / 120.0)) + 1;
+        }
+
+        /// Apply, but only for a plausible run: an impossible one changes nothing and wins nothing.
+        public List<Rival> ApplyChecked(int metres, int ticks, float topSpeed, int week)
+        {
+            if (!Plausible(metres, ticks, topSpeed)) { Roll(week); return new List<Rival>(); }
+            return Apply(metres, week);
+        }
+
         /// Place on the board this week, 1 = top, out of Count + 1.
         public int Rank { get { int n = 1; foreach (var r in Rivals) if (r.Metres > Best) n++; return n; } }
 
