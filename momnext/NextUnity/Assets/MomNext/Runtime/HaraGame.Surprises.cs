@@ -134,6 +134,7 @@ namespace MomNext
             _momBack = _momBack <= 0 ? want : Mathf.Lerp(_momBack, want, Mathf.Clamp01(dt * 3f));
             if (!_momPoseLooked && Mom) { _momPoseLooked = true; _momPose = Mom.GetComponentInChildren<MomRunPose>(); }
             if (_momPose) _momPose.Fury = Mathf.Clamp01(1 - gap / 60f) + _momLunge;
+            if (_look) { _look.Fear = Mathf.Clamp01(1 - gap / 50f); if (_momLunge > .6f) _look.Glance(); }
             return _momBack;
         }
 
@@ -144,7 +145,9 @@ namespace MomNext
             if (a == null) return;
             ThobeLift.Attach(a.gameObject, "Left", 1.35f);
             _momPose = MomRunPose.Attach(a.gameObject); _momPoseLooked = true;
+            if (KidRig && KidRig.Anim) _look = KidLookBack.Attach(KidRig.Anim.gameObject);   // he looks back at her every few seconds
         }
+        KidLookBack _look;
 
         /// The kid's knock: a real stumble (held for a moment, the body pitching forward) and Mom lunges at him.
         void OnKnock()

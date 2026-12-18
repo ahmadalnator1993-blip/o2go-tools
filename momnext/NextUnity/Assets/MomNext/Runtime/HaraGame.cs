@@ -149,12 +149,8 @@ namespace MomNext
             _heroHud.OnExcuse = () => { if (_e != null && _chase == null && !_replaying && _running) _e.Input(Act.Excuse); };
             _heroHud.transform.SetSiblingIndex(Mathf.Max(0, Hud.ResultPanel.transform.GetSiblingIndex()));
             _cast = new GameObject("EventCast").AddComponent<EventCast>();
-            if (Hud.Room)
-            {   // the room and the characters side by side on the menu
-                var rr = (RectTransform)Hud.Room.transform; rr.anchorMin = new Vector2(.15f, .425f); rr.anchorMax = new Vector2(.49f, .475f);
-                _heroesBtn = UiKit.Btn(Hud.StartPanel.transform, "Heroes", new Vector2(.51f, .425f), new Vector2(.85f, .475f), new Color(.13f, .83f, .93f), 40);
-            }
-            else _heroesBtn = UiKit.Btn(Hud.StartPanel.transform, "Heroes", new Vector2(.3f, .425f), new Vector2(.7f, .475f), new Color(.13f, .83f, .93f), 40);
+            if (Hud.Room) Hud.Room.gameObject.SetActive(false);   // the room is dropped (Ahmad, 18 Dec)
+            _heroesBtn = UiKit.Btn(Hud.StartPanel.transform, "Heroes", new Vector2(.3f, .425f), new Vector2(.7f, .475f), new Color(.13f, .83f, .93f), 40);
             _heroesBtn.onClick.AddListener(() => { Hud.StartPanel.SetActive(false); _heroes.Show(true, _lang); });
             UiKit.Label(_heroesBtn, UiText.Get("heroes", _lang));
             ApplyHeroModel();

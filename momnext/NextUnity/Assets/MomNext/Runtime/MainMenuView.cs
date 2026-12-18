@@ -70,7 +70,8 @@ namespace MomNext
             // side buttons, start side (left in English, right in Arabic is done by Relabel's mirror)
             _shop = Side(root, "Shop", "cart", .56f, false, UiKit.Orange, () => _hub.OpenShop(0));
             _room = Side(root, "Room", "shirt", .44f, false, UiKit.Sky, () => _hub.Go(g.MenuRoom));
-            _missions = Side(root, "Missions", "trophy", .32f, false, UiKit.Purple, _hub.OpenMissions);
+            _room.transform.parent.gameObject.SetActive(false);   // Ahmad, 18 Dec: the room is dropped ("موضوع الغرف خلص")
+            _missions = Side(root, "Missions", "trophy", .44f, false, UiKit.Purple, _hub.OpenMissions);
             _daily = Side(root, "Daily", "gift", .56f, true, UiKit.Pink, _hub.OpenDaily);
             _wheel = Side(root, "Wheel", "wheel", .44f, true, UiKit.Sun, _hub.OpenWheel);
             _heroes = Side(root, "Heroes", "hero", .32f, true, UiKit.Leaf, () => _hub.Go(g.MenuHeroes));
