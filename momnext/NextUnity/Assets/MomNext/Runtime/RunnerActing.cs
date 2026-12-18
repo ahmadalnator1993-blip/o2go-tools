@@ -16,7 +16,7 @@ namespace MomNext
             if(!acting)return;
             acting.Lean=Mathf.Clamp(RunRules.LaneX(runner.Lane)-runner.X,-1,1);
             acting.Ride=mount&&mount.activeSelf?mounted:0;
-            acting.Air=runner.Airborne;acting.jump=ChaseBeat.JumpPhase(runner);
+            acting.Hanging=_e!=null&&_e.Aloft&&!_e.Finished;acting.Air=runner.Airborne;acting.jump=ChaseBeat.JumpPhase(runner);
             acting.Slide=runner.Sliding;
             if(!runner.Airborne)acting.Vault=false;
             else if(_e!=null)foreach(var h in _e.Hazards)
@@ -29,7 +29,7 @@ namespace MomNext
     public sealed class RunnerActing:MonoBehaviour
     {
         public float Lean,jump;
-        public bool Air,Slide,Preview,Reduced,Vault;
+        public bool Hanging,Air,Slide,Preview,Reduced,Vault;
         public int Ride;
         Transform basis,head,body,hip;
         Animator anim;
@@ -95,6 +95,14 @@ namespace MomNext
             float dt=Time.deltaTime;elapsed+=dt;
             var state=anim.GetCurrentAnimatorStateInfo(0);
             var up=basis.up;var right=basis.right;var fwd=basis.forward;
+            if(Hanging&&!Preview){
+                for(int j=0;j<2;j++){
+                    float sign=j==0?-1:1;
+                    arms[j].Aim(basis.position+up*1.5f+right*sign*.3f+fwd*.07f,-up+right*sign,1);
+                    legs[j].Aim(hip.position-up*.48f+right*sign*.14f-fwd*(.22f+sign*.1f*Mathf.Sin(elapsed*7)),fwd,.88f);
+                }
+                return;
+            }
             if(Preview&&state.IsName("Idle")){
                 if(Reduced)return;
                 float t=elapsed*(1.65f+.13f*(style%5));
@@ -187,3 +195,4 @@ namespace MomNext
         }
     }
 }
+

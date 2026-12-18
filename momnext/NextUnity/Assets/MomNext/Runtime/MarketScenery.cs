@@ -78,7 +78,21 @@ namespace MomNext
                     Box(art.Awning,0,h+.042f,mid+space+.18f,w,.075f,.32f);
                 }
             }else{
-                Box(art.Limestone,0,h*.5f,(a+b)*.5f,w,h,b-a);
+                // Cross-street underpass with a walkable deck and open sides.
+                Box(art.Asphalt,0,h-.17f,(a+b)*.5f,w,.32f,b-a);
+                Box(art.Limestone,0,h-.025f,(a+b)*.5f,w,.05f,b-a);
+                foreach(float end in new[]{a+.28f,b-.28f}){
+                    Box(art.Wall,0,(h-.30f)/2,end,w,h-.30f,.58f);
+                    for(int side=-1;side<=1;side+=2){
+                        Box(trim,side*3.19f,h*.45f,end,.15f,h*.9f,.68f);
+                        Box(paint,side*3.2f,h-.36f,end,.24f,.38f,1.41f);
+                    }
+                }
+                for(float z=a+1;z<b-1;z+=3.5f){
+                    Box(trim,0,h-.34f,z,w,.09f,.21f);
+                    for(int side=-1;side<=1;side+=2)Box(paint,side*3.1f,h+.32f,z,.075f,.64f,.075f);
+                }
+                for(int side=-1;side<=1;side+=2)Box(paint,side*3.1f,h+.63f,(a+b)*.5f,.08f,.09f,b-a);
                 for(int i=-1;i<=1;i+=2)Box(paint,i*3.08f,h+.06f,(a+b)*.5f,.12f,.15f,b-a);
                 for(float z=a+.5f;z<b-.4f;z+=2.4f)
                     for(int side=-1;side<=1;side+=2)Box(trim,side*.95f,h+.013f,z,.058f,.026f,1.2f);
@@ -93,3 +107,4 @@ namespace MomNext
         }
     }
 }
+

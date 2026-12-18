@@ -150,6 +150,7 @@ namespace MomNext.Core
             Distance = Plan.Kin.Dist(now);
             Plan.PlanUntil(now + PlanAhead);
             PrepareMarkets();
+            SkyPath(now,a);
 
             while (_secCur < Plan.Sections.Count && Plan.Sections[_secCur].T0 <= now) EnterSection(Plan.Sections[_secCur++]);
             if (ActiveEvent != null && now >= ActiveEvent.T1) EndEvent(now);
@@ -181,7 +182,7 @@ namespace MomNext.Core
                 h.Dist = (float)(h.At - Distance);
                 if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
                 if (!h.Resolved && now >= h.T - 1e-9) Resolve(h);
-                if (h.Dist < -12) { Hazards.RemoveAt(i); _warned.Remove(h.Id); }
+                if (h.Dist < -12-h.Span) { Hazards.RemoveAt(i); _warned.Remove(h.Id); }
             }
             while (_mandatory.Count > 0 && _mandatory.Peek() <= now + 1e-9) { _mandatory.Dequeue(); MandatoryAt.Add(now); }
 
@@ -270,6 +271,7 @@ namespace MomNext.Core
                 {
                     if (!r.Row.Lanes[l].HasValue) continue;
                     var h = Add(toss==l?HazType.Throw:r.Row.Lanes[l].Value, l, r);
+                    DressFork(h);
                     h.Tag = r.TagLane < 0 || r.TagLane == l ? r.Tag : "street";
                     if(h.Type==HazType.Throw){
                         h.Warn=Math.Max(1.6f,h.Warn)+(HeroId==Hero.Noor?.5f:0)+(Pet==4?.25f:0);
@@ -286,6 +288,8 @@ namespace MomNext.Core
         {
             h.Resolved = true;
             bool inLane = InLane(h);
+            if(h.Type==HazType.Pickup&&SkyPickup(h,inLane))return;
+            if(Aloft&&Lift>.65f&&h.Tag!="card"&&MagnetLeft<=0&&Moves.Harmless(h.Type))return;
             if(h.Type==HazType.Pickup&&(h.Tag=="upper"||h.Tag=="launch"||h.Tag=="crest"||h.Tag=="land")){CollectRoof(h,inLane);return;}
             bool magnet = MagnetLeft>0||ActiveRide==3||ActiveRide==7||Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
             if(h.Type==HazType.Pickup&&(h.Tag=="rise"||h.Tag=="vault"||h.Tag=="fall")){
@@ -320,6 +324,11 @@ namespace MomNext.Core
             bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;
+            if(h.Skin>=100&&h.Skin<220&&inLane){
+                if(Moves.Jump(h.Type))clear=Runner.FeetY>=Hurdle(h.Skin);
+                if(Moves.Slide(h.Type))clear=Runner.HeadY<=Clearance(h.Skin);
+            }
+            if(Aloft&&(dropAt<0||Lift>1.95f))clear=true;
             if(h.Tag=="jump_throw"&&Runner.FeetY>=RunRules.BoxClear)clear=true;
             if(clear)SkillBonus(h,inLane);
             if(!clear&&(Safety>0||DadLeft>0)){h.Cleared=true;return;}
@@ -432,3 +441,4 @@ namespace MomNext.Core
         }
     }
 }
+

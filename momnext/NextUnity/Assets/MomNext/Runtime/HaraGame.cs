@@ -592,7 +592,9 @@ namespace MomNext
                 var a = _input.Poll();
                 if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
                 else if (Pilot != null) Pilot.Drive(_e);
+                double beforeStep=_e.Clock;
                 if (_chase != null) _chase.Update(dt); else {if(focusTime>0){focusTime-=dt;dt*=.61f;}_e.Update(dt*_e.Pace);}
+                if(_e.Plan.Stage!=null&&beforeStep<2.55&&_e.Clock>=2.55)Debug.Log("[Sky] Map approach");
             }
 
             var plan = _e.Plan;
@@ -601,7 +603,7 @@ namespace MomNext
             float baseY = _e.FloorAt(_e.Distance,_e.Runner.X);
             var r = _e.Runner;
             _carpetLift = Mathf.MoveTowards(_carpetLift, _e.Power == PowerKind.Carpet ? 1.3f : 0, dt * 4f);
-            Kid.position = new Vector3(r.X, r.Y + baseY + _carpetLift, _z);
+            Kid.position = new Vector3(r.X, r.Y + baseY + _carpetLift + _e.Lift, _z);
             if (Shield) Shield.SetActive(_e.ParryReady||_e.DadLeft>0||_e.Power == PowerKind.Backpack || _e.Power == PowerKind.Grandma);
             if (Carpet) Carpet.SetActive(_carpetLift > .05f);
             if (Grandma && _e.Power == PowerKind.Grandma) Grandma.position = new Vector3(Mathf.Lerp(Grandma.position.x, r.X * .5f, dt * 4), baseY, _z - 2.2f);
@@ -617,7 +619,7 @@ namespace MomNext
                 _ghost.StepTo(_e.Ticks);
                 var gd = _ghost.Director; var gr = gd.Runner;
                 float gz = _zBase + (float)gd.Distance;
-                _ghostView.position = new Vector3(gr.X, gr.Y + gd.FloorAt(gd.Distance,gr.X), gz);
+                _ghostView.position = new Vector3(gr.X, gr.Y + gd.Lift + gd.FloorAt(gd.Distance,gr.X), gz);
                 if (_ghostRig) { _ghostRig.Play(gr.Airborne ? "Jump" : gr.Sliding ? "Slide" : gd.Finished ? "Stumble" : "Run"); _ghostRig.Tick(dt, gd.Finished ? 0 : v, gr.Y, gr.Sliding); }
                 if (gd.Finished && !_ghostCaughtShown) { _ghostCaughtShown = true; Hud.CueKey("ghost_caught", 2f); }
                 if (gd.Finished && gz < _z - 15) _ghostView.gameObject.SetActive(false);
@@ -633,11 +635,11 @@ namespace MomNext
             if (Fx) {Fx.Raining=_e.Rain;Fx.Tick(dt,v,r.Airborne,r.Sliding,baseY);}
             if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
-            CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
+            CamRig.BaseY = baseY+_e.Lift*.90f; BlobShadow.Ground = baseY;
             CamRig.Grade=Mathf.Clamp(_e.FloorAt(_e.Distance+6,r.X)-baseY,-1.25f,1.25f);
             CamRig.Follow(v, _e.Gap, dt, false);
 
-            DrawRide();ArcadeStep(dt);ActRun(_chase!=null?_kidRun.Runner:r);
+            DrawRide();DrawFlight();ArcadeStep(dt);ActRun(_chase!=null?_kidRun.Runner:r);
             if(_e.Finished&&!_shown&&_e.Mode!=Sprint.Free){FinishRace();return;}
             if(_e.Finished&&!_shown&&OfferRevive())return;
             if(stage!=null){
@@ -700,7 +702,8 @@ namespace MomNext
 
         void Animate(RunnerSim r, float v, bool finished, float dt)
         {
-            if (r.Airborne) KidRig.Play("Jump");
+            if (stumble>0){stumble-=dt;KidRig.Play("Stumble");}
+            else if (r.Airborne||(_e!=null&&_e.Aloft)) KidRig.Play("Jump");
             else if (r.Sliding) KidRig.Play("Slide");
             else if (!finished) KidRig.Play("Run");
             KidRig.Tick(dt, v, r.Y, r.Sliding);
@@ -720,8 +723,9 @@ namespace MomNext
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
+                if(h.Skin>=500){DrawCable(h,g.transform.GetChild(0),y);continue;}
                 if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin");if(s)s.localScale=Vector3.one*(h.Tag=="card"?1.75f:1); if (s) {
-                        s.localPosition=Vector3.up*(h.Tag=="crest"?2.1f:h.Tag=="launch"||h.Tag=="land"?1.62f:h.Tag=="vault"?2.15f:h.Tag=="rise"||h.Tag=="fall"?1.79f:.9f);
+                        s.localPosition=Vector3.up*(h.Altitude>0?h.Altitude+.78f:h.Tag=="crest"?2.1f:h.Tag=="launch"||h.Tag=="land"?1.62f:h.Tag=="vault"?2.15f:h.Tag=="rise"||h.Tag=="fall"?1.79f:.9f);
                         if(s.childCount>0)s.localScale=Vector3.one*(h.Tag=="card"?1.95f:h.Tag=="crest"?1.94f:h.Tag=="upper"||h.Tag=="vault"?1.63f:1.29f);
                         else s.localScale=new Vector3(.59f,.065f,.59f);
                         s.Rotate(0, 160 * Time.deltaTime, 0, Space.World);
@@ -741,6 +745,7 @@ namespace MomNext
                     var moving=g.transform.Find("Motion");
                     if(moving){
                         float left=Mathf.Max(0,h.Dist/Mathf.Max(1,speed));
+                        if(h.Skin>=100)MoveStreetProp(moving,h,left);
                         if(h.Skin==1)moving.localScale=new Vector3(1,Mathf.Lerp(1,.42f,Mathf.SmoothStep(0,1,(left-.65f)*2)),1);
                         if(h.Skin==3)moving.localRotation=Quaternion.Euler(11*Mathf.Sin(left*4),0,0);
                         if(h.Skin==4)moving.localPosition=Vector3.right*(h.Lane==0?-1:1)*.33f*Mathf.SmoothStep(0,1,left);
@@ -817,7 +822,7 @@ namespace MomNext
                 case "parkour": Hud.SetCue(T("باركور!|Parkour!|Parkour !|Parkur!|¡Parkour!")+" +75",.7f);Sfx("yay",.53f);break;
                 case "hide":Hud.SetCue(T("ضيّعتها!|Lost her!|Semée !|Atlattın!|¡La despistaste!"),.73f);break;
                 case "near_miss": Focus();Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
-                case "hit": if(Fx&&(arg=="Stall"||arg=="Melon"))Fx.Scatter(Kid.position); PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
+                case "hit": stumble=.23f; if(Fx&&(arg=="Stall"||arg=="Melon"))Fx.Scatter(Kid.position); PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "bell": Sfx("ring", .9f); break;
                 case "throw_warning": if(Fx)Fx.Sweat(Kid.position); Sfx("warn", .8f);CallOut(); break;
                 case "perfect_dodge": if(acting)acting.Taunt();Sfx("near", .7f); break;
@@ -837,6 +842,12 @@ namespace MomNext
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             switch (k)
             {
+                case "balloon_hint": Hud.SetCue(T("↑ انط للبالونات|↑ Jump for balloons|↑ Saute vers les ballons|↑ Balonlara zıpla|↑ Salta a los globos"),1.08f);Debug.Log("[Sky] Balloon ahead");break;
+                case "rope_hint": Hud.SetCue(T("↑ امسك الحبل|↑ Grab the line|↑ Attrape le fil|↑ İpe tutun|↑ Agarra la cuerda"),1.08f);Debug.Log("[Sky] Line ahead");break;
+                case "balloon": Debug.Log("[Sky] Flying");Hud.SetCue(T("وجّه البالونات|Steer the balloons|Dirige les ballons|Balonları yönlendir|Guía los globos"),1.2f);Sfx("yay",.65f);break;
+                case "line": Debug.Log("[Sky] Hanging");Hud.SetCue(T("اسحب لتحت للتفلّت|Swipe down to let go|Glisse pour lâcher|Bırakmak için aşağı kaydır|Desliza abajo para soltar"),1.1f);Sfx("pick",.78f);break;
+                case "sky_combo": Hud.SetCue("15/15   +12   ★250",1.2f);Sfx("yay",.9f);break;
+                case "sky_land": CamRig.Shake(.15f);break;
                 case "coin": CoinSound(); if (Fx) Fx.Coin(Kid.position); break;
                 case "rage_start":BeginFury();break;
                 case "rage_win":Hud.SetCue(Fury+"   +"+arg,2);Sfx("yay",.9f);break;
@@ -846,7 +857,7 @@ namespace MomNext
                 case "parkour": Hud.SetCue(T("باركور!|Parkour!|Parkour !|Parkur!|¡Parkour!")+" +75",.7f);Sfx("yay",.53f);break;
                 case "hide":Hud.SetCue(T("ضيّعتها!|Lost her!|Semée !|Atlattın!|¡La despistaste!"),.73f);break;
                 case "near_miss": Focus();Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
-                case "hit": if(Fx&&(arg=="Stall"||arg=="Melon"))Fx.Scatter(Kid.position); PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
+                case "hit": stumble=.23f; if(Fx&&(arg=="Stall"||arg=="Melon"))Fx.Scatter(Kid.position); PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "throw_warning": if(Fx)Fx.Sweat(Kid.position); Sfx("warn", .8f);CallOut(); break;
                 case "perfect_dodge": if(acting)acting.Taunt();Sfx("near", .7f); break;
                 case "section": { var key = UiText.ForSection(e); if (key != null) Hud.CueKey(key, 2.2f); break; }
@@ -1046,3 +1057,4 @@ namespace MomNext
         public void BeginEndlessForCapture() => BeginEndless();
     }
 }
+

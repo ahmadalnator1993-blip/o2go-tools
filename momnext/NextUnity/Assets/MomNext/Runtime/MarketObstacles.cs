@@ -8,12 +8,14 @@ namespace MomNext
         readonly Dictionary<int,Stack<GameObject>> objects=new Dictionary<int,Stack<GameObject>>();
         readonly Dictionary<GameObject,Stack<GameObject>> variants=new Dictionary<GameObject,Stack<GameObject>>();
         GameObject MarketObstacle(HazType type,int skin){
-            int key=10*(int)type+skin;
+            int key=1024*(int)type+skin;
             if(!objects.TryGetValue(key,out var pool))objects[key]=pool=new Stack<GameObject>();
             if(pool.Count>0){var pooled=pool.Pop();pooled.SetActive(true);return pooled;}
             var g=new GameObject(type.ToString());variants[g]=pool;
             var r=g.transform;r.SetParent(_root,false);
             var t=new GameObject("Motion").transform;t.SetParent(r,false);
+            if(skin>=500){Hook(t,skin==501);return g;}
+            if(skin>=100){StreetProp(t,skin);Ground(r,1.52f);AddGlow(type,r);return g;}
             void Part(Material color,float x,float y,float z,float w,float h,float depth,float roll=0){
                 Prim(PrimitiveType.Cube,t,new Vector3(x,y,z),new Vector3(w,h,depth),color,new Vector3(0,0,roll));
             }
@@ -64,3 +66,4 @@ namespace MomNext
         }
     }
 }
+
