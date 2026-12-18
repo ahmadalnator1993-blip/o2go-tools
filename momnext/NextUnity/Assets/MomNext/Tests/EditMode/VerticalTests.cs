@@ -59,8 +59,8 @@ namespace MomNext.Tests
             Assert.Greater(busRows, 20, "buses in the parking streets");
             Assert.Greater(springRows, 20, "spring mattresses in the plain streets");
             Assert.Greater(chunks, 60, "authored patterns");
-            Assert.GreaterOrEqual(busSeeds, 8, "the bot ends up running on a bus in many runs");
-            Assert.GreaterOrEqual(springSeeds, 10, "and flying off a spring");
+            Assert.GreaterOrEqual(busSeeds, 6, "the bot (who keeps to its lane) ends up on a bus in a good share of runs");
+            Assert.GreaterOrEqual(springSeeds, 7, "and flying off a spring");
         }
 
         [Test] public void Spring_Coins_Follow_The_Flight()

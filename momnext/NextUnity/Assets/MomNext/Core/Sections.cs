@@ -276,7 +276,7 @@ namespace MomNext.Core
             if (Level != null && Level.Def.Sets != null && Level.Def.Sets.Length > 0)
             {   // the stages are where Play goes first: the parked cars (roofs, plank, washing line, balloons) come as the
                 // second stretch of every stage and every third one after it (Ahmad 18 Dec: «وين البساط وين العمودي»)
-                if (_intenseCount % 3 == 1) return SectionKind.Parking;
+                if (_intenseCount % 3 == 0) return SectionKind.Parking;
                 return Level.Def.Sets[_setIdx++ % Level.Def.Sets.Length];
             }
             if (_intenseCount == 1) { _lastSpecial = SectionKind.Parking; return SectionKind.Parking; }   // the cars come early
@@ -542,7 +542,7 @@ namespace MomNext.Core
             Cars(slots, a, t0 + 1.0, t0 + len - 1.6, true, split);
             // the second lane: a bus most of the time (Ahmad 18 Dec: «وين الباصات»). Up onto it from a car roof (cars
             // stepping up to a bus), from its own ladder-ramp, or flung up by a spring mattress in front of it.
-            bool bus = two && busRoll < 0.7f + 0.2f * D;
+            bool bus = two && busRoll < 0.85f;
             if (bus)
             {
                 double c0 = t0 + 2.3 + 0.6 * offB, end = t0 + len - 1.0;
@@ -621,6 +621,7 @@ namespace MomNext.Core
                 double t = t0 + 1.6 + (len - 4.2) * (k + _rng.Value() * 0.6) / n;
                 if (t > t0 + len - 2.6) break;
                 int kind = _rng.Range(0, 6), l = _rng.Range(0, 3), o = (l + 1 + _rng.Range(0, 2)) % 3;
+                if (NearThrow(slots, t - 0.9, t + 2.9)) continue;   // her slipper keeps its clear street
                 var r1 = new Row(); var r2 = new Row(); var r3 = new Row();
                 switch (kind)
                 {
@@ -650,6 +651,13 @@ namespace MomNext.Core
                 slots.Add(Authored(t + step, r2, "chunk"));
                 if (!FairGenerator.Empty(r3)) slots.Add(Authored(t + 2 * step, r3, "chunk"));
             }
+        }
+
+        static bool NearThrow(List<Slot> slots, double a, double b)
+        {
+            foreach (var x in slots)
+                if (x.T >= a && x.T <= b && x.Row != null && (x.Row.Lanes[0] == HazType.Throw || x.Row.Lanes[1] == HazType.Throw || x.Row.Lanes[2] == HazType.Throw)) return true;
+            return false;
         }
 
         /// Spring mattresses on the pavement in plain streets: run over one and fly up into a high arc of coins, over

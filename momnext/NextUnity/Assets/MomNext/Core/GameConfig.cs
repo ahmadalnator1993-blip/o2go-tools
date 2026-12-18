@@ -12,7 +12,7 @@ namespace MomNext.Core
         // ---- campaign
         public static int StageBaseMetres = 560, StageStepMetres = 40, BossExtraMetres = 200;
         public static float StageBaseSpeed = 13.5f, StageSpeedStep = .22f, HardSpeedBonus = 2.6f;
-        public static float StageBaseDifficulty = .16f, StageDifficultyStep = .03f, StageDifficultySpan = .32f, HardDifficultyBonus = .26f;
+        public static float StageBaseDifficulty = .16f, StageDifficultyStep = .025f, StageDifficultySpan = .32f, HardDifficultyBonus = .26f;
         public static int CoinGoalBase = 4;              // coin star: stage number + 4 (spec), raised by tuning only
         public static int FirstWinBase = 40, FirstWinStep = 10, WorldEndCoins = 100;
         public static float HardRewardMul = 2f;
