@@ -158,7 +158,7 @@ namespace MomNext.Core
         /// Uses the hero for this run (call before the first tick). Null or an equal-rules run keeps the classic kid.
         public void ApplyHero(HeroDef h)
         {
-            Mods = HeroMods.For(h); HeroId = h?.Id ?? "";
+            Mods = HeroMods.For(h); HeroId = h?.Id ?? ""; HeroWorld = h?.World ?? "";
             Mods.ApplyTo(Runner);
             Excuses = BaseExcuses + Mods.ExtraExcuses; Shields = Mods.Shields;
             if (h != null) Log.Add("hero " + h.Id);
@@ -249,11 +249,14 @@ namespace MomNext.Core
             while (_evCur < Plan.Events.Count && Plan.Events[_evCur].T0 <= now) StartEvent(Plan.Events[_evCur++], now);
             CastTick(now);
             if (Finished) return;
+            PlayTick(now);   // the play study: live throws, her shout, Teta's house, the aunties, the cat (EndlessDirector.Play.cs)
+            if (Finished) return;
 
             while (_rowCur < Plan.Rows.Count && Plan.Rows[_rowCur].M - Distance <= ViewAhead) Spawn(Plan.Rows[_rowCur++]);
             while (_pickCur < Plan.Pickups.Count && Plan.Pickups[_pickCur].M - Distance <= ViewAhead)
             {
                 var p = Plan.Pickups[_pickCur++];
+                if (p.Special != null) { SpawnSpecial(p); continue; }   // the golden letter, a spotter auntie: nothing is dealt for them
                 if (p.Food != null)
                 {   // the sister's bribes and Abu Samir's chips: food, not coins, and nothing is dealt for them
                     Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Food, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout, Tag = p.Food });
@@ -344,7 +347,7 @@ namespace MomNext.Core
         void EndEvent(double now)
         {
             var e = ActiveEvent; ActiveEvent = null;
-            if (e.Kind == EventKind.Rain) Rain = false;
+            if (e.Kind == EventKind.Rain) Rain = HeroWorld == "rain";   // the rain lover's street stays wet
             if (e.Kind == EventKind.Blackout) { Blackout = false; foreach (var h in Hazards) h.Lit = false; }
             EventWindows.Add(new[] { _evStart, now });
             if (e.Kind == EventKind.Storm && !Caught)
@@ -361,7 +364,7 @@ namespace MomNext.Core
             var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
             if (Moves.Span(t))
             {
-                h.Bus = t != HazType.Line && r.Tag == "bus";
+                h.Bus = t != HazType.Line && (r.Tag == "bus" || r.Tag == "truck");   // the gas lorry has the bus's height
                 h.Length = r.Length;
                 h.Height = t == HazType.Line ? Upper.LineHeight : h.Bus ? Upper.BusTop : Upper.CarTop;
                 h.RampLen = t == HazType.Ramp ? (h.Bus ? Upper.BusRampLen : Upper.RampLen) : 0;
@@ -424,6 +427,7 @@ namespace MomNext.Core
 
         void Spawn(PlannedRow r)
         {
+            if (SkipThrow(r)) return;   // far ahead of her: some of her throws fall short
             if (r.AllLanes)
             {
                 var h = Add(r.Row.Lanes[1].Value, 1, r); h.AllLanes = true; h.Tag = r.Tag;
@@ -457,6 +461,7 @@ namespace MomNext.Core
             bool inLane = InLane(h);
             bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet || (GarageRide && Garage.Magnetic(Ride));
             if (CastResolve(h, inLane, magnet)) return;
+            if (PlayResolve(h, inLane, magnet)) return;   // the golden letter, the aunties
             if (h.Type == HazType.Pickup)
             {
                 bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
@@ -475,6 +480,7 @@ namespace MomNext.Core
             {
                 if (!inLane || Runner.FeetY > .05f || Ride != RideKind.None || Grace > 0) return;
                 if (Mods.PuddleImmune) { DrySteps++; Fire("hero_dry"); return; }
+                BreakChain();
                 Slips++; Hits++; Combo = 0; ComboIdle = 0; _cleanBest = CleanMetres; _cleanFrom = Distance; LossCause = "Puddle";
                 Runner.FromLane = Runner.Lane; Runner.SinceLane = 0;
                 Runner.Lane = Runner.Lane == 1 ? (h.Id % 2 == 0 ? 0 : 2) : 1;
@@ -549,9 +555,11 @@ namespace MomNext.Core
             if (clear)
             {
                 Combo++; BestCombo = Math.Max(BestCombo, Combo); ComboIdle = 0;
+                if (h.Type == HazType.Throw) PlayDodge();   // the dodge chain (play study #2)
+                if (h.Type == HazType.Cat) CatPassed();
                 if (Moves.Blocks(h.Type) && !h.AllLanes && Runner.FromLane == h.Lane && Runner.SinceLane <= NearMissWindow)
-                {   // stepped out of its way at the last moment
-                    NearMisses++; Score += (int)(NearMissBase * Mods.NearMissMul * Multiplier); GainCoins(NearMissCoins);
+                {   // stepped out of its way at the last moment; chained slipper dodges multiply it
+                    NearMisses++; Score += (int)(NearMissBase * Mods.NearMissMul * Multiplier * DodgeMul); GainCoins(NearMissCoins * DodgeMul);
                     Fire("near_miss");
                 }
                 Score += (int)(10 * Multiplier * (Power == PowerKind.Shawarma ? 2 : 1));   // reward once per resolved hazard
@@ -561,7 +569,7 @@ namespace MomNext.Core
             }
             else
             {
-                Combo = 0; ComboIdle = 0; Hits++; _cleanBest = CleanMetres; _cleanFrom = Distance;
+                Combo = 0; ComboIdle = 0; Hits++; _cleanBest = CleanMetres; _cleanFrom = Distance; BreakChain();
                 LossCause = h.Type.ToString(); Anger = Math.Min(100, Anger + 5);
                 Fire("hit:" + h.Type);
                 if (Invulnerable) return;
@@ -581,6 +589,7 @@ namespace MomNext.Core
                 }
                 if (Shields > 0) { Shields--; ShieldBlocks++; Hits--; Fire("hero_shield"); return; }
                 if (CastHit(h)) return;   // the pillow, Teta's kisses, the dabke
+                if (PlayHit(h)) return;   // Mom's thrown pillow is soft
                 Gap -= RunRules.HitGapLoss * HitLossMul - StunDrain * StunBase;   // the rest is lost during the stumble
                 Stun = StunBase * Mods.StunMul;
                 Fire("stumble");

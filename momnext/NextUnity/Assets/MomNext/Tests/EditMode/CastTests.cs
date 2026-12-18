@@ -271,7 +271,7 @@ namespace MomNext.Tests
             }
             TestContext.WriteLine($"300 seeds x 600 s: Mom throws {mom} (kitchen {weapons}), relatives {relatives}");
             Assert.Greater(mom, 0); Assert.Greater(weapons, 0); Assert.Greater(relatives, 0);
-            Assert.That(weapons / (double)mom, Is.InRange(0.12, 0.3));
+            Assert.That(weapons / (double)mom, Is.InRange(0.12, 0.42));   // the arsenal (play study #25) brings each new weapon out once on its own
             Assert.AreEqual("pot", Cast.Weapon("mom:pot")); Assert.AreEqual("mom", Cast.Thrower("mom:pot"));
             Assert.AreEqual("slipper", Cast.Weapon("aunt")); Assert.AreEqual("sandal", Cast.Thrower("sandal"));
         }

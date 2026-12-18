@@ -128,7 +128,7 @@ namespace MomNext.Core
         void Quip()
         {
             float r = CastRng.Value(); int pick = CastRng.Range(0, 1000);
-            if (MomDown > 0 || MomStop > 0) return;
+            if (MomDown > 0 || MomStop > 0 || TetaStop > 0) return;
             if (AuntJoined && AuntDown <= 0 && r < 0.18f) { Fire("line:10"); return; }
             if (UncleJoined && UncleDown <= 0 && r >= 0.18f && r < 0.32f) { Fire("line:11"); return; }
             var rage = CastLines.RageLines(AngerBand);
@@ -142,8 +142,8 @@ namespace MomNext.Core
         {
             float up = BaseRegain - ChaserSlow * (ChasersUp - 1);
             if (MomDown > 0) up += MomDownRate;
-            if (MomStop > 0) up += NeighbourRate;
-            else up -= AngerSlow * AngerBand;   // the angrier she is, the harder she pushes
+            if (MomStop > 0 || TetaStop > 0) up += NeighbourRate;   // Um Mohammad's chat, or Teta at her door
+            else up -= AngerSlow * AngerBand + Pressure;   // the angrier she is (and the longer the chase), the harder she pushes
             if (DadLeft > 0 && BetrayLeft <= 0) up += DadRate;
             if (Power == PowerKind.Grandma) up += GrandmaHold;   // Teta stands in Mom's way and talks to her: the kid pulls away
             float down = 0;
@@ -154,6 +154,7 @@ namespace MomNext.Core
                 if (SisterLeft > 0) down += SisterRate;
                 if (NoisyLeft > 0) down += NoisyRate;
                 if (MomRage > 0 && MomStop <= 0 && MomDown <= 0) down += RageRate;
+                if (SpotterLeft > 0 && TetaStop <= 0 && MomDown <= 0) down += SpotterRate;   // an auntie told her where he is
             }
             if (Invulnerable) down = 0;
             Gap = Math.Min(RunRules.MaxGap, Gap + (up - down) * Tick);
@@ -197,6 +198,9 @@ namespace MomNext.Core
                     break;
                 case EventKind.Teta:
                     Fire("line:12");
+                    break;
+                case EventKind.TetaHouse:
+                    TetaHouseStart();   // Mom stops at Teta's door (EndlessDirector.Play.cs)
                     break;
                 case EventKind.Dad:
                     Fire("dad_wait:" + e.Lane);
@@ -285,7 +289,7 @@ namespace MomNext.Core
             if (DadLeft > 0) return true;
             if (who == "aunt") return AuntDown > 0;
             if (who == "uncle") return UncleDown > 0;
-            if (who == "mom" || who == "storm") return MomDown > 0 || MomStop > 0 || ExcuseLeft > 0;
+            if (who == "mom" || who == "storm") return MomDown > 0 || MomStop > 0 || TetaStop > 0 || ExcuseLeft > 0;
             return false;
         }
 
@@ -303,7 +307,7 @@ namespace MomNext.Core
             if (byPet) { Score += pts; PetGrabs++; Fire("pet_grab:" + food); }
             else { Score += (int)(pts * Multiplier); AddGap(FoodGap); Fire("food:" + food); }
             GainCoins(Math.Max(1, pts / Cast.FoodCoinDiv));
-            FoodEaten++;
+            FoodEaten++; if (!byPet) _lastFoodAt = Clock;   // a cat may follow the smell (EndlessDirector.Play.cs)
             if (SisterLeft > 0) { SisterLeft = 0; Bribes++; Fire("sister_bribe:" + food); }
             if (food == "chips" && !byPet) { NoisyLeft = NoisyTime; Fire("noisy"); }
         }

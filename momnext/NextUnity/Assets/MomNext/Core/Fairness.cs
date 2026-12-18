@@ -6,7 +6,8 @@ namespace MomNext.Core
     /// Car, Ramp, Line and Balloon are the street's upper level (Ahmad 18 Dec: "we can't just keep running on the ground"):
     /// a row of parked cars to jump onto and run across, the same with a plank ramp up to it, a washing line to jump and hang
     /// from, and a bunch of balloons that lifts the kid over everything for a few seconds.
-    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food, Car, Ramp, Line, Balloon, Spring }
+    /// Auntie: a neighbour leaning out of her window over a side lane (EndlessDirector.Play.cs); Letter: the golden letter token.
+    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food, Car, Ramp, Line, Balloon, Spring, Auntie, Letter }
 
     /// What each hazard asks of the runner. New endless types map onto the same three answers as the Hara ones,
     /// so the fairness model and the bot read them the same way.
@@ -20,7 +21,8 @@ namespace MomNext.Core
         /// food. Running into them helps; missing them costs nothing.
         public static bool Harmless(HazType t) => t == HazType.Pickup || t == HazType.Bell || t == HazType.Power || t == HazType.Ride
             || t == HazType.Hide || t == HazType.Dad || t == HazType.Ball || t == HazType.Food
-            || t == HazType.Ramp || t == HazType.Line || t == HazType.Balloon || t == HazType.Spring;
+            || t == HazType.Ramp || t == HazType.Line || t == HazType.Balloon || t == HazType.Spring
+            || t == HazType.Auntie || t == HazType.Letter;   // the auntie at her window and the golden letter: nothing to dodge
         /// The upper level's long things: a run of parked cars (Car, or Ramp when a plank leads up onto it) and a washing line.
         public static bool Span(HazType t) => t == HazType.Car || t == HazType.Ramp || t == HazType.Line;
         /// Only a lane change avoids it: cart, slipper, melon, cat, wedding stall, school barrier.

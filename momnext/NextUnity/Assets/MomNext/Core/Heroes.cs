@@ -28,6 +28,8 @@ namespace MomNext.Core
         public bool HasAds => Rewarded > 0;
         public bool HasPurchase => !string.IsNullOrEmpty(ProductId);
         public bool HasGems => Gems > 0;
+        /// The cousins who change the world (play study #17): Nora the night owl runs at night, Daisy the rain lover in the rain.
+        public string World => Id == "noor" ? "night" : Id == "dana" ? "rain" : "";
         public string Name(Lang l) => l == Lang.Ar ? NameAr : NameEn;   // Arabic names in Arabic, the English names in every other language
         public string Desc(Lang l) => l == Lang.Ar ? DescAr : l == Lang.En ? DescEn : UiText.Has("herodesc_" + Id, l) ? UiText.Get("herodesc_" + Id, l) : DescEn;
     }

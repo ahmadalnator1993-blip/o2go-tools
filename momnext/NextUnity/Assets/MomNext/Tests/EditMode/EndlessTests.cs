@@ -16,7 +16,7 @@ namespace MomNext.Tests
             : new EndlessPlanner(seed, 0, 1);
 
         /// Replays the plan through FairGenerator.Survivors with the gaps the runner actually gets (arrivals land on 120 Hz ticks).
-        static int FirstUnavoidable(EndlessPlanner p, int startLane, double until)
+        internal static int FirstUnavoidable(EndlessPlanner p, int startLane, double until)
         {
             var reach = new bool[3]; reach[startLane] = true; double last = -100;
             for (int i = 0; i < p.Rows.Count && p.Rows[i].T <= until; i++)

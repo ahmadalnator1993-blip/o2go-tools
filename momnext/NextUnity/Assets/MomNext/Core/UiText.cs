@@ -318,7 +318,7 @@ namespace MomNext.Core
         {
             if (firedEvent == null || !firedEvent.StartsWith("event:")) return null;
             var k = "event_" + firedEvent.Substring(6).Replace(':', '_');
-            return T.ContainsKey(k) ? k : null;
+            return T.ContainsKey(k) || G5.ContainsKey(k) ? k : null;
         }
 
         /// Banner key when a section starts ("section:rooftop:intense"), or null for plain streets.
@@ -327,7 +327,7 @@ namespace MomNext.Core
             if (firedEvent == null || !firedEvent.StartsWith("section:")) return null;
             var rest = firedEvent.Substring(8); int c = rest.IndexOf(':');
             var k = "section_" + (c < 0 ? rest : rest.Substring(0, c));
-            return T.ContainsKey(k) ? k : null;
+            return T.ContainsKey(k) || G5.ContainsKey(k) ? k : null;
         }
     }
 }
