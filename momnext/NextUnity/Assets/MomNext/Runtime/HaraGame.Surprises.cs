@@ -22,6 +22,7 @@ namespace MomNext
         /// The view a hazard gets: its quarter's prop, or the surprise's own look.
         string HazardProp(Hazard h)
         {
+            if (h.Bus) return "bus";
             switch (h.Move)
             {
                 case MoveKinds.Cart: return HeroModels.Has("prop_veg_cart") ? "prop_veg_cart" : "";

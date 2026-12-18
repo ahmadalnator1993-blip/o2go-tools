@@ -702,6 +702,8 @@ namespace MomNext
             }
         }
 
+        int _busRoofs, _springs;   // the first two of each get a word on screen, then only the sound
+
         void OnEndlessEvent(string e)
         {
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
@@ -723,6 +725,8 @@ namespace MomNext
                     SayAs("who_mom", UiText.Get("who_mom", _lang), UiText.Get("meter_chat_mom", _lang)); break;
                 case "rage_end": break;
                 case "roof": Sfx("yay", .45f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
+                case "bus_roof": Sfx("yay", .6f); Haptics.Buzz(); if (Fx) Fx.Land(Kid.position, Kid.position.y); if (++_busRoofs <= 2) Hud.CueKey("bus_roof", 1.2f); break;
+                case "spring": Sfx("swipe", .9f); Sfx("yay", .5f); Haptics.Buzz(); CamRig.Kick(new Vector3(0, .25f, -.2f)); if (Fx) Fx.Land(Kid.position, 0); if (++_springs <= 2) Hud.CueKey("spring_cue", 1.1f); break;
                 case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
                 case "grace_pass": Hud.SetCue(EndingText.Get("close_call", _lang, Girl), .8f); Sfx("near", .5f); break;   // a hazard passed through during the revive's grace
                 case "excuse":
@@ -778,6 +782,7 @@ namespace MomNext
                 case "Backpack": return new Color(.25f, .8f, .4f);
                 case "Soap": return new Color(.6f, .95f, 1f);
                 case "Cat": return new Color(1f, .85f, .3f);
+                case "Spring": return new Color(.4f, 1f, .45f);
             }
             return Color.white;
         }

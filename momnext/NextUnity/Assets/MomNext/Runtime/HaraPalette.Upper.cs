@@ -82,6 +82,9 @@ namespace MomNext
                             Prim(PrimitiveType.Cube, r, new Vector3(k == 0 ? -.22f : .22f, .04f, -1.2f), new Vector3(.55f, .04f, .12f), Pickup, new Vector3(0, k == 0 ? -35 : 35, 0));
                         return true;
                     }
+                case HazType.Spring:
+                    SpringPad(r);
+                    return true;
                 case HazType.Balloon:
                     Balloons(r, 1f);
                     Ground(r, 1.2f);

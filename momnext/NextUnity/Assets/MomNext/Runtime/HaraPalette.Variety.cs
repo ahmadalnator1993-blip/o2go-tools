@@ -29,9 +29,9 @@ namespace MomNext
         static string Look(HazType t, int quarter, uint hash)
         {
             var looks = Looks(t); if (looks == null) return "";
-            if (quarter == 0 && (hash >> 27) % 2 == 0) return "";   // the first quarter teaches the plain shapes half the time
-            int k = (int)((hash >> 18) % 6);
-            int idx = (quarter * 6 + k) % looks.Length;
+            // every obstacle gets a real look from the first metre, drawn from the whole list (Ahmad 18 Dec: «مش شايف إشي
+            // جديد»); the quarter only shifts which looks lead, so a new stretch still feels new
+            int idx = (int)(((hash >> 18) + (uint)(quarter * 5)) % (uint)looks.Length);
             int coat = (int)((hash >> 9) % 3);
             return "v_" + looks[idx] + "_" + coat;
         }

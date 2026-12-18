@@ -30,6 +30,30 @@ namespace MomNext.Core
 
         static float Lerp(float a, float b, double t) => (float)(a + (b - a) * Math.Max(0, Math.Min(1, t)));
 
+        // ---- buses (Ahmad 18 Dec: «وين الباصات»): a parked city bus is too tall to jump onto from the street. The way up is
+        // a car roof next to it, its own long ladder-ramp, a spring pad or the jumping shoes; up top it is a long flat run.
+        public const float BusLength = 11f, BusGap = 1.2f, BusPeriod = BusLength + BusGap;
+        public const float BusTop = 2.15f, BusRampLen = 10f;
+        /// Feet must be this high at a bus's front to step onto its roof; lower is a knock, like a car's bumper.
+        public const float BusFrontClear = BusTop - RunRules.StepUp - 0.08f;
+
+        /// Height of a run of buses rel metres past the first bus's front (rel < 0: on its ramp, if any). Between two buses
+        /// the gap is open down to the street: jump it.
+        public static float BusProfile(double rel, float rampLen)
+        {
+            if (rel < 0) return rampLen > 0 && rel >= -rampLen ? (float)(BusTop * (rel + rampLen) / rampLen) : 0f;
+            double u = rel % BusPeriod;
+            return u < BusLength ? BusTop : 0f;
+        }
+
+        public static float Top(bool bus, double rel, float rampLen) => bus ? BusProfile(rel, rampLen) : CarProfile(rel, rampLen);
+        public static float FrontClear(bool bus) => bus ? BusFrontClear : RunRules.CarFrontClear;
+        public static int Buses(float length) => Math.Max(1, (int)Math.Round((length + BusGap) / BusPeriod));
+        public static float BusRun(int buses) => buses * BusPeriod - BusGap;
+
+        // ---- spring pads: an old mattress on springs; running over it throws the kid up high
+        public const float SpringHeight = 3.1f, SpringTime = 1.05f;
+
         /// How many cars cover a run of this many metres (at least one).
         public static int Cars(float length) => Math.Max(1, (int)Math.Round((length + CarGap) / CarPeriod));
         /// The exact length of n cars bumper to bumper.

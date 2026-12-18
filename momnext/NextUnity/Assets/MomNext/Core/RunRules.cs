@@ -78,6 +78,22 @@ namespace MomNext.Core
         public const float DoubleJumpPeakCap = 1.6f;    // a double jump never goes above 1.6x the normal peak
         float _djSince = 1e6f; bool _djLanded = true;
         float _y0;                                       // height the current jump started from (a double jump starts in the air)
+        /// The current jump's own height and air time, fixed at take-off: a spring pad or the jumping shoes make one jump
+        /// higher without changing the runner's numbers (Ahmad 18 Dec: «وين النط العمودي»).
+        float _jh, _jt; bool _dbl;
+        /// Jumping shoes (PowerKind.Spring): every jump taken while this is above 1 goes this much higher and a bit longer.
+        public float JumpBoost = 1f;
+        public int Launches;
+        float JH => _jt > 0 ? _jh : JumpHeightM;
+        float JT => _jt > 0 ? _jt : JumpTimeS;
+        void TakeOff() { _jh = JumpHeightM * JumpBoost; _jt = JumpTimeS * (JumpBoost > 1f ? 1f + .45f * (JumpBoost - 1f) : 1f); }
+        /// A spring pad (the old mattress on the pavement): a jump of h metres that takes t seconds, from where he stands.
+        public void Launch(float h, float t)
+        {
+            Hanging = false; FloatLeft = 0; _y0 = Y; JumpT = 0; DropT = -1; SlideT = -1; _vy = 0; _jh = h; _jt = t; _dbl = false; Launches++;
+        }
+        /// Seconds left before this jump comes down to the street (for the bot and the picture).
+        public float AirLeft => Airborne ? Math.Max(0, JT - JumpT) : 0;
         public bool DoubleJumpReady => DoubleJumpCooldown > 0 && _djLanded && _djSince >= DoubleJumpCooldown;
         public float DoubleJumpFraction => DoubleJumpCooldown <= 0 ? 0 : DoubleJumpReady ? 1 : _djLanded ? Math.Min(1, _djSince / DoubleJumpCooldown) : Math.Min(.99f, _djSince / DoubleJumpCooldown);
         /// The lane the runner last left and the seconds since (near misses).
@@ -104,8 +120,9 @@ namespace MomNext.Core
                 case Act.Left: FromLane = Lane; SinceLane = 0; Lane--; LaneChanges++; break;
                 case Act.Right: FromLane = Lane; SinceLane = 0; Lane++; LaneChanges++; break;
                 case Act.Jump:
+                    TakeOff(); _dbl = false;
                     if (Hanging) { Hanging = false; _y0 = Y; JumpT = 0; Jumps++; }   // let go of the line with a hop
-                    else if (Airborne) { _y0 = Y; JumpT = 0; DoubleJumps++; _djLanded = false; _djSince = 0; }
+                    else if (Airborne) { _y0 = Y; JumpT = 0; _dbl = true; DoubleJumps++; _djLanded = false; _djSince = 0; }
                     else { _y0 = Y; JumpT = 0; Jumps++; }   // from the street (0) or from a car roof
                     _vy = 0; SlideT = -1; break;
                 case Act.Slide:
@@ -120,12 +137,12 @@ namespace MomNext.Core
         public float JumpYAt(float t)
         {
             if (t <= 0) return _y0;
-            if (t >= JumpTimeS) return 0;
-            float u = t / JumpTimeS;
-            float h = JumpHeightM;
-            if (_y0 > 0)
-            {   // double jump: keep the peak under the cap
-                float cap = DoubleJumpPeakCap * JumpHeightM;
+            if (t >= JT) return 0;
+            float u = t / JT;
+            float h = JH;
+            if (_y0 > 0 && _dbl)
+            {   // double jump: keep the peak under the cap (a jump from a roof or a bus is a normal jump)
+                float cap = DoubleJumpPeakCap * JH;
                 for (int i = 0; i < 40 && Peak(_y0, h) > cap; i++) h *= .95f;
             }
             return _y0 * (1 - u) + 4f * h * u * (1 - u);
@@ -163,8 +180,8 @@ namespace MomNext.Core
                 else
                 {
                     JumpT += dt; Y = JumpYAt(JumpT);
-                    if (Floor > 0 && JumpT > JumpTimeS * 0.5f && Y <= Floor) { JumpT = -1; Y = Floor; _djLanded = true; }   // lands on a roof
-                    else if (JumpT >= JumpTimeS) { JumpT = -1; Y = Math.Max(0, Floor); _djLanded = true; }
+                    if (Floor > 0 && JumpT > JT * 0.5f && Y <= Floor) { JumpT = -1; Y = Floor; _djLanded = true; }   // lands on a roof
+                    else if (JumpT >= JT) { JumpT = -1; Y = Math.Max(0, Floor); _djLanded = true; }
                 }
             }
             else if (Y > Floor + 1e-4f)

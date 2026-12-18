@@ -186,6 +186,9 @@ namespace MomNext.Core
             { "power_Backpack", new[] { "الشنتة بتحميك من ضربة", "Backpack blocks one hit" } },
             { "power_Soap", new[] { "زحلقة صابون!", "Soap slide!" } },
             { "power_Cat", new[] { "البسّة رح تلهي الشبشب", "The cat will distract the slipper" } },
+            { "power_Spring", new[] { "حذاء النط! نطّاتك أعلى", "Jumping shoes! Higher jumps" } },
+            { "bus_roof", new[] { "فوق الباص!", "On the bus!" } },
+            { "spring_cue", new[] { "طيران!", "Boing!" } },
             { "power_block", new[] { "انحميت!", "Blocked!" } },
             // hazards, for the result screen
             { "haz_Box", new[] { "صندوق", "box" } },

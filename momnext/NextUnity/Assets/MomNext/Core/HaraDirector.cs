@@ -14,6 +14,8 @@ namespace MomNext.Core
         /// The upper level (Moves.Span): metres the thing runs on along the lane from its front, the line's height, the plank
         /// ramp's length before the front. A coin's height above the street (0 on the street).
         public float Length, Height, RampLen;
+        /// A run of parked buses rather than cars (Upper.BusProfile).
+        public bool Bus;
     }
 
     public enum Phase { Training, Story, Grandma, Result }

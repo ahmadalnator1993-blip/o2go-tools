@@ -103,7 +103,7 @@ namespace MomNext.Core
         bool _chatPending;
 
         // ---------- the upper level and dodges, counted for the missions ----------
-        public int RoofRuns, SlipperDodges;
+        public int RoofRuns, SlipperDodges, BusRuns, SpringJumps;
 
         // ---------- Mom's temper (deep study #1: anger must cost something) ----------
         /// Each band of anger slows the kid's regain a little; boiling over sends Mom on a short sprint.
@@ -282,6 +282,7 @@ namespace MomNext.Core
                 if (pw != PowerKind.None && PowersOn)
                     Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Power, Lane = p.Lane, T = p.T + .01, At = p.M + .25, Dist = (float)(p.M + .25 - Distance), Lit = Blackout, Tag = pw.ToString() });
             }
+            Runner.JumpBoost = Power == PowerKind.Spring ? 1.75f : 1f;   // jumping shoes: way up, onto a bus roof
             if (Power != PowerKind.None)
             {
                 PowerLeft -= Tick;
@@ -358,7 +359,13 @@ namespace MomNext.Core
         Hazard Add(HazType t, int lane, PlannedRow r)
         {
             var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
-            if (Moves.Span(t)) { h.Length = r.Length; h.Height = t == HazType.Line ? Upper.LineHeight : Upper.CarTop; h.RampLen = t == HazType.Ramp ? Upper.RampLen : 0; }
+            if (Moves.Span(t))
+            {
+                h.Bus = t != HazType.Line && r.Tag == "bus";
+                h.Length = r.Length;
+                h.Height = t == HazType.Line ? Upper.LineHeight : h.Bus ? Upper.BusTop : Upper.CarTop;
+                h.RampLen = t == HazType.Ramp ? (h.Bus ? Upper.BusRampLen : Upper.RampLen) : 0;
+            }
             Hazards.Add(h); return h;
         }
 
@@ -377,13 +384,13 @@ namespace MomNext.Core
                 if (rel < -h.RampLen || rel > h.Length) continue;
                 if (Math.Abs(r.X - RunRules.LaneX(h.Lane)) >= 0.95f) continue;
                 if (h.Type == HazType.Line) { if (rel >= 0 && rel <= h.Length - 0.5) line = h; continue; }
-                float top = Upper.CarProfile(rel, h.RampLen);
+                float top = Upper.Top(h.Bus, rel, h.RampLen);
                 if (r.Y >= top - RunRules.StepUp) floor = Math.Max(floor, top);
                 else if (rel >= 0.3 && !r.Hanging && !r.Floating && !Finished) inside = h;   // came into the lane low, beside a car
             }
             r.Floor = floor;
             bool roof = floor > RunRules.StepUp && r.Y >= floor - 0.05f;
-            if (roof && !_wasRoof) { RoofRuns++; Fire("roof"); }
+            if (roof && !_wasRoof) { RoofRuns++; Fire(floor > Upper.CarTop + .3f ? "bus_roof" : "roof"); if (floor > Upper.CarTop + .3f) BusRuns++; }
             _wasRoof = roof;
             if (inside != null && floor <= 0) Bump(inside);
             if (r.Hanging && line == null) { r.Release(); Fire("hang_end"); }
@@ -439,7 +446,7 @@ namespace MomNext.Core
 
         void Resolve(Hazard h)
         {
-            bool under = h.Type == HazType.Car && InLane(h) && Runner.FeetY < RunRules.CarFrontClear && !Runner.Hanging && !Runner.Floating;
+            bool under = h.Type == HazType.Car && InLane(h) && Runner.FeetY < Upper.FrontClear(h.Bus) && !Runner.Hanging && !Runner.Floating;
             ResolveCore(h);
             if (under && !Finished) Bump(h);
         }
@@ -497,6 +504,15 @@ namespace MomNext.Core
                 return;
             }
             if (h.Type == HazType.Ramp || h.Type == HazType.Line) { ResolvedHazards++; return; }   // the plank and the line only help
+            if (h.Type == HazType.Spring)
+            {   // the spring mattress: anyone running over it on the street goes flying up
+                ResolvedHazards++;
+                if (inLane && !Runner.Hanging && !Runner.Floating && Runner.FeetY < .5f)
+                {
+                    Runner.Launch(Upper.SpringHeight, Upper.SpringTime); SpringJumps++; Score += 15; Fire("spring");
+                }
+                return;
+            }
             if (h.Type == HazType.Balloon)
             {
                 ResolvedHazards++;
@@ -504,10 +520,10 @@ namespace MomNext.Core
                 return;
             }
             ResolvedHazards++;
-            bool high = Runner.Hanging || Runner.Floating;
+            bool high = Runner.Hanging || Runner.Floating || Runner.FeetY >= RunRules.OverAll;   // flung up by a spring: over it all
             bool clear = high && Runner.FeetY >= RunRules.OverAll ? true
                        : high && Moves.Blocks(h.Type) && h.Type != HazType.Throw && Runner.FeetY >= RunRules.OverBlock ? true
-                       : h.Type == HazType.Car ? !inLane || Runner.FeetY >= RunRules.CarFrontClear
+                       : h.Type == HazType.Car ? !inLane || Runner.FeetY >= Upper.FrontClear(h.Bus)
                        : Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;

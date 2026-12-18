@@ -16,6 +16,18 @@ namespace MomNext
             {
                 case HazType.Car:
                 case HazType.Ramp:
+                    if (h.Bus)
+                    {
+                        int nb = Mathf.Min(HaraPalette.MaxBuses, Upper.Buses(h.Length));
+                        for (int i = 0; i < HaraPalette.MaxBuses; i++)
+                        {
+                            var c = t.Find("bus" + i);
+                            if (c && c.gameObject.activeSelf != (i < nb)) c.gameObject.SetActive(i < nb);
+                        }
+                        var bp = t.Find("plank");
+                        if (bp && bp.gameObject.activeSelf != (h.Type == HazType.Ramp)) bp.gameObject.SetActive(h.Type == HazType.Ramp);
+                        break;
+                    }
                     {
                         int n = Mathf.Min(HaraPalette.MaxCars, Upper.Cars(h.Length));
                         for (int i = 0; i < HaraPalette.MaxCars; i++)

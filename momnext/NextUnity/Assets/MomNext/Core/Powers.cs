@@ -5,7 +5,7 @@ using System;
 
 namespace MomNext.Core
 {
-    public enum PowerKind { None, Grandma, Phone, Shawarma, Carpet, Backpack, Soap, Cat }
+    public enum PowerKind { None, Grandma, Phone, Shawarma, Carpet, Backpack, Soap, Cat, Spring }
 
     public static class Powers
     {
@@ -21,11 +21,12 @@ namespace MomNext.Core
                 case PowerKind.Backpack: return 25f;  // absorbs the next hit
                 case PowerKind.Soap: return 5f;       // slides under rugs and laundry and through boxes without a move
                 case PowerKind.Cat: return 20f;       // the next slipper is chased off by a cat
+                case PowerKind.Spring: return 10f;    // jumping shoes: every jump goes way up, high enough for a bus roof
             }
             return 0;
         }
 
-        public static readonly PowerKind[] All = { PowerKind.Grandma, PowerKind.Phone, PowerKind.Shawarma, PowerKind.Carpet, PowerKind.Backpack, PowerKind.Soap, PowerKind.Cat };
+        public static readonly PowerKind[] All = { PowerKind.Grandma, PowerKind.Phone, PowerKind.Shawarma, PowerKind.Carpet, PowerKind.Backpack, PowerKind.Soap, PowerKind.Cat, PowerKind.Spring };
 
         /// Which coin pickups become a power box: one every 24 to 36 coins, the kind from a bag so the same one never repeats.
         public sealed class Dealer
