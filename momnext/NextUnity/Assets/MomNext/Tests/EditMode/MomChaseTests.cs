@@ -206,6 +206,7 @@ namespace MomNext.Tests
             Assert.Less(mc, mn, "the slipper makes the catch sooner: " + stats);
             Assert.That(mc, Is.InRange(12f, MomChase.Limit), "but never in a few seconds: " + stats);
             Assert.Greater(accC, accS + .15f, "aiming beats spamming: " + stats);
+            Assert.Less(mc, ms, "and catches him sooner than spamming: " + stats);
             Assert.Less(lazy, careful, stats);
             Assert.Less(lazy, 30, "a lazy Mom can lose: " + stats);
             TestContext.WriteLine(stats);
