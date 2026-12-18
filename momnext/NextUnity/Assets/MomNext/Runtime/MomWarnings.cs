@@ -10,6 +10,7 @@ namespace MomNext
         float speakUntil,throwPull;
         int dangerLane=-1;
         float untilShoe;
+        bool inGreen;
         Text counterHint;
         void SetupWords(){
             Image Plate(string id,Color color){
@@ -43,9 +44,12 @@ namespace MomNext
             }
             bool hazard=live&&dangerLane>=0&&_e!=null;
             warningIcon.gameObject.SetActive(hazard);
+            if(!hazard)inGreen=false;
             if(hazard){
                 bool lined=_e.CanCounter&&_e.Runner.Lane==dangerLane;
                 bool go=lined&&untilShoe<=EndlessDirector.CounterWindow/120f;
+                if(go&&!inGreen&&stage!=null)Debug.Log("[Trick] Green "+untilShoe);
+                inGreen=go;
                 warningIcon.color=go?new Color(.07f,.85f,.51f):new Color(1,.26f,.14f,.97f);
                 counterHint.enabled=lined;
                 if(lined)ArabicLabel.Set(counterHint,go?T("↓ الآن|↓ NOW|↓ VITE|↓ ŞİMDİ|↓ AHORA"):T("↓ عالأخضر|↓ On green|↓ Au vert|↓ Yeşilde|↓ En verde"));

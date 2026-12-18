@@ -593,8 +593,13 @@ namespace MomNext
                 if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
                 else if (Pilot != null) Pilot.Drive(_e);
                 double beforeStep=_e.Clock;
+                // Slow the first lessons only while the projectile is aimed at the kid.
+                // Leave simulation ticks, airborne timing and expert play untouched.
+                if(stage!=null&&stage.Id<=3&&!hard&&_e.Counters==0&&_e.CanCounter&&
+                    !_e.Runner.Airborne&&dangerLane==_e.Runner.Lane&&untilShoe>0&&untilShoe<.64f)
+                    dt*=stage.Id==1?.34f:stage.Id==2?.52f:.74f;
                 if (_chase != null) _chase.Update(dt); else {if(focusTime>0){focusTime-=dt;dt*=.61f;}_e.Update(dt*_e.Pace);}
-                if(_e.Plan.Stage!=null&&beforeStep<3.17&&_e.Clock>=3.17)Debug.Log("[Trick] First window");
+                if(stage!=null&&a!=Act.None)Debug.Log("[Trick] "+a+" at "+beforeStep);
                 if(_e.Plan.Stage!=null&&beforeStep<2.55&&_e.Clock>=2.55)Debug.Log("[Sky] Map approach");
             }
 

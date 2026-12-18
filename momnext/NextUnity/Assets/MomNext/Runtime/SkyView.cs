@@ -66,6 +66,12 @@ namespace MomNext
             var prev=Point(0);
             for(int i=1;i<=20;i++){
                 var end=Point(i);var seg=t.GetChild(i);
+                // Trim the line at the runner. No cable or laundry between camera and kid.
+                float near=-h.Dist-.15f;
+                bool visible=end.z>near&&(!h.Resolved||_e.Flight==SkyRide.Line);
+                if(seg.gameObject.activeSelf!=visible)seg.gameObject.SetActive(visible);
+                if(!visible){prev=end;continue;}
+                if(prev.z<near)prev=Vector3.Lerp(prev,end,Mathf.InverseLerp(prev.z,end.z,near));
                 seg.localPosition=(prev+end)*.5f;
                 seg.localRotation=Quaternion.LookRotation(end-prev);
                 seg.localScale=new Vector3(.059f,.059f,(end-prev).magnitude+.014f);
