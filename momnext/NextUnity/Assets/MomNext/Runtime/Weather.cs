@@ -61,7 +61,7 @@ namespace MomNext
             {
                 case 1: rot = new Vector2(20, 55); col = new Color(1f, .84f, .66f); pow = .88f; sky = new Color(.92f, .92f, 1f); eq = new Color(1f, .93f, .86f); gnd = Color.white; fog = new Color(.94f, .87f, .8f); tint = new Color(.58f, .6f, .82f); exp = 1.1f; atmo = 1.1f; break;
                 case 2: rot = new Vector2(8, -62); col = new Color(1f, .58f, .32f); pow = .8f; sky = new Color(.82f, .7f, .85f); eq = new Color(1f, .74f, .6f); gnd = new Color(.8f, .66f, .6f); fog = new Color(.93f, .6f, .42f); tint = new Color(.8f, .45f, .42f); exp = 1f; atmo = 1.7f; break;
-                case 3: rot = new Vector2(38, 20); col = new Color(.55f, .66f, 1f); pow = .3f; sky = new Color(.34f, .38f, .55f); eq = new Color(.3f, .3f, .4f); gnd = new Color(.28f, .28f, .32f); fog = new Color(.07f, .09f, .15f); tint = new Color(.08f, .1f, .22f); exp = .22f; atmo = .6f; _head0 = 3.2f; break;
+                case 3: rot = new Vector2(38, 20); col = new Color(.55f, .66f, 1f); pow = .39f; sky = new Color(.42f, .46f, .65f); eq = new Color(.37f, .37f, .49f); gnd = new Color(.28f, .28f, .32f); fog = new Color(.07f, .09f, .15f); tint = new Color(.08f, .1f, .22f); exp = .22f; atmo = .6f; _head0 = 3.2f; break;
                 default: rot = Vector2.zero; col = _daySunCol; pow = 1f; sky = eq = gnd = Color.white; fog = _dayFog; tint = _dayTint; exp = _dayExp; atmo = _dayAtmo; break;
             }
             if (Sun) { Sun.color = col; Sun.transform.rotation = TimeOfDay == 0 ? _daySunRot : Quaternion.Euler(rot.x, rot.y, 0); }

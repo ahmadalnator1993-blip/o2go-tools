@@ -29,7 +29,7 @@ namespace MomNext
     public sealed class RunnerActing:MonoBehaviour
     {
         public float Lean,jump;
-        public bool Hanging,Air,Slide,Preview,Reduced,Vault;
+        public bool Hanging,Air,Slide,Preview,Reduced,Vault,HomePose;
         public int Ride;
         Transform basis,head,body,hip;
         Animator anim;
@@ -106,14 +106,17 @@ namespace MomNext
             if(Preview&&state.IsName("Idle")){
                 if(Reduced)return;
                 float t=elapsed*(1.65f+.13f*(style%5));
-                float look=Mathf.Sin(t+style)*7;
+                // The kid interrupts the wave for a quick, nervous glance at Mom.
+                float peek=HomePose?Mathf.SmoothStep(0,1,Mathf.Clamp01((Mathf.Cos((elapsed-2.4f)*1.35f)-.62f)/.32f)):0;
+                if(face)face.SetBlendShapeWeight(fear,92f*peek);
+                float look=Mathf.Sin(t+style)*7+peek*68;
                 float greet=Mathf.Pow(Mathf.Max(0,Mathf.Sin(elapsed*1.3f+.43f)),4f);
                 if(head)head.rotation=Quaternion.AngleAxis(look,up)*Quaternion.AngleAxis(4*Mathf.Sin(t*2),fwd)*head.rotation;
-                if(body)body.rotation=Quaternion.AngleAxis(-look*.6f,up)*body.rotation;
+                if(body)body.rotation=Quaternion.AngleAxis(-look*.6f+peek*82,up)*body.rotation;
                 int hand=style%2;float side=hand==0?-1:1;
                 if(head&&arms[hand].first){
                     var wish=head.position+right*side*(.34f+.072f*Mathf.Sin(elapsed*14))+up*(.05f+.05f*(style%3))+fwd*.13f;
-                    arms[hand].Aim(wish,right*side-up*2,greet);
+                    arms[hand].Aim(wish,right*side-up*2,greet*(1-peek));
                 }
                 return;
             }

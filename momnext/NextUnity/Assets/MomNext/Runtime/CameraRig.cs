@@ -25,13 +25,13 @@ namespace MomNext
             _near = Mathf.MoveTowards(_near, gap < 42 ? 1 : 0, dt * 1.5f);
             var off = Offset + new Vector3(0, _near * .7f, -_near * 1.8f);
             _baseY = Mathf.Lerp(_baseY, BaseY, Mathf.Clamp01(dt * 4f));
-            off+=new Vector3(0,.54f,-3.85f)*(ReducedMotion?.42f:1)*PullBack;
-            var want = new Vector3(Target.position.x * .45f, _baseY, Target.position.z) + off;
-            transform.position = Vector3.SmoothDamp(transform.position, want, ref _vel, .12f);
+            off+=new Vector3(0,.32f,-3.14f)*(ReducedMotion?.42f:1)*PullBack;
+            var want = new Vector3(Target.position.x * .57f, _baseY, Target.position.z) + off;
+            transform.position = Vector3.SmoothDamp(transform.position, want, ref _vel, .092f);
             slope=Mathf.Lerp(slope,ReducedMotion?0:Grade*.52f,Mathf.Clamp01(dt*4));
-            var look = new Vector3(Target.position.x * .6f, 1.2f + _baseY+slope, Target.position.z + LookAhead - _near * .8f);
+            var look = new Vector3(Target.position.x * .64f, 1.2f + _baseY+slope, Target.position.z + LookAhead - _near * .8f);
             transform.rotation = Quaternion.LookRotation(look - transform.position);
-            float fov = calm || ReducedMotion ? 60f : 60f + Mathf.Clamp((speed - 9.5f) * .55f, 0, 9);
+            float fov = calm || ReducedMotion ? 60f : 60f + Mathf.Clamp((speed - 9.5f) * .42f, 0, 6);
             _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, fov, dt * 3f);
             if(ReducedMotion)_shake=0;
             if (_shake > 0)

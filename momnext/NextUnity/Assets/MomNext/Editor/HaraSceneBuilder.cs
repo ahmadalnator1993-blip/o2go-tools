@@ -60,17 +60,17 @@ namespace MomNext.EditorTools
 
             // ---- light and sky ----
             var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional; sun.color = new Color(1f, .93f, .82f); sun.intensity = 1.15f; sun.shadows = LightShadows.Soft;
+            sun.type = LightType.Directional; sun.color = new Color(1f, .93f, .82f); sun.intensity = .91f; sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(48, -32, 0);
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.72f, .82f, .95f); RenderSettings.ambientEquatorColor = new Color(.86f, .8f, .7f); RenderSettings.ambientGroundColor = new Color(.45f, .4f, .34f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.86f, .87f, .86f); RenderSettings.fogStartDistance = 55; RenderSettings.fogEndDistance = 170;
+            RenderSettings.ambientSkyColor = new Color(.64f, .74f, .87f); RenderSettings.ambientEquatorColor = new Color(.75f, .72f, .68f); RenderSettings.ambientGroundColor = new Color(.45f, .4f, .34f);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.86f, .87f, .86f); RenderSettings.fogStartDistance = 29; RenderSettings.fogEndDistance = 124;
             var sky = Mat("SkyProcedural", Color.white, 0); sky.shader = Shader.Find("Skybox/Procedural");
             sky.SetFloat("_SunSize", .045f); sky.SetFloat("_SunSizeConvergence", 6f); sky.SetFloat("_AtmosphereThickness", .75f);
             sky.SetColor("_SkyTint", new Color(.48f, .62f, .86f)); sky.SetColor("_GroundColor", new Color(.66f, .6f, .53f)); sky.SetFloat("_Exposure", 1.25f);
             RenderSettings.skybox = sky; RenderSettings.sun = sun;
             sun.shadowStrength = .78f; sun.shadowBias = .04f; sun.shadowNormalBias = .3f;
-            var fill = new GameObject("Fill").AddComponent<Light>(); fill.type = LightType.Directional; fill.color = new Color(.62f, .74f, 1f); fill.intensity = .25f; fill.shadows = LightShadows.None;
+            var fill = new GameObject("Fill").AddComponent<Light>(); fill.type = LightType.Directional; fill.color = new Color(.62f, .74f, 1f); fill.intensity = .18f; fill.shadows = LightShadows.None;
             fill.transform.rotation = Quaternion.Euler(25, 150, 0);
             var post = PostFx();
 
@@ -551,8 +551,8 @@ namespace MomNext.EditorTools
             AssetDatabase.CreateAsset(prof, path);
             T Add<T>() where T : VolumeComponent { var c = prof.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, prof); return c; }
             var tone = Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
-            var bloom = Add<Bloom>(); bloom.threshold.Override(1.15f); bloom.intensity.Override(.45f); bloom.scatter.Override(.6f); bloom.tint.Override(new Color(1f, .92f, .8f));
-            var col = Add<ColorAdjustments>(); col.postExposure.Override(-.05f); col.contrast.Override(14f); col.saturation.Override(16f);
+            var bloom = Add<Bloom>(); bloom.threshold.Override(1.15f); bloom.intensity.Override(.19f); bloom.scatter.Override(.6f); bloom.tint.Override(new Color(1f, .92f, .8f));
+            var col = Add<ColorAdjustments>(); col.postExposure.Override(-.05f); col.contrast.Override(6f); col.saturation.Override(5f);
             var wb = Add<WhiteBalance>(); wb.temperature.Override(8f); wb.tint.Override(2f);
             var vig = Add<Vignette>(); vig.intensity.Override(.2f); vig.smoothness.Override(.45f);
             var sm = Add<ShadowsMidtonesHighlights>(); sm.shadows.Override(new Vector4(.95f, .97f, 1.08f, 0f)); sm.highlights.Override(new Vector4(1.04f, 1.01f, .95f, 0f));
@@ -846,7 +846,12 @@ namespace MomNext.EditorTools
             game.PauseRun.gameObject.SetActive(false);
             game.BreakPanel=Panel(safe,"Break",new Color(.017f,.032f,.11f,.79f)).gameObject;
             var panel=game.BreakPanel.transform;
-            Plate(panel,"Popup",.08f,.33f,.84f,.36f,ink);
+            game.PauseCard=Plate(panel,"Popup",.08f,.33f,.84f,.36f,ink);
+            game.CountCard=Plate(panel,"Countdown",.418f,.701f,.164f,.078f,ink);
+            game.CountCard.gameObject.SetActive(false);
+            game.CountBar=Bar(panel,"Ready",.695f,mint);
+            Place(game.CountBar.transform.parent,.416f,.691f,.168f,.006f);
+            game.CountBar.transform.parent.gameObject.SetActive(false);
             game.PauseHeading=Txt(panel,"PauseTitle",new Vector2(.12f,.554f),new Vector2(.88f,.67f),82,TextAnchor.MiddleCenter);
             game.PauseHeading.color=gold;Fit(game.PauseHeading,82);
             game.ResumeRun=Key(panel,"Resume","",.17f,.458f,.66f,.082f,mint);
@@ -926,8 +931,11 @@ namespace MomNext.EditorTools
             hud.Band = Txt(safe, "Band", new Vector2(.03f, .86f), new Vector2(.97f, .9f), 36, TextAnchor.MiddleRight);
             hud.GapFill = Bar(safe, "Gap", .842f, new Color(.13f, .83f, .93f));
             hud.AngerFill = Bar(safe, "Anger", .825f, new Color(.9f, .25f, .2f));
-            hud.Cue = Txt(safe, "Cue", new Vector2(.05f, .66f), new Vector2(.95f, .76f), 62, TextAnchor.MiddleCenter);
-            hud.Cue.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3, -3);
+            hud.Cue = Txt(safe, "Cue", new Vector2(.06f, .698f), new Vector2(.94f, .77f), 49, TextAnchor.MiddleCenter);
+            var cueEdge=hud.Cue.gameObject.AddComponent<Outline>();
+            cueEdge.effectDistance=new Vector2(3,-3);
+            cueEdge.effectColor=new Color(.02f,.035f,.115f,1);
+            hud.Cue.fontStyle=FontStyle.Bold;
             hud.Bubble = Txt(safe, "Bubble", new Vector2(.08f, .55f), new Vector2(.92f, .64f), 48, TextAnchor.MiddleCenter);
             hud.Bubble.color = new Color(.1f, .1f, .12f);
             var bubbleBg = hud.Bubble.gameObject.AddComponent<Outline>(); bubbleBg.effectColor = Color.white; bubbleBg.effectDistance = new Vector2(4, -4);

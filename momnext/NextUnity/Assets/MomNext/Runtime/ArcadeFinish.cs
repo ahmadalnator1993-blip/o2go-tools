@@ -22,8 +22,15 @@ namespace MomNext
     public sealed partial class HaraGame
     {
         Text tagline;
+        GameObject homeSheet;
+        Button homeMore;
+        void SetSheet(bool open){
+            homeSheet.SetActive(open);
+            if(open)homeSheet.transform.SetAsLastSibling();
+        }
         void LogoWords(){
             if(!tagline)return;
+            if(homeMore)BtnLabel(homeMore,T("المزيد|More|Plus|Diğer|Más"));
             var words=L("title").Split('\n');
             ArabicLabel.Set(Hud.Title,words[0]);ArabicLabel.Set(tagline,words.Length>1?words[1]:"");
         }
@@ -63,28 +70,51 @@ namespace MomNext
             var menuBase=menu.Find("MenuBase").GetComponent<Image>();
             menuBase.gameObject.SetActive(false);
             var fog=new GameObject("Footlight",typeof(RectTransform),typeof(HomeFade)).GetComponent<HomeFade>();
-            fog.transform.SetParent(menu,false);fog.transform.SetAsFirstSibling();Box(fog,0,0,1,.515f);fog.raycastTarget=false;
-            void Tile(Button b,float x,float y,float w,float h){
-                Box(b,x,y,w,h);
-                var emblem=b.transform.Find("Emblem");
-                if(emblem)Box(emblem,.1f,.37f,.8f,.59f);
-                var caption=b.GetComponentInChildren<Text>(true);
-                if(caption)Box(caption,.035f,.03f,.93f,.36f);
+            fog.transform.SetParent(menu,false);fog.transform.SetAsFirstSibling();Box(fog,0,0,1,.48f);fog.raycastTarget=false;
+            // Leave the cast unobstructed. One primary action, a secondary run and a flat dock.
+            Color midnight=new Color(.035f,.065f,.18f,.95f);
+            void Quiet(Button b){
+                b.image.color=midnight;
+                b.GetComponentInChildren<Text>(true).color=Color.white;
             }
-            Tile(Hud.Room,.036f,.304f,.222f,.116f);
-            Tile(Hud.Daily,.276f,.304f,.216f,.116f);
-            Tile(Hud.AsMom,.509f,.304f,.216f,.116f);
-            Tile(hub,.744f,.304f,.218f,.116f);
-            Box(MenuBest,.246f,.429f,.508f,.051f);
-            Box(Hud.Start,.065f,.033f,.87f,.103f);
-            Box(Hud.Endless,.13f,.151f,.74f,.071f);
-            Box(Hud.Skip,.059f,.236f,.428f,.053f);
-            Box(Hud.Code,.055f,.236f,.719f,.055f);
+            Quiet(OpenPicker);Quiet(Hud.LangToggle);Quiet(Hud.Endless);
+            Box(MenuBest,.15f,.296f,.70f,.045f);
+            MenuBest.alignment=TextAnchor.MiddleCenter;
+            var recordShadow=MenuBest.gameObject.AddComponent<Outline>();
+            recordShadow.effectColor=midnight;recordShadow.effectDistance=new Vector2(2,-2);
+            Box(Hud.Start,.078f,.191f,.844f,.096f);
+            Hud.Start.image.color=new Color(1,.76f,.09f);
+            Box(Hud.Endless,.167f,.115f,.666f,.062f);
+            homeMore=NewKey(menu,"More",.8f,0,.2f,.1f,Color.clear);
+            var dots=NewLabel(homeMore.transform,60,Color.white);
+            Box(dots,.05f,.36f,.90f,.62f);dots.text="•••";
+            void Dock(Button b,int slot){
+                Box(b,.01f+slot*.196f,.009f,.192f,.092f);
+                b.image.color=Color.clear;
+                var emblem=b.transform.Find("Emblem");
+                if(emblem)Box(emblem,.12f,.39f,.76f,.55f);
+                var label=b.GetComponentInChildren<Text>(true);
+                Box(label,.022f,.03f,.956f,.36f);label.color=Color.white;
+                label.alignment=TextAnchor.MiddleCenter;
+            }
+            Dock(Hud.Room,0);Dock(Hud.Daily,1);Dock(Hud.AsMom,2);Dock(hub,3);Dock(homeMore,4);
+            LogoWords();
+            homeSheet=new GameObject("QuickMenu",typeof(RectTransform),typeof(Image));
+            homeSheet.transform.SetParent(menu,false);Box(homeSheet.transform,0,0,1,1);
+            homeSheet.GetComponent<Image>().color=new Color(.017f,.03f,.11f,.85f);
+            var close=NewKey(homeSheet.transform,"Close",.78f,.715f,.15f,.07f,Color.white);
+            BtnLabel(close,"×");close.onClick.AddListener(()=>SetSheet(false));
+            homeMore.onClick.AddListener(()=>SetSheet(true));
+            foreach(var item in new Component[]{league,shieldOffer,Hud.Skip,Hud.Code,CodeSwitch})
+                item.transform.SetParent(homeSheet.transform,false);
+            Box(league,.088f,.57f,.824f,.092f);
+            Box(shieldOffer,.088f,.456f,.824f,.092f);
+            Box(Hud.Skip,.059f,.337f,.428f,.082f);
+            Box(Hud.Code,.055f,.337f,.719f,.082f);
             CodeSwitch.image.color=new Color(.67f,.84f,1);
-            var plate=new GameObject("Record",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
-            plate.transform.SetParent(menu,false);plate.transform.SetSiblingIndex(MenuBest.transform.GetSiblingIndex());
-            plate.sprite=Hud.Start.image.sprite;plate.type=Image.Type.Sliced;plate.raycastTarget=false;
-            plate.color=new Color(.03f,.065f,.2f,.86f);Box(plate,.238f,.429f,.524f,.051f);
+            league.onClick.AddListener(()=>SetSheet(false));
+            Hud.Skip.onClick.AddListener(()=>SetSheet(false));
+            SetSheet(false);
             RefreshHome();
             foreach(Transform pane in new[]{menu,albumPanel.transform,lobby.transform,Welcome.transform,club.transform,Picker.transform,Hud.ResultPanel.transform,atlas.transform,modal.transform,recover.transform}){
                 foreach(var b in pane.GetComponentsInChildren<Button>(true)){

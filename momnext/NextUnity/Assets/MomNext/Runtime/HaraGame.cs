@@ -69,8 +69,8 @@ namespace MomNext
             Hud.SkipButton.SetActive(skip&&!_codeOpen);
             Hud.Code.gameObject.SetActive(_codeOpen);
             var r=CodeSwitch.GetComponent<RectTransform>();
-            r.anchorMin=new Vector2(_codeOpen?.789f:skip?.51f:.19f,.236f);
-            r.anchorMax=new Vector2(skip||_codeOpen?.934f:.81f,.289f);
+            r.anchorMin=new Vector2(_codeOpen?.789f:skip?.51f:.19f,.337f);
+            r.anchorMax=new Vector2(skip||_codeOpen?.934f:.81f,.419f);
             r.offsetMin=r.offsetMax=Vector2.zero;
         }
         void ToggleCode(){
@@ -230,17 +230,18 @@ namespace MomNext
             var k = Kid.position;
             // Keep the raised slipper inside the portrait frame and below the title.
             bool solo=Picker.activeSelf;
+            if(acting)acting.HomePose=!solo&&Hud.StartPanel.activeSelf;
             float aspect=Screen.width/(float)Mathf.Max(Screen.height,1);
             float fit=Mathf.Max(1f,.45f/Mathf.Max(.2f,aspect));
-            Mom.position=k+(solo?new Vector3(9f,0,-2f):new Vector3(.92f,0,-2.04f));
+            Mom.position=k+(solo?new Vector3(9f,0,-2f):new Vector3(.92f,0,-1.68f));
             float sway=CamRig.ReducedMotion?0:Mathf.Sin(Time.time*.35f)*.12f;
             var want=k+(solo?new Vector3(.72f+sway,1.32f,3.32f-zoom)
-                            :new Vector3(.46f+sway,.57f,5.1f*fit));
-            var focus=k+(solo?new Vector3(0,.29f,0):new Vector3(.32f,.085f,0));
+                            :new Vector3(.46f+sway,.72f,4.04f*fit));
+            var focus=k+(solo?new Vector3(0,.29f,0):new Vector3(.32f,.61f,0));
             float blend=1f-Mathf.Exp(-dt*6f);
             cam.position=Vector3.Lerp(cam.position,want,blend);
             cam.rotation=Quaternion.Slerp(cam.rotation,Quaternion.LookRotation(focus-cam.position),blend);
-            KidRig.Tick(dt, 0, 0, false); MomRig.Tick(dt, 0, 0, false);
+            KidRig.Tick(dt,0,0,false); MomRig.Tick(dt,0,0,false);
         }
 
         void OpenRoom(bool open)
@@ -297,7 +298,7 @@ namespace MomNext
         public UnityEngine.UI.Text PauseHeading,LiveCombo,TimedPower;
         public UnityEngine.UI.Image PowerMeter;
         public GameObject BreakPanel,RunStrip,ComboCard,PowerCard;
-        public UnityEngine.UI.Image RouteFill;
+        public UnityEngine.UI.Image RouteFill,PauseCard,CountCard,CountBar;
         const string MotionKey="momnext_reduced_motion";
         bool _paused,_leaveConfirm;
         float _delay;
@@ -318,11 +319,23 @@ namespace MomNext
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             });
         }
+        void CountdownLayout(bool counting){
+            PauseCard.gameObject.SetActive(!counting);
+            CountCard.gameObject.SetActive(counting);
+            CountBar.transform.parent.gameObject.SetActive(counting);
+            var shade=BreakPanel.GetComponent<UnityEngine.UI.Image>();
+            var color=shade.color;color.a=counting?.17f:.79f;shade.color=color;
+            var title=PauseHeading.rectTransform;
+            title.anchorMin=counting?new Vector2(.42f,.701f):new Vector2(.12f,.554f);
+            title.anchorMax=counting?new Vector2(.58f,.779f):new Vector2(.88f,.67f);
+            title.offsetMin=title.offsetMax=Vector2.zero;
+            CountBar.rectTransform.anchorMax=Vector2.one;
+        }
         void Pause(){
             if((recover&&recover.activeSelf)||!_running || _cine || _replaying || Pilot!=null)return;
             StopLines(false);_paused=true;_delay=0;_leaveConfirm=false;_input.Reset();
             Time.timeScale=0;AudioListener.pause=true;
-            BreakPanel.SetActive(true);BreakPanel.transform.SetAsLastSibling();
+            BreakPanel.SetActive(true);BreakPanel.transform.SetAsLastSibling();CountdownLayout(false);
             ResumeRun.gameObject.SetActive(true);LeaveRun.gameObject.SetActive(true);
             ArabicLabel.Set(PauseHeading,L("pause_title"));
             BtnLabel(ResumeRun,L("resume"));BtnLabel(LeaveRun,L("leave_run"));
@@ -330,7 +343,7 @@ namespace MomNext
         void Resume(){
             if(!_paused||_delay>0)return;
             ResumeRun.gameObject.SetActive(false);LeaveRun.gameObject.SetActive(false);
-            _delay=3;ArabicLabel.Set(PauseHeading,"3");
+            _delay=3;CountdownLayout(true);ArabicLabel.Set(PauseHeading,"3");
         }
         void Unfreeze(){
             if(!_paused)return;
@@ -392,6 +405,8 @@ namespace MomNext
                 else if(Picker.activeSelf)CloseCast();
                 else if(Bedroom && Bedroom.Open)OpenRoom(false);
                 else if(Welcome.activeSelf&&welcomed)SelectLanguage((int)_lang);
+                else if(_codeOpen&&homeSheet.activeSelf)ToggleCode();
+                else if(homeSheet.activeSelf)SetSheet(false);
                 else if(_codeOpen)ToggleCode();
                 return true;
             }
@@ -399,6 +414,7 @@ namespace MomNext
             if(_delay>0){
                 int n=Mathf.CeilToInt(_delay);
                 _delay-=Mathf.Min(.15f,Time.unscaledDeltaTime);
+                if(!CamRig.ReducedMotion)CountBar.rectTransform.anchorMax=new Vector2(Mathf.Clamp01(_delay/3f),1);
                 if(_delay<=0)Unfreeze();
                 else if(n!=Mathf.CeilToInt(_delay))ArabicLabel.Set(PauseHeading,Mathf.CeilToInt(_delay).ToString());
             }

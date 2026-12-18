@@ -37,7 +37,7 @@ namespace MomNext
         void Begin(Vector2 p,int id){
             var es=EventSystem.current;
             if(es!=null && es.IsPointerOverGameObject(id))return;
-            gesture.Begin(id,p.x,p.y,Time.unscaledTime,MinSwipe*Mathf.Min(Screen.height,Screen.width*1.85f));
+            gesture.Begin(id,p.x,p.y,Time.unscaledTime,MinSwipe*Mathf.Min(Screen.height,Screen.width*1.5f));
         }
         Act Sample(Vector2 p,int id,bool end)=>gesture.Sample(id,p.x,p.y,Time.unscaledTime,Screen.width,end);
     }

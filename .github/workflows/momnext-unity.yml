@@ -173,7 +173,7 @@ jobs:
           snap welcome 100
           tap 540 1142
           snap arabic 4
-          tap 540 2240
+          tap 540 1820
           snap atlas 5
           tap 980 150
           snap market 4
@@ -217,7 +217,7 @@ jobs:
           sleep 2
           tap 540 2025
           snap equipped 3
-          tap 912 1530
+          tap 750 2270
           snap rewards 5
           tap 540 420
           snap claimed 4
@@ -227,9 +227,13 @@ jobs:
           snap trial 7
           tap 540 2290
           sleep 4
-          tap 235 1150
+          tap 970 2270
+          snap quick-menu 3
+          tap 540 1190
           snap shield 8
-          tap 540 1955
+          tap 920 590
+          sleep 3
+          tap 540 2050
           snap run 6
           tap 925 2150
           snap deployed 2
@@ -272,7 +276,7 @@ jobs:
           snap saved-progress 4
           tap 174 2250
           sleep 4
-          tap 540 2240
+          tap 540 1820
           snap english-map 5
           tap 520 494
           snap briefing 5
@@ -305,7 +309,9 @@ jobs:
           snap fresh 100
           tap 540 1349
           sleep 6
-          tap 897 1146
+          tap 970 2270
+          sleep 3
+          tap 540 920
           snap arcade 6
           for buddy in dog rabbit parrot goat; do
             tap 975 1710

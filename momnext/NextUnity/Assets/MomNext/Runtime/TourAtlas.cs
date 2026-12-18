@@ -46,7 +46,11 @@ namespace MomNext
             });
             picture=ArtAt(modal,.22f,.51f,.56f,.278f);
             placeTitle=Note(modal,"",.05f,.812f,.9f,.108f,60,yellow);
-            description=Note(modal,"",.055f,.257f,.89f,.245f,38,snow);
+            var goals=new GameObject("Goals",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+            goals.transform.SetParent(modal.transform,false);Box(goals,.053f,.242f,.894f,.269f);
+            goals.sprite=Hud.Start.image.sprite;goals.type=Image.Type.Sliced;
+            goals.raycastTarget=false;goals.color=new Color(.02f,.045f,.14f,.90f);
+            description=Note(modal,"",.078f,.252f,.844f,.249f,39,snow);
             launch=KeyAt(modal,"Go",.11f,.138f,.78f,.085f,yellow,()=>{modal.SetActive(false);StartMap(pending);});
             cardBack=KeyAt(modal,"Return",.3f,.04f,.4f,.065f,snow,()=>modal.SetActive(false));
         }
@@ -76,10 +80,13 @@ namespace MomNext
             for(int j=0;j<6;j++){
                 int index=page*6+j;var m=Campaign.Stages[index];
                 localArt[j].texture=IconOf(m.Landmark);
-                localArt[j].color=route[j].interactable?Color.white:new Color(.36f,.46f,.65f);
+                bool unlocked=route[j].interactable;
+                if(!unlocked)route[j].image.color=new Color(.047f,.105f,.224f,.94f);
+                route[j].GetComponentInChildren<Text>(true).color=unlocked?new Color(.035f,.057f,.15f):new Color(.79f,.88f,1);
+                localArt[j].color=unlocked?Color.white:new Color(.68f,.77f,.89f);
                 string note=route[j].interactable?m.Metres+" m  "+(book.stars[index]==0?"+"+m.Bonus*(hard?2:1):""):T("أكمل|Finish|Termine|Bitir|Completa")+" "+index;
                 BtnLabel(route[j],m.Id+"  "+m.Name(_lang)+"\n"+note);
-                for(int k=0;k<3;k++)medals[j,k].color=(book.stars[index]&(1<<k))!=0?new Color(1,.69f,.04f):new Color(.12f,.17f,.31f,.48f);
+                for(int k=0;k<3;k++)medals[j,k].color=(book.stars[index]&(1<<k))!=0?new Color(1,.69f,.04f):unlocked?new Color(.12f,.17f,.31f,.48f):new Color(.59f,.74f,.94f,.32f);
                 if(j==active){
                     pawn.texture=IconOf(ActiveHero==Hero.Omar?"fahd":ActiveHero.ToString().ToLowerInvariant());
                     float x=route[j].GetComponent<RectTransform>().anchorMin.x;
