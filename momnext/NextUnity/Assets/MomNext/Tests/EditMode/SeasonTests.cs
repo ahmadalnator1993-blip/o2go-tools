@@ -68,6 +68,7 @@ namespace MomNext.Tests
                 total += e.SeasonTokens;
             }
             Assert.Greater(total, 10 * 3, "a 90 second run finds a few tokens");
+            foreach (var d in Seasons.Defs) Assert.LessOrEqual(d.TokenGoalRun, total / 10 + 2, "the one-run goal is reachable on a real run");
             var off = new EndlessDirector(1); new Bot().PlayEndless(off, 90);
             Assert.AreEqual(0, off.SeasonTokens, "no season, no tokens");
         }

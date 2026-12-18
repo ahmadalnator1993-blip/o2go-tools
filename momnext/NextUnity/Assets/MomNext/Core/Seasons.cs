@@ -24,14 +24,14 @@ namespace MomNext.Core
     {
         public static readonly SeasonDef[] Defs =
         {
-            new SeasonDef { Id = Season.Ramadan,   Decor = "lanterns",  Token = "lantern",   TokenGoalRun = 12, TokenGoalTotal = 120, MetresGoal = 1500, RewardCoins = 600, RewardGems = 15 },
-            new SeasonDef { Id = Season.Eid,       Decor = "balloons",  Token = "maamoul",   TokenGoalRun = 10, TokenGoalTotal = 60,  MetresGoal = 1000, RewardCoins = 500, RewardGems = 12 },
-            new SeasonDef { Id = Season.Summer,    Decor = "beach",     Token = "icecream",  TokenGoalRun = 12, TokenGoalTotal = 150, MetresGoal = 2000, RewardCoins = 600, RewardGems = 15 },
-            new SeasonDef { Id = Season.Winter,    Decor = "snow",      Token = "snowflake", TokenGoalRun = 12, TokenGoalTotal = 150, MetresGoal = 2000, RewardCoins = 600, RewardGems = 15 },
-            new SeasonDef { Id = Season.Christmas, Decor = "lights",    Token = "gift",      TokenGoalRun = 10, TokenGoalTotal = 70,  MetresGoal = 1200, RewardCoins = 500, RewardGems = 12 },
-            new SeasonDef { Id = Season.NewYear,   Decor = "fireworks", Token = "firework",  TokenGoalRun = 10, TokenGoalTotal = 60,  MetresGoal = 1000, RewardCoins = 500, RewardGems = 12 },
-            new SeasonDef { Id = Season.Football,  Decor = "flags",     Token = "football",  TokenGoalRun = 12, TokenGoalTotal = 120, MetresGoal = 1500, RewardCoins = 600, RewardGems = 15 },
-            new SeasonDef { Id = Season.Wedding,   Decor = "wedding",   Token = "rose",      TokenGoalRun = 12, TokenGoalTotal = 120, MetresGoal = 1500, RewardCoins = 600, RewardGems = 15 },
+            new SeasonDef { Id = Season.Ramadan,   Decor = "lanterns",  Token = "lantern",   TokenGoalRun = 5, TokenGoalTotal = 45, MetresGoal = 1500, RewardCoins = 600, RewardGems = 15 },
+            new SeasonDef { Id = Season.Eid,       Decor = "balloons",  Token = "maamoul",   TokenGoalRun = 4, TokenGoalTotal = 30,  MetresGoal = 1000, RewardCoins = 500, RewardGems = 12 },
+            new SeasonDef { Id = Season.Summer,    Decor = "beach",     Token = "icecream",  TokenGoalRun = 5, TokenGoalTotal = 50, MetresGoal = 2000, RewardCoins = 600, RewardGems = 15 },
+            new SeasonDef { Id = Season.Winter,    Decor = "snow",      Token = "snowflake", TokenGoalRun = 5, TokenGoalTotal = 50, MetresGoal = 2000, RewardCoins = 600, RewardGems = 15 },
+            new SeasonDef { Id = Season.Christmas, Decor = "lights",    Token = "gift",      TokenGoalRun = 4, TokenGoalTotal = 35,  MetresGoal = 1200, RewardCoins = 500, RewardGems = 12 },
+            new SeasonDef { Id = Season.NewYear,   Decor = "fireworks", Token = "firework",  TokenGoalRun = 4, TokenGoalTotal = 30,  MetresGoal = 1000, RewardCoins = 500, RewardGems = 12 },
+            new SeasonDef { Id = Season.Football,  Decor = "flags",     Token = "football",  TokenGoalRun = 5, TokenGoalTotal = 45, MetresGoal = 1500, RewardCoins = 600, RewardGems = 15 },
+            new SeasonDef { Id = Season.Wedding,   Decor = "wedding",   Token = "rose",      TokenGoalRun = 5, TokenGoalTotal = 45, MetresGoal = 1500, RewardCoins = 600, RewardGems = 15 },
         };
 
         static DateTime D(int y, int m, int d) => new DateTime(y, m, d);
@@ -76,7 +76,7 @@ namespace MomNext.Core
         }
 
         /// One coin in nine on the street is the season's token (by the pickup's id, so the picture and the count agree).
-        public static bool IsToken(int pickupId) => pickupId % 9 == 4;
+        public static bool IsToken(int pickupId) => pickupId % 3 == 1;
 
         /// The save key of a season's progress: one per season and year, so next year's Ramadan starts fresh.
         public static string SaveKey(Season s, DateTime day) => "momnext_season_" + s.ToString().ToLowerInvariant() + "_" + SeasonYear(s, day).ToString(CultureInfo.InvariantCulture);
