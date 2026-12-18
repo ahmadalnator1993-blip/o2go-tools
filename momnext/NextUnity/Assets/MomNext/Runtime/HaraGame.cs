@@ -296,7 +296,8 @@ namespace MomNext
         public UnityEngine.UI.Button PauseRun,ResumeRun,LeaveRun,MotionMode;
         public UnityEngine.UI.Text PauseHeading,LiveCombo,TimedPower;
         public UnityEngine.UI.Image PowerMeter;
-        public GameObject BreakPanel,RunStrip;
+        public GameObject BreakPanel,RunStrip,ComboCard,PowerCard;
+        public UnityEngine.UI.Image RouteFill;
         const string MotionKey="momnext_reduced_motion";
         bool _paused,_leaveConfirm;
         float _delay;
@@ -349,6 +350,14 @@ namespace MomNext
             if(PauseRun.gameObject.activeSelf!=show)PauseRun.gameObject.SetActive(show);
             DrawTools(show);
             if(RunStrip.activeSelf!=_running)RunStrip.SetActive(_running);
+            bool onRoute=_running&&_e!=null&&stage!=null;
+            var track=RouteFill.transform.parent.gameObject;
+            if(track.activeSelf!=onRoute)track.SetActive(onRoute);
+            if(onRoute)RouteFill.rectTransform.anchorMax=new Vector2(Mathf.Clamp01((float)_e.DistanceMetres/Mathf.Max(1,stage.Metres)),1);
+            bool comboOn=_running&&_e!=null&&_e.Combo>=2;
+            bool powerOn=_running&&_e!=null&&_e.Power!=PowerKind.None;
+            if(ComboCard.activeSelf!=comboOn)ComboCard.SetActive(comboOn);
+            if(PowerCard.activeSelf!=powerOn)PowerCard.SetActive(powerOn);
             if(!_running||_e==null){
                 LiveCombo.enabled=false;TimedPower.enabled=false;PowerMeter.transform.parent.gameObject.SetActive(false);return;
             }
@@ -651,7 +660,10 @@ namespace MomNext
                 if(_e.Aloft)ArabicLabel.Set(Hud.Band,T("بالجو|Air|Vol|Uçuş|Vuelo")+"  "+_e.FlightCoins+"/15");
                 else if(_e.StyleChain>0)ArabicLabel.Set(Hud.Band,T("حركات|Tricks|Figures|Hareket|Trucos")+"  "+_e.StyleChain+" / "+(3+3*(_e.StyleChain/3)));
                 Hud.Distance.text=_e.DistanceMetres+" / "+stage.Metres+" m";
-                Hud.Score.text=_e.PickedCoins+" / "+(stage.Id+4);
+                int goal=stage.Id+4;
+                bool met=_e.PickedCoins>=goal;
+                Hud.Score.color=met?aqua:Color.white;
+                Hud.Score.text=met?"✓ "+goal+" / "+goal:_e.PickedCoins+" / "+goal;
                 if(_e.Finished)EndMap();
                 return;
             }

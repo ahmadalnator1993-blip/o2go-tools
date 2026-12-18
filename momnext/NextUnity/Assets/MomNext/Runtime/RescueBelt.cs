@@ -28,11 +28,18 @@ namespace MomNext
                     Box(shopTools[i].GetComponentInChildren<Text>(true),.26f,.07f,.72f,.86f);
                 }
                 float x=.027f+i*.239f;
-                var b=belt[i]=KeyAt(beltRoot,"Aid"+i,x,.058f,.227f,.098f,snow,()=>UseHelp(id));
-                b.image.color=Color.clear;
-                var disc=Stamp(b.transform,12+i,0,0,1,1);
+                var b=belt[i]=KeyAt(beltRoot,"Aid"+i,x,.043f,.227f,.108f,snow,()=>UseHelp(id));
+                // Transparent button keeps the original thumb target around the smaller icon.
+                b.image.color=Color.clear;b.image.raycastTarget=true;
+                var disc=Stamp(b.transform,12+i,.098f,.02f,.804f,.78f);
                 disc.raycastTarget=true;b.targetGraphic=disc;
-                var label=toolLabels[i]=Note(beltRoot,"",x-.003f,.018f,.233f,.04f,31,snow);
+                var tag=new GameObject("AidTag"+i,typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+                tag.transform.SetParent(beltRoot.transform,false);
+                tag.sprite=Hud.Start.image.sprite;tag.type=Image.Type.Sliced;
+                tag.color=new Color(.04f,.06f,.16f,.92f);tag.raycastTarget=false;
+                Box(tag,x,.009f,.227f,.036f);
+                var label=toolLabels[i]=Note(tag.gameObject,"",.035f,.05f,.93f,.9f,31,snow);
+                label.raycastTarget=false;
                 var edge=label.gameObject.AddComponent<Outline>();edge.effectColor=new Color(.04f,.05f,.17f,1);edge.effectDistance=new Vector2(2,-2);
                 b.gameObject.AddComponent<CanvasGroup>();
             }
@@ -91,6 +98,7 @@ namespace MomNext
                 belt[i].interactable=ready;
                 belt[i].GetComponent<CanvasGroup>().alpha=ready&&owned||left>0||i==1&&_e.ParryReady?1:.53f;
                 string status=!owned?"  "+(i==3?Balance.Cost[5]:TourPass.ToolPrice(i)):left>0?" "+Mathf.CeilToInt(left)+"s":used?" ✓":" ×1";
+                toolLabels[i].color=!owned?yellow:left>0||i==1&&_e.ParryReady?aqua:ready?snow:new Color(.7f,.73f,.8f);
                 ArabicLabel.Set(toolLabels[i],ToolName(i)+status);
             }
         }
