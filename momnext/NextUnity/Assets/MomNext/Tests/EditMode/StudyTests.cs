@@ -54,12 +54,12 @@ namespace MomNext.Tests
 
         [Test] public void Mom_In_A_Rage_Closes_In_Faster_Then_Cools_Off()
         {
-            var calm = new EndlessDirector(3) { Invulnerable = true };
-            var mad = new EndlessDirector(3) { Invulnerable = true };
+            var calm = new EndlessDirector(3);   // not Invulnerable: that switches every pull on the gap off
+            var mad = new EndlessDirector(3);
             calm.Update(0.1f); mad.Update(0.1f);
             mad.MomRage = EndlessDirector.RageTime;
-            for (int i = 0; i < 120 * 2; i++) { calm.Update(1f / 120); mad.Update(1f / 120); }
-            Assert.Less(mad.Gap, calm.Gap, "a boiling Mom gains on him");
+            for (int i = 0; i < 120 * 1.5; i++) { calm.Update(1f / 120); mad.Update(1f / 120); }
+            Assert.Less(mad.Gap, calm.Gap - 3f, "a boiling Mom gains on him");
             for (int i = 0; i < 120 * 2; i++) mad.Update(1f / 120);
             Assert.AreEqual(0f, mad.MomRage, "it wears off after three seconds");
         }
