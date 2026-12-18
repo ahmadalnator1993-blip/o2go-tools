@@ -437,7 +437,8 @@ namespace MomNext
 
             if (_d.Finished && !_shown)
             {
-                if (!_d.Caught && ContinueEndless) { _shown = true; StartCoroutine(EscapeScene(ContinueAfterStory)); }
+                if (_storyPrologue) { _shown = true; bool caught = _d.Caught; StartCoroutine(caught ? EndingScene(() => StoryPrologueEnd(true)) : EscapeScene(() => StoryPrologueEnd(false))); }   // the Story menu's Prologue (HaraGame.Story.cs)
+                else if (!_d.Caught && ContinueEndless) { _shown = true; StartCoroutine(EscapeScene(ContinueAfterStory)); }
                 else if (_d.Caught) { _shown = true; StartCoroutine(EndingScene(Finish)); }
                 else Finish();
             }

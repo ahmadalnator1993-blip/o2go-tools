@@ -50,6 +50,7 @@ namespace MomNext
 
         void BeginStage(int id, bool hard, string[] boosts)
         {
+            if (StoryBeforeStage(id, hard, boosts)) return;   // HaraGame.Story.cs: the chapter's comic panel first; it comes back here when it closes
             var def = CampaignBook.Get(id);
             if (def == null || !CampaignStore.Campaign.IsOpen(id, hard)) { Debug.LogWarning("[MomNext] stage " + id + " is not open"); return; }
             CampaignStore.LoadConfig();
@@ -112,6 +113,7 @@ namespace MomNext
         {
             if (_stageHud && _stageHud.Shown) _stageHud.Tick(_e, dt, _running && !_replaying);
             ProgressTick();   // HaraGame.Progress.cs: the run's watcher
+            StoryTick();      // HaraGame.Story.cs: the chapter's half-way moment
         }
 
         /// The stage's own events (the director fires them; the sound and the cue are here).
@@ -185,7 +187,9 @@ namespace MomNext
             AdGate.RunEnded(GetInstanceID());
             ProgressAfterRun(true, won);   // HaraGame.Progress.cs
             AlbumAfterRun(true);           // HaraGame.Album.cs
-            StageResultView.Show(_menu, this, o, _e.Coins, _e.DistanceMetres);
+            int runCoins = _e.Coins, runMetres = _e.DistanceMetres;
+            if (!StoryAfterStage(o, () => StageResultView.Show(_menu, this, o, runCoins, runMetres)))   // HaraGame.Story.cs: a won chapter's after-panel first
+                StageResultView.Show(_menu, this, o, runCoins, runMetres);
             Debug.Log("[MomNext] stage result " + _stageId + (_stageHard ? " hard" : "") + (won ? " won" : " caught") + " coins " + _e.Coins + " hits " + _e.Hits
                       + " stars " + StageOutcome.Count(o.StarsNow) + " first " + o.FirstWinCoins + "\n" + _e.Digest());
         }

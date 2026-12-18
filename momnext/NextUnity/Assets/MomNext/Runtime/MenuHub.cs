@@ -62,6 +62,7 @@ namespace MomNext
         public void OpenMissions() => Push(MissionsView.Open(this));
         public void OpenCredits() => Push(SettingsView.Credits(this));
         public void OpenMap(bool hard = false) => Push(WorldMapView.Open(this, hard));
+        public void OpenChapters() => Push(StoryViews.Chapters(this));   // the story's Chapters list (StoryViews.cs)
         public void OpenGarage() => Push(GarageView.Open(this));
         public void OpenGoals(int tab = 0) => Push(GoalsView.Open(this, tab));
         // the album's screens (AlbumViews.cs, AlbumCodes.cs)

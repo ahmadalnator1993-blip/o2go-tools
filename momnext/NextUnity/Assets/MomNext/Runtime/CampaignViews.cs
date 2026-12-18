@@ -328,12 +328,12 @@ namespace MomNext
             var def = CampaignBook.Get(id); var camp = CampaignStore.Campaign; var items = CampaignStore.Items;
             GameObject pop = null;
             Color ribbon = hard ? WorldLook.HardTint(WorldLook.Node[def.World]) : WorldLook.Node[def.World];
-            pop = UiKit.Popup(hub.Root, "StageCard", UiText.Format("c_stage", l, id), ribbon, new Vector2(.04f, .08f), new Vector2(.96f, .86f), () => hub.Close(pop), out var body);
+            pop = UiKit.Popup(hub.Root, "StageCard", UiText.Format("c_stage", l, id) + "  ·  " + CampaignBook.WorldName(def.World, l), ribbon, new Vector2(.04f, .08f), new Vector2(.96f, .86f), () => hub.Close(pop), out var body);
 
             var name = UiKit.Title(body, "Name", new Vector2(0, .89f), new Vector2(1, .99f), 60, UiKit.Orange);
             ArabicLabel.Set(name, def.Name(l));
             var where = UiKit.Dark(body, "World", new Vector2(0, .83f), new Vector2(1, .89f), 32);
-            ArabicLabel.Set(where, CampaignBook.WorldName(def.World, l) + (def.Boss ? "  ·  " + hub.T("c_boss") + "  ·  " + hub.T("boss_card") : "") + (hard ? "  ·  " + hub.T("c_hard") : ""));
+            ArabicLabel.Set(where, Story.Title(id, l) + (def.Boss ? "  ·  " + hub.T("c_boss") + "  ·  " + hub.T("boss_card") : "") + (hard ? "  ·  " + hub.T("c_hard") : ""));
             var dist = UiKit.Pill(body, "Distance", "flag", new Vector2(.2f, .755f), new Vector2(.8f, .825f));
             ArabicLabel.Set(dist, UiText.Format("c_distance", l, UiKit.Num(def.Metres(hard))));
 
@@ -598,7 +598,7 @@ namespace MomNext
                 UiKit.At((RectTransform)nb.transform, new Vector2(.54f, .005f), new Vector2(.98f, .105f), rtl);
                 UiKit.Icon(nb.transform, "Icon", "play", new Vector2(.04f, .14f), new Vector2(.22f, .9f));
                 nb.GetComponentInChildren<Text>().rectTransform.anchorMin = new Vector2(.2f, .1f);
-                UiKit.Label(nb, hub.T("c_next"));
+                UiKit.Label(nb, hub.T(o.Hard ? "c_next" : "sy_next_chapter"));   // the story: Next opens the next chapter's panel
                 nb.gameObject.AddComponent<UiPulse>().Amount = .04f;
                 nb.onClick.AddListener(() => { hub.Close(pop); g.StageNext(o.Stage + 1, o.Hard); });
             }
