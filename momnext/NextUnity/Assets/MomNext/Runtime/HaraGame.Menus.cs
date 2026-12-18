@@ -45,6 +45,9 @@ namespace MomNext
         internal string RunId => _runId;
         internal bool ResultEndless => _e != null && _chase == null;
         internal bool ResultChase => _chase != null;
+        internal bool ChaseWon => _chase != null && _chase.Won;
+        internal float ChaseSeconds => _chase != null ? _chase.Seconds : 0;
+        internal float ChaseGap => _chase != null ? _chase.Gap : 0;
         internal int RunScore => _e != null ? _e.Score : _d != null ? _d.Score : 0;
         internal int RunCoins => _e != null ? _e.Coins : _d != null ? _d.Coins : 0;
         internal int RunMetres => _e != null ? _e.DistanceMetres : 0;

@@ -104,13 +104,14 @@ namespace MomNext
             ArabicLabel.Set(ResultBody, body);
         }
 
-        public void ShowChaseResult(bool won, float seconds, float best, float gap)
+        public void ShowChaseResult(bool won, float seconds, float best, float gap, int hits = 0, int throws = 0)
         {
             ResultPanel.SetActive(true);
             ArabicLabel.Set(ResultTitle, UiText.Get(won ? "chase_won" : "chase_lost", Lang));
             var body = won ? UiText.Format("chase_time", Lang, seconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))
                            : UiText.Format("chase_gap", Lang, Mathf.CeilToInt(gap));
             if (best > 0) body += "\n" + UiText.Format("chase_best", Lang, best.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+            if (throws > 0) body += "\n" + UiText.Format("chase_slippers", Lang, hits, throws);
             ArabicLabel.Set(ResultBody, _lastBody = body);
         }
 

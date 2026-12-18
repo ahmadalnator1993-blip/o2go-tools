@@ -325,7 +325,7 @@ namespace MomNext
             if (_chase.Won && (best <= 0 || _chase.Seconds < best)) { best = _chase.Seconds; PlayerPrefs.SetFloat(ChaseBestKey, best); PlayerPrefs.Save(); }
             KidRig.Play(_chase.Won ? "Stumble" : "LookBackLaugh"); MomRig.Play(_chase.Won ? "Throw" : "Idle");
             Sfx(_chase.Won ? "yay" : "lose", .9f);
-            Hud.ShowChaseResult(_chase.Won, _chase.Seconds, best, _chase.Gap);
+            Hud.ShowChaseResult(_chase.Won, _chase.Seconds, best, _chase.Gap, _chase.SlipperHits, _chase.Throws);
         }
 
         /// Endless after the story finale: same speed, gap, score and coins; a new clock and street plan.

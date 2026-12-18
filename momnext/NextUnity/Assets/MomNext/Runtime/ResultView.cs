@@ -92,15 +92,25 @@ namespace MomNext
             AdGate.RunEnded(g.GetInstanceID());   // the forced ad (if due) shows when the player leaves this screen
             bool endless = g.ResultEndless, chase = g.ResultChase;
             _stats.SetActive(!chase);
-            _big.gameObject.SetActive(!chase); _bigLabel.gameObject.SetActive(!chase);
-            ArabicLabel.Set(_bigLabel, UiText.Get("m_score", l));
-            _big.text = UiKit.Num(g.RunScore);
+            _big.gameObject.SetActive(true); _bigLabel.gameObject.SetActive(true);
+            // Play as Mom: the big number is the catch time, or how far he got away
+            if (chase)
+            {
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                ArabicLabel.Set(_bigLabel, UiText.Get(g.ChaseWon ? "chase_big_won" : "chase_big_lost", l));
+                ArabicLabel.Set(_big, g.ChaseWon ? UiText.Format("chase_secs", l, g.ChaseSeconds.ToString("0.0", inv)) : UiText.Format("chase_gap", l, Mathf.CeilToInt(g.ChaseGap)));
+            }
+            else
+            {
+                ArabicLabel.Set(_bigLabel, UiText.Get("m_score", l));
+                ArabicLabel.Set(_big, UiKit.Num(g.RunScore));   // digits: hands the label back to plain best-fit after a chase
+            }
             ArabicLabel.Set(_best, endless ? UiText.Format("m_metres", l, UiKit.Num(g.BestMetres)) : UiKit.Num(g.BestScore));
             _coins.text = "+" + UiKit.Num(g.RunCoins);
             _metres.transform.parent.gameObject.SetActive(endless);
             ArabicLabel.Set(_metres, UiText.Format("m_metres", l, UiKit.Num(g.RunMetres)));
             bool newBest = endless && g.RunMetres > 0 && g.RunMetres >= g.BestMetres;
-            _rays.gameObject.SetActive(newBest);
+            _rays.gameObject.SetActive(newBest || (chase && g.ChaseWon));
             UiKit.Label(_double, UiText.Get("m_double", l));
             _double.gameObject.SetActive(endless && g.RunCoins > 0 && !string.IsNullOrEmpty(g.RunId) && _doubledRun != g.RunId);
             UiTween.Pop(_card, 0, .6f);
@@ -108,6 +118,7 @@ namespace MomNext
             int i = 0;
             foreach (var t in new Transform[] { _double.transform, _hud.Replay ? _hud.Replay.transform : null, _hud.Retry ? _hud.Retry.transform : null, _home.transform.parent })
                 if (t && t.gameObject.activeSelf) UiTween.Pop(t, .12f + .05f * i++, .5f);
+            if (chase) return;
             // the number counts up
             int to = g.RunScore;
             UiTween.Float(_big, 0, to, Mathf.Clamp(to / 1500f, .5f, 1.2f), v => { if (_big) _big.text = UiKit.Num(Mathf.RoundToInt(v)); }, UiEase.OutCubic, .15f);
