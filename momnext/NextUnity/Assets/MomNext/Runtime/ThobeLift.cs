@@ -7,7 +7,7 @@ namespace MomNext
     {
         public Transform Arm,Elbow,Hand,Hip;
         public SkinnedMeshRenderer Cloth;
-        public float Side;
+        public float Side;public bool Mother;
         Animator anim;
         float amount;
         void Awake(){anim=GetComponent<Animator>();}
@@ -15,13 +15,13 @@ namespace MomNext
         void LateUpdate(){
             if(!anim||!anim.isInitialized||!Arm||!Elbow||!Hand||!Hip||!Cloth)return;
             var state=anim.GetCurrentAnimatorStateInfo(0);
-            bool running=state.IsName("Run")&&!anim.IsInTransition(0);
+            bool running=Mother||state.IsName("Run")&&!anim.IsInTransition(0);
             amount=Mathf.MoveTowards(amount,running?1:0,Time.deltaTime*8);
             float bounce=.5f+.5f*Mathf.Sin(state.normalizedTime*Mathf.PI*4);
             Cloth.SetBlendShapeWeight(0,amount*(84+16*bounce));
             if(amount<=0)return;
             Vector3 outward=transform.parent.right*Side;
-            var wish=Hip.position+outward*.225f+transform.parent.forward*.06f+Vector3.up*(.008f+.027f*bounce);
+            var wish=Hip.position+outward*(Mother?.307f:.225f)+transform.parent.forward*.06f+Vector3.up*(.008f+.027f*bounce);
             var a=Arm.position;float upper=Vector3.Distance(a,Elbow.position),lower=Vector3.Distance(Hand.position,Elbow.position);
             if(upper<.01f||lower<.01f)return;
             var axis=(wish-a).normalized;

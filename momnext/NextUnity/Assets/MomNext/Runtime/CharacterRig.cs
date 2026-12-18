@@ -7,7 +7,7 @@ namespace MomNext
     public sealed class CharacterRig : MonoBehaviour
     {
         public Animator Anim;
-        string _state = ""; float _t;
+        string _state = ""; float _t;Animator lastModel;
         Transform _body;
 
         void Awake() { if (Anim == null) Anim = GetComponentInChildren<Animator>(); _body = transform.childCount > 0 ? transform.GetChild(0) : transform; }
@@ -16,7 +16,8 @@ namespace MomNext
 
         public void Play(string state, float fade = .08f)
         {
-            if (state == _state) return;
+            if (lastModel==Anim && (state == _state || (_state=="Stumble"&&state=="Run"&&_t<.235f))) return;
+            lastModel=Anim;
             _state = state; _t = 0;
             if (HasClips && Anim.HasState(0, Animator.StringToHash(state))) Anim.CrossFadeInFixedTime(state, fade);
         }

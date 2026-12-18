@@ -69,8 +69,8 @@ namespace MomNext
             Hud.SkipButton.SetActive(skip&&!_codeOpen);
             Hud.Code.gameObject.SetActive(_codeOpen);
             var r=CodeSwitch.GetComponent<RectTransform>();
-            r.anchorMin=new Vector2(_codeOpen?.789f:skip?.51f:.065f,.31f);
-            r.anchorMax=new Vector2(.934f,.371f);
+            r.anchorMin=new Vector2(_codeOpen?.789f:skip?.51f:.19f,.236f);
+            r.anchorMax=new Vector2(skip||_codeOpen?.934f:.81f,.289f);
             r.offsetMin=r.offsetMax=Vector2.zero;
         }
         void ToggleCode(){
@@ -136,7 +136,7 @@ namespace MomNext
             _roomKid=null;
             for(int j=0;j<HeroModels.Length;j++)HeroModels[j].SetActive(i==j);
             KidRig.Anim=HeroModels[i].GetComponentInChildren<Animator>();
-            KidRig.Play("Idle");Wear();
+            BindActing(i);KidRig.Play("Idle");Wear();
             Girl=i>=8; _visible=i;
             if(Bedroom && Bedroom.Clothes!=null) OutfitPaint.Apply(Kid,Bedroom.Clothes.Current);
         }
@@ -204,7 +204,13 @@ namespace MomNext
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
             Hud.Retry.onClick.AddListener(() => { if(stage!=null){ReloadStage(stage.Id);return;} _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
-            InitCast(); SetupTour(); SetupStore(); Wear(); KidRig.Play("Idle"); MomRig.Play("Idle");
+            InitCast(); SetupTour(); SetupStore(); ThemeMenus();
+            if(MomRig.Anim){
+                toss=MomRig.Anim.gameObject.AddComponent<SlipperChase>();
+                toss.Setup(Mom,Kid,Art);
+                if(!toss.Ready){Debug.LogError("[Chase] missing hand");Destroy(toss);toss=null;}
+            }
+             Wear(); KidRig.Play("Idle"); MomRig.Play("Idle");
             if(resumeMap!=0){int id=resumeMap;resumeMap=0;if(id<0)OpenMap();else StartMap(id);}
             else if (_retryEndless) { _retryEndless = false; BeginEndless(); }
             else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
@@ -215,12 +221,14 @@ namespace MomNext
         /// in the free band between the title and the buttons instead of behind the start button.
         void MenuCamera(float dt)
         {
+            if(acting)acting.Reduced=CamRig.ReducedMotion;
             var cam = CamRig.transform;
             var k = Kid.position;
+            Mom.position=k+new Vector3(1.04f,0,-1.37f);
             float sway = CamRig.ReducedMotion?0:Mathf.Sin(Time.time * .35f) * .35f;
-            var want = k + new Vector3(.72f + sway, 1.32f, Picker.activeSelf?3.32f:4.35f);
+            var want = k + new Vector3(.72f + sway, 1.32f, Picker.activeSelf?3.32f:4.65f);
             cam.position = Vector3.Lerp(cam.position, want, Mathf.Clamp01(dt * 3f));
-            cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(k + new Vector3(0, Picker.activeSelf ? .29f : .017f, 0) - cam.position), Mathf.Clamp01(dt * 3f));
+            cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(k + new Vector3(0, Picker.activeSelf ? .29f : .146f, 0) - cam.position), Mathf.Clamp01(dt * 3f));
             KidRig.Tick(dt, 0, 0, false); MomRig.Tick(dt, 0, 0, false);
         }
 
@@ -269,7 +277,7 @@ namespace MomNext
             _lang=UiText.Language(index);
             PlayerPrefs.SetInt(LangKey,(int)_lang);PlayerPrefs.Save();
             welcomed=true;Welcome.SetActive(false);Hud.StartPanel.SetActive(true);
-            Hud.SetLang(_lang);CastLabels();UpdateOffers();TourLabels();BtnLabel(Hud.Start,MapTitle());
+            Hud.SetLang(_lang);LogoWords();CastLabels();UpdateOffers();TourLabels();BtnLabel(Hud.Start,MapTitle());
         }
         public UnityEngine.UI.Button PauseRun,ResumeRun,LeaveRun,MotionMode;
         public UnityEngine.UI.Text PauseHeading,LiveCombo,TimedPower;
@@ -494,6 +502,10 @@ namespace MomNext
             Hud.StartPanel.SetActive(false); Hud.PlayHud(true);
             _running = true; _shown = false; _input.Reset();
             _zBase = _z;EquipRun();
+            if(stage!=null||(!_e.AfterStory&&_chase==null)){
+                var decor=new GameObject("Festival").AddComponent<FestivalStreet>();
+                decor.Build(Kid,stage?.Id??1,_zBase,stage==null?float.PositiveInfinity:stage.Metres,stage==null?aqua:Accent(stage));
+            }
             ReleaseAllViews();
             if (Street) Street.Clear();
             KidRig.Play("Run"); MomRig.Play("Run");
@@ -525,11 +537,11 @@ namespace MomNext
 
             float v = _d.Speed;
             _z += v * dt;
-            var r = _d.Runner;
+            var r = _d.Runner;ActRun(r);
             Kid.position = new Vector3(r.X, r.Y, _z);
             Kid.localScale = !KidRig.HasClips && r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;   // the Slide clip does the ducking when the model is in
-            float momBack = 4f + _d.Gap * .12f;
-            Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), 0, _z - momBack);
+            float momBack = VisibleGap(_d.Gap);
+            Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .58f-.66f, dt * 3), 0, _z - momBack);
 
             Animate(r, v, _d.Finished, dt);
             SyncHazards(_d.Hazards, v, null);
@@ -578,8 +590,8 @@ namespace MomNext
             if (Grandma && _e.Power == PowerKind.Grandma) Grandma.position = new Vector3(Mathf.Lerp(Grandma.position.x, r.X * .5f, dt * 4), baseY, _z - 2.2f);
             else if (Grandma && Grandma.position.z > _z - 40 && Grandma.position.z < _z) Grandma.position = new Vector3(0, 0, 999);
             Kid.localScale = !KidRig.HasClips && r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;   // the Slide clip does the ducking when the model is in
-            float momBack = 4f + _e.Gap * .12f;
-            Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
+            float momBack = VisibleGap(_e.Gap);
+            Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .58f-.66f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
             if (_ghost != null && _ghostView && !_replaying)
@@ -606,7 +618,7 @@ namespace MomNext
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
 
-            DrawRide();
+            DrawRide();ActRun(_chase!=null?_kidRun.Runner:r);
             if(_e.Finished&&!_shown&&OfferRevive())return;
             if(stage!=null){
                 Hud.Best.text=stage.Id+" / 30";
@@ -677,6 +689,7 @@ namespace MomNext
 
         void SyncHazards(List<Hazard> list, float speed, System.Func<Hazard, float> baseY)
         {
+            if(toss){toss.Running=true;toss.Reduced=CamRig.ReducedMotion;}
             var live = new HashSet<int>();
             foreach (var h in list)
             {
@@ -702,8 +715,7 @@ namespace MomNext
                 if (h.Type == HazType.Melon) { var m = g.transform.Find("melon"); if (m) m.Rotate(-400 * Time.deltaTime, 0, 0, Space.World); }
                 if (h.Type == HazType.Throw)
                 {
-                    var sl = g.transform.Find("slipper");
-                    if (sl) { float k = Mathf.Clamp01(1 - h.Dist / Mathf.Max(1, h.Warn * speed)); sl.localPosition = new Vector3(0, .6f + Mathf.Sin(k * Mathf.PI) * 2.5f, -Mathf.Lerp(-8, 0, k)); sl.Rotate(0, 720 * Time.deltaTime, 0, Space.World); }
+                    TrackThrow(h,g.transform,speed,y);
                 }
                 if (h.Type == HazType.Cat)
                 {   // the lane mark is there from the start; the cat itself dashes in over the last 1.2 s
@@ -765,7 +777,7 @@ namespace MomNext
                 case "near_miss": Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
                 case "hit": PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "bell": Sfx("ring", .9f); break;
-                case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
+                case "throw_warning": Sfx("warn", .8f); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
                 case "voice": Voice(arg); break;
                 case "route": Hud.CueKey(arg == "stairs" ? "route_stairs" : "route_market", 1.6f); break;
@@ -786,7 +798,7 @@ namespace MomNext
                 case "coin": CoinSound(); if (Fx) Fx.Coin(Kid.position); break;
                 case "near_miss": Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
                 case "hit": PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
-                case "throw_warning": Sfx("warn", .8f); MomRig.Play("Throw"); break;
+                case "throw_warning": Sfx("warn", .8f); break;
                 case "perfect_dodge": Sfx("near", .7f); break;
                 case "section": { var key = UiText.ForSection(e); if (key != null) Hud.CueKey(key, 2.2f); break; }
                 case "event": { var key = UiText.ForEvent(e); if (key != null) Hud.CueKey(key, 2.6f); Sfx(EventSfx(arg), .7f); break; }

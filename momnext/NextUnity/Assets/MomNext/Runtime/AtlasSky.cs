@@ -57,6 +57,7 @@ namespace MomNext
                 }
             }
             Quad(0,0,1,.28f,navy,new Color(navy.r,navy.g,navy.b,0));
+            if(earned<0)return;
             for(int j=0;j<18;j++){
                 float x=.14f+j*.04f;
                 RectFill(x,.841f,.035f,.006f,j<earned?sun:new Color(1,1,1,.22f));

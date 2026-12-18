@@ -217,7 +217,7 @@ jobs:
           sleep 2
           tap 540 2025
           snap equipped 3
-          tap 850 1140
+          tap 912 1530
           snap rewards 5
           tap 540 420
           snap claimed 4

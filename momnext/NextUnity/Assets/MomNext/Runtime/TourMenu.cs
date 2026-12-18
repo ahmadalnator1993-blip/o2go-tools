@@ -105,7 +105,7 @@ namespace MomNext
         Button prevGear,nextGear;
         void TourLabels(){
             if(!readyHub)return;
-            BtnLabel(hub,ClubTitle+" + "+GarageTitle);
+            BtnLabel(hub,ClubTitle);
             BtnLabel(vibrate,T("اهتزاز|Haptic|Vibreur|Titreşim|Vibración")+(haptics?" +":" –"));
         }
         void PulsePhone(){

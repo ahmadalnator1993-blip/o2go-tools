@@ -581,7 +581,9 @@ namespace MomNext.EditorTools
             var center=new Vector3((min.x+max.x)*.5f,min.y,(min.z+max.z)*.5f);
             root.localPosition=(root.localPosition-center)*factor;
             root.localScale*=factor;
-            if(id=="fahd")BakeLift(inst,renderers.OrderByDescending(r=>r.sharedMesh.vertexCount).First());
+            var mainSkin=renderers.OrderByDescending(r=>r.sharedMesh.vertexCount).First();
+            if(id=="fahd"||id=="mom")BakeLift(inst,mainSkin,id=="mom");
+            if(id!="mom"&&id!="grandma")FearPose(inst,mainSkin,id,Bone("Head"));
             var hip=Bone("Hips");
             if(hip){
                 var lockPose=inst.AddComponent<RunAnchor>();
