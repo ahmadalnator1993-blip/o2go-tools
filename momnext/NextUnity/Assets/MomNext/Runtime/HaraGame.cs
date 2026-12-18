@@ -164,7 +164,9 @@ namespace MomNext
             ArabicLabel.Set(HeroInfo,status+"   "+UiText.Format("room_coins",_lang,_progress.BankedCoins)+"\n"+L("free_perk"));
             EquipHero.interactable=!_watching && (own || _progress.BankedCoins>=Heroes.Cost[t]);
             BtnLabel(EquipHero,own?L("equip"):UiText.Format(_confirm?"confirm":"outfit_buy",_lang,Heroes.Cost[t]));
-            WatchHero.gameObject.SetActive(!own&&Available(Placement.HeroStep));
+            bool canWatch=!own&&Available(Placement.HeroStep);
+            WatchHero.gameObject.SetActive(canWatch);
+            Box(ClosePicker,.05f,.045f,canWatch?.24f:.90f,.199f);
             BtnLabel(WatchHero,OfferText(L("hero_video")+" "+_cast.views[i]+"/"+Heroes.Ads[t]));
             PreviousHero.interactable=NextHero.interactable=WatchHero.interactable=!_watching;
         }

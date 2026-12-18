@@ -293,6 +293,14 @@ jobs:
           sleep 6
           tap 897 1146
           snap arcade 6
+          for buddy in dog rabbit parrot goat; do
+            tap 975 1710
+            snap "buddy-$buddy" 3
+          done
+          tap 975 1710
+          snap solo 3
+          tap 975 1710
+          snap buddy-cat 3
           tap 540 720
           snap survival 9
           snap fury 8

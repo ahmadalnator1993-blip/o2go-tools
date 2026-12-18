@@ -96,8 +96,15 @@ namespace MomNext.Core
         public int HeroLevel(int hero)=>Math.Min(10,1+Math.Max(0,xp[hero])/400);
         public int Tier=>Math.Min(30,points/100);
         public int Cards{get{int n=0;for(int i=0;i<30;i++)n+=(album>>i)&1;return n;}}
+        public int NextTierXp=>Tier>=30?0:100-points%100;
+        public int PendingCoins{
+            get{
+                int steps=Math.Max(0,Tier-paid);
+                return steps==0?0:steps*35+(Tier/5-paid/5)*115;
+            }
+        }
         public int Claim(){
-            int reward=0;while(paid<Tier){paid++;reward+=paid%5==0?150:35;}
+            int reward=PendingCoins;if(paid<Tier)paid=Tier;
             return reward;
         }
         public int Report(EndlessDirector e,int hero,int stage){

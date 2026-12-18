@@ -1,6 +1,18 @@
 using NUnit.Framework;
 using MomNext.Core;
 public class ArcadeTests{
+ [Test] public void PreviewAndClaimMatchEveryTier(){
+    for(int i=0;i<=30;i++)for(int n=0;n<=i;n++){
+        var p=new Passport{points=i*100,paid=n};int sum=0;
+        for(int tier=n+1;tier<=i;tier++)sum+=tier%5==0?150:35;
+        Assert.AreEqual(sum,p.PendingCoins);Assert.AreEqual(n,p.paid);
+        Assert.AreEqual(sum,p.Claim());Assert.AreEqual(0,p.Claim());
+    }
+ }
+ [TestCase(0,100)][TestCase(99,1)][TestCase(100,100)][TestCase(2999,1)][TestCase(3000,0)]
+ public void NextTierDistance(int points,int expected){
+    Assert.AreEqual(expected,new Passport{points=points}.NextTierXp);
+ }
  [Test]public void RageOnlyPaysNewCoins(){
     var e=new EndlessDirector(1){Anger=100,Coins=900,Invulnerable=true,PowersOn=false};
     e.Step();Assert.AreEqual(1800,e.RageTicks);

@@ -61,6 +61,16 @@ namespace MomNext
                     Q(ink,.62f,.06f,.62f,.81f,.96f,.92f,.96f,.18f);
                     Q(white,.65f,.15f,.65f,.77f,.9f,.84f,.9f,.23f);
                     D(red,.56f,.65f,.228f,.224f);Q(red,.35f,.57f,.77f,.57f,.56f,.24f,.56f,.24f);D(white,.56f,.65f,.09f,.09f);break;
+                case 9:
+                    B(ink,.38f,.83f,.24f,.14f);D(ink,.5f,.46f,.43f,.43f);D(white,.5f,.46f,.35f,.35f);
+                    B(ink,.46f,.42f,.08f,.31f);B(ink,.47f,.42f,.25f,.08f);D(red,.5f,.46f,.086f,.086f);break;
+                case 10:
+                    D(ink,.5f,.5f,.46f,.46f);D(gold,.5f,.5f,.397f,.397f);
+                    D(new Color(1,.51f,.04f),.5f,.5f,.307f,.307f);Star(.5f,.5f,.284f,white);break;
+                case 11:
+                    B(ink,.07f,.08f,.86f,.14f);B(ink,.14f,.15f,.12f,.78f);
+                    B(ink,.2f,.43f,.7f,.5f);
+                    for(int j=0;j<4;j++)for(int k=0;k<2;k++)if((j+k)%2==0)B(white,.26f+j*.15f,.48f+k*.2f,.15f,.2f);break;
                 default:
                     D(ink,.5f,.5f,.47f,.47f);D(gold,.5f,.5f,.345f,.345f);D(ink,.5f,.5f,.26f,.26f);D(white,.5f,.5f,.09f,.09f);break;
             }

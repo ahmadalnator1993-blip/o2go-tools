@@ -33,7 +33,8 @@ namespace MomNext
         }
         void ShowroomTick(){
             if(!tabletop)return;
-            if(!atlas.activeSelf&&(!club.activeSelf||!garageTab))tabletop.Hide();
+            if(!atlas.activeSelf&&(!club.activeSelf||!garageTab)&&(!lobby.activeSelf||selectedPet==0||albumPanel.activeSelf))tabletop.Hide();
+            if(lobby.activeSelf&&selectedPet!=0&&!albumPanel.activeSelf)tabletop.Companion(selectedPet,petPortrait,CamRig.ReducedMotion);
             if(!Picker.activeSelf){
                 if(turning||yaw!=0||zoom!=0||previewing){
                     Kid.localRotation=Quaternion.identity;
@@ -157,6 +158,22 @@ namespace MomNext
                 prev=p;
             }
         }
+        public void Companion(int id,RawImage output,bool reduced){
+            still=reduced;
+            int key=100+id;
+            if(last==key&&lens&&lens.enabled)return;
+            int res=QualityTiers.Tier==0?128:256;
+            Init(res,res,output);last=key;
+            lens.orthographicSize=.52f;lens.aspect=1;
+            var aim=new Vector3(0,.365f,0);var d=new Vector3(0,.86f,-4);
+            lens.transform.SetPositionAndRotation(offset+aim+d,Quaternion.LookRotation(-d));
+            Part(PrimitiveType.Cylinder,Vector3.down*.035f,new Vector3(.96f,.035f,.96f),new Color(.05f,.64f,.73f));
+            spin=PetMaker.Create(id,street).transform;spin.SetParent(root,false);
+            spin.localPosition=Vector3.zero;
+            if(id<=2)spin.localScale*=1.33f;
+            foreach(var t in spin.GetComponentsInChildren<Transform>(true))t.gameObject.layer=30;
+            spin.localRotation=Quaternion.Euler(0,157,0);
+        }
         public void Ride(int id,RawImage output,bool reduced){
             if(id==0){Hide();return;}
             still=reduced;
@@ -170,7 +187,10 @@ namespace MomNext
             spin=Clone(Balance.Models[id],Vector3.zero,id==4?1.52f:1);
             if(spin&&id==7)foreach(var r in spin.GetComponentsInChildren<Renderer>())Tint(r,new Color(1.65f,1.07f,.16f));
         }
-        void Update(){if(spin&&!still&&lens.enabled)spin.Rotate(0,Time.unscaledDeltaTime*36,0);}
+        void Update(){if(spin&&!still&&lens.enabled){
+            if(last>=101&&last<=105)spin.localRotation=Quaternion.Euler(0,180+Mathf.Sin(Time.unscaledTime*1.7f)*32,0);
+            else spin.Rotate(0,Time.unscaledDeltaTime*36,0);
+        }}
         public void Hide(){if(!lens||!lens.enabled)return;lens.enabled=false;last=-1;if(root)root.gameObject.SetActive(false);}
         void Free(){if(target){lens.targetTexture=null;target.Release();Destroy(target);}}
         void OnDestroy(){Free();if(lens)Destroy(lens.gameObject);if(root)Destroy(root.gameObject);if(paint)Destroy(paint);}
