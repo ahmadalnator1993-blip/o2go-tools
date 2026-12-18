@@ -226,11 +226,18 @@ namespace MomNext
             if(acting)acting.Reduced=CamRig.ReducedMotion;
             var cam = CamRig.transform;
             var k = Kid.position;
-            Mom.position=k+new Vector3(1.04f,0,-1.37f);
-            float sway = CamRig.ReducedMotion?0:Mathf.Sin(Time.time * .35f) * .35f;
-            var want = k + new Vector3(.72f + sway, 1.32f, Picker.activeSelf?3.32f-zoom:4.65f);
-            cam.position = Vector3.Lerp(cam.position, want, Mathf.Clamp01(dt * 3f));
-            cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(k + new Vector3(0, Picker.activeSelf ? .29f : .146f, 0) - cam.position), Mathf.Clamp01(dt * 3f));
+            // Keep the raised slipper inside the portrait frame and below the title.
+            bool solo=Picker.activeSelf;
+            float aspect=Screen.width/(float)Mathf.Max(Screen.height,1);
+            float fit=Mathf.Max(1f,.45f/Mathf.Max(.2f,aspect));
+            Mom.position=k+(solo?new Vector3(9f,0,-2f):new Vector3(.92f,0,-2.04f));
+            float sway=CamRig.ReducedMotion?0:Mathf.Sin(Time.time*.35f)*.12f;
+            var want=k+(solo?new Vector3(.72f+sway,1.32f,3.32f-zoom)
+                            :new Vector3(.46f+sway,.57f,5.1f*fit));
+            var focus=k+(solo?new Vector3(0,.29f,0):new Vector3(.32f,.085f,0));
+            float blend=1f-Mathf.Exp(-dt*6f);
+            cam.position=Vector3.Lerp(cam.position,want,blend);
+            cam.rotation=Quaternion.Slerp(cam.rotation,Quaternion.LookRotation(focus-cam.position),blend);
             KidRig.Tick(dt, 0, 0, false); MomRig.Tick(dt, 0, 0, false);
         }
 
