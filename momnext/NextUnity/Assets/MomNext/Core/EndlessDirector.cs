@@ -49,6 +49,8 @@ namespace MomNext.Core
         /// Share of a knock's gap loss (1 in play; tests that study long lazy runs soften it).
         public float HitLossMul = 1f;
         public PowerKind Power; public float PowerLeft; public bool PowersOn = true; public int PowersTaken, PowerSaves;
+        /// How long a picked-up power lasts: the shop's magnet makes the shawarma pull last longer, as its card says.
+        public static float PowerTime(PowerKind p, int magnet) => Powers.Duration(p) * (p == PowerKind.Shawarma ? 1f + .15f * Math.Max(0, magnet) : 1f);
         public float PowerFraction => Power == PowerKind.None ? 0 : Math.Min(1f, PowerLeft / Powers.Duration(Power));
 
         // ---------- V3: heroes, rides, puddles, excuses, near misses, stumbles ----------
@@ -479,7 +481,7 @@ namespace MomNext.Core
                 if (inLane || magnet)
                 {
                     if (Power != PowerKind.None) Fire("power_end:" + Power);
-                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = Powers.Duration(Power) * (Power == PowerKind.Shawarma ? 1f + .15f * Upg.Magnet : 1f); PowersTaken++;   // the shop's magnet makes the shawarma pull last longer, as its card says
+                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = PowerTime(Power, Upg.Magnet); PowersTaken++;   // the shop's magnet makes the shawarma pull last longer, as its card says
                     Fire("power:" + Power);
                 }
                 return;

@@ -113,17 +113,10 @@ namespace MomNext.Tests
 
         [Test] public void Shop_Magnet_Makes_The_Shawarma_Pull_Last_Longer()
         {
-            float Left(int magnet)
-            {
-                var e = new EndlessDirector(21) { Invulnerable = true };
-                e.ApplyUpgrades(new Upgrades { Magnet = magnet });
-                e.Update(0.1f);
-                for (int i = 0; i < 120 * 90 && e.Power != PowerKind.Shawarma; i++) e.Update(1f / 120);
-                return e.Power == PowerKind.Shawarma ? e.PowerLeft : -1;
-            }
-            float a = Left(0), b = Left(3);
-            if (a < 0) Assert.Ignore("no shawarma on this street in 90 s");
-            Assert.Greater(b, a * 1.3f);
+            float base0 = EndlessDirector.PowerTime(PowerKind.Shawarma, 0);
+            Assert.AreEqual(Powers.Duration(PowerKind.Shawarma), base0, 1e-5);
+            Assert.Greater(EndlessDirector.PowerTime(PowerKind.Shawarma, 3), base0 * 1.4f);
+            Assert.AreEqual(Powers.Duration(PowerKind.Phone), EndlessDirector.PowerTime(PowerKind.Phone, 3), 1e-5, "only the shawarma pull");
         }
 
         [Test] public void Every_New_Study_Text_Has_Five_Languages()
