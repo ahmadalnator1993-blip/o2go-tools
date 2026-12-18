@@ -25,6 +25,56 @@ public class TrickRunTests
         Assert.AreEqual(success?4:0,e.Hazards.FindAll(h=>h.Tag=="return_gold").Count);
         Assert.AreEqual(success?0:1,e.Hits);
     }
+    [TestCase(30)][TestCase(60)][TestCase(120)]
+    public void GreenCueLeadsToActualReturn(int fps){
+        var e=Fresh();
+        var shoe=Add(e,900,HazType.Throw,1);
+        var wall=Add(e,901,HazType.Wall,2.15,0);
+        int cue=-1;
+        for(int frame=0;frame<4*fps&&!shoe.Resolved;frame++){
+            float left=(float)(shoe.T-e.Clock);
+            if(cue<0&&e.CounterCue(1,left))cue=frame;
+            if(cue>=0&&frame-cue==(int)System.Math.Ceiling(.39*fps))e.Input(Act.Slide);
+            e.Update(e.LessonSpeed(1,left,false)/fps);
+        }
+        Assert.GreaterOrEqual(cue,0);
+        Assert.AreEqual(1,e.Counters);
+        Assert.AreEqual(1f,e.LessonSpeed(1,.2f,false));
+        To(e,1.55);Assert.IsTrue(wall.Broken);
+    }
+    [TestCase(30)][TestCase(60)][TestCase(120)]
+    public void OpeningStageHasAPlayableFirstCounter(int fps){
+        var e=Fresh();
+        int cue=-1;
+        for(int frame=0;frame<16*fps&&!e.Finished&&e.Counters==0;frame++){
+            var shoe=e.Hazards.Find(h=>h.Type==HazType.Throw&&!h.Resolved&&
+                h.T>=e.Clock&&h.T-e.Clock<=h.Warn&&h.Lane==e.Runner.Lane);
+            int lane=shoe?.Lane??-1;
+            float left=shoe==null?0:(float)(shoe.T-e.Clock);
+            if(cue<0&&e.CounterCue(lane,left))cue=frame;
+            if(cue>=0&&frame-cue==(int)System.Math.Ceiling(.39*fps))e.Input(Act.Slide);
+            e.Update(e.Pace*e.LessonSpeed(lane,left,false)/fps);
+        }
+        Assert.GreaterOrEqual(cue,0);
+        Assert.AreEqual(1,e.Counters);
+        Assert.GreaterOrEqual(e.ReturnTarget,0);
+        int target=e.ReturnTarget;
+        To(e,e.Clock+.55);
+        Assert.IsTrue(e.Hazards.Exists(h=>h.Id==target&&h.Broken));
+    }
+    [Test]public void NoFalseGreenDuringJumpOrLaneChange(){
+        var e=Fresh();
+        Assert.IsFalse(e.CounterCue(1,0));
+        Assert.IsFalse(e.CounterCue(1,.36f));
+        Assert.IsTrue(e.CounterCue(1,.35f));
+        Assert.AreEqual(1f,e.LessonSpeed(1,.2f,true));
+        e.Input(Act.Right);e.Step();
+        Assert.IsFalse(e.CounterCue(2,.2f));
+        To(e,.33);Assert.IsTrue(e.CounterCue(2,.2f));
+        e.Input(Act.Jump);To(e,.45);
+        Assert.IsFalse(e.CounterCue(2,.2f));
+        Assert.AreEqual(1f,e.LessonSpeed(2,.2f,false));
+    }
     [Test]public void PassivePassDoesNotTaunt(){
         var e=Fresh();Add(e,900,HazType.Throw,.6,0);To(e,.8);
         Assert.IsFalse(e.Events.Contains("perfect_dodge"));Assert.AreEqual(0,e.StyleChain);

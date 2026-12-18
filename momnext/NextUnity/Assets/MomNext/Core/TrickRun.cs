@@ -15,6 +15,18 @@ namespace MomNext.Core
         double impact;
         public bool TricksOn=>!PlayingMom&&Mode==Sprint.Free;
         public bool CanCounter=>TricksOn&&!Aloft&&Power!=PowerKind.Carpet;
+        // The destination lane changes before the runner physically gets there.
+        public bool LinedForCounter(int lane) =>
+            lane>=0 && CanCounter && !Runner.Airborne && Runner.Lane==lane &&
+            Math.Abs(Runner.X-RunRules.LaneX(lane))<.95f;
+        public bool CounterCue(int lane,float remaining) =>
+            LinedForCounter(lane) && remaining>0 && remaining<=CounterWindow/120f;
+        public float LessonSpeed(int lane,float remaining,bool hard){
+            var stage=Plan.Stage;
+            if(stage==null||stage.Id>3||hard||Counters!=0||remaining<=0||remaining>=.64f||
+               !LinedForCounter(lane))return 1f;
+            return stage.Id==1?.34f:stage.Id==2?.52f:.74f;
+        }
         void CaptureMove(Act a){
             if(!TricksOn||Aloft)return;
             if(a==Act.Slide)slideStamp=Ticks;

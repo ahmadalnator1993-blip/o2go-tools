@@ -46,8 +46,8 @@ namespace MomNext
             warningIcon.gameObject.SetActive(hazard);
             if(!hazard)inGreen=false;
             if(hazard){
-                bool lined=_e.CanCounter&&_e.Runner.Lane==dangerLane;
-                bool go=lined&&untilShoe<=EndlessDirector.CounterWindow/120f;
+                bool lined=_e.LinedForCounter(dangerLane);
+                bool go=_e.CounterCue(dangerLane,untilShoe);
                 if(go&&!inGreen&&stage!=null)Debug.Log("[Trick] Green "+untilShoe);
                 inGreen=go;
                 warningIcon.color=go?new Color(.07f,.85f,.51f):new Color(1,.26f,.14f,.97f);

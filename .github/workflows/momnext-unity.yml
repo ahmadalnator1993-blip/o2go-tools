@@ -328,6 +328,17 @@ jobs:
           grep -Fq '[Chase] hand release' evidence/game.log
           adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt
           ! grep -E 'FATAL EXCEPTION|MeshCollider|NullReferenceException|MissingReferenceException|IndexOutOfRangeException' evidence/errors.txt
+          # Validate the actual first-stage rebound after capturing the other modes.
+          awk '
+            /\[Maps\] Start 1$/ { live=1; state=0; next }
+            /\[Maps\] End 1 / { live=0 }
+            live && /\[Trick\] Green / && state==0 { state=1 }
+            live && /\[Trick\] Slide at / && state==1 { state=2 }
+            live && /\[Trick\] Returned to / && state==2 && $NF ~ /^[0-9]+$/ { target=$NF; state=3 }
+            live && /\[Trick\] Smashed / && state==3 && $NF==target { ok=1 }
+            END { if(!ok){print "Missing stage 1 rebound, last step",state; exit 1}
+                  print "Stage 1 rebound confirmed",target }
+          ' evidence/game.log | tee evidence/rebound.txt
           SCRIPT
       - name: Enable KVM
         run: |
