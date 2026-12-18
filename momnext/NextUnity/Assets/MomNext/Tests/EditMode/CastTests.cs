@@ -84,7 +84,9 @@ namespace MomNext.Tests
             for (uint seed = 1; seed <= 300; seed++)
             {
                 var p = new EndlessPlanner(seed, 0, 1); p.PlanUntil(600);
-                Assert.IsFalse(p.Rows.Any(r => r.Row.Lanes.Any(l => l == HazType.Cat)), "no cat in the kid's lanes");
+                // the cast's cat event never puts a cat in a lane; the only cats there are the play study's strays (#28):
+                // one cat in one lane, tagged, stepped round like any obstacle in a lane
+                Assert.IsTrue(p.Rows.Where(r => r.Row.Lanes.Any(l => l == HazType.Cat)).All(r => r.Tag == "cat" && r.Row.Lanes.Count(l => l.HasValue) == 1), "no cat in the kid's lanes but a lone stray");
             }
             var (d, e) = WithEvent(EventKind.Cat);
             RunTo(d, e.T0 + 1.0);
@@ -271,7 +273,7 @@ namespace MomNext.Tests
             }
             TestContext.WriteLine($"300 seeds x 600 s: Mom throws {mom} (kitchen {weapons}), relatives {relatives}");
             Assert.Greater(mom, 0); Assert.Greater(weapons, 0); Assert.Greater(relatives, 0);
-            Assert.That(weapons / (double)mom, Is.InRange(0.12, 0.3));
+            Assert.That(weapons / (double)mom, Is.InRange(0.12, 0.42));   // the arsenal (play study #25) brings each new weapon out once on its own
             Assert.AreEqual("pot", Cast.Weapon("mom:pot")); Assert.AreEqual("mom", Cast.Thrower("mom:pot"));
             Assert.AreEqual("slipper", Cast.Weapon("aunt")); Assert.AreEqual("sandal", Cast.Thrower("sandal"));
         }

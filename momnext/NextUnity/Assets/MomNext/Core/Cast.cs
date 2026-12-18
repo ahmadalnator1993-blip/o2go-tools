@@ -19,6 +19,9 @@ namespace MomNext.Core
 
         /// What Mom throws instead of the slipper now and then after 25 s (tag "mom:spoon" and so on).
         public static readonly string[] Weapons = { "spoon", "pot", "broom" };
+        /// Mom's arsenal as the run goes on (play study #25, tag "mom:double" and so on; "mom:double:new" the first time):
+        /// two slippers at once, the boomerang slipper that curves into the next lane, the wooden spoons, the pillow.
+        public static readonly string[] Arsenal = { "double", "boomerang", "spoon", "pillow" };
 
         public const int CatPrice = 1800, DogPrice = 2200;
         public const string PetKey = "momnext_pet";              // "cat" / "dog" / "" (set by the shop)
@@ -45,12 +48,24 @@ namespace MomNext.Core
             return c < 0 ? tag : tag.Substring(0, c);
         }
 
-        /// What flies: "slipper", "spoon", "pot", "broom" or "sandal".
+        /// What flies: "slipper", "spoon", "pot", "broom", "sandal", or one of the Arsenal.
         public static string Weapon(string tag)
         {
             if (tag == "sandal") return "sandal";
             int c = tag == null ? -1 : tag.IndexOf(':');
-            return c < 0 ? "slipper" : tag.Substring(c + 1);
+            if (c < 0) return "slipper";
+            int e = tag.IndexOf(':', c + 1);
+            return e < 0 ? tag.Substring(c + 1) : tag.Substring(c + 1, e - c - 1);
+        }
+
+        /// True for the throw that brings a weapon out for the first time in a run ("mom:boomerang:new").
+        public static bool IsNewWeapon(string tag) => tag != null && tag.EndsWith(":new", StringComparison.Ordinal);
+
+        /// The thing seen flying for a throw: the double and the boomerang are slippers, the rest fly as themselves.
+        public static string Projectile(string tag)
+        {
+            string w = Weapon(tag);
+            return w == "double" || w == "boomerang" ? "slipper" : w;
         }
     }
 

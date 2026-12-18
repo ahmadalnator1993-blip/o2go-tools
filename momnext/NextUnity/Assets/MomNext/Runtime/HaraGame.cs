@@ -299,7 +299,7 @@ namespace MomNext
             if (_heroRun) CastSetup();   // the shop's upgrades and pet (HaraGame.Cast.cs)
             if (_heroRun && Bedroom && Bedroom.Book != null) _e.LevelBonus = MissionBook.BonusFor(Bedroom.Book.Level);   // the mischief level adds to the score
             StartEndless();
-            if (_heroRun && _progress.Runs == 0) { _e.StartWith(MomNext.Core.Stash.Magnet); Hud.CueKey("first_run_boost", 2.4f); }   // the very first run starts strong
+            if (_heroRun && _progress.Runs == 0) _e.FirstRunBoost();   // the very first run starts strong: the magnet and early balloons (its cue comes as an event)
             if (_heroRun) EnsureStageHud().Begin(_e, null, false, _lang, StageRideKind());   // endless: the garage ride button only
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
@@ -385,6 +385,7 @@ namespace MomNext
             if (_seasonDef != null && _e != null && _chase == null) Hud.SetCue(UiText.Format("season_title", _lang, UiText.Get(_seasonDef.Key, _lang)), 2.6f);
             CastBegin();
             MarkersBegin();   // the best-distance and rival lines on the road (HaraGame.Feel.cs)
+            PlayRunStart();   // the first stage run's boost, Teta and the shoes put away (HaraGame.Play.cs)
         }
 
         void Update()
@@ -477,7 +478,7 @@ namespace MomNext
 
             if (_e.Ride != _rideShown) ShowRide(_e.Ride);
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
-            if (_chase == null) { CastUpdate(dt, baseY); MarkersTick(); }
+            if (_chase == null) { CastUpdate(dt, baseY); MarkersTick(); PlayUpdate(dt); }
             else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
             if (_heroHud) _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying);
             ComboTick();
@@ -643,6 +644,7 @@ namespace MomNext
                 CastView(h, g, speed);
                 MoveView(h, g, speed, x);   // street surprises arrive on the move
                 KnockView(h, g);            // a knocked thing flies out of the lane
+                PlayView(h, g);             // rims and grow-in, the letter, the auntie, the gas lorry (HaraGame.Play.cs)
                 var gl = g.transform.Find("glow");
                 bool lit = h.Lit || (Weather && Weather.Night);
                 if (gl && gl.gameObject.activeSelf != lit) gl.gameObject.SetActive(lit);
@@ -708,11 +710,13 @@ namespace MomNext
         {
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             if (StageOnEvent(k, arg)) return;
+            if (PlayOnEvent(e, k, arg)) return;   // the play study's shouts, chains, Teta, aunties and worlds (HaraGame.Play.cs)
             if (CastOnEvent(e, k, arg)) return;
             switch (k)
             {
                 case "season_token": Sfx("pick", .8f); if (Fx) Fx.Coin(Kid.position + Vector3.up * .4f); if (_seasonDef != null && ++_seasonTokensShown % 5 == 0) Hud.SetCue(UiText.Format("season_run_tokens", _lang, _seasonTokensShown + " " + UiText.Get("token_" + _seasonDef.Token, _lang)), 1.2f); break;
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
+                case "letter": Sfx("yay", .8f); OnLetter(); break;   // the golden letter of the word hunt (EndlessDirector.Play.cs)
                 case "hit":
                     Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed);
                     HitStop(.08f); CamRig.Kick(new Vector3(_e.Runner.X > 0 ? -.22f : .22f, -.1f, -.35f));   // a frozen beat, then the picture is punched back

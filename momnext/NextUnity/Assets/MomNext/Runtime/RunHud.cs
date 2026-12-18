@@ -15,6 +15,7 @@ namespace MomNext
         Text _score, _coins;
         GameObject _scorePill, _coinsPill;
         int _lastScore = -1, _lastCoins = -1;
+        Text _chain; GameObject _chainPill; int _lastChain = -1;   // the slipper dodge chain (play study #2)
 
         public static RunHud Create(MenuHub hub, HaraHud hud)
         {
@@ -57,6 +58,8 @@ namespace MomNext
             _score = UiKit.Pill(root, "ScorePill", "star", new Vector2(.6f, .935f), new Vector2(.98f, .985f));
             _coins = UiKit.Pill(root, "CoinsPill", "coin", new Vector2(.66f, .886f), new Vector2(.98f, .93f));
             _scorePill = _score.transform.parent.gameObject; _coinsPill = _coins.transform.parent.gameObject;
+            _chain = UiKit.Pill(root, "ChainPill", "shoe", new Vector2(.82f, .838f), new Vector2(.99f, .882f));   // under the coins, right of the meters
+            _chainPill = _chain.transform.parent.gameObject; _chainPill.SetActive(false);
 
             // HaraHud's own texts and meters, restyled in place
             if (_hud.Score) _hud.Score.enabled = false;
@@ -89,7 +92,7 @@ namespace MomNext
             ic.preserveAspect = true;
         }
 
-        public void Relabel() { _lastScore = _lastCoins = -1; }
+        public void Relabel() { _lastScore = _lastCoins = _lastChain = -1; }
 
         /// Every frame: the run's buttons and pills show only while the run's HUD shows.
         public void Tick()
@@ -99,9 +102,13 @@ namespace MomNext
             bool hud = _hud.Score ? _hud.Score.gameObject.activeSelf : run;
             if (_pause.transform.parent.gameObject.activeSelf != run) { _pause.transform.parent.gameObject.SetActive(run); _mute.transform.parent.gameObject.SetActive(run); }
             if (_scorePill.activeSelf != hud) { _scorePill.SetActive(hud); _coinsPill.SetActive(hud); }
+            if (!hud && _chainPill.activeSelf) _chainPill.SetActive(false);
             if (!hud || !g) return;
             int s = g.RunScore, c = g.RunCoins;
             if (s != _lastScore) { _lastScore = s; _score.text = UiKit.Num(s); }
+            int ch = g.RunDodgeChain;
+            if (_chainPill.activeSelf != (ch >= 2)) _chainPill.SetActive(ch >= 2);
+            if (ch != _lastChain) { bool up = ch > _lastChain && ch >= 2; _lastChain = ch; _chain.text = "×" + ch; if (up) UiTween.Pop(_chainPill.transform, 0, .86f); }
             if (c != _lastCoins) { bool bump = _lastCoins >= 0 && c > _lastCoins; _lastCoins = c; _coins.text = UiKit.Num(c); if (bump) UiTween.Pop(_coins.transform.parent, 0, .86f); }
             var want = GameSettings.Music || GameSettings.Sfx ? "sound_on" : "sound_off";
             if (_muteIcon.sprite != UiKit.IconSprite(want)) _muteIcon.sprite = UiKit.IconSprite(want);

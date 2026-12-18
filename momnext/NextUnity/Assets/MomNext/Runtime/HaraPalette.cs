@@ -62,6 +62,7 @@ namespace MomNext
         GameObject Build(HazType t)
         {
             var root = new GameObject(); var r = root.transform;
+            if (BuildPlay(t, r)) return root;   // the golden letter and the auntie: harmless, so no blackout outline (HaraPalette.Play.cs)
             if (BuildCast(t, r) || BuildUpper(t, r) || BuildModel(t, r)) { AddGlow(t, r); return root; }   // the cast's views: HaraPalette.Cast.cs
             switch (t)
             {

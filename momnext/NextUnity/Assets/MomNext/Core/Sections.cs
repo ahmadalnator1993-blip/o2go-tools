@@ -7,10 +7,12 @@ namespace MomNext.Core
 {
     /// Parking (Ahmad 18 Dec): a street of parked cars to run across, plank ramps up onto them, a washing line to hang from
     /// and balloons; the upper level (Upper.cs).
-    public enum SectionKind { Straight, Bend, Courtyard, Rooftop, Restaurant, Clothesline, Parking }
+    /// Stairs, GasTruck and Souk (deep study #26): a stepped street going down, a parked gas-cylinder lorry to run along the
+    /// top of, and a crowded market (Sections.Play.cs).
+    public enum SectionKind { Straight, Bend, Courtyard, Rooftop, Restaurant, Clothesline, Parking, Stairs, GasTruck, Souk }
     public enum Intensity { Breathing, Intense }
     /// Aunt and Uncle are not in the rotation: they join the chase once (aunt from 26 s, uncle from 42 s) and stay behind Mom.
-    public enum EventKind { None, Wedding, Cat, Aunt, Uncle, Dad, School, Rain, Blackout, Fruit, Hide, Sister, Chips, Football, Neighbour, Teta, Storm }
+    public enum EventKind { None, Wedding, Cat, Aunt, Uncle, Dad, School, Rain, Blackout, Fruit, Hide, Sister, Chips, Football, Neighbour, Teta, Storm, TetaHouse }
 
     /// Speed and distance on the endless clock in closed form (the RunRules speed curve), so a planned arrival time maps
     /// to one exact spot on the street at every frame rate.
@@ -52,6 +54,15 @@ namespace MomNext.Core
         /// Visual ground height at a point of the run. Lanes stay at the same logical height; only the picture climbs.
         public float VisualHeight(double m)
         {
+            if (Kind == SectionKind.Stairs)
+            {   // the staircase street: a climb, a landing, then the flight goes down step by step (picture only)
+                if (m <= M0 || m >= M1) return 0f;
+                float top = EndlessPlanner.StairTop; int n = EndlessPlanner.StairSteps;
+                if (m < RampUp) return (float)(top * (m - M0) / Math.Max(1e-3, RampUp - M0));
+                if (m < RampDown) return top;
+                int k = Math.Min(n - 1, (int)Math.Floor(n * (m - RampDown) / Math.Max(1e-3, M1 - RampDown)));
+                return top * (n - 1 - k) / n;
+            }
             if (Kind != SectionKind.Rooftop || m <= M0 || m >= M1) return 0f;
             if (m < RampUp) return (float)(RoofHeight * (m - M0) / Math.Max(1e-3, RampUp - M0));
             if (m > RampDown) return (float)(RoofHeight * (M1 - m) / Math.Max(1e-3, M1 - RampDown));
@@ -106,6 +117,8 @@ namespace MomNext.Core
         public float Y;
         /// null: a coin. Otherwise a food (Core/Cast.cs Foods): the sister's bribes, Abu Samir's chips.
         public string Food;
+        /// Not a coin: "letter" (the golden letter token) or "auntie" (a spotter at her window), Sections.Play.cs.
+        public string Special;
     }
 
     public sealed class PlannedEvent
@@ -124,12 +137,13 @@ namespace MomNext.Core
     /// Lays the street out ahead of the runner, section by section, from a seed.
     /// Intense and breathing-room sections alternate. Events only run inside breathing sections, with clear seconds on both
     /// sides, so no event ever overlaps a mandatory manoeuvre. Every row that can hurt passes FairGenerator.Survivors.
-    public sealed class EndlessPlanner
+    public sealed partial class EndlessPlanner
     {
         public const double Tick = 1.0 / 120.0;
         public const double EventLead = 1.2, EventTail = 1.5;   // clear seconds between an event and the intense sections round it
         public const double RampMetres = 2200;                   // density keeps rising over the first 2.2 km
         public const double EndlessFloor = 0.14;                 // the first street is never empty
+        public const double StageWarmUp = 6.6;                   // a stage's opening seconds with nothing to hit
         public const double AuthoredSpacing = 1.05;             // generated rows keep this far from set-piece rows
 
         public readonly uint Seed;
@@ -191,7 +205,7 @@ namespace MomNext.Core
         { Level = level; }
         /// Metres where the street stops getting rows or coins (the finish line minus its run-in).
         public double QuietFrom => Level == null ? double.PositiveInfinity : Level.Metres - StagePlan.RunIn;
-        public int CoinsBeforeFinish { get { int n = 0; foreach (var p in Pickups) if (p.Food == null && p.M < QuietFrom) n++; return n; } }
+        public int CoinsBeforeFinish { get { int n = 0; foreach (var p in Pickups) if (p.Food == null && p.Special == null && p.M < QuietFrom) n++; return n; } }
 
         /// 0..1. Half from the RunRules speed curve, half from distance run, so it keeps rising after the top speed.
         public float Difficulty(double t) => Hold ? _heldDifficulty : (float)LiveDifficulty(t);
@@ -226,6 +240,7 @@ namespace MomNext.Core
                 case EventKind.Neighbour: return 5;
                 case EventKind.Teta: return 4;
                 case EventKind.Storm: return StormLength;
+                case EventKind.TetaHouse: return TetaHouseLength;
             }
             return 0;
         }
@@ -260,6 +275,7 @@ namespace MomNext.Core
         struct Slot
         {
             public double T; public bool Base; public Row Row; public bool AllLanes; public string Tag; public int TagLane; public float Warn; public float Length;
+            public string Move; public int MoveLane;   // a set piece's own surprise (the souk's shoppers): MoveKinds
         }
 
         static Slot Authored(double t, Row r, string tag, bool allLanes = false, int tagLane = -1, float warn = 0)
@@ -272,17 +288,21 @@ namespace MomNext.Core
 
         SectionKind ChooseIntense()
         {
-            if (_intenseCount == 0) return SectionKind.Straight;   // the first intense stretch is a plain street
             if (Level != null && Level.Def.Sets != null && Level.Def.Sets.Length > 0)
-            {   // the stages are where Play goes first: the parked cars (roofs, plank, washing line, balloons) come as the
-                // second stretch of every stage and every third one after it (Ahmad 18 Dec: «وين البساط وين العمودي»)
+            {   // the stages are where Play goes first: the parked cars (roofs, plank, washing line, balloons) come straight
+                // after the stage's longer warm-up and every third stretch after it (Ahmad 18 Dec: «وين البساط وين العمودي»),
+                // so even the shortest stage has them before its finish line
                 if (_intenseCount % 3 == 0) return SectionKind.Parking;
+                // the third stretch of each three: the staircase street, the gas lorry or the souk, in turn from stage to stage
+                if (_intenseCount % 3 == 2) return NewSets[(Level.Def.Id + _intenseCount / 3) % NewSets.Length];
                 return Level.Def.Sets[_setIdx++ % Level.Def.Sets.Length];
             }
+            if (_intenseCount == 0) return SectionKind.Straight;   // the first intense stretch is a plain street
             if (_intenseCount == 1) { _lastSpecial = SectionKind.Parking; return SectionKind.Parking; }   // the cars come early
             int roll = _rng.Range(0, 100);
-            var k = roll < 14 ? SectionKind.Straight : roll < 25 ? SectionKind.Bend : roll < 39 ? SectionKind.Rooftop : roll < 51 ? SectionKind.Clothesline
-                  : roll < 62 ? SectionKind.Restaurant : SectionKind.Parking;   // the upper level is the most common set piece
+            var k = roll < 10 ? SectionKind.Straight : roll < 18 ? SectionKind.Bend : roll < 28 ? SectionKind.Rooftop : roll < 37 ? SectionKind.Clothesline
+                  : roll < 45 ? SectionKind.Restaurant : roll < 80 ? SectionKind.Parking : roll < 87 ? SectionKind.Stairs : roll < 94 ? SectionKind.GasTruck
+                  : SectionKind.Souk;   // the upper level is the most common set piece; the stairs, the gas lorry and the souk (#26)
             if (k >= SectionKind.Rooftop)
             {
                 if (k == _lastSpecial) k = SectionKind.Straight;     // never the same set piece twice running
@@ -317,8 +337,10 @@ namespace MomNext.Core
             if (kind == SectionKind.Bend) s.Side = _pendingIntense == SectionKind.Restaurant ? (_pendingSide == 0 ? -1 : 1) : (_rng.Value() < 0.5f ? -1 : 1);
 
             // deep study: a safe warm-up - the first street opens with a coin trail and nothing to hit for three seconds
-            bool warm = idx == 0 && !AfterStory && Level == null;
-            double len = idx == 0 ? (AfterStory ? 4 : warm ? 5 : 3) : 4 + _rng.Value() * 1.5;   // short breaths: the street never goes quiet for long
+            // play study #4: every stage opens with a longer warm-up (about 7 s) while Mom winds up
+            bool warm = idx == 0 && !AfterStory;
+            double warmClear = Level != null ? StageWarmUp : 3.2;
+            double len = idx == 0 ? (AfterStory ? 4 : warm ? (Level != null ? StageWarmUp + 0.4 : 5) : 3) : 4 + _rng.Value() * 1.5;   // short breaths: the street never goes quiet for long
             if (kind == SectionKind.Courtyard) len = Math.Max(len, 7);
             var ev = ChooseEvent(t0);
             double dur = EventDuration(ev);
@@ -417,7 +439,7 @@ namespace MomNext.Core
                 Events.Add(pe);
             }
 
-            for (double t = t0 + (warm ? 3.2 : 0.9); t <= s.T1 - 0.6; t += 1.45 + _rng.Value() * 0.35)
+            for (double t = t0 + (warm ? warmClear : 0.9); t <= s.T1 - 0.6; t += 1.45 + _rng.Value() * 0.35)
             {
                 if (pe != null && t >= pe.T0 - 0.8 && t <= pe.T1 + 0.8) continue;   // the event is the content
                 slots.Add(new Slot { T = t, Base = true });
@@ -428,6 +450,9 @@ namespace MomNext.Core
 
             var coins = new List<PlannedPickup>();
             if (warm) Trail(coins, t0 + 0.6, 6, 0.3, _startLane, idx, first);
+            if (warm && Level != null) Trail(coins, t0 + 3.4, 8, 0.3, -1, idx, first);
+            if (ev == EventKind.TetaHouse)   // Teta's street: coins in every lane while Mom chats at her door
+                for (int l = 0; l < 3; l++) Trail(coins, pe.T0 + 0.5, 12, 0.32, l, idx, first);
             if (ev == EventKind.Wedding) Trail(coins, pe.T0 + 0.6, 6, 0.35, pe.Variant, idx, first);
             if (ev == EventKind.Chips) AddFood(coins, pe.T0 + 1.6, pe.Variant, "chips", idx, first);
             if (ev == EventKind.Sister)
@@ -447,7 +472,7 @@ namespace MomNext.Core
         {
             double t0 = _end; int idx = Sections.Count;
             var kind = _pendingIntense;
-            if (kind == SectionKind.Parking && Kin.Dist(t0 + 14) >= QuietFrom) kind = SectionKind.Straight;   // no cars over a stage's finish line
+            if ((kind == SectionKind.Parking || kind == SectionKind.GasTruck) && Kin.Dist(t0 + 14) >= QuietFrom) kind = SectionKind.Straight;   // no cars over a stage's finish line
             float D = Difficulty(t0);
             var s = new Section { Index = idx, Kind = kind, Intensity = Intensity.Intense, T0 = t0 };
             var slots = new List<Slot>();
@@ -491,14 +516,33 @@ namespace MomNext.Core
                     len = PlanParking(slots, t0, D);
                     fillTo = t0 - 1;   // every row here is placed by hand: the car lanes stay clear while the cars go on
                     break;
-                default:
-                    len = 11 + 4 * D + _rng.Value() * 1.5;
-                    if (kind == SectionKind.Bend) s.Side = _rng.Value() < 0.5f ? -1 : 1;
-                    fillTo = t0 + len - 0.4;
-                    PlanMomThrows(slots, t0, len, D);
-                    Chunks(slots, t0, len, D);
-                    Springs(slots, t0, len, D);
+                case SectionKind.Stairs:
+                    len = PlanStairs(s, slots, t0, D);
+                    fillFrom = t0 + 2.2; fillTo = t0 + len - 0.4;
                     break;
+                case SectionKind.GasTruck:
+                    len = PlanGasTruck(slots, t0, D);
+                    fillTo = t0 - 1;   // placed by hand like the parked cars: the lorry's lane stays clear along it
+                    break;
+                case SectionKind.Souk:
+                    len = PlanSouk(slots, t0, D);
+                    fillTo = t0 - 1;
+                    break;
+                default:
+                    {
+                        len = 11 + 4 * D + _rng.Value() * 1.5;
+                        if (kind == SectionKind.Bend) s.Side = _rng.Value() < 0.5f ? -1 : 1;
+                        double shift = WeaponIntro(slots, t0);   // a new weapon comes alone first (#25)
+                        double tp = t0 + shift;
+                        if (shift > 0) fillFrom = tp + 0.7;
+                        fillTo = tp + len - 0.4;
+                        PlanMomThrows(slots, tp, len, D);
+                        Chunks(slots, tp, len, D);
+                        Springs(slots, tp, len, D);
+                        Cats(slots, tp, len, D);
+                        len += shift;
+                        break;
+                    }
             }
             s.T1 = t0 + len;
 
@@ -517,8 +561,9 @@ namespace MomNext.Core
 
             var coins = new List<PlannedPickup>();
             if (kind == SectionKind.Restaurant) Trail(coins, t0 + 0.8, 12, 0.35, s.Side, idx, first);
-            else if (kind == SectionKind.Parking) UpperCoins(coins, first, idx);
+            else if (kind == SectionKind.Parking || kind == SectionKind.GasTruck) UpperCoins(coins, first, idx);
             else { Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 4, 0.3, -1, idx, first); SpringCoins(coins, first, idx); }
+            Specials(coins, s, idx, first);   // the golden letter and the spotter aunties
             Commit(coins);
             StageTopUp(t0, s.T1, idx, first);   // stages: keep pace with the coin star
 
@@ -620,7 +665,7 @@ namespace MomNext.Core
             {
                 double t = t0 + 1.6 + (len - 4.2) * (k + _rng.Value() * 0.6) / n;
                 if (t > t0 + len - 2.6) break;
-                int kind = _rng.Range(0, 6), l = _rng.Range(0, 3), o = (l + 1 + _rng.Range(0, 2)) % 3;
+                int kind = _rng.Range(0, 8), l = _rng.Range(0, 3), o = (l + 1 + _rng.Range(0, 2)) % 3;
                 if (NearThrow(slots, t - 0.9, t + 2.9)) continue;   // her slipper keeps its clear street
                 var r1 = new Row(); var r2 = new Row(); var r3 = new Row();
                 switch (kind)
@@ -640,6 +685,14 @@ namespace MomNext.Core
                         break;
                     case 4:   // the slalom: three rows, the free lane moves each time
                         for (int i = 0; i < 3; i++) { if (i != l) r1.Lanes[i] = HazType.Wall; if (i != 1) r2.Lanes[i] = HazType.Wall; if (i != o) r3.Lanes[i] = HazType.Wall; }
+                        break;
+                    case 6:   // over, then pick the side: a fence across, then carts leaving one lane (play study: two moves)
+                        r1 = All(HazType.Box);
+                        for (int i = 0; i < 3; i++) if (i != o) r2.Lanes[i] = HazType.Wall;
+                        break;
+                    case 7:   // the low arch: carts leave one lane with a banner over it, then a box where you come out
+                        for (int i = 0; i < 3; i++) r1.Lanes[i] = i == l ? HazType.Rug : HazType.Wall;
+                        r2.Lanes[l] = HazType.Box;
                         break;
                     default:  // duck, then pick the side: a banner across, then carts leaving one lane
                         r1 = All(HazType.Rug);
@@ -705,7 +758,7 @@ namespace MomNext.Core
                 for (int l = 0; l < 3; l++) if (r.Row.Lanes[l].HasValue) { lane = l; break; }
                 if (lane < 0) continue;
                 var t = r.Row.Lanes[lane].Value;
-                if ((t == HazType.Car || t == HazType.Ramp) && r.Tag == "bus")
+                if ((t == HazType.Car || t == HazType.Ramp) && (r.Tag == "bus" || r.Tag == "truck"))
                 {   // a long line of coins all along the bus roofs: the reward for getting up there
                     double end = TimeAt(r.M + r.Length - 1.0);
                     for (double c = r.T + 0.2; c <= end; c += 0.24) into.Add(new PlannedPickup { T = c, M = Kin.Dist(c), Lane = lane, Section = idx, Y = Upper.BusTop });
@@ -756,6 +809,7 @@ namespace MomNext.Core
             {   // the storm never follows itself and never steals the first two events (aunt, uncle)
                 LastStormAt = e0; Storms++; _lastEvent = EventKind.Storm; return EventKind.Storm;
             }
+            var th = MaybeTetaHouse(e0); if (th != EventKind.None) return th;
             return NextEvent();
         }
 
@@ -774,8 +828,9 @@ namespace MomNext.Core
                 string tag = "mom";
                 if (AuntAt >= 0 && tt > AuntAt + 3 && who < AuntThrows) tag = "aunt";
                 else if (UncleAt >= 0 && tt > UncleAt + 3 && who >= 1 - UncleThrows) tag = "uncle";
-                else if ((AfterStory || tt >= WeaponsFrom) && wv < WeaponChance) tag = "mom:" + Cast.Weapons[weapon];
-                slots.Add(Authored(tt, One(lane, HazType.Throw), tag, warn: 1.3f));
+                string arm = tag == "mom" ? PickWeapon(tt, wv) : null;   // the arsenal she has by now (#25)
+                if (arm != null) AddWeapon(slots, tt, lane, arm, false);
+                else slots.Add(Authored(tt, One(lane, HazType.Throw), tag, warn: 1.3f));
                 MomThrows++;
             }
         }
@@ -810,16 +865,17 @@ namespace MomNext.Core
                 else if (Gen.TryAccept(sl.Row, gap))
                 {
                     _lastRowT = sl.T;
-                    Add(sl.T, sl.Row, sl.AllLanes, sl.Tag, sl.TagLane, idx, sl.Warn, sl.Length);
+                    Add(sl.T, sl.Row, sl.AllLanes, sl.Tag, sl.TagLane, idx, sl.Warn, sl.Length, sl.Move, sl.MoveLane);
                 }
                 else DroppedRows++;
             }
         }
 
-        void Add(double t, Row r, bool allLanes, string tag, int tagLane, int idx, float warn, float length = 0)
+        void Add(double t, Row r, bool allLanes, string tag, int tagLane, int idx, float warn, float length = 0, string move = null, int moveLane = -1)
         {
             if (Kin.Dist(t) >= QuietFrom) return;   // a stage's run-in to the finish line stays clear
             var pr = new PlannedRow { T = t, M = Kin.Dist(t), Row = r, AllLanes = allLanes, Tag = tag ?? "", TagLane = tagLane, Section = idx, Warn = warn, Length = length };
+            if (!string.IsNullOrEmpty(move) && moveLane >= 0) { pr.Move = move; pr.MoveLane = moveLane; }
             if (string.IsNullOrEmpty(tag) && !allLanes) Surprise(pr);
             Rows.Add(pr);
         }

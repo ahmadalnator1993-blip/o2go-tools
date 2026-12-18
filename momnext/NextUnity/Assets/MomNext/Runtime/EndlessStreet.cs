@@ -112,6 +112,19 @@ namespace MomNext
                         if (c != null) { c.transform.position = new Vector3(0, 0, a + 1f); c.transform.localScale = new Vector3(mirror, 1, Mathf.Max(1f, b - a - 2f)); }
                         break;
                     }
+                case SectionKind.Stairs:
+                    {   // the staircase street: the roof stairs squashed to the climb, a landing, then one deck per step down
+                        float top = EndlessPlanner.StairTop, sy = top / Section.RoofHeight;
+                        int n = EndlessPlanner.StairSteps;
+                        float up = z0 + (float)s.RampUp, down = z0 + (float)s.RampDown;
+                        var r1 = Take(RoofRamp, list);
+                        if (r1 != null) { r1.transform.position = new Vector3(0, 0, a); r1.transform.localScale = new Vector3(1, sy, Mathf.Max(.5f, up - a)); }
+                        StepDeck(list, up, down, sy);
+                        float stepLen = (b - down) / n;
+                        for (int k = 0; k < n - 1; k++)
+                            StepDeck(list, down + k * stepLen, down + (k + 1) * stepLen, sy * (n - 1 - k) / n);
+                        break;
+                    }
                 case SectionKind.Clothesline:
                     foreach (var row in plan.Rows)
                     {
@@ -133,6 +146,14 @@ namespace MomNext
             var d = Take(RoofDeck, list); if (d == null) return;
             d.transform.position = new Vector3(0, 0, z0);
             d.transform.localScale = new Vector3(1, 1, z1 - z0);
+        }
+
+        void StepDeck(List<GameObject> list, float z0, float z1, float sy)
+        {
+            if (z1 - z0 < 0.2f || sy <= 0.01f) return;
+            var d = Take(RoofDeck, list); if (d == null) return;
+            d.transform.position = new Vector3(0, 0, z0);
+            d.transform.localScale = new Vector3(1, sy, z1 - z0);
         }
 
         GameObject Take(GameObject prefab, List<GameObject> into)

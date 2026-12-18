@@ -220,7 +220,7 @@ namespace MomNext
         /// spoon, pot, broom), the aunt's or the uncle's, or Teta's sandal from her door. A cancelled throw never flies.
         void ThrowView(Hazard h, GameObject g, float speed)
         {
-            string weapon = Cast.Weapon(h.Tag);
+            string weapon = Cast.Projectile(h.Tag), arm = Cast.Weapon(h.Tag);   // the double and the boomerang fly as slippers
             bool slipper = weapon == "slipper";
             var sl = g.transform.Find("slipper");
             Transform holder = slipper ? g.transform.Find("weapon") : Art.WeaponHolder(g);
@@ -249,7 +249,9 @@ namespace MomNext
                 k = (k - kRel) / (1 - kRel);
             }
             var from = ThrowFrom(h.Tag, spot);
-            proj.position = Vector3.Lerp(from, spot, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 2.2f;
+            float arc = arm == "pillow" ? 1.2f : 2.2f;   // the cushion floats in low and lazy
+            proj.position = Vector3.Lerp(from, spot, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * arc;
+            if (arm == "boomerang") proj.position += Vector3.right * Mathf.Sin(k * Mathf.PI) * (spot.x <= 0 ? -1.6f : 1.6f);   // it swings out wide and comes back in
             if (!slipper) proj.Rotate(540 * Time.deltaTime, 0, 0, Space.World);   // the slipper already spins (SyncHazards)
         }
 
@@ -294,11 +296,12 @@ namespace MomNext
                     return false;   // the toast, the event sound and the people on the pavement as before
                 case "throw_warning":
                     {
-                        string who = Cast.Thrower(arg), weapon = Cast.Weapon(arg);
+                        string who = Cast.Thrower(arg), weapon = Cast.Projectile(arg);
                         if (who == "aunt" || who == "uncle") { Sfx("warn", .8f); _chasers.Throw(who); return true; }
                         if (who == "sandal") { Sfx("warn", .8f); Hud.CueKey("cast_weapon_sandal", 1.2f); return true; }
-                        if (_e.MomDown > 0 || _e.MomStop > 0) return true;   // on the ground or talking: nothing leaves her hand
-                        if (weapon != "slipper") Hud.CueKey("cast_weapon_" + weapon, 1.2f);
+                        if (_e.MomDown > 0 || _e.MomStop > 0 || _e.TetaStop > 0) return true;   // on the ground or talking: nothing leaves her hand
+                        string arm = Cast.Weapon(arg);
+                        if (arm != "slipper" && !Cast.IsNewWeapon(arg)) Hud.CueKey("cast_weapon_" + arm, 1.2f);   // a new one has its own banner
                         MomArmThrow();
                         if (_weapons) _weapons.Throw(weapon);
                         return false;   // the warning sound and her throw swing as before
