@@ -191,7 +191,7 @@ namespace MomNext
             {
                 var hipTo = W(_seat) + up * .07f;
                 _hip.position = Vector3.Lerp(_hip.position, hipTo, w);
-                Lean(W((_gripL + _gripR) * .5f), 18, w);
+                LeanTo(W((_gripL + _gripR) * .5f), 18, w);
                 float a = _elapsed * 10f;
                 for (int i = 0; i < 2; i++)
                 {
@@ -216,7 +216,7 @@ namespace MomNext
                 }
                 var hipTo = W(new Vector3(0, _deckY + hipH - (kick ? .04f + .07f * push : .08f), _deckMid - .02f * _deckLen));
                 _hip.position = Vector3.Lerp(_hip.position, hipTo, w);
-                Lean(W((_gripL + _gripR) * .5f), kick ? 6 + 8 * push : 8, w);
+                LeanTo(W((_gripL + _gripR) * .5f), kick ? 6 + 8 * push : 8, w);
                 _legs[0].Aim(W(front), fwd + up * .2f - right * .1f, w);
                 _legs[1].Aim(W(back), fwd + up * .2f + right * .1f, w);
             }
@@ -225,7 +225,7 @@ namespace MomNext
         }
 
         /// Bends the back forward, at least `min` degrees and more if the grips are out of reach.
-        void Lean(Vector3 grips, float min, float w)
+        void LeanTo(Vector3 grips, float min, float w)
         {
             var pivot = _spine ? _spine : _body; if (!pivot || !_arms[0].First) return;
             var right = _basis.right;
