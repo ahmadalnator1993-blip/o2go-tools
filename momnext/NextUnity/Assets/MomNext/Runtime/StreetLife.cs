@@ -313,9 +313,9 @@ namespace MomNext
                         break;
                     case Season.Football:
                         Flag(hang, j % 2 == 0 ? new Color(.85f, .1f, .15f) : new Color(1f, 1f, 1f), j % 2 == 0 ? new Color(1f, 1f, 1f) : new Color(.1f, .5f, .2f)); break;
-                    case Season.Summer:
+                    case Season.Summer: case Season.BackToSchool:
                         Flag(hang, c, new Color(1f, .95f, .8f)); break;
-                    case Season.Winter:
+                    case Season.Winter: case Season.SnowDay:
                         Snowflake(hang); break;
                 }
             }
@@ -448,6 +448,11 @@ namespace MomNext
                     P(PrimitiveType.Sphere, root, new Vector3(0, .16f, 0), Vector3.one * .3f, M(new Color(1f, .6f, .75f), .2f, .6f));
                     P(PrimitiveType.Sphere, root, new Vector3(0, .36f, 0), Vector3.one * .22f, M(new Color(.7f, 1f, .75f), .2f, .6f));
                     break;
+                case Season.BackToSchool:   // a yellow pencil (HaraGame.Progress season work)
+                    P(PrimitiveType.Cube, root, Vector3.zero, new Vector3(.12f, .5f, .12f), M(new Color(1f, .8f, .15f)));
+                    P(PrimitiveType.Cube, root, new Vector3(0, .3f, 0), new Vector3(.08f, .1f, .08f), M(new Color(.95f, .55f, .6f)));
+                    break;
+                case Season.SnowDay:
                 case Season.Winter:
                     var ice = M(new Color(.8f, .95f, 1f), 1f, .9f);
                     for (int k = 0; k < 3; k++) P(PrimitiveType.Cube, root, Vector3.zero, new Vector3(.55f, .06f, .05f), ice, new Vector3(0, 0, k * 60));

@@ -25,11 +25,17 @@ namespace MomNext.Core
         public string Name(Lang l) => Names[(int)l];
 
         public int Metres(bool hard) => GameConfig.StageMetres(Id, hard);
-        public int CoinGoal => GameConfig.CoinGoal(Id);
-        public int FirstWinBonus(bool hard) => GameConfig.FirstWinBonus(Id, hard);
-        public float StartSpeed(bool hard) => GameConfig.StageSpeed(Id, hard);
-        public float D0(bool hard) => GameConfig.StageDifficulty(Id, hard, false);
-        public float D1(bool hard) => GameConfig.StageDifficulty(Id, hard, true);
+        public int CoinGoal => CampaignSave.StageGoal(Id);
+        public int FirstWinBonus(bool hard) => CampaignSave.FirstWin(Id, hard);
+        /// The boss stage (deep study #42) is a little faster and busier than the stages around it, Mom throws more
+        /// (the busier street), the coin star asks more, the clean star allows one knock, and the first win pays double.
+        public const float BossSpeedBonus = .6f, BossDifficultyBonus = .04f;
+        public const int BossCoinBonus = 6, BossRewardMul = 2;
+        public float StartSpeed(bool hard) => GameConfig.StageSpeed(Id, hard) + (Boss ? BossSpeedBonus : 0);
+        public float D0(bool hard) => Math.Min(1f, GameConfig.StageDifficulty(Id, hard, false) + (Boss ? BossDifficultyBonus : 0));
+        public float D1(bool hard) => Math.Min(1f, GameConfig.StageDifficulty(Id, hard, true) + (Boss ? BossDifficultyBonus : 0));
+        /// The most knocks the clean star allows: none, one on a boss stage.
+        public int CleanHits => CampaignSave.CleanHits(Id);
         /// The street's seed: the same street on every try (learnable); hard mode is a different street.
         public uint Seed(bool hard) => (hard ? 0xBADA5500u : 0xC1A70000u) + (uint)Id * 7919u;
         /// Hard mode looks different: the next time of day round, and the reddish sky (HaraGame tints it).
@@ -222,12 +228,12 @@ namespace MomNext.Core
             if (coins > best[i]) { o.NewBest = best[i] > 0 || won; best[i] = coins; }
             if (won)
             {
-                int mask = 1 | (coins >= StageGoal(id) ? 2 : 0) | (hits == 0 ? 4 : 0);
+                int mask = 1 | (coins >= StageGoal(id) ? 2 : 0) | (hits <= CleanHits(id) ? 4 : 0);
                 bool first = (s[i] & 1) == 0;
                 s[i] |= mask;
                 if (first)
                 {
-                    o.FirstWinCoins = GameConfig.FirstWinBonus(id, hard) + (id % 6 == 0 ? GameConfig.WorldEndCoins * (hard ? 2 : 1) : 0);
+                    o.FirstWinCoins = FirstWin(id, hard) + (id % 6 == 0 ? GameConfig.WorldEndCoins * (hard ? 2 : 1) : 0);
                     o.OpenedNext = id < CampaignBook.Count;
                 }
             }
@@ -239,7 +245,9 @@ namespace MomNext.Core
             return o;
         }
 
-        public static int StageGoal(int id) => GameConfig.CoinGoal(id);
+        public static int StageGoal(int id) => GameConfig.CoinGoal(id) + (id % 6 == 0 ? StageDef.BossCoinBonus : 0);
+        public static int CleanHits(int id) => id % 6 == 0 ? 1 : 0;
+        public static int FirstWin(int id, bool hard) => GameConfig.FirstWinBonus(id, hard) * (id % 6 == 0 ? StageDef.BossRewardMul : 1);
 
         public string Serialize()
         {

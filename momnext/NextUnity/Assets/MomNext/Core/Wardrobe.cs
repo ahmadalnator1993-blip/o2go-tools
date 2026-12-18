@@ -12,6 +12,13 @@ namespace MomNext.Core
         public Outfit(string id, int price, uint top, uint bottom, uint shoe) { Id = id; Price = price; Top = top; Bottom = bottom; Shoe = shoe; }
     }
 
+    public sealed class EventOutfit
+    {
+        public Season Season; public Outfit Look;
+        public EventOutfit(Season s, Outfit look) { Season = s; Look = look; }
+        public string Key => "outfit_" + Look.Id;
+    }
+
     public sealed class Wardrobe
     {
         public const int Version = 1;
@@ -27,7 +34,25 @@ namespace MomNext.Core
         public readonly HashSet<string> Owned = new HashSet<string> { "classic" };
         public string Worn = "classic";
 
-        public static Outfit Find(string id) => Array.Find(All, o => o.Id == id);
+        /// The season outfits (deep study #19): each is its season's reward, and any time after (or during) it can be bought
+        /// with run coins in the shop's events tab. Never for real money.
+        public static readonly EventOutfit[] Events =
+        {
+            new EventOutfit(Season.Ramadan, new Outfit("ev_lantern", 600, 0x6A2C91, 0xF2C14E, 0x3B1F4F)),
+            new EventOutfit(Season.Eid, new Outfit("ev_eid", 500, 0xFFFFFF, 0x2F6E4A, 0xC9A227)),
+            new EventOutfit(Season.Winter, new Outfit("ev_scarf", 450, 0xB3262E, 0x2D3A5A, 0x5B3A29)),
+            new EventOutfit(Season.SnowDay, new Outfit("ev_snow", 450, 0xEAF4FF, 0x6FA8DC, 0x2B4F7A)),
+            new EventOutfit(Season.BackToSchool, new Outfit("ev_school", 400, 0x3C78D8, 0x444444, 0xD93D3D)),
+            new EventOutfit(Season.Wedding, new Outfit("ev_wedding", 600, 0x1E1E1E, 0x1E1E1E, 0xC0C0C0)),
+            new EventOutfit(Season.Summer, new Outfit("ev_beach", 450, 0xFF8C42, 0x3BB3C3, 0xF6D365)),
+        };
+
+        public static Outfit Find(string id) => Array.Find(All, o => o.Id == id) ?? Array.Find(Events, e => e.Look.Id == id)?.Look;
+        public static EventOutfit EventFor(Season s) => Array.Find(Events, e => e.Season == s);
+        public static bool IsEvent(string id) => Array.Exists(Events, e => e.Look.Id == id);
+
+        /// A season's reward: the outfit given free (no coins). False when already owned or not a season outfit.
+        public bool Grant(string id) { if (!IsEvent(id) || Owned.Contains(id)) return false; Owned.Add(id); return true; }
         public Outfit Current => Find(Worn) ?? All[0];
 
         public bool Buy(string id, EndlessProgress wallet)

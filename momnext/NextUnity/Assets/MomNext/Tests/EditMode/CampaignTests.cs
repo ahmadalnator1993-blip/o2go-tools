@@ -54,8 +54,11 @@ namespace MomNext.Tests
             {
                 var p = CampaignBook.Get(id - 1); var s = CampaignBook.Get(id);
                 Assert.GreaterOrEqual(s.Metres(false) - (s.Boss ? GameConfig.BossExtraMetres : 0), p.Metres(false) - (p.Boss ? GameConfig.BossExtraMetres : 0));
-                Assert.Greater(s.StartSpeed(false), p.StartSpeed(false));
-                Assert.Greater(s.D0(false), p.D0(false));
+                float bs = s.Boss ? StageDef.BossSpeedBonus : 0, bp = p.Boss ? StageDef.BossSpeedBonus : 0;
+                float ds = s.Boss ? StageDef.BossDifficultyBonus : 0, dp = p.Boss ? StageDef.BossDifficultyBonus : 0;
+                Assert.Greater(s.StartSpeed(false) - bs, p.StartSpeed(false) - bp, "without the showdown's own bump");
+                Assert.Greater(s.D0(false) - ds + 1e-5f, p.D0(false) - dp);
+                if (s.Boss) { Assert.Greater(s.StartSpeed(false), p.StartSpeed(false)); Assert.Greater(s.D0(false), p.D0(false)); }
             }
         }
 
@@ -148,7 +151,7 @@ namespace MomNext.Tests
             for (int id = 1; id <= 6; id++)
             {
                 var o = c.Record(id, false, true, 999, 0);
-                if (id == 6) Assert.AreEqual(GameConfig.FirstWinBonus(6, false) + GameConfig.WorldEndCoins, o.FirstWinCoins, "the world's end adds 100");
+                if (id == 6) Assert.AreEqual(GameConfig.FirstWinBonus(6, false) * StageDef.BossRewardMul + GameConfig.WorldEndCoins, o.FirstWinCoins, "the showdown pays double and the world's end adds 100");
                 if (id == 4) Assert.AreEqual(0, o.ChestReady, "12 stars: the chest of world 1 is ready");
                 if (id == 6) Assert.AreEqual(0, o.PrizeReady, "18 stars: the prize of world 1 is ready");
             }
