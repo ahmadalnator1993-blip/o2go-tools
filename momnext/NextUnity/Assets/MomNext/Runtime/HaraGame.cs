@@ -200,6 +200,7 @@ namespace MomNext
             _rideView = new GameObject("Ride").transform; _rideView.SetParent(Kid, false);
             if (HeroModels.Spawn(HaraPalette.RideModel(k), _rideView, Vector3.zero) == null && Art) Art.RidePrimitive(k, _rideView);
             PrizeLook.Apply(_rideView, k);   // a claimed world prize: gold bike, star skate, golden scooter
+            if (_bodyAct) _bodyAct.Fit(_rideView, k);   // hands on the grips, seat on the saddle, feet on the pedals or the deck
             var a = _rideView.GetComponentInChildren<Animator>();
             if (a && a.HasState(0, Animator.StringToHash("Roll"))) a.Play("Roll");
         }

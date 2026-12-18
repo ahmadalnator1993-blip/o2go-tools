@@ -56,7 +56,7 @@ namespace MomNext
                 _game.Pilot = new Autopilot();
                 if (_mode == "mom") { _game.MenuPlayMom(); _started = true; _t = 0; return; }   // Play as Mom: the autopilot runs Mom and throws the slipper
                 _pilot = _game.Pilot;
-                if (_mode == "endless" || _mode == "knock") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
+                if (_mode == "endless" || _mode == "knock" || _mode == "ride") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
                 if (_time >= 0 && _game.Weather) _game.Weather.SetTimeOfDay(_time);   // CI: show a chosen time of day
                 _started = true; _t = 0; return;
             }
@@ -65,6 +65,13 @@ namespace MomNext
             {
                 _resultWait += Time.deltaTime;
                 if (_resultWait > 2.6f) { ScreenCapture.CaptureScreenshot(Path.Combine(_dir, "stage-result.png")); _resultShot = true; _seconds = _t + 1.5f; return; }   // one request per frame, or the frame shot replaces it
+            }
+            if (_mode == "ride" && _game.Endless != null)
+            {   // the bike, then the scooter, then the electric scooter, from the game's own camera (the phone's view)
+                var want = _t < 9 ? RideKind.Bike : _t < 18 ? RideKind.Scooter : RideKind.EScooter;
+                var e = _game.Endless;
+                if (e.Ride != want && !e.Finished) e.StartRide(want);
+                if (e.Ride == want) e.RideLeft = e.RideTotal;
             }
             if (_mode == "knock")
             {   // the autopilot lets go for a moment every 8 s, so the run shows real knocks: the stumble, the thing flying

@@ -65,7 +65,7 @@ namespace MomNext
                 case "Victory": case "Select": return "LookBackLaugh";
                 case "Role": case "Sit": case "Wave": return "Idle";
             }
-            return s.StartsWith("Ride_") ? "Run" : null;
+            return s.StartsWith("Ride_") ? "Idle" : null;   // a hero with no ride clip stands still on it and RunnerBody seats him (never runs through the bike)
         }
 
         public void Tick(float dt, float speed, float y, bool sliding)

@@ -44,7 +44,7 @@ namespace MomNext
             BakeStartled();
         }
 
-        void Begin() { _start = Time.time; _side = -_side; _next = Time.time + Mathf.Lerp(4.2f, 2.2f, Fear) + Random.value * 1.3f; }
+        void Begin() { _start = Time.time; _side = -_side; _next = Time.time + Mathf.Lerp(5.5f, 4f, Fear) + Random.value * 1.5f; }   // V5: a look back every 4 to 7 s
 
         /// Scared brows and an open mouth, placed on the front of the head from the mesh itself, shown only during a look.
         void BuildFace(Transform[] bones)

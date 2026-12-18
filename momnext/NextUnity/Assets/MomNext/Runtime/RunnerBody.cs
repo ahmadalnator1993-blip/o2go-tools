@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MomNext.Core;
 using UnityEngine;
 
@@ -20,7 +21,9 @@ namespace MomNext
         public void Drive(float lean, bool air, bool slide, RideKind ride, bool reduced) { Lean = lean; Air = air; Slide = slide; Ride = ride; Reduced = reduced; _driven = Time.time; }
         public RideKind Ride;
         public int Style;            // the hero's number: small differences in timing and which hand waves
-        Animator _anim; Transform _basis, _head, _body, _hip; Chain[] _arms, _legs; KidLookBack _look;
+        Animator _anim; Transform _basis, _head, _body, _hip, _spine; Chain[] _arms, _legs; KidLookBack _look;
+        // the mounted ride's real shape, measured from its mesh in the basis' frame (Fit): grips, saddle, crank, deck
+        bool _fit; Vector3 _gripL, _gripR, _seat, _crank; float _pedalR = .1f, _deckY, _deckMid, _deckLen = .8f; RideKind _fitKind;
         bool _airborne, _rideClip; float _bank, _landing, _weight, _elapsed; RideKind _last;
 
         public struct Chain
@@ -58,7 +61,7 @@ namespace MomNext
             _anim = GetComponent<Animator>(); _look = GetComponent<KidLookBack>();
             var nodes = GetComponentsInChildren<Transform>(true);
             Transform Bone(string s) { foreach (var t in nodes) if (t.name.EndsWith(s, System.StringComparison.OrdinalIgnoreCase)) return t; return null; }
-            _head = Bone("Head"); _body = Bone("Spine2") ?? Bone("Spine02"); _hip = Bone("Hips");
+            _head = Bone("Head"); _spine = Bone("Spine"); _body = Bone("Spine2") ?? Bone("Spine02"); _hip = Bone("Hips");
             _arms = new Chain[2]; _legs = new Chain[2];
             for (int i = 0; i < 2; i++)
             {
@@ -67,6 +70,176 @@ namespace MomNext
                 _legs[i] = new Chain { First = Bone(side + "UpLeg"), Mid = Bone(side + "Leg"), Last = Bone(side + "Foot") };
             }
             if (!_basis) _basis = transform.parent ? transform.parent : transform;
+        }
+
+        /// Measures the ride the hero just got on (Ahmad, 18 Dec: on the scooter and the bike «الانيميشن تبعه مش حقيقي ...
+        /// متداخل مع البسكليت»): the hand grips, the saddle and the crank of a bike, the deck of a scooter, taken from the
+        /// ride's own mesh, so hands close on the grips, he sits on the saddle and his feet go round on the pedals or stand
+        /// on the deck instead of running through it. A ride modelled facing backwards is turned round; the ride is slid
+        /// along so its saddle (or the middle of its deck) is under him.
+        public void Fit(Transform ride, RideKind k)
+        {
+            _fit = false; _fitKind = k;
+            if (!ride || !_basis || (k != RideKind.Bike && k != RideKind.Scooter && k != RideKind.EScooter)) return;
+            var pts = Points(ride);
+            if (pts.Count < 60) { Debug.Log($"[MomNext] ride fit {k}: no readable mesh ({pts.Count} points)"); return; }
+            Box(pts, out var lo, out var hi);
+            float mid = (lo.z + hi.z) * .5f;
+            // which end is the front: the scooter's stem is its highest part; the bike's handlebar is wider than its saddle
+            float f;
+            if (k == RideKind.Bike) f = Spread(pts, lo, hi, mid, 1) >= Spread(pts, lo, hi, mid, -1) ? 1 : -1;
+            else { var top = pts[0]; foreach (var p in pts) if (p.y > top.y) top = p; f = top.z >= mid ? 1 : -1; }
+            if (f < 0)
+            {
+                ride.localRotation = Quaternion.Euler(0, 180, 0) * ride.localRotation;
+                for (int i = 0; i < pts.Count; i++) { var p = pts[i]; pts[i] = new Vector3(-p.x, p.y, -p.z); }
+                Box(pts, out lo, out hi); mid = (lo.z + hi.z) * .5f;
+            }
+            float H = Mathf.Max(.05f, hi.y - lo.y), L = Mathf.Max(.1f, hi.z - lo.z);
+            // grips: the top of the front half, its two outer ends
+            float ftop = lo.y; foreach (var p in pts) if (p.z > mid && p.y > ftop) ftop = p.y;
+            Vector3 sl = Vector3.zero, sr = Vector3.zero; int nl = 0, nr = 0; float minX = 0, maxX = 0;
+            foreach (var p in pts) if (p.z > mid && p.y > ftop - .07f * H) { minX = Mathf.Min(minX, p.x); maxX = Mathf.Max(maxX, p.x); }
+            foreach (var p in pts)
+            {
+                if (p.z <= mid || p.y <= ftop - .07f * H) continue;
+                if (p.x < minX * .65f) { sl += p; nl++; } else if (p.x > maxX * .65f) { sr += p; nr++; }
+            }
+            if (nl == 0 && nr == 0) return;
+            _gripL = nl > 0 ? sl / nl : Vector3.Scale(sr / nr, new Vector3(-1, 1, 1));
+            _gripR = nr > 0 ? sr / nr : Vector3.Scale(_gripL, new Vector3(-1, 1, 1));
+            float shift;
+            if (k == RideKind.Bike)
+            {   // saddle: the top of the back half near the middle line
+                float stop = lo.y; foreach (var p in pts) if (p.z < mid - .02f * L && Mathf.Abs(p.x) < .1f && p.y > stop) stop = p.y;
+                Vector3 ss = Vector3.zero; int ns = 0;
+                foreach (var p in pts) if (p.z < mid - .02f * L && Mathf.Abs(p.x) < .1f && p.y > stop - .025f * H) { ss += p; ns++; }
+                _seat = ns > 0 ? ss / ns : new Vector3(0, lo.y + .9f * H, mid - .1f * L);
+                _seat.y = stop;
+                var cr = Find(ride, "crank");
+                _crank = cr ? _basis.InverseTransformPoint(cr.position) : new Vector3(0, lo.y + .34f * H, mid);
+                if (cr && (_crank.y < lo.y + .15f * H || _crank.y > lo.y + .55f * H || Mathf.Abs(_crank.z - mid) > .25f * L)) _crank = new Vector3(0, lo.y + .34f * H, mid);
+                _crank.x = 0;
+                _pedalR = Mathf.Clamp(.088f * L, .07f, .13f);
+                shift = -(_seat.z + .02f);
+            }
+            else
+            {   // deck: the highest point of the low middle part
+                _deckY = lo.y; float dlo = hi.z, dhi = lo.z;
+                foreach (var p in pts) if (Mathf.Abs(p.z - mid) < .3f * L && p.y < lo.y + .4f * H && p.y > _deckY) _deckY = p.y;
+                foreach (var p in pts) if (Mathf.Abs(p.y - _deckY) < .03f && Mathf.Abs(p.x) < .12f) { dlo = Mathf.Min(dlo, p.z); dhi = Mathf.Max(dhi, p.z); }
+                if (dhi <= dlo) { dlo = mid - .3f * L; dhi = mid + .3f * L; }
+                _deckMid = (dlo + dhi) * .5f; _deckLen = dhi - dlo;
+                shift = -_deckMid;
+            }
+            ride.localPosition += new Vector3(0, 0, shift);
+            _gripL.z += shift; _gripR.z += shift; _seat.z += shift; _crank.z += shift; _deckMid += shift;
+            _fit = true;
+            Debug.Log($"[MomNext] ride fit {k}: turned={(f < 0)} size={L:0.00}x{H:0.00} gripL={_gripL:F2} gripR={_gripR:F2} seat={_seat:F2} crank={_crank:F2} pedal={_pedalR:0.00} deckY={_deckY:0.00} deckLen={_deckLen:0.00}");
+        }
+
+        List<Vector3> Points(Transform ride)
+        {
+            var pts = new List<Vector3>(); var tmp = new Mesh();
+            foreach (var smr in ride.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (!smr.sharedMesh || !smr.sharedMesh.isReadable) continue;
+                smr.BakeMesh(tmp, true);
+                var m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                var v = tmp.vertices; for (int i = 0; i < v.Length; i += 2) pts.Add(_basis.InverseTransformPoint(m.MultiplyPoint3x4(v[i])));
+            }
+            foreach (var mf in ride.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.sharedMesh || !mf.sharedMesh.isReadable) continue;
+                var v = mf.sharedMesh.vertices; for (int i = 0; i < v.Length; i += 2) pts.Add(_basis.InverseTransformPoint(mf.transform.TransformPoint(v[i])));
+            }
+            Destroy(tmp);
+            return pts;
+        }
+
+        static void Box(List<Vector3> pts, out Vector3 lo, out Vector3 hi)
+        {
+            lo = hi = pts[0];
+            foreach (var p in pts) { lo = Vector3.Min(lo, p); hi = Vector3.Max(hi, p); }
+        }
+
+        /// How wide the top of one half of the ride is (a handlebar is wide, a saddle narrow).
+        static float Spread(List<Vector3> pts, Vector3 lo, Vector3 hi, float mid, float side)
+        {
+            float top = lo.y; foreach (var p in pts) if ((p.z - mid) * side > 0 && p.y > top) top = p.y;
+            float a = 0, b = 0; float H = hi.y - lo.y;
+            foreach (var p in pts) if ((p.z - mid) * side > 0 && p.y > top - .1f * H) { a = Mathf.Min(a, p.x); b = Mathf.Max(b, p.x); }
+            return b - a;
+        }
+
+        static Transform Find(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name.EndsWith(name, System.StringComparison.OrdinalIgnoreCase)) return t;
+            return null;
+        }
+
+        /// Sitting on the saddle with the feet round the pedals, or standing on the deck and kicking off the ground.
+        void Mounted(float dt, Vector3 up, Vector3 right, Vector3 fwd)
+        {
+            Vector3 W(Vector3 p) => _basis.TransformPoint(p);
+            float footY = 0; int nf = 0;
+            for (int i = 0; i < 2; i++) if (_legs[i].Last) { footY += Vector3.Dot(_legs[i].Last.position - _basis.position, up); nf++; }
+            footY = nf > 0 ? Mathf.Clamp(footY / nf, .03f, .14f) : .07f;
+            float hipH = Vector3.Dot(_hip.position - _basis.position, up);
+            float w = _weight;
+            if (_fitKind == RideKind.Bike)
+            {
+                var hipTo = W(_seat) + up * .07f;
+                _hip.position = Vector3.Lerp(_hip.position, hipTo, w);
+                Lean(W((_gripL + _gripR) * .5f), 18, w);
+                float a = _elapsed * 10f;
+                for (int i = 0; i < 2; i++)
+                {
+                    float s = i == 0 ? -1 : 1, ph = a + (i == 0 ? 0 : Mathf.PI);
+                    var foot = _crank + new Vector3(s * .1f, _pedalR * Mathf.Sin(ph) + .045f, _pedalR * Mathf.Cos(ph));
+                    _legs[i].Aim(W(foot), fwd + up * .4f + right * s * .12f, w);
+                }
+            }
+            else
+            {
+                bool kick = _fitKind == RideKind.Scooter;
+                float T = 1.05f, u = (_elapsed % T) / T, push = 0;
+                Vector3 front = new Vector3(-.045f, _deckY + footY, _deckMid + .16f * _deckLen);
+                Vector3 rest = new Vector3(.05f, _deckY + footY, _deckMid - .22f * _deckLen);
+                Vector3 back = rest;
+                if (kick)
+                {
+                    Vector3 down = new Vector3(.17f, footY, _deckMid + .05f * _deckLen), off = new Vector3(.17f, footY, _deckMid - .75f * _deckLen);
+                    if (u < .2f) { float k = u / .2f; back = Vector3.Lerp(rest, down, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * .06f; }
+                    else if (u < .55f) { float k = (u - .2f) / .35f; back = Vector3.Lerp(down, off, k); push = Mathf.Sin(k * Mathf.PI); }
+                    else if (u < .82f) { float k = (u - .55f) / .27f; back = Vector3.Lerp(off, rest, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * .14f; }
+                }
+                var hipTo = W(new Vector3(0, _deckY + hipH - (kick ? .04f + .07f * push : .08f), _deckMid - .02f * _deckLen));
+                _hip.position = Vector3.Lerp(_hip.position, hipTo, w);
+                Lean(W((_gripL + _gripR) * .5f), kick ? 6 + 8 * push : 8, w);
+                _legs[0].Aim(W(front), fwd + up * .2f - right * .1f, w);
+                _legs[1].Aim(W(back), fwd + up * .2f + right * .1f, w);
+            }
+            _arms[0].Aim(W(_gripL), -up * .6f - right * .8f - fwd * .3f, w);
+            _arms[1].Aim(W(_gripR), -up * .6f + right * .8f - fwd * .3f, w);
+        }
+
+        /// Bends the back forward, at least `min` degrees and more if the grips are out of reach.
+        void Lean(Vector3 grips, float min, float w)
+        {
+            var pivot = _spine ? _spine : _body; if (!pivot || !_arms[0].First) return;
+            var right = _basis.right;
+            Vector3 sh = ((_arms[0].First.position) + (_arms[1].First ? _arms[1].First.position : _arms[0].First.position)) * .5f;
+            float reach = 0;
+            if (_arms[0].Mid && _arms[0].Last) reach = (_arms[0].First.position - _arms[0].Mid.position).magnitude + (_arms[0].Mid.position - _arms[0].Last.position).magnitude;
+            float ang = min;
+            for (; ang < 45; ang += 3)
+            {
+                var p = pivot.position + Quaternion.AngleAxis(ang, right) * (sh - pivot.position);
+                if (reach <= 0 || (grips - p).magnitude < reach * .93f) break;
+            }
+            pivot.rotation = Quaternion.AngleAxis(ang * w, right) * pivot.rotation;
+            if (_head) _head.rotation = Quaternion.AngleAxis(-ang * .6f * w, right) * _head.rotation;   // eyes on the road
         }
 
         void LateUpdate()
@@ -108,6 +281,7 @@ namespace MomNext
                 if (_head && !looking) _head.rotation = Quaternion.AngleAxis(_bank * 13, up) * _head.rotation;
             }
             if (_weight <= 0) return;
+            if (_fit && _last == _fitKind) { Mounted(dt, up, right, fwd); return; }
             bool bike = _last == RideKind.Bike, cart = _last == RideKind.Cart, board = _last == RideKind.Skate, skates = _last == RideKind.Roller;
             float phase = _elapsed * 9;
             for (int i = 0; i < 2; i++)
