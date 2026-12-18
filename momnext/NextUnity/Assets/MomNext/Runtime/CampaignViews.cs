@@ -333,12 +333,12 @@ namespace MomNext
             var name = UiKit.Title(body, "Name", new Vector2(0, .89f), new Vector2(1, .99f), 60, UiKit.Orange);
             ArabicLabel.Set(name, def.Name(l));
             var where = UiKit.Dark(body, "World", new Vector2(0, .83f), new Vector2(1, .89f), 32);
-            ArabicLabel.Set(where, CampaignBook.WorldName(def.World, l) + (def.Boss ? "  ·  " + hub.T("c_boss") : "") + (hard ? "  ·  " + hub.T("c_hard") : ""));
+            ArabicLabel.Set(where, CampaignBook.WorldName(def.World, l) + (def.Boss ? "  ·  " + hub.T("c_boss") + "  ·  " + hub.T("boss_card") : "") + (hard ? "  ·  " + hub.T("c_hard") : ""));
             var dist = UiKit.Pill(body, "Distance", "flag", new Vector2(.2f, .755f), new Vector2(.8f, .825f));
             ArabicLabel.Set(dist, UiText.Format("c_distance", l, UiKit.Num(def.Metres(hard))));
 
             int s = camp.StarsOf(id, hard);
-            string[] goals = { hub.T("c_goal_finish"), UiText.Format("c_goal_coins", l, def.CoinGoal), hub.T("c_goal_clean") };
+            string[] goals = { hub.T("c_goal_finish"), UiText.Format("c_goal_coins", l, def.CoinGoal), hub.T(def.Boss ? "c_goal_clean_boss" : "c_goal_clean") };
             for (int k = 0; k < 3; k++)
             {
                 float y1 = .735f - k * .085f;
@@ -471,7 +471,7 @@ namespace MomNext
             }
 
             // the goals, ticked
-            string[] goals = { hub.T("c_goal_finish"), UiText.Format("c_goal_coins", l, def.CoinGoal), hub.T("c_goal_clean") };
+            string[] goals = { hub.T("c_goal_finish"), UiText.Format("c_goal_coins", l, def.CoinGoal), hub.T(def.Boss ? "c_goal_clean_boss" : "c_goal_clean") };
             for (int k = 0; k < 3; k++)
             {
                 bool on = (o.StarsNow & (1 << k)) != 0;
@@ -503,8 +503,11 @@ namespace MomNext
             if (o.HardOpened) news.Add(hub.T("c_sub_hard"));
             var nt = UiKit.Dark(body, "News", new Vector2(.02f, .3f), new Vector2(.98f, .395f), 30);
             nt.color = UiKit.Orange; nt.font = UiKit.Heavy;
-            ArabicLabel.Set(nt, string.Join("  ·  ", news));
-            if (news.Count > 0) UiTween.Pop(nt.transform, delay + .3f, .5f);
+            // deep study #10/#18/#24/#29: the family's goals, today's challenge, the season and the sweets of this run
+            string more = string.Join("  ·  ", HaraGame.ProgressLines);
+            nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 16; nt.resizeTextMaxSize = 30;
+            ArabicLabel.Set(nt, string.Join("  ·  ", news) + (more.Length > 0 ? (news.Count > 0 ? "\n" : "") + more : ""));
+            if (news.Count > 0 || more.Length > 0) UiTween.Pop(nt.transform, delay + .3f, .5f);
 
             // a chest or a prize that just became ready, to open right here
             float cx = .02f;
@@ -540,11 +543,26 @@ namespace MomNext
                     hub.Sfx("yay", .9f); hub.Toast(hub.F("c_prize_got", hub.T("prize_" + id)));
                     b.gameObject.SetActive(false);
                 });
+                cx += .49f;
+            }
+
+            // «دولاب مزاج الماما» (deep study #24): the sweets this run earned buy spins
+            bool wheelBelow = false;
+            if (SweetStore.Jar.Spins > 0)
+            {
+                wheelBelow = cx > .9f;
+                var wb = wheelBelow ? UiKit.Btn(body, "Mood", new Vector2(.62f, .12f), new Vector2(.9f, .2f), UiKit.Pink, 26)
+                                    : UiKit.Btn(body, "Mood", new Vector2(cx, .215f), new Vector2(Mathf.Min(.98f, cx + .47f), .295f), UiKit.Pink, 28);
+                UiKit.Icon(wb.transform, "Icon", "wheel", new Vector2(.03f, .12f), new Vector2(.24f, .92f));
+                wb.GetComponentInChildren<Text>().rectTransform.anchorMin = new Vector2(.22f, .1f);
+                UiKit.Label(wb, hub.F("mood_button", SweetStore.Jar.Spins));
+                wb.gameObject.AddComponent<UiPulse>().Amount = .05f;
+                wb.onClick.AddListener(() => hub.Push(MoodWheelView.Open(hub, () => { if (wb) { int n = SweetStore.Jar.Spins; wb.gameObject.SetActive(n > 0); UiKit.Label(wb, hub.F("mood_button", n)); } })));
             }
 
             // double coins (one ad, once)
             bool doubled = false;
-            var dbl = UiKit.Btn(body, "Double", new Vector2(.1f, .12f), new Vector2(.9f, .2f), UiKit.Purple, 36);
+            var dbl = UiKit.Btn(body, "Double", new Vector2(.1f, .12f), new Vector2(wheelBelow ? .6f : .9f, .2f), UiKit.Purple, 36);
             UiKit.Icon(dbl.transform, "Icon", "tv", new Vector2(.04f, .14f), new Vector2(.18f, .9f));
             dbl.GetComponentInChildren<Text>().rectTransform.anchorMin = new Vector2(.16f, .1f);
             UiKit.Label(dbl, hub.T("c_double") + "  +" + UiKit.Num(runCoins));

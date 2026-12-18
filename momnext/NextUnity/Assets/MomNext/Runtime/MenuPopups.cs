@@ -132,6 +132,7 @@ namespace MomNext
                 var m = book.Slot(s); int slot = s;
                 float y1 = .88f - s * .27f, y0 = y1 - .25f;
                 var card = MenuRow.Card(body, "Mission" + s, y0, y1, Icons[(int)m.Kind % Icons.Length], UiText.Format(m.Key, l, m.Target), UiText.Format("m_got_coins", l, m.Reward), rtl, .62f);
+                FamilyBadge.Add(hub, card, m);   // progress worker: who gives this goal (Dad, sister, Teta) and its sweets
                 var coin = MenuRow.End(card, "SwapCoins", UiKit.Sun, UiKit.Num(Economy.MissionSwapCoins), "coin", rtl, .17f, 30);
                 UiKit.At((RectTransform)coin.transform, new Vector2(.63f, .14f), new Vector2(.8f, .86f), rtl);
                 var ad = MenuRow.End(card, "SwapAd", UiKit.Purple, hub.T("m_swap"), "tv", rtl, .17f, 28);

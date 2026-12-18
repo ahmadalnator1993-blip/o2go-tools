@@ -114,10 +114,12 @@ namespace MomNext
             if (!g.Claim(Loadout.Today, doubled, out var got)) return;
             Save(g);
             Wallet.Grant(got);
+            int sweets = GiftSweets.For(g.Streak);   // the daily gift brings sweets too (deep study #8/#24); no spins from it
+            SweetStore.Jar.Add(sweets, false); SweetStore.Save();
             if (!hub) return;
             hub.Sfx("yay", .7f); Haptics.Buzz();
-            hub.Toast(string.IsNullOrEmpty(got.Item) ? hub.F("m_got_coins", UiKit.Num(got.Coins)) + (got.Gems > 0 ? "  " + hub.F("m_got_gems", got.Gems) : "")
-                : hub.F("login_got", hub.T("item_" + got.Item)));
+            hub.Toast((string.IsNullOrEmpty(got.Item) ? hub.F("m_got_coins", UiKit.Num(got.Coins)) + (got.Gems > 0 ? "  " + hub.F("m_got_gems", got.Gems) : "")
+                : hub.F("login_got", hub.T("item_" + got.Item))) + "\n" + hub.F("sweets_got", sweets));
             if (body) Fill(hub, body, false);
         }
     }

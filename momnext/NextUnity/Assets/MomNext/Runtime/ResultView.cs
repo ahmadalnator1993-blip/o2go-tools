@@ -14,7 +14,8 @@ namespace MomNext
         RectTransform _card, _rays;
         Text _big, _bigLabel, _best, _coins, _metres;
         GameObject _stats;
-        Button _double, _home;
+        Button _double, _home, _mood;
+        bool _counting;   // the score is still counting up: a tap shows the final number at once (deep study #3)
         static string _doubledRun;   // the run whose coins were already doubled
         bool _built;
 
@@ -81,6 +82,12 @@ namespace MomNext
                 var lt = _hud.Retry.GetComponentInChildren<Text>(); if (lt) lt.rectTransform.anchorMin = new Vector2(.18f, .14f);
                 _hud.Retry.gameObject.AddComponent<UiPulse>().Amount = .035f;
             }
+            // «دولاب مزاج الماما» (deep study #24): spins bought by the run's sweets, in the card's corner beside the score
+            _mood = UiKit.IconBtn(_card, "Mood", "wheel", new Vector2(.015f, .655f), new Vector2(.17f, .83f), UiKit.Pink, "", 22);
+            _mood.gameObject.AddComponent<UiPulse>().Amount = .06f;
+            _mood.onClick.AddListener(() => _hub.Push(MoodWheelView.Open(_hub, ShowMood)));
+            var skip = _card.gameObject.AddComponent<Button>(); skip.transition = Selectable.Transition.None;
+            skip.onClick.AddListener(FinishCount);   // a tap on the card ends the count-up
             _home = UiKit.IconBtn(p, "Home", "home", new Vector2(.03f, .065f), new Vector2(.2f, .17f), UiKit.Orange);
             _home.onClick.AddListener(() => AdGate.Then(_hub.Home));
             ResultNativeSlot.Attach(_hub, p);   // the native ad card in the empty band at the top
@@ -119,10 +126,29 @@ namespace MomNext
             int i = 0;
             foreach (var t in new Transform[] { _double.transform, _hud.Replay ? _hud.Replay.transform : null, _hud.Retry ? _hud.Retry.transform : null, _home.transform.parent })
                 if (t && t.gameObject.activeSelf) UiTween.Pop(t, .12f + .05f * i++, .5f);
+            ShowMood();
             if (chase) return;
-            // the number counts up
-            int to = g.RunScore;
-            UiTween.Float(_big, 0, to, Mathf.Clamp(to / 1500f, .5f, 1.2f), v => { if (_big) _big.text = UiKit.Num(Mathf.RoundToInt(v)); }, UiEase.OutCubic, .15f);
+            // the number counts up; a tap shows it at once
+            int to = g.RunScore; _counting = true;
+            UiTween.Float(_big, 0, to, Mathf.Clamp(to / 1500f, .5f, 1.2f), v => { if (_big) _big.text = UiKit.Num(Mathf.RoundToInt(v)); }, UiEase.OutCubic, .15f, () => _counting = false);
+        }
+
+        void FinishCount()
+        {
+            if (!_counting || _hub == null || !_hub.Game) return;
+            _counting = false;
+            UiTween.Kill(_big);
+            ArabicLabel.Set(_big, UiKit.Num(_hub.Game.RunScore));
+        }
+
+        /// The wheel shows while the jar holds a spin (never in Play as Mom).
+        void ShowMood()
+        {
+            if (!_mood || _hub == null || !_hub.Game) return;
+            int n = SweetStore.Jar.Spins;
+            bool on = n > 0 && !_hub.Game.ResultChase;
+            _mood.transform.parent.gameObject.SetActive(on);
+            var cap = UiKit.Caption(_mood); if (cap) ArabicLabel.Set(cap, _hub.F("mood_button", n));
         }
 
         void Update()

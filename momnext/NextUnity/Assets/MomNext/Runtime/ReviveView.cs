@@ -4,8 +4,8 @@ using UnityEngine.UI;
 
 namespace MomNext
 {
-    /// The second-chance offer when Mom catches the kid in endless (the web game's revS): a four-second ring counting
-    /// down, "watch an ad", "pay coins" (the price doubles each time) and "no thanks". Built with UiKit on the HUD canvas.
+    /// The second-chance offer when Mom catches the kid: «بوس إيد أمك», a four-second ring counting down, "watch an ad",
+    /// "pay one or two sweets" (or the mood wheel's free kiss) and "no thanks". Once a run. Built with UiKit on the HUD canvas.
     public sealed class ReviveView : MonoBehaviour
     {
         public System.Action OnAd, OnCoins, OnNo;
@@ -42,17 +42,19 @@ namespace MomNext
             return v;
         }
 
-        public void Show(Lang lang, bool girl, bool adReady, int cost, int wallet, int left)
+        /// «بوس إيد أمك» (deep study #8): once a run, paid with one or two sweets (never more), the mood wheel's free kiss,
+        /// or one rewarded ad. sweets is what the jar holds; freeKiss: the wheel left a free revive in the jar.
+        public void Show(Lang lang, bool girl, bool adReady, int cost, int sweets, bool freeKiss)
         {
             gameObject.SetActive(true); transform.SetAsLastSibling();
-            ArabicLabel.Set(_title, EndingText.Get("rev_title", lang, girl));
-            ArabicLabel.Set(_left, EndingText.Format("rev_left", lang, girl, left) + "   |   " + EndingText.Format("rev_wallet", lang, girl, wallet));
+            ArabicLabel.Set(_title, UiText.Get("sorry_title", lang));
+            ArabicLabel.Set(_left, UiText.Get("sorry_sub", lang) + "   |   " + UiText.Format("sorry_have", lang, sweets));
             _ad.gameObject.SetActive(adReady);
-            UiKit.Label(_ad, EndingText.Get("rev_ad", lang, girl));
+            UiKit.Label(_ad, UiText.Get("sorry_ad", lang));
             _coins.gameObject.SetActive(true);
-            _coins.interactable = wallet >= cost;
-            UiKit.Label(_coins, EndingText.Format("rev_coins", lang, girl, cost));
-            UiKit.Label(_no, EndingText.Get("rev_no", lang, girl));
+            _coins.interactable = freeKiss || sweets >= cost;
+            UiKit.Label(_coins, freeKiss ? UiText.Get("sorry_free", lang) : UiText.Format("sorry_pay", lang, cost));
+            UiKit.Label(_no, UiText.Get("sorry_no", lang));
             _pop = 0; _card.localScale = Vector3.one * .7f;
             Tick(1, ReviveRules.OfferSeconds, 0);
         }
