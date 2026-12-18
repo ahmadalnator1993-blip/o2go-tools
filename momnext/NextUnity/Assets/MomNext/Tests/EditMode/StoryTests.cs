@@ -8,7 +8,7 @@ namespace MomNext.Tests
     /// The story (Core/Story.cs): a Prologue and 30 chapters tied to the 30 stages, every word in five languages, progress
     /// that follows the normal campaign's wins, the one-time Prologue, the pot that changes as the story moves on, and the
     /// Story row of the Modes sheet.
-    public class StoryTests
+    public class StoryChapterTests
     {
         static CampaignSave WonUpTo(int last)
         {
