@@ -14,6 +14,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
     override var prefersStatusBarHidden: Bool { true }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
 
+    private var camIsOpen = false
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
@@ -21,6 +23,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         store = Store()
         ads = Ads(host: self)
         ads.busy = { [weak self] in self?.cam.recording ?? false }
+        ads.inCamera = { [weak self] in self?.camIsOpen ?? false }
         ads.onVisible = { [weak self] v in self?.web?.evaluateJavaScript("window.onBanner&&window.onBanner(\(v))", completionHandler: nil) }
         store.onChange = { [weak self] in self?.pushState() }
         cam.preview.frame = view.bounds
@@ -135,10 +138,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         case "camOpen":
             if let j = a.first as? String, let d = j.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
                 web.isOpaque = false; web.backgroundColor = .clear; web.scrollView.backgroundColor = .clear
-                cam.open(o)
+                cam.open(o); camIsOpen = true
             }
         case "openUrl": if let u = URL(string: a.first as? String ?? "") { UIApplication.shared.open(u) }
-        case "camClose": cam.close(); web.isOpaque = true; web.backgroundColor = .black
+        case "camClose": camIsOpen = false; cam.close(); web.isOpaque = true; web.backgroundColor = .black
         case "camParams": if let j = a.first as? String { cam.params(j) }
         case "camAudio": if a.count >= 2 { cam.fx = a[0] as? String ?? "studio"; cam.wet = (a[1] as? NSNumber)?.intValue ?? 30 }
         case "camRecord": if (a.first as? Bool) == true { cam.start() } else { cam.stop() }

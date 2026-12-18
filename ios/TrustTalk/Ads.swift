@@ -11,8 +11,11 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
     static let rewardedUnit = "ca-app-pub-4647899953334911/7582464083"
     static let interstitialUnit = "ca-app-pub-4647899953334911/6726857034"
     static let appOpenUnit = "ca-app-pub-4647899953334911/5511491054"
-    static let interGap: TimeInterval = 180          // never two full-screen ads within 3 minutes
-    static let appOpenGap: TimeInterval = 4 * 3600   // app-open ad at most once every 4 hours
+    // "strong" launch settings (Ahmad, 18 Dec): lower these numbers = more ads. Calmer values were 180 s and 4 h.
+    static let interGap: TimeInterval = 60           // never two full-screen ads within 1 minute
+    static let appOpenGap: TimeInterval = 30 * 60    // app-open ad at most once every 30 minutes
+    private var startedAt = Date.distantPast
+    private var coldDone = false
     private var rewarded: GADRewardedAd?
     private var inter: GADInterstitialAd?
     private var appOpen: GADAppOpenAd?
@@ -22,6 +25,8 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
     private var wasBackground = false
     /// true while the camera is recording: nothing full-screen may appear then
     var busy: (() -> Bool)?
+    /// true while the camera screen is open: no app-open ad on top of it
+    var inCamera: (() -> Bool)?
     private var ready = false, earned = false
     private var rewardDone: ((Bool) -> Void)?
     private weak var host: UIViewController?
@@ -55,6 +60,7 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
                         guard UMPConsentInformation.sharedInstance.canRequestAds else { return }
                         GADMobileAds.sharedInstance().start(completionHandler: nil)
                         self?.ready = true
+                        self?.startedAt = Date()
                         self?.makeBanner()
                         self?.loadRewarded(nil)
                         self?.loadFull()
@@ -114,6 +120,7 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
                 DispatchQueue.main.async {
                     guard let ad = ad else { return }
                     self?.appOpen = ad; self?.appOpenAt = Date(); ad.fullScreenContentDelegate = self
+                    self?.coldOpen()
                 }
             }
         }
@@ -134,12 +141,24 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
         }
     }
 
-    /// app came back from the background: app-open ad, at most once every 4 hours
+    /// first launch of this session: show the app-open ad once if it arrives within 12 s and the user is still on the setup screen
+    private func coldOpen() {
+        guard !coldDone else { return }
+        coldDone = true
+        let last = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "tt_ao"))
+        guard Date().timeIntervalSince(startedAt) < 12, canFull, inCamera?() != true, let ad = appOpen, let vc = host,
+              Date().timeIntervalSince(last) > Self.appOpenGap else { return }
+        appOpen = nil; showingFull = true
+        UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "tt_ao")
+        ad.present(fromRootViewController: vc)
+    }
+
+    /// app came back from the background: app-open ad, at most once every appOpenGap
     private func cameBack() {
         guard wasBackground else { return }
         wasBackground = false
         let last = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "tt_ao"))
-        guard canFull, let ad = appOpen, let vc = host,
+        guard canFull, inCamera?() != true, let ad = appOpen, let vc = host,
               Date().timeIntervalSince(appOpenAt) < 4 * 3600 - 300,
               Date().timeIntervalSince(last) > Self.appOpenGap,
               Date().timeIntervalSince(lastFull) > Self.interGap else { loadFull(); return }
