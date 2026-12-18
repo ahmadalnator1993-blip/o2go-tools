@@ -1,5 +1,5 @@
   Determining projects to restore...
-  Restored /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj (in 2 sec).
+  Restored /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj (in 1.85 sec).
   CoreTests -> /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/bin/Debug/net8.0/CoreTests.dll
 Test run for /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/bin/Debug/net8.0/CoreTests.dll (.NETCoreApp,Version=v8.0)
 A total of 1 test files matched the specified pattern.
@@ -17,103 +17,92 @@ Running all tests in /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coret
   Passed Roundtrip_And_Bad_Text [< 1 ms]
   Passed LamAlef_And_Joining [< 1 ms]
   Passed Visual_Order_Keeps_Numbers [< 1 ms]
-  Passed EveryStageCanBeWonByThePlainKid(False) [79 ms]
-  Passed EveryStageCanBeWonByThePlainKid(True) [58 ms]
-  Passed HardModeOpensAfterStageThirtyAndKeepsItsOwnStars [1 ms]
+  Passed EveryStageCanBeWonByThePlainKid(False) [73 ms]
+  Passed EveryStageCanBeWonByThePlainKid(True) [54 ms]
+  Passed HardModeOpensAfterStageThirtyAndKeepsItsOwnStars [< 1 ms]
   Passed LaterStagesAreLongerFasterAndHarder [< 1 ms]
-  Passed OneReviveWithThreeSecondsOfProtection [2 ms]
+  Passed OneReviveWithThreeSecondsOfProtection [1 ms]
   Passed OnlyStageOneIsOpenAtFirstAndWinsOpenTheNext [< 1 ms]
   Passed SaveRoundTripsAndBrokenSavesAreFresh [1 ms]
-  Passed StageEventsAreTheStagesOwnInOrder [5 ms]
+  Passed StageEventsAreTheStagesOwnInOrder [4 ms]
   Passed StarsAreKeptIndependentlyAndNeverLost [< 1 ms]
   Passed StartBoosts [< 1 ms]
   Passed TheCoinStarIsWithinReach(False) [9 ms]
   Passed TheCoinStarIsWithinReach(True) [10 ms]
   Passed TheGarageRideRunsOncePerRunWithItsTraits [1 ms]
-  Passed TheRunInToTheFinishLineIsClear [9 ms]
+  Passed TheRunInToTheFinishLineIsClear [8 ms]
   Passed TheSameStageIsTheSameStreetEveryPlay [2 ms]
   Passed ThirtyStagesInFiveWorldsWithTheirNames [< 1 ms]
   Passed WorldEndChestAndPrizeArePaidOnce [< 1 ms]
-coins in 20 x 90 s: 2736 alone, 3537 with the cat (624 grabs)
+coins in 20 x 90 s: 2736 alone, 3536 with the cat (623 grabs)
 
-t18000 s6516 c273 hits0 gap100.000 d3402.941 lane1 log7b292df4 hides 0 grabs 0 food 5 pet 32
+t18000 s6526 c273 hits0 gap100.000 d3402.941 lane1 log6911f775 hides 0 grabs 0 food 5 pet 32
 
-  Passed EveryCampaignRowHasFiveLanguages [20 ms]
-  Passed A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run [198 ms]
+  Passed EveryCampaignRowHasFiveLanguages [22 ms]
+  Passed A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run [171 ms]
   Standard Output Messages:
- coins in 20 x 90 s: 2736 alone, 3537 with the cat (624 grabs)
+ coins in 20 x 90 s: 2736 alone, 3536 with the cat (623 grabs)
 
 
   Passed Abu_Samirs_Chips_Are_Noisy [13 ms]
-  Passed Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each [169 ms]
+  Passed Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each [167 ms]
   Passed Cast_Effects_Are_The_Same_At_30_60_120_Hz [16 ms]
   Standard Output Messages:
- t18000 s6516 c273 hits0 gap100.000 d3402.941 lane1 log7b292df4 hides 0 grabs 0 food 5 pet 32
+ t18000 s6526 c273 hits0 gap100.000 d3402.941 lane1 log6911f775 hides 0 grabs 0 food 5 pet 32
 
 
   Passed Cast_Text_Covers_Every_Language [3 ms]
-  Passed Dad_Runs_With_You_And_Sometimes_Hands_You_Over [171 ms]
+  Passed Dad_Runs_With_You_And_Sometimes_Hands_You_Over [170 ms]
   Passed Every_Extra_Chaser_Slows_The_Regain [< 1 ms]
-  Passed Food_Feeds_The_Score_The_Coins_And_The_Gap [114 ms]
-Mom's first throw at 6.8 s on average, 2.9 of hers in 90 s, 0 of 200 runs wait past 30 s
+  Passed Food_Feeds_The_Score_The_Coins_And_The_Gap [128 ms]
+Mom's first throw at 6.8 s on average, 4.1 of hers in 90 s, 0 of 200 runs wait past 30 s
 
-300 seeds x 600 s: Mom throws 5107 (kitchen 1058), relatives 4953
+300 seeds x 600 s: Mom throws 6639 (kitchen 1058), relatives 4953
 
-  Passed Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past [30 ms]
-  Failed Mom_Throws_Early_And_Often [81 ms]
-  Error Message:
-     she keeps throwing
-  Expected: greater than or equal to 3.0d
-  But was:  2.9100000000000001d
-
-  Stack Trace:
-     at MomNext.Tests.CastTests.Mom_Throws_Early_And_Often() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/CastTests.cs:line 252
-
-1)    at MomNext.Tests.CastTests.Mom_Throws_Early_And_Often() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/CastTests.cs:line 252
-
-
+  Passed Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past [33 ms]
+  Passed Mom_Throws_Early_And_Often [23 ms]
   Standard Output Messages:
- Mom's first throw at 6.8 s on average, 2.9 of hers in 90 s, 0 of 200 runs wait past 30 s
+ Mom's first throw at 6.8 s on average, 4.1 of hers in 90 s, 0 of 200 runs wait past 30 s
 
 
-  Passed Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds [153 ms]
+  Passed Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds [156 ms]
   Standard Output Messages:
- 300 seeds x 600 s: Mom throws 5107 (kitchen 1058), relatives 4953
+ 300 seeds x 600 s: Mom throws 6639 (kitchen 1058), relatives 4953
 
 
-  Passed Tetas_Sandal_Means_Kisses_Not_A_Stumble [5 ms]
-  Passed The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane [18 ms]
-  Passed The_Football_Knocks_Down_The_Nearest_Chaser [11 ms]
-  Passed The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run [66 ms]
-  Passed The_Sister_Tattles_Until_She_Gets_Food_Or_Tires [25 ms]
-  Passed The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid [155 ms]
-  Passed Um_Mohammad_Stops_Mom_And_Her_Slippers [9 ms]
+  Passed Tetas_Sandal_Means_Kisses_Not_A_Stumble [6 ms]
+  Passed The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane [21 ms]
+  Passed The_Football_Knocks_Down_The_Nearest_Chaser [13 ms]
+  Passed The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run [78 ms]
+  Passed The_Sister_Tattles_Until_She_Gets_Food_Or_Tires [29 ms]
+  Passed The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid [157 ms]
+  Passed Um_Mohammad_Stops_Mom_And_Her_Slippers [10 ms]
   Passed Upgrades_Change_The_Run_As_In_The_Web_Game [1 ms]
   Passed Challenge_Codes_Round_Trip_And_Reject_Typos [1 ms]
   Passed Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days [< 1 ms]
-  Passed Ghost_Replays_The_Run_Exactly_And_Survives_A_Save [161 ms]
-  Passed HaraJson_Loads_And_IsContiguous [2 ms]
+  Passed Ghost_Replays_The_Run_Exactly_And_Survives_A_Save [183 ms]
+  Passed HaraJson_Loads_And_IsContiguous [3 ms]
   Passed Voices_HaveEightLines_WithArabic [< 1 ms]
-  Passed A_Revived_Run_Replays_Exactly_As_A_Ghost [70 ms]
-  Passed Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag [72 ms]
-hazard cells per second: intense 1.31, breathing 0.35; time share intense 61 %
+  Passed A_Revived_Run_Replays_Exactly_As_A_Ghost [78 ms]
+  Passed Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag [53 ms]
+hazard cells per second: intense 1.33, breathing 0.35; time share intense 61 %
 
 parking streets 48, seeds with a roof run 17/20, balloons 6, hangs 31, bumps 0, high coins 2427
 
 200 seeds x 600 s: 610 restaurant shortcuts, 644 rooftop runs
 
   Passed Bag_Survives_A_Save_And_Shrugs_Off_A_Broken_One [< 1 ms]
-  Passed Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages [7 ms]
+  Passed Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages [46 ms]
   Passed First_Ending_Ever_Is_The_Classic_Until_One_Is_Seen [< 1 ms]
-  Passed Nothing_Hits_During_The_Grace_After_A_Revive [22 ms]
+  Passed Nothing_Hits_During_The_Grace_After_A_Revive [25 ms]
   Passed Revive_Prices_Double_And_Stop_After_Three [3 ms]
-  Passed Intense_And_Breathing_Sections_Alternate [400 ms]
+  Passed Intense_And_Breathing_Sections_Alternate [388 ms]
   Standard Output Messages:
- hazard cells per second: intense 1.31, breathing 0.35; time share intense 61 %
+ hazard cells per second: intense 1.33, breathing 0.35; time share intense 61 %
 
 
-  Passed Kinematics_Follow_The_RunRules_Speed_Curve [91 ms]
-  Passed Parking_Street_Leaves_A_Free_Lane_And_Takes_The_Kid_Up [225 ms]
+  Passed Kinematics_Follow_The_RunRules_Speed_Curve [85 ms]
+  Passed Parking_Street_Leaves_A_Free_Lane_And_Takes_The_Kid_Up [182 ms]
   Standard Output Messages:
  parking streets 48, seeds with a roof run 17/20, balloons 6, hangs 31, bumps 0, high coins 2427
 
@@ -123,25 +112,25 @@ parking streets 48, seeds with a roof run 17/20, balloons 6, hangs 31, bumps 0, 
  200 seeds x 600 s: 610 restaurant shortcuts, 644 rooftop runs
 
 
-from menu: 1000 seeds x 600 s, rows 348326, mandatory rows 32920, fallback rows 0, dropped authored/event rows 4623 (worst seed 442: 11)
+from menu: 1000 seeds x 600 s, rows 353328, mandatory rows 32920, fallback rows 0, dropped authored/event rows 4623 (worst seed 442: 11)
 events Wedding 1489, Cat 1505, Aunt 1000, Uncle 1000, Dad 1490, School 1488, Rain 1511, Blackout 1524, Fruit 1512, Hide 1486, Sister 1483, Chips 1488, Football 1477, Neighbour 1501, Teta 1480, Storm 6697
 sections Straight 20609, Bend 16018, Courtyard 8888, Rooftop 3256, Restaurant 2972, Clothesline 3100, Parking 5078
 
-after story: 1000 seeds x 600 s, rows 352523, mandatory rows 33802, fallback rows 0, dropped authored/event rows 4354 (worst seed 59: 10)
+after story: 1000 seeds x 600 s, rows 357313, mandatory rows 33802, fallback rows 0, dropped authored/event rows 4354 (worst seed 59: 10)
 events Wedding 1491, Cat 1494, Aunt 1000, Uncle 1000, Dad 1486, School 1510, Rain 1512, Blackout 1501, Fruit 1514, Hide 1509, Sister 1514, Chips 1522, Football 1488, Neighbour 1511, Teta 1488, Storm 6955
 sections Straight 20031, Bend 15164, Courtyard 9586, Rooftop 3200, Restaurant 2807, Clothesline 3051, Parking 4885
 
   Passed Same_Seed_Same_Plan_Different_Seed_Different_Plan [1 ms]
-  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False) [511 ms]
+  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False) [523 ms]
   Standard Output Messages:
- from menu: 1000 seeds x 600 s, rows 348326, mandatory rows 32920, fallback rows 0, dropped authored/event rows 4623 (worst seed 442: 11)
+ from menu: 1000 seeds x 600 s, rows 353328, mandatory rows 32920, fallback rows 0, dropped authored/event rows 4623 (worst seed 442: 11)
  events Wedding 1489, Cat 1505, Aunt 1000, Uncle 1000, Dad 1490, School 1488, Rain 1511, Blackout 1524, Fruit 1512, Hide 1486, Sister 1483, Chips 1488, Football 1477, Neighbour 1501, Teta 1480, Storm 6697
  sections Straight 20609, Bend 16018, Courtyard 8888, Rooftop 3256, Restaurant 2972, Clothesline 3100, Parking 5078
 
 
-  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True) [350 ms]
+  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True) [380 ms]
   Standard Output Messages:
- after story: 1000 seeds x 600 s, rows 352523, mandatory rows 33802, fallback rows 0, dropped authored/event rows 4354 (worst seed 59: 10)
+ after story: 1000 seeds x 600 s, rows 357313, mandatory rows 33802, fallback rows 0, dropped authored/event rows 4354 (worst seed 59: 10)
  events Wedding 1491, Cat 1494, Aunt 1000, Uncle 1000, Dad 1486, School 1510, Rain 1512, Blackout 1501, Fruit 1514, Hide 1509, Sister 1514, Chips 1522, Football 1488, Neighbour 1511, Teta 1488, Storm 6955
  sections Straight 20031, Bend 15164, Courtyard 9586, Rooftop 3200, Restaurant 2807, Clothesline 3051, Parking 4885
 
@@ -149,10 +138,24 @@ sections Straight 20031, Bend 15164, Courtyard 9586, Rooftop 3200, Restaurant 28
 start difficulty held (11 m/s, density 0): 200/200 seeds survive 180 s (100 %), mean hits 0.00; lost: 
 normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 
-  Passed Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds [2 s]
+  Passed Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds [3 s]
   Standard Output Messages:
  start difficulty held (11 m/s, density 0): 200/200 seeds survive 180 s (100 %), mean hits 0.00; lost: 
  normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
+
+
+from menu: 1000 seeds x 600 s in the director, 528433 hazards resolved as planned; closest event to a mandatory move 1.60 s
+
+  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False) [17 s]
+  Standard Output Messages:
+ from menu: 1000 seeds x 600 s in the director, 528433 hazards resolved as planned; closest event to a mandatory move 1.60 s
+
+
+after story: 1000 seeds x 600 s in the director, 538555 hazards resolved as planned; closest event to a mandatory move 1.60 s
+
+  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True) [17 s]
+  Standard Output Messages:
+ after story: 1000 seeds x 600 s in the director, 538555 hazards resolved as planned; closest event to a mandatory move 1.60 s
 
 
 no input: caught after 10.6 s on average
@@ -161,46 +164,20 @@ after story: speed 26.0 m/s, 30 s -> 776 m, score 1907, hits 0, caught False
 
 events in 600 s (seed 3): event:aunt, event:uncle, event:chips, event:storm, event:wedding, event:school, event:fruit, event:hide, event:storm, event:blackout, event:sister, event:neighbour, event:storm, event:football, event:teta, event:cat, event:storm, event:dad, event:rain, event:neighbour, event:storm, event:football, event:hide, event:teta, event:storm, event:fruit, event:school, event:rain
 
-powers: 25 taken, 17 hits turned away; caught 80 with powers vs 80 without (80 runs)
+powers: 23 taken, 16 hits turned away; caught 80 with powers vs 80 without (80 runs)
 
 shortcut bonuses 44 of 45 restaurant sections
 
-t14400 s5262 c206 hits0 gap100.000 d2622.941 lane1 log9d9b5db8 sections 14 events 5
+t14400 s5272 c206 hits0 gap100.000 d2622.941 lane1 logfbf42ec8 sections 14 events 5
 
-t10800 s4668 c149 hits0 gap100.000 d2336.446 lane1 logde62ec8a
+t10800 s4678 c149 hits0 gap100.000 d2336.446 lane1 logf4da61be
 
-  Failed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False) [21 ms]
-  Error Message:
-     seed 1: the director resolved a different street from the plan
-  Expected: 511
-  But was:  495
-
-  Stack Trace:
-     at MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 229
-
-1)    at MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 229
-
-
-  Failed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True) [20 ms]
-  Error Message:
-     seed 1: the director resolved a different street from the plan
-  Expected: 513
-  But was:  500
-
-  Stack Trace:
-     at MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 229
-   at InvokeStub_EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(Object, Span`1)
-
-1)    at MomNext.Tests.EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 229
-   at InvokeStub_EndlessRunTests.Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(Object, Span`1)
-
-
-  Passed Doing_Nothing_Gets_Caught_And_Hits_Are_Real [49 ms]
+  Passed Doing_Nothing_Gets_Caught_And_Hits_Are_Real [55 ms]
   Standard Output Messages:
  no input: caught after 10.6 s on average
 
 
-  Passed Endless_Continues_After_The_Story_With_Its_Own_Clock [9 ms]
+  Passed Endless_Continues_After_The_Story_With_Its_Own_Clock [6 ms]
   Standard Output Messages:
  after story: speed 26.0 m/s, 30 s -> 776 m, score 1907, hits 0, caught False
 
@@ -210,26 +187,28 @@ t10800 s4668 c149 hits0 gap100.000 d2336.446 lane1 logde62ec8a
  events in 600 s (seed 3): event:aunt, event:uncle, event:chips, event:storm, event:wedding, event:school, event:fruit, event:hide, event:storm, event:blackout, event:sister, event:neighbour, event:storm, event:football, event:teta, event:cat, event:storm, event:dad, event:rain, event:neighbour, event:storm, event:football, event:hide, event:teta, event:storm, event:fruit, event:school, event:rain
 
 
-  Passed Powers_Are_Dealt_In_Rotation_And_Only_Help [201 ms]
+  Passed Powers_Are_Dealt_In_Rotation_And_Only_Help [198 ms]
   Standard Output Messages:
- powers: 25 taken, 17 hits turned away; caught 80 with powers vs 80 without (80 runs)
+ powers: 23 taken, 16 hits turned away; caught 80 with powers vs 80 without (80 runs)
 
 
-  Passed Restaurant_Shortcut_Pays_Once_When_Taken_Clean [347 ms]
+  Passed Restaurant_Shortcut_Pays_Once_When_Taken_Clean [348 ms]
   Standard Output Messages:
  shortcut bonuses 44 of 45 restaurant sections
 
 
   Passed Same_Seed_Same_Run_At_30_60_120_Hz [13 ms]
   Standard Output Messages:
- t14400 s5262 c206 hits0 gap100.000 d2622.941 lane1 log9d9b5db8 sections 14 events 5
+ t14400 s5272 c206 hits0 gap100.000 d2622.941 lane1 logfbf42ec8 sections 14 events 5
 
 
   Passed Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story [11 ms]
   Standard Output Messages:
- t10800 s4668 c149 hits0 gap100.000 d2336.446 lane1 logde62ec8a
+ t10800 s4678 c149 hits0 gap100.000 d2336.446 lane1 logf4da61be
 
 
+  Passed Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones [< 1 ms]
+  Passed Best_Distance_And_Coins_Persist [< 1 ms]
 200 seeds x 600 s: 1367 slipper storms
 
 storms planned 1, survived 0, hits 13
@@ -238,22 +217,22 @@ difficulty 0: fallback rows 0 in 60000, worst seed 1 (0)
 
 difficulty 0.5: fallback rows 0 in 60000, worst seed 1 (0)
 
-  Passed Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones [< 1 ms]
-  Passed Best_Distance_And_Coins_Persist [< 1 ms]
-  Passed Every_String_Has_Arabic_And_English [2 ms]
-  Passed Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane [71 ms]
+difficulty 1: fallback rows 0 in 60000, worst seed 1 (0)
+
+  Passed Every_String_Has_Arabic_And_English [1 ms]
+  Passed Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane [73 ms]
   Standard Output Messages:
  200 seeds x 600 s: 1367 slipper storms
 
 
-  Passed Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders [7 ms]
+  Passed Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders [9 ms]
   Passed The_Storm_Starts_And_Ends_With_A_Verdict [3 ms]
   Standard Output Messages:
  storms planned 1, survived 0, hits 13
 
 
   Passed Same_Seed_Same_Course [< 1 ms]
-  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f) [44 ms]
+  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f) [46 ms]
   Standard Output Messages:
  difficulty 0: fallback rows 0 in 60000, worst seed 1 (0)
 
@@ -263,52 +242,50 @@ difficulty 0.5: fallback rows 0 in 60000, worst seed 1 (0)
  difficulty 0.5: fallback rows 0 in 60000, worst seed 1 (0)
 
 
-difficulty 1: fallback rows 0 in 60000, worst seed 1 (0)
-
-  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f) [45 ms]
+  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f) [46 ms]
   Standard Output Messages:
  difficulty 1: fallback rows 0 in 60000, worst seed 1 (0)
 
 
   Passed AchievementsArePaidOnce [1 ms]
-  Passed ConfigOverridesFromJson [< 1 ms]
-  Passed GarageSellsEachVehicleOnce [< 1 ms]
+  Passed ConfigOverridesFromJson [1 ms]
+  Passed GarageSellsEachVehicleOnce [1 ms]
   Passed LoginWeekFollowsTheSpec [< 1 ms]
   Passed StashKeepsItemsAndNeverGoesNegative [< 1 ms]
   Passed TasksArePaidOnceAndRollOver [2 ms]
   Passed TheBonusTaskOpensOnceADay [< 1 ms]
   Passed ThreeDailyTasksAndThreeWeeklyChallengesAreTheSameAllDay [< 1 ms]
-classic_b 0, sami 0, zaid 0, laith 0, karam 0, fahd 0, omar 0, rami 0, yazan 0, classic_g 0, lulu 0, noor 0, salma 0, dana 0, mira 0, jana 0, tala 0
-
   Passed A_Hero_Run_Replays_Exactly_From_Its_Ghost [5 ms]
   Passed Ads_Count_Only_Completed_Unique_Rewards [< 1 ms]
-  Passed Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json [3 ms]
+classic_b 0, sami 0, zaid 0, laith 0, karam 0, fahd 0, omar 0, rami 0, yazan 0, classic_g 0, lulu 0, noor 0, salma 0, dana 0, mira 0, jana 0, tala 0
+
+  Passed Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json [2 ms]
   Passed Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less [< 1 ms]
   Passed Coins_Need_Confirmation_Enough_Coins_And_Never_Charge_Twice [< 1 ms]
   Passed Equal_Rules_Are_Neutral_And_Stats_Are_Honest [< 1 ms]
-  Passed Every_Hero_Keeps_The_Street_Fair [1 s]
+  Passed Every_Hero_Keeps_The_Street_Fair [954 ms]
   Standard Output Messages:
  classic_b 0, sami 0, zaid 0, laith 0, karam 0, fahd 0, omar 0, rami 0, yazan 0, classic_g 0, lulu 0, noor 0, salma 0, dana 0, mira 0, jana 0, tala 0
 
 
   Passed Excuses_Buy_Time_And_Mira_Has_One_More [< 1 ms]
   Passed Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only [< 1 ms]
-near misses: classic 51, Jana 51
+  Passed Laith_Jumps_Higher_And_Karam_Switches_Faster [< 1 ms]
+  Passed Legacy_Save_Migrates_Once_Even_When_Run_Twice [2 ms]
+near misses: classic 56, Jana 56
 
 puddles seen 650, classic slips 1, Dana dry steps 3
 
-  Passed Laith_Jumps_Higher_And_Karam_Switches_Faster [< 1 ms]
-  Passed Legacy_Save_Migrates_Once_Even_When_Run_Twice [3 ms]
   Passed Lulu_Stays_In_The_Air_Longer [< 1 ms]
   Passed Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once [7 ms]
   Passed Near_Miss_Pays_And_Jana_Pays_Double [55 ms]
   Standard Output Messages:
- near misses: classic 51, Jana 51
+ near misses: classic 56, Jana 56
 
 
   Passed Omar_Blocks_Only_The_First_Hit [< 1 ms]
   Passed Purchases_Must_Be_Verified_Unique_And_Only_For_The_New_Boys [< 1 ms]
-  Passed Rain_Brings_Puddles_That_Dana_Never_Slips_On [669 ms]
+  Passed Rain_Brings_Puddles_That_Dana_Never_Slips_On [668 ms]
   Standard Output Messages:
  puddles seen 650, classic slips 1, Dana dry steps 3
 
@@ -318,16 +295,16 @@ puddles seen 650, classic slips 1, Dana dry steps 3
   Passed Tala_Double_Jumps_Once_Then_Needs_A_Landing_And_Fifteen_Seconds [< 1 ms]
   Passed Yazan_Earns_115_Coins_For_100_With_The_Fraction_Carried [< 1 ms]
   Passed Each_Neighbour_Pays_Once_A_Week_And_A_New_Week_Starts_Over [1 ms]
-  Passed Every_Week_Has_Eight_Rising_Targets_Within_Reach [7 ms]
+  Passed Every_Week_Has_Eight_Rising_Targets_Within_Reach [8 ms]
   Passed The_Weeks_Prizes_Double_Once_And_Every_Ad_Placement_Is_Known [< 1 ms]
   Passed Weeks_Start_On_Monday [< 1 ms]
-  Passed A_Real_Run_Can_Meet_The_First_Goals [95 ms]
-  Passed Missions_Pay_Once_Rotate_And_Persist [< 1 ms]
+  Passed A_Real_Run_Can_Meet_The_First_Goals [96 ms]
+  Passed Missions_Pay_Once_Rotate_And_Persist [1 ms]
   Passed Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn [< 1 ms]
-  Passed Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still [138 ms]
+  Passed Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still [134 ms]
   Passed Same_Seed_Same_Chase [3 ms]
   Passed The_Slipper_Hits_In_His_Lane_And_Waits_For_A_Fresh_One [< 1 ms]
-  Passed A_Failing_Handler_Keeps_The_Grant_Queued [1 ms]
+  Passed A_Failing_Handler_Keeps_The_Grant_Queued [2 ms]
   Passed A_Stuck_Ad_Can_Be_Cancelled_And_A_Late_Answer_Then_Pays_Nothing [< 1 ms]
   Passed Catalog_Matches_The_Play_Products_Of_The_Shipped_App [< 1 ms]
   Passed Csv_Skips_Empty_Ids [< 1 ms]
@@ -345,10 +322,10 @@ puddles seen 650, classic slips 1, Dana dry steps 3
   Passed Jump_Lasts_066s_And_FastDrop_Lands_In_013s [< 1 ms]
   Passed Lanes_Speed_Jump_Match_ThePortMap [< 1 ms]
   Passed Combo_Tiers_Climb_In_Order_And_Have_Words [< 1 ms]
-  Passed Every_Season_Has_Its_Words_Goals_And_A_Real_End [1 ms]
+  Passed Every_Season_Has_Its_Words_Goals_And_A_Real_End [2 ms]
   Passed Progress_Counts_Goals_Pays_Once_And_Persists [< 1 ms]
   Passed The_Calendar_Picks_The_Right_Season [< 1 ms]
-  Passed Tokens_Turn_Up_On_A_Real_Run [39 ms]
+  Passed Tokens_Turn_Up_On_A_Real_Run [40 ms]
   Passed Daily_Cap_Counts_Per_Day [< 1 ms]
   Passed Daily_Gift_Walks_Seven_Days_And_Starts_Again_After_A_Missed_Day [< 1 ms]
   Passed Gems_Turn_Into_Coins_Five_For_Six_Hundred [< 1 ms]
@@ -359,24 +336,23 @@ puddles seen 650, classic slips 1, Dana dry steps 3
   Passed Bell_Adds_20_Anger_Once_And_Skills_Calm_Her [1 ms]
   Passed Branch_Left_Middle_Right(0,"stairs") [1 ms]
   Passed Branch_Left_Middle_Right(1,"market") [1 ms]
+  Passed Branch_Left_Middle_Right(2,"market") [1 ms]
+  Passed Frame_Rate_Does_Not_Change_The_Outcome [9 ms]
 score 670 coins 3 hits 0 bestCombo 21 real 90.0s
 
 NUnit Adapter 4.6.0.0: Test execution complete
-  Passed Branch_Left_Middle_Right(2,"market") [2 ms]
-  Passed Frame_Rate_Does_Not_Change_The_Outcome [9 ms]
-  Passed Full_Demo_Reaches_Grandma_And_Result [1 ms]
+  Passed Full_Demo_Reaches_Grandma_And_Result [2 ms]
   Standard Output Messages:
  score 670 coins 3 hits 0 bestCombo 21 real 90.0s
 
 
-  Passed Retry_50_Times_Does_Not_Grow [71 ms]
+  Passed Retry_50_Times_Does_Not_Grow [77 ms]
   Passed NoInput_60s_IsSafe_And_Holds_The_First_Step [1 ms]
   Passed Training_Completes_After_Four_Successes_And_20s [< 1 ms]
   Passed Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes [< 1 ms]
 
-Test Run Failed.
+Test Run Successful.
 Total tests: 164
-     Passed: 161
-     Failed: 3
- Total time: 12.1810 Seconds
+     Passed: 164
+ Total time: 47.6134 Seconds
 Results File: /home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/core.trx
