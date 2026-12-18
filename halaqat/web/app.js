@@ -413,6 +413,7 @@
     lockUI(i) {
       const it = this.items[i], s = byId(it.sid), sl = this.slideEl(i);
       const old = $('.lock', sl); if (old) old.remove();
+      sl.classList.toggle('locked', !canWatch(s, it.n));
       if (canWatch(s, it.n)) return;
       const c = cost(s), left = Math.max(0, E().adUnlocksPerDay - adCount('ads'));
       const o = others(s).filter(x => !S.done[x.id] || S.done[x.id].length < freeN(x));

@@ -209,3 +209,5 @@ nav.tabs button.on{color:var(--gold)}
 .gift .in{background:var(--bg2);border:1px solid #4a3a1a;border-radius:24px;padding:24px;width:min(86vw,340px);text-align:center}
 .gift .in h2{font-size:22px;font-weight:900;margin:8px 0 4px}
 .gift .in p{color:var(--tx2);margin-bottom:14px}
+.slide:has(.lock) .p-side,.slide:has(.lock) .p-info,.slide:has(.lock) .prog{display:none}
+.slide.locked .p-side,.slide.locked .p-info,.slide.locked .prog{display:none}
