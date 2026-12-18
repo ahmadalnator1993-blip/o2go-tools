@@ -16,7 +16,7 @@ namespace MomNext
             if(!acting)return;
             acting.Lean=Mathf.Clamp(RunRules.LaneX(runner.Lane)-runner.X,-1,1);
             acting.Ride=mount&&mount.activeSelf?mounted:0;
-            acting.Hanging=_e!=null&&_e.Aloft&&!_e.Finished;acting.Air=runner.Airborne;acting.jump=ChaseBeat.JumpPhase(runner);
+            acting.Hanging=_e!=null&&(_e.Gripping||_e.HoldingBalloons)&&!_e.Finished;acting.Air=runner.Airborne;acting.jump=ChaseBeat.JumpPhase(runner);
             acting.Slide=runner.Sliding;
             if(!runner.Airborne)acting.Vault=false;
             else if(_e!=null)foreach(var h in _e.Hazards)
@@ -195,4 +195,5 @@ namespace MomNext
         }
     }
 }
+
 

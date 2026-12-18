@@ -6,7 +6,7 @@ namespace MomNext.Core
     public sealed class Hazard
     {
         public float Altitude,Span; public int Id,Skin; public HazType Type; public int Lane; public float Dist; public bool AllLanes;
-        public bool Resolved, Cleared, Training; public string Tag = "";
+        public bool Resolved, Cleared, Training,Broken; public string Tag = "";
         public float Warn;   // seconds of visible warning before arrival (throws)
         // endless only: planned arrival on the endless clock and along the run, and blackout lighting
         public double T, At; public bool Lit;
@@ -280,4 +280,5 @@ namespace MomNext.Core
         public bool Fired(string prefix) { foreach (var l in Log) if (l.Contains(" " + prefix)) return true; return false; }
     }
 }
+
 

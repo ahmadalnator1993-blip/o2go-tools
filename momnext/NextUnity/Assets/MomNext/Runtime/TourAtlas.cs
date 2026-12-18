@@ -61,6 +61,7 @@ namespace MomNext
                 Mark(4)+T("اخلص بدون ضربة|Finish without a hit|Termine sans choc|Hasar almadan bitir|Termina sin golpes");
             if(mask==0)info+="\n"+T("مكافأة أول فوز|First clear|Première victoire|İlk zafer|Primera victoria")+"  +"+m.Bonus*(hard?2:1);
             info+="\n"+T("جائزة المنطقة|Area prize|Prix de zone|Bölge ödülü|Premio de zona")+"  "+book.District((id-1)/6)+"/18   "+ThemePrize((id-1)/6);
+            info+="\n"+BadgeLine(id);
             ArabicLabel.Set(description,info);BtnLabel(cardBack,L("room_back"));BtnLabel(launch,L("start_story"));
         }
         void StyleAtlas(){
@@ -121,3 +122,4 @@ namespace MomNext
         }
     }
 }
+

@@ -65,7 +65,7 @@ namespace MomNext.Core
             bool vault=inLane&&recent==Act.Jump&&Moves.Jump(h.Type)&&Runner.FeetY>=RunRules.BoxClear;
             bool duck=inLane&&recent==Act.Slide&&Moves.Slide(h.Type)&&Runner.HeadY<=RunRules.RugClear;
             if(!side&&!vault&&!duck)return;
-            lastSkill=Ticks;Perfect++;Score+=40+Level*2;Coins+=2;Fire("precision");
+            lastSkill=Ticks;Trick();Perfect++;Score+=40+Level*2;Coins+=2;Fire("precision");
             if(vault){Tricks++;Fire("vault");}
             if(duck&&(h.Type==HazType.Rug||h.Type==HazType.Laundry)){
                 Hidden++;Gap=Math.Min(RunRules.MaxGap,Gap+3);Fire("hide");
@@ -131,3 +131,4 @@ namespace MomNext.Core
         }
     }
 }
+

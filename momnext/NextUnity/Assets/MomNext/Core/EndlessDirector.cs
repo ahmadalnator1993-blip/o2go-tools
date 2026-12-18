@@ -145,12 +145,12 @@ namespace MomNext.Core
             if(RideLeft>0)RideLeft-=Tick;
             double now = Clock;
             var a = Buffer.Take(Real, Runner.CanDo);
-            if (a != Act.None){RecordMove(a);Runner.Do(a);}
+            if (a != Act.None){CaptureMove(a);RecordMove(a);Runner.Do(a);}
             Runner.Step(Tick);
             Distance = Plan.Kin.Dist(now);
             Plan.PlanUntil(now + PlanAhead);
             PrepareMarkets();
-            SkyPath(now,a);
+            SkyPath(now,a);TrickStep();
 
             while (_secCur < Plan.Sections.Count && Plan.Sections[_secCur].T0 <= now) EnterSection(Plan.Sections[_secCur++]);
             if (ActiveEvent != null && now >= ActiveEvent.T1) EndEvent(now);
@@ -321,6 +321,7 @@ namespace MomNext.Core
                 return;
             }
             ResolvedHazards++;
+            if(Counter(h,inLane))return;
             bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;
@@ -330,7 +331,10 @@ namespace MomNext.Core
             }
             if(Aloft&&(dropAt<0||Lift>1.95f))clear=true;
             if(h.Tag=="jump_throw"&&Runner.FeetY>=RunRules.BoxClear)clear=true;
-            if(clear)SkillBonus(h,inLane);
+            if(clear&&!Aloft){
+                SkillBonus(h,inLane);
+                if(inLane&&((Moves.Jump(h.Type)&&Runner.Airborne)||(Moves.Slide(h.Type)&&Runner.Sliding)))Trick();
+            }
             if(!clear&&(Safety>0||DadLeft>0)){h.Cleared=true;return;}
             if(!clear&&ParryReady){
                 ParryReady=false;h.Cleared=true;Fire("power_block:Backpack");return;
@@ -369,13 +373,13 @@ namespace MomNext.Core
                 if((ActiveRide==5||Pet==3)&&(Runner.Airborne||Runner.Sliding))Score+=30;
                 Combo++; BestCombo = Math.Max(BestCombo, Combo); ComboIdle = 0;
                 Score += (int)((HeroId == Hero.Jana && h.Type == HazType.Throw && !inLane ? 20 : 10) * Multiplier * (Power == PowerKind.Shawarma ? 2 : 1));   // reward once per resolved hazard
-                if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); Fire("perfect_dodge"); }
+                if (h.Type == HazType.Throw&&Evaded(h,inLane)) { Anger = Math.Max(0, Anger - 5); Fire("perfect_dodge");Trick(); }
                 else if ((Moves.Jump(h.Type) || Moves.Slide(h.Type)) && inLane) { Anger = Math.Max(0, Anger - 5); Fire("skill"); }
                 if (h.Tag == "shortcut" && inLane) _shortcutCleared++;
             }
             else
             {
-                Combo = 0; ComboIdle = 0; Hits++; _cleanBest = CleanMetres; _cleanFrom = Distance;
+                Combo = 0; ComboIdle = 0; StyleChain=0; Hits++; _cleanBest = CleanMetres; _cleanFrom = Distance;
                 LossCause = h.Type.ToString(); Anger = Math.Min(100, Anger + 5);
                 Fire("hit:" + h.Type);
                 if (Invulnerable) return;
@@ -441,4 +445,5 @@ namespace MomNext.Core
         }
     }
 }
+
 

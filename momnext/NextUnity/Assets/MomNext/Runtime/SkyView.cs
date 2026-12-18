@@ -50,8 +50,8 @@ namespace MomNext
                 basket.transform.localPosition=trolley.transform.localPosition=new Vector3(0,1.5f,.07f);
             }
             if(!basket)return;
-            basket.SetActive(_e.Flight==SkyRide.Balloon&&!_e.Finished);
-            trolley.SetActive(_e.Flight==SkyRide.Line&&!_e.Finished);
+            basket.SetActive(_e.HoldingBalloons&&!_e.Finished);
+            trolley.SetActive(_e.Gripping&&!_e.Finished);
             basket.transform.localRotation=Quaternion.Euler(0,0,CamRig.ReducedMotion?0:6*Mathf.Sin(_e.Real*4));
         }
         void DrawCable(Hazard h,Transform t,float y){
@@ -74,3 +74,4 @@ namespace MomNext
         }
     }
 }
+

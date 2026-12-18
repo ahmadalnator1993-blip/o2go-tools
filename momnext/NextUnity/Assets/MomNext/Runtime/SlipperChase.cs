@@ -74,8 +74,28 @@ namespace MomNext
             if(seen!=-1&&left<=remaining)return;
             seen=id;left=remaining;warning=duration;goal=target;
         }
+        EndlessDirector counterRun;
+        double kicked;
+        Vector3 kickFrom,kickTo;
+        public void Rebound(EndlessDirector run,Vector3 destination){
+            counterRun=run;kicked=run.Clock;kickTo=destination;
+            kickFrom=kid.position+Vector3.up*.67f;
+            launched=false;active=seen=-1;
+            if(streak)streak.Clear();
+        }
         void LateUpdate(){
             if(!shoe||!mom||!kid||Time.deltaTime<=0)return;
+            if(counterRun!=null){
+                float u=(float)((counterRun.Clock-kicked)/.46);
+                if(u<1&&Running&&!counterRun.Finished){
+                    if(streak)streak.emitting=!Reduced;
+                    shoe.localScale=Vector3.one*1.5f;
+                    var pos=Vector3.Lerp(kickFrom,kickTo,u)+Vector3.up*(4*u*(1-u)*1.64f);
+                    shoe.SetPositionAndRotation(pos,Quaternion.Euler(Reduced?45:720*u,20,45));
+                    seen=-1;return;
+                }
+                counterRun=null;returning=.16f;
+            }
             clock+=Time.deltaTime;
             if(seen!=active){
                 if(launched)returning=.23f;
@@ -110,3 +130,4 @@ namespace MomNext
         }
     }
 }
+

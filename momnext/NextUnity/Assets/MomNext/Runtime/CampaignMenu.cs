@@ -130,7 +130,8 @@ namespace MomNext
             int chest=won?book.Chest((stage.Id-1)/6):0;
             if(hard)bonus*=2;
             bool prize=won&&pass.Earn((stage.Id-1)/6,book);
-            _progress.BankedCoins+=_e.Coins+bonus+chest+(prize?TourPass.ZoneCoins((stage.Id-1)/6):0);
+            BankStamps(won);
+            _progress.BankedCoins+=stampPrize+_e.Coins+bonus+chest+(prize?TourPass.ZoneCoins((stage.Id-1)/6):0);
             _cast.Record(_e.DistanceMetres);
             TrackRun();
             KidRig.Play(won?"LookBackLaugh":"Stumble");MomRig.Play("Idle");
@@ -140,6 +141,7 @@ namespace MomNext
             ArabicLabel.Set(Hud.ResultTitle,won?(stage.Id==30?Local("خلصت المغامرة!","Campaign complete!","Aventure terminée !","Macera bitti!","¡Aventura completa!"):stage.Name(_lang)):L("caught"));
             string score=book.Count(stage.Id-1)+" / 3   "+Local("نجوم","Stars","Étoiles","Yıldız","Estrellas");
             string details=UiText.Format("distance",_lang,_e.DistanceMetres)+" / "+stage.Metres+"\n"+score+"\n"+UiText.Format("coins",_lang,_e.Coins);
+            details+="\n"+StyleLine();
             if(bonus>0)details+="\n"+Local("أول فوز","First clear","Première victoire","İlk zafer","Primera victoria")+" +"+bonus;
             if(chest>0)details+="\n"+Local("صندوق","Chest","Coffre","Sandık","Cofre")+" +"+chest;
             details+="\n"+UiText.Format("banked",_lang,_progress.BankedCoins);
@@ -152,3 +154,4 @@ namespace MomNext
         }
     }
 }
+

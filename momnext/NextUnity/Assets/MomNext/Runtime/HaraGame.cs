@@ -594,6 +594,7 @@ namespace MomNext
                 else if (Pilot != null) Pilot.Drive(_e);
                 double beforeStep=_e.Clock;
                 if (_chase != null) _chase.Update(dt); else {if(focusTime>0){focusTime-=dt;dt*=.61f;}_e.Update(dt*_e.Pace);}
+                if(_e.Plan.Stage!=null&&beforeStep<3.17&&_e.Clock>=3.17)Debug.Log("[Trick] First window");
                 if(_e.Plan.Stage!=null&&beforeStep<2.55&&_e.Clock>=2.55)Debug.Log("[Sky] Map approach");
             }
 
@@ -644,6 +645,8 @@ namespace MomNext
             if(_e.Finished&&!_shown&&OfferRevive())return;
             if(stage!=null){
                 Hud.Best.text=stage.Id+" / 30";
+                if(_e.Aloft)ArabicLabel.Set(Hud.Band,T("بالجو|Air|Vol|Uçuş|Vuelo")+"  "+_e.FlightCoins+"/15");
+                else if(_e.StyleChain>0)ArabicLabel.Set(Hud.Band,T("حركات|Tricks|Figures|Hareket|Trucos")+"  "+_e.StyleChain+" / "+(3+3*(_e.StyleChain/3)));
                 Hud.Distance.text=_e.DistanceMetres+" / "+stage.Metres+" m";
                 Hud.Score.text=_e.PickedCoins+" / "+(stage.Id+4);
                 if(_e.Finished)EndMap();
@@ -723,6 +726,7 @@ namespace MomNext
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
+                if(h.Broken){g.SetActive(false);continue;}
                 if(h.Skin>=500){DrawCable(h,g.transform.GetChild(0),y);continue;}
                 if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin");if(s)s.localScale=Vector3.one*(h.Tag=="card"?1.75f:1); if (s) {
                         s.localPosition=Vector3.up*(h.Altitude>0?h.Altitude+.78f:h.Tag=="crest"?2.1f:h.Tag=="launch"||h.Tag=="land"?1.62f:h.Tag=="vault"?2.15f:h.Tag=="rise"||h.Tag=="fall"?1.79f:.9f);
@@ -842,6 +846,17 @@ namespace MomNext
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             switch (k)
             {
+                case "hop_hint": Hud.SetCue(T("↑ انط وارجع للحبل|↑ Jump and regrip|↑ Saute et raccroche|↑ Zıpla ve tutun|↑ Salta y vuelve"),.86f);break;
+                case "regrip": Hud.SetCue(T("قفزة الحبل|Line hop|Saut du fil|İp atlayışı|Salto de cuerda")+"  +100",.69f);Sfx("yay",.61f);break;
+                case "counter": ShowCounter();break;
+                case "smash":
+                    Debug.Log("[Trick] Smashed "+arg);
+                    if(int.TryParse(arg,out int smashed)&&_views.TryGetValue(smashed,out var obj)&&obj&&Fx){
+                        Fx.Scatter(obj.transform.position);Fx.Festival(obj.transform.position+Vector3.up,yellow);
+                    }
+                    Sfx("hit",.51f);CamRig.Shake(.19f);break;
+                case "street_star": if(Fx)Fx.Festival(Kid.position+Vector3.up,yellow);
+                    Hud.SetCue(T("3 حركات! مغناطيس|3 tricks! Magnet|3 figures ! Aimant|3 hareket! Mıknatıs|¡3 trucos! Imán"),1.2f);Sfx("yay",.8f);break;
                 case "balloon_hint": Hud.SetCue(T("↑ انط للبالونات|↑ Jump for balloons|↑ Saute vers les ballons|↑ Balonlara zıpla|↑ Salta a los globos"),1.08f);Debug.Log("[Sky] Balloon ahead");break;
                 case "rope_hint": Hud.SetCue(T("↑ امسك الحبل|↑ Grab the line|↑ Attrape le fil|↑ İpe tutun|↑ Agarra la cuerda"),1.08f);Debug.Log("[Sky] Line ahead");break;
                 case "balloon": Debug.Log("[Sky] Flying");Hud.SetCue(T("وجّه البالونات|Steer the balloons|Dirige les ballons|Balonları yönlendir|Guía los globos"),1.2f);Sfx("yay",.65f);break;
@@ -1057,4 +1072,5 @@ namespace MomNext
         public void BeginEndlessForCapture() => BeginEndless();
     }
 }
+
 

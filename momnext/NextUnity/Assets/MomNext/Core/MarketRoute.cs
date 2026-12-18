@@ -134,7 +134,8 @@ namespace MomNext.Core
             Coins+=2;PickedCoins++;RoofCoins++;Fire("coin");
             if(h.Tag=="launch")chain=1;
             else if(h.Tag=="crest")chain=chain==1?2:0;
-            else if(chain==2){chain=0;RoofChains++;Coins+=9;Score+=120;Fire("roof_chain");}
+            else if(chain==2){chain=0;RoofChains++;Trick();Coins+=9;Score+=120;Fire("roof_chain");}
         }
     }
 }
+

@@ -279,14 +279,14 @@ jobs:
           tap 540 1965
           snap approach 2
           for i in $(seq 1 100); do
-            if grep -Fq '[Sky] Map approach' evidence/game.log; then
-              adb shell input swipe 250 830 250 320 120
+            if grep -Fq '[Trick] First window' evidence/game.log; then
+              adb shell input swipe 250 350 250 850 100
               break
             fi
             sleep .1
           done
           snap stage-one 1
-          snap airborne 2
+          snap rebound 2
           snap stage-throw 4
           snap market-slope 6
           for i in $(seq 1 32); do
@@ -351,5 +351,6 @@ jobs:
           name: android-smoke
           path: evidence/
           retention-days: 3
+
 
 
