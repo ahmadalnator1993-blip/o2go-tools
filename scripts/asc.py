@@ -379,6 +379,15 @@ def cmd_tt14():
     b = bs[0]
     print("build", sys.argv[2], b["attributes"]["processingState"], "attached", call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}}) is not None)
     _mkt(ver, "tt", {"en-US": "Fixes and smoother performance.", "ar-SA": "إصلاحات وأداء أنعم."})
+def cmd_ttname():
+    # Arabic store name with the search word in it
+    app = get("/v1/apps", **{"filter[bundleId]": "com.ahmad.trusttalk"})["data"][0]
+    for info in get(f"/v1/apps/{app['id']}/appInfos")["data"]:
+        st = info["attributes"].get("state") or info["attributes"].get("appStoreState")
+        for x in get(f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]:
+            if x["attributes"]["locale"] != "ar-SA": continue
+            r = call("PATCH", f"/v1/appInfoLocalizations/{x['id']}", {"data": {"type": "appInfoLocalizations", "id": x["id"], "attributes": {"name": "TrustTalk: برومبتر وكاميرا"}}})
+            print("info", st, "ar name ->", bool(r))
 def cmd_rs():
     # read-only: review submissions + version/build states for Captions
     app = get("/v1/apps", **{"filter[bundleId]": "com.ahmad.ttcaptions"})["data"][0]

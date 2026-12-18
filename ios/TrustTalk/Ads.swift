@@ -2,6 +2,7 @@ import UIKit
 import AppTrackingTransparency
 import GoogleMobileAds
 import UserMessagingPlatform
+import StoreKit
 
 /// AdMob banner at the bottom of the setup screen (hidden for ad-free / Pro), with UMP consent + ATT first.
 @MainActor
@@ -131,9 +132,23 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
         return vc.presentedViewController == nil && vc.view.window != nil
     }
 
+    /// Apple's own rating sheet, asked on the 2nd and the 8th saved video (Apple itself limits it to 3 times a year).
+    /// Returns true when it was asked, so no ad is shown on top of it.
+    private func askRating() -> Bool {
+        let d = UserDefaults.standard
+        let n = d.integer(forKey: "tt_saves") + 1
+        d.set(n, forKey: "tt_saves")
+        guard n == 2 || n == 8, !showingFull, let vc = host, vc.presentedViewController == nil,
+              let scene = vc.view.window?.windowScene else { return false }
+        SKStoreReviewController.requestReview(in: scene)
+        lastFull = Date()   // keeps the next full-screen ad away from the rating sheet
+        return true
+    }
+
     /// called after a video was saved: a natural break. Skipped when a share sheet is up or an ad was seen recently.
     func afterSave() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            if self?.askRating() == true { return }
             guard let s = self, s.canFull, let ad = s.inter, let vc = s.host,
                   Date().timeIntervalSince(s.lastFull) > Self.interGap else { self?.loadFull(); return }
             s.inter = nil; s.showingFull = true

@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "TrustTalk";
+"NSCameraUsageDescription" = "TrustTalk بيستخدم الكاميرا لتصوير الفيديو وإنت بتقرأ كلامك.";
+"NSMicrophoneUsageDescription" = "TrustTalk بيستخدم المايك لتسجيل صوتك مع الفيديو.";
