@@ -87,11 +87,7 @@ namespace MomNext
             Vector3 up = Vector3.up, fwd = RunFwd(), right = Vector3.Cross(up, fwd);
             float fury = Mathf.Clamp01(Fury);
 
-            // waddle: the whole upper body rolls from foot to foot and leans into the chase
-            if (_spine) _spine.rotation = Quaternion.AngleAxis(step * (6 + 3 * fury) * _amount, fwd) * Quaternion.AngleAxis((5 + 3 * fury) * _amount, right) * _spine.rotation;
-            if (_chest) _chest.rotation = Quaternion.AngleAxis(-step * 4 * _amount, up) * _chest.rotation;
-            if (_head) _head.rotation = Quaternion.AngleAxis(-step * 5 * _amount, fwd) * _head.rotation;
-
+            // no extra waddle: the sprint clip from the codex-mom-v3 branch already leans her into the chase and rolls her hips
             // the slipper arm: high over her head, swinging forward and back like she's about to throw it
             var shoulder = _arm.position;
             var wish = shoulder + (up * .38f + right * .1f + fwd * (.06f + swing * (.16f + .08f * fury))) * _scale;

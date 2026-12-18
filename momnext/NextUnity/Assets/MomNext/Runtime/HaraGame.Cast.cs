@@ -274,7 +274,8 @@ namespace MomNext
             {   // one bubble at a time; quips never cover a line that is still on screen
                 if (_replaying || Time.time < _lineUntil) return true;
                 _lineUntil = Time.time + 2.2f;
-                Hud.Say(UiText.Get(CastLines.WhoKey(line, Girl), _lang), CastLines.Line(line, _lang, Girl));
+                var whoKey = CastLines.WhoKey(line, Girl);
+                SayAs(whoKey, UiText.Get(whoKey, _lang), CastLines.Line(line, _lang, Girl));
                 return true;
             }
             switch (k)
@@ -347,6 +348,31 @@ namespace MomNext
                     return true;
             }
             return false;
+        }
+
+        /// A line said by someone in the scene: out of a speech bubble over their head when they're on screen, else the plain
+        /// caption with their name (SpeechBubble, Ahmad 18 Dec).
+        void SayAs(string whoKey, string name, string text)
+        {
+            var at = SpeakerOf(whoKey);
+            Hud.Say(name, text, at);
+            if (_sayLogs < 12) { _sayLogs++; Debug.Log("[MomNext] say " + whoKey + " over " + (at ? at.name : "none") + ": " + text); }
+        }
+        int _sayLogs;
+
+        Transform SpeakerOf(string whoKey)
+        {
+            switch (whoKey)
+            {
+                case "who_mom": return Mom;
+                case "who_boy": case "who_girl": return Kid;
+                case "who_grandma": case "who_teta": return Grandma && Grandma.gameObject.activeInHierarchy ? Grandma : null;
+                case "who_aunt": return _chasers ? _chasers.Aunt : null;
+                case "who_uncle": return _chasers ? _chasers.Uncle : null;
+                case "who_dad": return _dadActor != null && _dadActor.T ? _dadActor.T : null;
+                case "who_sister": case "who_sis": return _sisterActor != null && _sisterActor.T ? _sisterActor.T : null;
+            }
+            return null;
         }
     }
 }

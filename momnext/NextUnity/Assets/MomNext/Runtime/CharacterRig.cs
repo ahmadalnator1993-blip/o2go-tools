@@ -4,6 +4,7 @@ namespace MomNext
 {
     /// Plays the Blender clips (Run, Jump, Slide, Stumble, LookBackLaugh, Throw, Idle) through an Animator when one is set up,
     /// or moves a placeholder procedurally so the scene still reads before the characters are imported.
+    [DefaultExecutionOrder(100)]
     public sealed class CharacterRig : MonoBehaviour
     {
         public Animator Anim;
@@ -11,10 +12,56 @@ namespace MomNext
         /// the kids' clips about 4.3, Mom's about 7.1). The clip plays at speed / NaturalRun so the feet keep up with the street,
         /// up to MaxRate, past which a faster cadence only reads as a blur.
         public float NaturalRun = 4.3f, MaxRate = 2.4f;
+        /// Mom (ported from the codex-mom-v3 branch, Ahmad 18 Dec): her sprint clip plays at speed / RunDivisor between .9 and
+        /// 1.6, the cadence that read as a real run there. 0 keeps the NaturalRun rule above.
+        public float RunDivisor;
         string _state = ""; float _t;
         Transform _body;
 
-        void Awake() { if (Anim == null) Anim = GetComponentInChildren<Animator>(); _body = transform.childCount > 0 ? transform.GetChild(0) : transform; KeepAnimating(Anim); }
+        void Awake() { if (Anim == null) Anim = GetComponentInChildren<Animator>(); _body = transform.childCount > 0 ? transform.GetChild(0) : transform; KeepAnimating(Anim); FindBones(); }
+
+        // ---- keeping the skeleton on its runner (codex RunAnchor) and on the ground while sliding ----
+        // The Meshy clips carry the hips' own travel: the kids' Slide clip moves the hips almost 4 m forward over 1.5 s, and
+        // with root motion off the body drifted up the street away from the runner, which from the chase camera read as a
+        // slide in mid-air. Each frame after the animator the hips are held near their place over the runner, and while
+        // sliding the lowest part of the body is brought down onto the street.
+        Transform _hip; Transform[] _low = new Transform[0]; Vector3 _hipRest; bool _bonesFor; Animator _bonesAnim; int _slideLogs;
+        void FindBones()
+        {
+            _bonesAnim = Anim; _hip = null; _low = new Transform[0];
+            if (Anim == null) return;
+            var all = Anim.GetComponentsInChildren<Transform>(true);
+            foreach (var t in all) if (t.name.EndsWith("Hips", System.StringComparison.OrdinalIgnoreCase)) { _hip = t; break; }
+            var low = new System.Collections.Generic.List<Transform>();
+            foreach (var t in all)
+            {
+                var n = t.name;
+                if (n.EndsWith("Foot") || n.EndsWith("ToeBase") || n.EndsWith("Hand") || n.EndsWith("Head") || n.EndsWith("Hips") || n.EndsWith("Leg") || n.EndsWith("ForeArm") || n.EndsWith("Spine")) low.Add(t);
+            }
+            _low = low.ToArray();
+            _bonesFor = false;
+        }
+
+        void LateUpdate()
+        {
+            if (!HasClips || !Anim.isInitialized || Anim.speed == 0) return;
+            if (_bonesAnim != Anim) FindBones();
+            if (_hip == null) return;
+            if (!_bonesFor) { _bonesFor = true; _hipRest = transform.InverseTransformPoint(_hip.position); }   // bind pose, before the first frame plays
+            if (_state.StartsWith("Ride_")) return;   // RunnerBody seats the rider
+            float k = Mathf.Clamp(Anim.transform.lossyScale.y, .3f, 3f);
+            var p = transform.InverseTransformPoint(_hip.position);
+            float lx = .085f * k, lz = .1f * k;
+            p.x = _hipRest.x + Mathf.Clamp(p.x - _hipRest.x, -lx, lx);
+            p.z = _hipRest.z + Mathf.Clamp(p.z - _hipRest.z, -lz, lz);
+            _hip.position = transform.TransformPoint(p);
+            if (_state != "Slide" && _state != "Roll") return;
+            float ground = transform.position.y, lowest = float.MaxValue;
+            foreach (var b in _low) if (b) lowest = Mathf.Min(lowest, b.position.y);
+            float over = lowest - (ground + .06f * k);
+            if (over > 0) _hip.position -= Vector3.up * Mathf.Min(over, .8f * k);
+            if (_slideLogs < 4 && _t > .3f && _t < .35f) { _slideLogs++; Debug.Log("[MomNext] slide grounded " + name + " lowest above street " + (lowest - ground).ToString("F2") + " m, pulled down " + Mathf.Max(0, over).ToString("F2")); }
+        }
         /// The runners are always on screen but their bounds can slip out of the phone's frustum (Mom at the bottom edge):
         /// a culled animator stops writing the skeleton and the acting layers on top pile up. Never cull the main cast.
         static void KeepAnimating(Animator a) { if (a) a.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
@@ -22,7 +69,7 @@ namespace MomNext
         /// A new model was swapped in (HeroModels): play its clips from now on.
         public void Rebind(Animator a)
         {
-            Anim = a; KeepAnimating(a); var s = _state; _state = "";
+            Anim = a; KeepAnimating(a); FindBones(); var s = _state; _state = "";
             if (a != null) { a.Rebind(); Play(string.IsNullOrEmpty(s) ? "Idle" : s, 0); }
         }
 
@@ -77,7 +124,8 @@ namespace MomNext
             if (HasClips)
             {
                 float natural = NaturalRun * Mathf.Clamp(Anim.transform.lossyScale.y, .5f, 2f);
-                Anim.speed = _state == "Run" || _state == "Sprint" ? Mathf.Clamp(speed / Mathf.Max(1f, natural), 1f, MaxRate) : 1f;
+                bool run = _state == "Run" || _state == "Sprint";
+                Anim.speed = !run ? 1f : RunDivisor > 0 ? Mathf.Clamp(speed / RunDivisor, .9f, 1.6f) : Mathf.Clamp(speed / Mathf.Max(1f, natural), 1f, MaxRate);
                 return;
             }
             // placeholder motion

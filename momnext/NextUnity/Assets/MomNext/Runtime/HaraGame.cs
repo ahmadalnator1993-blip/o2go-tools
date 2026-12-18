@@ -95,7 +95,7 @@ namespace MomNext
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
             Hud.Retry.onClick.AddListener(() => AdGate.Then(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }));
-            MomRig.NaturalRun = 7.1f;   // Mom's Run clip covers more ground per step than the kids' (measured)
+            MomRig.NaturalRun = 7.1f; MomRig.RunDivisor = 11f;   // her sprint clip from the codex-mom-v3 branch, at the cadence it had there
             KidRig.Play("Idle"); MomRig.Play("Idle");
             SetupMenus();   // HaraGame.Menus.cs: the main menu, shop, settings, pause and result screens
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }
@@ -703,7 +703,7 @@ namespace MomNext
                 case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
                 case "grace_pass": Hud.SetCue(EndingText.Get("close_call", _lang, Girl), .8f); Sfx("near", .5f); break;   // a hazard passed through during the revive's grace
                 case "excuse":
-                    Hud.Say(UiText.Get(Girl ? "who_girl" : "who_boy", _lang), UiText.Get("excuse_used", _lang));
+                    SayAs("who_boy", UiText.Get(Girl ? "who_girl" : "who_boy", _lang), UiText.Get("excuse_used", _lang));
                     KidRig.Play("Tease"); MomRig.Play("Idle"); Sfx("yay", .6f); break;
                 case "excuse_end": MomRig.Play("Run"); break;
                 case "hero_shield": Hud.CueKey("hero_shield", 1.6f); Sfx("near", .9f); CamRig.Shake(.25f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
@@ -778,11 +778,12 @@ namespace MomNext
         {
             var line = _voices.ForEvent(ev);
             if (line == null) return;
-            var who = UiText.Get(line.Speaker == "Mom" ? "who_mom" : line.Speaker == "Grandma" ? "who_grandma" : Girl ? "who_girl" : "who_boy", _lang);
+            var whoKey = line.Speaker == "Mom" ? "who_mom" : line.Speaker == "Grandma" ? "who_grandma" : Girl ? "who_girl" : "who_boy";
+            var who = UiText.Get(whoKey, _lang);
             var text = _lang == Lang.Ar ? line.Ar
                 : _lang != Lang.En && UiText.Has("voice_" + line.Id, _lang) ? UiText.Get("voice_" + line.Id, _lang)
                 : !string.IsNullOrEmpty(line.En) ? line.En : line.Ar;
-            Hud.Say(who, text);
+            SayAs(whoKey, who, text);
             var clip = Resources.Load<AudioClip>("Voices/" + line.Id);   // recorded with consent; until then the bubble alone
             if (clip) _voice.PlayOneShot(clip);
         }

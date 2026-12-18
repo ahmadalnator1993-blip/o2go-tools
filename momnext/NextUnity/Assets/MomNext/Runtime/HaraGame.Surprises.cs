@@ -144,7 +144,7 @@ namespace MomNext
         {
             var a = MomRig ? MomRig.Anim : null;
             if (a == null) return;
-            ThobeLift.Attach(a.gameObject, "Left", 1.35f);
+            ThobeLift.Attach(a.gameObject, "Left");
             _momPose = MomRunPose.Attach(a.gameObject); _momPoseLooked = true;
             KidLayers();
         }

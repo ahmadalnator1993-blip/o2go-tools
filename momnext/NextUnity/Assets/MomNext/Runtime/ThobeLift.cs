@@ -22,6 +22,9 @@ namespace MomNext
         /// Mom: the whole hem comes up to her knees while she runs, and her legs (trousers and shoes) show underneath,
         /// taking real steps with the leg bones.
         public bool ShowLegs;
+        /// Mom, as on the codex-mom-v3 branch (Ahmad 18 Dec): her left hand gathers a wider fold of the gown higher at her
+        /// side, so her real legs show stepping underneath (no stand-in shins).
+        public bool Mother;
         Transform[] _legParts = new Transform[0];
         PoseGuard _gArm, _gElbow;
         /// Set by the game while she jumps an obstacle: the hem stays gathered over the Jump clip.
@@ -31,7 +34,7 @@ namespace MomNext
         {
             if (model == null) return null;
             var t = model.GetComponent<ThobeLift>();
-            if (t == null) { t = model.AddComponent<ThobeLift>(); t.Side = side; t.Lift = lift; t.ShowLegs = lift > 1.2f; }
+            if (t == null) { t = model.AddComponent<ThobeLift>(); t.Side = side; t.Lift = lift; t.Mother = side == "Left"; }
             return t;
         }
 
@@ -75,14 +78,14 @@ namespace MomNext
                     delta[i] = _cloth.transform.InverseTransformVector(_root.TransformVector(hd)); n++;
                     continue;
                 }
-                float s = p.x * _side, wy = waist - lo;
+                float s = p.x * _side * (Mother ? .76f : 1f), wy = waist - lo;
                 float w = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.01f * k, .16f * k, s))
                         * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.137f * k, .235f * k, p.y))
                         * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(wy + .12f * k, wy - .08f * k, p.y))
                         * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.308f * k, .225f * k, s));
                 if (w <= 0) continue;
-                float lift = Mathf.Lerp(.16f, .06f, Mathf.InverseLerp(.24f * k, wy, p.y)) * k * Lift;
-                var d = new Vector3(_side * (.042f + .009f * Mathf.Sin(p.y / k * 54)) * k, lift, .018f * k) * w;
+                float lift = Mathf.Lerp(.16f, .06f, Mathf.InverseLerp(.24f * k, wy, p.y)) * k * (Mother ? 1.22f : Lift);
+                var d = new Vector3(_side * ((Mother ? .072f : .042f) + .009f * Mathf.Sin(p.y / k * 54)) * k, lift, .018f * k) * w;
                 delta[i] = _cloth.transform.InverseTransformVector(_root.TransformVector(d)); n++;
             }
             if (n == 0) return;
@@ -154,7 +157,7 @@ namespace MomNext
             if (_amount <= 0) return;
             var basis = _root.parent ? _root.parent : _root;
             Vector3 outward = basis.right * _side, fwd = basis.forward;
-            var wish = _hip.position + (outward * .225f + fwd * .06f + Vector3.up * (.008f + .027f * bounce) * Lift) * _scale;
+            var wish = _hip.position + (outward * (Mother ? .307f : .225f) + fwd * .06f + Vector3.up * (.008f + .027f * bounce) * Lift) * _scale;
             var a = _arm.position; float upper = Vector3.Distance(a, _elbow.position), lower = Vector3.Distance(_hand.position, _elbow.position);
             if (upper < .01f || lower < .01f) return;
             var axis = (wish - a).normalized;

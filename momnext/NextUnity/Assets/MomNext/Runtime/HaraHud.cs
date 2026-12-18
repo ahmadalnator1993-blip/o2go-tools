@@ -27,7 +27,23 @@ namespace MomNext
 
         public void SetCue(string s, float hold = 2.5f) { ArabicLabel.Set(Cue, s); _cueT = hold; }
         public void CueKey(string key, float hold = 2.5f) => SetCue(UiText.Get(key, Lang), hold);
-        public void Say(string who, string s) { ArabicLabel.Set(Bubble, who + ": " + s); _bubbleT = 2.8f; }
+        public void Say(string who, string s) => Say(who, s, null);
+        /// With the speaker given, the line comes out of a speech bubble over their head with no name (Ahmad, 18 Dec);
+        /// the plain caption with the name is only for a speaker who isn't on screen.
+        public void Say(string who, string s, Transform speaker)
+        {
+            if (speaker != null && Speech() is SpeechBubble b && b.Show(s, speaker)) { _bubbleT = 0; if (Bubble) Bubble.enabled = false; return; }
+            if (_speech) _speech.Hide();
+            ArabicLabel.Set(Bubble, who + ": " + s); _bubbleT = 2.8f; if (Bubble) Bubble.enabled = true;
+        }
+        SpeechBubble _speech;
+        SpeechBubble Speech()
+        {
+            if (_speech) return _speech;
+            if (!Bubble || !Bubble.canvas) return null;
+            _speech = SpeechBubble.Build(Bubble.transform.parent, Bubble.canvas);
+            return _speech;
+        }
 
         /// Relabels the start and result panels in the chosen language.
         public void SetLang(Lang lang)

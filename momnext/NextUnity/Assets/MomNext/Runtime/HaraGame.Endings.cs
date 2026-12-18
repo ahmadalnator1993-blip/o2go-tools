@@ -62,7 +62,7 @@ namespace MomNext
             var s = _shots = NewShots();
             s.Begin(idx);
             _cineUi.BeginEnding(_lang, canSkip);
-            Hud.Say(UiText.Get("who_mom", _lang), EndingText.Get("v_gotcha", _lang, Girl));
+            SayAs("who_mom", UiText.Get("who_mom", _lang), EndingText.Get("v_gotcha", _lang, Girl));
             Buzz(60);
             var cam = CamRig.GetComponent<Camera>();
             float t = 0;
@@ -73,7 +73,7 @@ namespace MomNext
                 if (s.JustHit)
                 {
                     _cineUi.Impact(EndingText.Get("end_i_" + idx, _lang, Girl), EndingText.Get("end_m_" + idx, _lang, Girl));
-                    Hud.Say(UiText.Get(Girl ? "who_girl" : "who_boy", _lang), EndingText.Get("v_ouch", _lang, Girl));
+                    SayAs("who_boy", UiText.Get(Girl ? "who_girl" : "who_boy", _lang), EndingText.Get("v_ouch", _lang, Girl));
                 }
                 _cineUi.Tick(dt, cam, s.HeadPos());
                 if (canSkip && t > .25f && Tapped()) { s.SkipToEnd(); break; }
@@ -121,7 +121,7 @@ namespace MomNext
             if (name.StartsWith("say:"))
             {
                 var who = name.Substring(4);
-                Hud.Say(EndingText.Get("who_" + who, _lang), EndingText.Get("v_" + who, _lang, Girl));
+                SayAs("who_" + who, EndingText.Get("who_" + who, _lang), EndingText.Get("v_" + who, _lang, Girl));
                 return;
             }
             Sfx(name, vol);
@@ -223,7 +223,7 @@ namespace MomNext
             KidRig.Play("Run"); MomRig.Play("Run");
             if (_music) _music.UnPause();
             Hud.SetCue(EndingText.Get("revived", _lang, Girl), 1.8f);
-            Hud.Say(UiText.Get(Girl ? "who_girl" : "who_boy", _lang), EndingText.Get("v_sorry", _lang, Girl));
+            SayAs("who_boy", UiText.Get(Girl ? "who_girl" : "who_boy", _lang), EndingText.Get("v_sorry", _lang, Girl));
             Sfx("yay", .8f); CamRig.Shake(.25f);
         }
 
@@ -245,7 +245,7 @@ namespace MomNext
             SyncHazards(e.Hazards, 0, h => e.Plan.VisualHeightAt(h.At));
             CamRig.BaseY = g; BlobShadow.Ground = g;
             _cineUi.BeginIntro(EndingText.Get("intro_q", _lang), EndingText.Get("reason_" + reason, _lang, Girl));
-            Hud.Say(UiText.Get("who_mom", _lang), EndingText.Get("v_intro_" + Random.Range(0, 3), _lang, Girl));
+            SayAs("who_mom", UiText.Get("who_mom", _lang), EndingText.Get("v_intro_" + Random.Range(0, 3), _lang, Girl));
             Sfx("warn", .7f);
             var cam = CamRig.transform; var camera = CamRig.GetComponent<Camera>();
             float momBack = 4f + e.Gap * .12f, t = 0; bool ran = false;
@@ -268,7 +268,7 @@ namespace MomNext
                         ran = true; runPos = cam.position; runRot = cam.rotation;
                         _cineUi.IntroRun(EndingText.Get("intro_run", _lang, Girl));
                         Sfx("swipe", .9f);
-                        Hud.Say(UiText.Get(Girl ? "who_girl" : "who_boy", _lang), EndingText.Get("v_didnt", _lang, Girl));
+                        SayAs("who_boy", UiText.Get(Girl ? "who_girl" : "who_boy", _lang), EndingText.Get("v_didnt", _lang, Girl));
                         if (MomRig.HasClips) MomRig.Anim.speed = 1;
                     }
                     float k = Mathf.SmoothStep(0, 1, (t - 1.6f) / .9f);
