@@ -1,0 +1,7 @@
+policy,runs,wins,clean_wins,postcards,mean_gold,hits,counters,smashes,three_tricks,perfect_flights
+still,960,34,0,234,25.47,5033,0,0,0,0
+reply,960,214,0,356,40.01,4806,1820,1400,1,0
+early,960,960,960,960,108.53,0,0,0,606,0
+late,960,960,960,839,121.00,0,0,0,960,0
+line,480,0,0,0,33.21,0,0,0,0,0
+hop,480,0,0,0,51.21,0,0,0,0,480
