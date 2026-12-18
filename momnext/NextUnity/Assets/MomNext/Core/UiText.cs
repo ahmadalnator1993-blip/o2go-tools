@@ -36,6 +36,7 @@ namespace MomNext.Core
             { "quality", new[] { "الرسم: {0}", "Graphics: {0}", "Graphismes : {0}", "Grafik: {0}", "Gráficos: {0}" } },
             { "quality_0", new[] { "خفيف", "light", "bas", "düşük", "bajos" } },
             { "quality_1", new[] { "متوسط", "medium", "moyens", "orta", "medios" } },
+            { "quality_3",new[]{"فائق","Ultra","Ultra","Ultra","Ultra"} },
             { "quality_2", new[] { "عالي", "high", "élevés", "yüksek", "altos" } },
             { "lang_toggle", new[] { "الإعدادات", "Settings", "Réglages", "Ayarlar", "Ajustes" } },
             { "retry", new[] { "مرة كمان", "Again", "Rejouer", "Tekrar", "Otra vez" } },

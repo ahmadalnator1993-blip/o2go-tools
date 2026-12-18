@@ -90,7 +90,7 @@ namespace MomNext
         }
         void RequestVideo(Placement slot,System.Action credit){
             if(offers.Busy)return;
-            offers.Request(Ads,slot,()=>{if(this)credit();},()=>{if(this){UpdateOffers();if(club&&club.activeSelf)RenderClub();}});
+            offers.Request(Ads,slot,()=>{if(this)credit();},()=>{if(this){UpdateOffers();if(club&&club.activeSelf)RenderClub();if(lobby&&lobby.activeSelf)ShowLeague();}});
             UpdateOffers();
         }
         void UpdateOffers(){

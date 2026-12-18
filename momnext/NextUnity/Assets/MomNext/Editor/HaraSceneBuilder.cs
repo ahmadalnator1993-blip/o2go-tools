@@ -87,7 +87,7 @@ namespace MomNext.EditorTools
             var street = new GameObject("Street").AddComponent<StreetLoop>();
             var rnd = new System.Random(7);
             var font = Resources.Load<Font>("MomNextArabic");
-            string[] shopNames = { "مخبز", "فلافل", "خضار وفواكه", "بقالة", "حلويات", "عصير طازج", "حلّاق", "صيدلية" };
+            string[] shopNames = { "مخبز", "فلافل", "خضار وفواكه", "بقالة", "حلويات", "عصير طازج", "حلّاق", "صيدلية", "شاورما", "قهوة", "دكان الكورة" };
             var roadMat = kit ? KitBuilder.RoadMaterial() : null;
             var kerbMat = Mat("Kerb", new Color32(0xC9, 0xB5, 0x93, 255), .8f);
             for (int i = 0; i < 8; i++)
@@ -443,6 +443,19 @@ namespace MomNext.EditorTools
                 P(cup, "Cup", PrimitiveType.Sphere, new Vector3(0, .28f, 0), new Vector3(.2f, .2f + i * .03f, .2f), cups[i]);
                 view.Trophies[i] = cup.gameObject;
             }
+            var console=new GameObject("Console750").transform;console.SetParent(root,false);view.ConsolePrize=console.gameObject;
+            Box(console,"Screen",new Vector3(1.89f,1.14f,-1.74f),new Vector3(.78f,.46f,.091f),frame);
+            Box(console,"Game",new Vector3(1.89f,1.14f,-1.683f),new Vector3(.71f,.385f,.018f),poster);
+            Box(console,"Stem",new Vector3(1.89f,.875f,-1.74f),new Vector3(.11f,.19f,.09f),frame);
+            Box(console,"Controller",new Vector3(1.89f,.824f,-1.38f),new Vector3(.32f,.07f,.14f),fancy);
+            var toy=new GameObject("Toy3").transform;toy.SetParent(root,false);view.ToyPrize=toy.gameObject;
+            P(toy,"Bear",PrimitiveType.Sphere,new Vector3(-1.84f,.85f,-1.14f),new Vector3(.32f,.38f,.27f),bronze);
+            P(toy,"Face",PrimitiveType.Sphere,new Vector3(-1.84f,1.12f,-1.14f),Vector3.one*.32f,bronze);
+            foreach(int side in new[]{-1,1}){
+                P(toy,"Ear",PrimitiveType.Sphere,new Vector3(-1.84f+side*.132f,1.247f,-1.14f),Vector3.one*.11f,bronze);
+                P(toy,"Eye",PrimitiveType.Sphere,new Vector3(-1.84f+side*.055f,1.138f,-.994f),Vector3.one*.043f,frame);
+            }
+            view.PetBed=Box(root,"PetBed",new Vector3(-.87f,.07f,-1.7f),new Vector3(.65f,.139f,.58f),fancy);
             view.Poster = Box(root, "Poster", new Vector3(-.6f, 2.0f, -2.42f), new Vector3(.9f, 1.2f, .02f), poster);
             var lamp = new GameObject("StarLamp").transform; lamp.SetParent(root, false); lamp.localPosition = new Vector3(2.5f, .78f, -1.5f);
             P(lamp, "Stand", PrimitiveType.Cylinder, new Vector3(0, .12f, 0), new Vector3(.05f, .12f, .05f), frame);

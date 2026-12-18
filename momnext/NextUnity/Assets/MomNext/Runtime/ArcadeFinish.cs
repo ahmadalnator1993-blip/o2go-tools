@@ -86,7 +86,7 @@ namespace MomNext
             plate.sprite=Hud.Start.image.sprite;plate.type=Image.Type.Sliced;plate.raycastTarget=false;
             plate.color=new Color(.03f,.065f,.2f,.86f);Box(plate,.238f,.429f,.524f,.051f);
             RefreshHome();
-            foreach(Transform pane in new[]{menu,Welcome.transform,club.transform,Picker.transform,Hud.ResultPanel.transform,atlas.transform,modal.transform,recover.transform}){
+            foreach(Transform pane in new[]{menu,albumPanel.transform,lobby.transform,Welcome.transform,club.transform,Picker.transform,Hud.ResultPanel.transform,atlas.transform,modal.transform,recover.transform}){
                 foreach(var b in pane.GetComponentsInChildren<Button>(true)){
                     if(!b.image||b.GetComponent<ArcadeFinish>())continue;
                     b.gameObject.AddComponent<ArcadeFinish>();
@@ -94,7 +94,7 @@ namespace MomNext
                     if(!b.GetComponent<MenuPress>())b.gameObject.AddComponent<MenuPress>().Game=this;
                 }
             }
-            foreach(var root in new[]{club,modal,Welcome}){
+            foreach(var root in new[]{club,modal,Welcome,lobby}){
                 var bg=new GameObject("Night",typeof(RectTransform),typeof(AtlasSky)).GetComponent<AtlasSky>();
                 bg.transform.SetParent(root.transform,false);bg.transform.SetAsFirstSibling();
                 Box(bg,0,0,1,1);bg.raycastTarget=false;bg.SetPage(root==club?2:root==modal?1:0,-1,false);

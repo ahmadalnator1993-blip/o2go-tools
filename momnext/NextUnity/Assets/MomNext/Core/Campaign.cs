@@ -36,7 +36,10 @@ namespace MomNext.Core
             for(double t=3.6;k.Dist(t)<Metres-24;t+=interval){
                 char key=Pattern[hard?Pattern.Length-1-n%Pattern.Length:n%Pattern.Length];
                 if(hard&&n%6==3)key=n%12==3?'t':'S';
-                if(Id%6==0&&k.Dist(t)>Metres-95)key="tJStg"[n%5];
+                if(Id%6==0&&k.Dist(t)>Metres*.56){
+                    string finish=Id switch{6=>"ttJbt",12=>"vmtmt",18=>"JSJrJ",24=>"ggSgJ",_=>"tvJmgSt"};
+                    key=finish[n%finish.Length];
+                }
                 bool full=key=='J'||key=='S';
                 HazType type=key switch{
                     'J'=>HazType.Box,'S'=>HazType.Laundry,'r'=>HazType.Rug,'c'=>HazType.Cat,
@@ -45,9 +48,9 @@ namespace MomNext.Core
                 var row=new Row();
                 if(full){for(int j=0;j<3;j++)row.Lanes[j]=type;}
                 else{
-                    int block=lane;lane=lane==1?((Id+n/2)%2)*2:1;
+                    int block=lane;lane=lane==1?((Id+n/2+(hard?1:0))%2)*2:1;
                     row.Lanes[block]=type;
-                    if(hard||(Id>=7&&(n+Id)%3!=0))row.Lanes[3-block-lane]=(Id+n)%2==0?HazType.Box:type;
+                    if(hard||(Id>=7&&(n+Id)%3!=0))row.Lanes[3-block-lane]=type==HazType.Throw||((Id+n)%2==0)?HazType.Box:type;
                 }
                 int sec=Math.Min(2,(int)(t*3/duration));
                 string tag=key=='S'?"laundry":"street";
@@ -78,7 +81,7 @@ namespace MomNext.Core
 "09 طلعة البطيخ|Melon Hill|Les pastèques|Karpuz Tepesi|Cuesta de sandías;mJmwmS;FF5674;0;Fruit;Bend;prop_crates",
 "10 زحمة التكاسي|Taxi Rush|Taxis pressés|Taksi Trafiği|Hora del taxi;wwJtg;FFC400;2;Dad;Straight;taxi_driver",
 "11 كعك وسمسم|Sesame Bakery|Marché au sésame|Simit Pazarı|Mercado de sésamo;vJvSrb;F6C284;1;Uncle;Restaurant;kaak_seller",
-"12 إغلاق السوق|Closing Time|Fermeture|Kapanış|Hora de cierre;vStmwJ;B78BFF;3;Blackout;Courtyard;shopkeeper",
+"12 إغلاق السوق|Closing Time|Fermeture|Kapanış|Hora de cierre;vStmwJ;B78BFF;3;Aunt;Courtyard;shopkeeper",
 "13 سطح الجيران|Next Roof|Toit voisin|Komşu Çatı|Techo vecino;JwrcS;6DABFF;0;Cat;Rooftop;neighbor",
 "14 هوى الغروب|Sunset Wind|Vent du soir|Akşam Rüzgârı|Viento del ocaso;SrJgt;FF8254;2;Aunt;Clothesline;prop_sign",
 "15 مطر الشتا|Winter Rain|Pluie d’hiver|Kış Yağmuru|Lluvia de invierno;cwJSrm;58BDD8;1;Rain;Bend;pet_dog",

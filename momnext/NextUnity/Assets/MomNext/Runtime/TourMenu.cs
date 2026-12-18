@@ -72,6 +72,7 @@ namespace MomNext
             return new V();
         }
         void Persist(){
+            PlayerPrefs.SetString(PassportKey,JsonUtility.ToJson(passport));
             PlayerPrefs.SetString(PassKey,JsonUtility.ToJson(pass));
             PlayerPrefs.SetString(MapKey,JsonUtility.ToJson(normal));PlayerPrefs.SetString(HardKey,JsonUtility.ToJson(expert));
             SaveCast();
@@ -79,7 +80,7 @@ namespace MomNext
         void SetupTour(){
             normal=book;expert=Restore<MapSave>(HardKey);
             if(expert.stars==null||expert.stars.Length!=30)expert=new MapSave();
-            pass=Restore<TourPass>(PassKey);pass.Refresh(TourPass.Today());
+            pass=Restore<TourPass>(PassKey);if(pass.signIndex<0||pass.signIndex>6)pass.signIndex=0;pass.Refresh(TourPass.Today());
             haptics=PlayerPrefs.GetInt("mom_haptic",0)==1;
             hard=normal.Complete&&resumeHard;resumeHard=false;book=hard?expert:normal;
             club=Overlay("Rewards");modal=Overlay("RouteCard");recover=Overlay("SecondChance");
@@ -141,7 +142,7 @@ namespace MomNext
             foreach(var b in tasks)b.gameObject.SetActive(!garageTab);
             if(garageTab){
                 gearArt.texture=IconOf(garage==0?"boy":Balance.Models[garage]);
-                gearArt.color=garage==7?new Color(1,.84f,.31f):Color.white;
+                gearArt.color=Color.white;if(tabletop)tabletop.Ride(garage,gearArt,CamRig.ReducedMotion);
                 bool has=pass.Has(garage);int cost=Balance.Cost[garage];
                 ArabicLabel.Set(gearInfo,RideName(garage)+"   "+Balance.Duration[garage]+"s\n"+T(rideSkills[garage])+"\n"+(pass.trial>0?T("تجربة قادمة|Next trial|Essai|Deneme|Prueba")+"  "+RideName(pass.trial)+(pass.queuedGifts>0?"  +"+pass.queuedGifts:""):T("المراحل والجري الحر|Maps and free runs|Cartes et course libre|Harita ve serbest|Mapas y libre")));
                 BtnLabel(gearAction,has?(garage==pass.equipped?L("open")+"  +":L("equip")):cost>0?UiText.Format(confirmGear?"confirm":"outfit_buy",_lang,cost):"18 / 18   "+T("منطقة|Area|Zone|Bölge|Zona")+" "+(garage==1?2:garage==5?3:5));

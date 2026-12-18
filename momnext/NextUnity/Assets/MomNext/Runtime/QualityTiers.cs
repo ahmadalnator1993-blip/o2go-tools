@@ -24,21 +24,21 @@ namespace MomNext
             return 2;
         }
 
-        public void Cycle() { Apply((Tier + 1) % 3); PlayerPrefs.SetInt(Key, Tier); PlayerPrefs.Save(); }
+        public void Cycle() { Apply((Tier + 1) % 4); PlayerPrefs.SetInt(Key, Tier); PlayerPrefs.Save(); }
 
         public void Apply(int tier)
         {
-            Tier = Mathf.Clamp(tier, 0, 2);
+            Tier = Mathf.Clamp(tier, 0, 3);
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
             {
-                urp.renderScale = Tier == 0 ? .75f : Tier == 1 ? .9f : 1f;
-                urp.shadowDistance = Tier == 0 ? 0 : Tier == 1 ? 35 : 60;
-                urp.msaaSampleCount = 1;
+                urp.renderScale = Tier == 0 ? .75f : Tier == 1 ? .9f : Tier==3?1.08f:1f;
+                urp.shadowDistance = Tier == 0 ? 0 : Tier == 1 ? 35 : Tier==3?72:60;
+                urp.msaaSampleCount = Tier==3?4:1;
             }
             if (Sun) Sun.shadows = Tier == 0 ? LightShadows.None : Tier == 1 ? LightShadows.Hard : LightShadows.Soft;
-            if (Cam) { var d = Cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = Tier > 0; d.antialiasing = Tier == 2 ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None; }
+            if (Cam) { var d = Cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = Tier > 0; d.antialiasing = Tier >= 2 ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None; }
             if (Post) Post.weight = Tier == 0 ? 0 : Tier == 1 ? .7f : 1;
-            if (Fx) Fx.Quality = Tier;
+            if (Fx) Fx.Quality = Mathf.Min(2,Tier);
             Application.targetFrameRate = Tier==0?30:60;
         }
     }

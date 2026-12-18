@@ -18,6 +18,19 @@ namespace MomNext
         readonly List<float> _bitTime = new List<float>();
         int _nextBit;
         bool _wasAir;
+        ParticleSystem water,fruit,sweat,leaves;
+        public bool Raining;
+        public void Festival(Vector3 p,Color c){
+            if(Quality==0)return;
+            var main=leaves.main;main.startColor=c;leaves.transform.position=p+Vector3.up*3.7f;
+            leaves.Emit(Quality==2?25:9);
+        }
+        public void Scatter(Vector3 at){
+            fruit.transform.position=at+Vector3.up*.83f;fruit.Emit(Quality==0?4:13);
+        }
+        public void Sweat(Vector3 at){
+            sweat.transform.position=at+Vector3.up*1.39f;sweat.Emit(3);
+        }
 
         void Awake()
         {
@@ -30,6 +43,11 @@ namespace MomNext
             var lr = _lines.GetComponent<ParticleSystemRenderer>(); lr.renderMode = ParticleSystemRenderMode.Stretch; lr.lengthScale = 14; lr.velocityScale = .05f;
             var ls = _lines.shape; ls.shapeType = ParticleSystemShapeType.Cone; ls.angle = 0; ls.radius = 4.5f; ls.radiusThickness = .15f;
             var lm = _lines.main; lm.startSpeed = -32; lm.startLifetime = .3f;
+            water=Make("Splash",new Color(.49f,.86f,1,.88f),.045f,.13f,.32f,1.3f,3,false);
+            fruit=Make("Fruit",new Color(1,.22f,.04f),.12f,.26f,.68f,1.35f,5,false);
+            var fm=fruit.main;fm.startColor=new ParticleSystem.MinMaxGradient(new Color(.46f,.85f,.08f),new Color(1,.14f,.026f));
+            leaves=Make("Confetti",new Color(1,.71f,.13f),.03f,.1f,1.3f,.18f,1.2f,false);
+            sweat=Make("Sweat",new Color(.42f,.89f,1),.063f,.113f,.42f,.4f,1.6f,false);
             BuildBits();
         }
 
@@ -81,6 +99,14 @@ namespace MomNext
                 var ep = new ParticleSystem.EmitParams { position = new Vector3(p.x + Random.Range(-.2f, .2f), groundY + .08f, p.z - .3f), velocity = new Vector3(Random.Range(-.6f, .6f), Random.Range(.3f, .9f), -speed * .25f), applyShapeToPosition = false };
                 int n = sliding ? 3 : Random.value < dt * 14 ? 1 : 0;
                 for (int i = 0; i < n; i++) _dust.Emit(ep, 1);
+            }
+            if(Raining&&!airborne&&Quality>0){
+                water.transform.position=new Vector3(p.x,groundY+.14f,p.z);
+                if(_wasAir||Random.value<dt*12)water.Emit(_wasAir?16:3);
+            }
+            if(Quality>0&&Random.value<dt*5){
+                leaves.transform.position=p+new Vector3(Random.value<.5f?-2.85f:2.85f,3.2f,11);
+                leaves.Emit(2);
             }
             if (_wasAir && !airborne) Land(p, groundY);
             _wasAir = airborne;

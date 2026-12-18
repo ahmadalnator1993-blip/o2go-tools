@@ -89,7 +89,7 @@ namespace MomNext
         {
             PlayerPrefs.SetString(HeroKey, JsonUtility.ToJson(_cast));
             PlayerPrefs.SetString(EndlessKey, _progress.Serialize());
-            PlayerPrefs.Save();
+            SaveSnapshot();
         }
         void InitCast()
         {
@@ -137,6 +137,7 @@ namespace MomNext
             for(int j=0;j<HeroModels.Length;j++)HeroModels[j].SetActive(i==j);
             KidRig.Anim=HeroModels[i].GetComponentInChildren<Animator>();
             BindActing(i);KidRig.Play("Idle");Wear();
+            var bag=Kid.GetComponent<ClubGear>();if(bag)bag.Change(Wardrobe.All[0]);
             Girl=i>=8; _visible=i;
             if(Bedroom && Bedroom.Clothes!=null) OutfitPaint.Apply(Kid,Bedroom.Clothes.Current);
         }
@@ -156,7 +157,7 @@ namespace MomNext
             string desc=L("perk_"+i);
             string status=own?L("open"):string.Format(L("metres"),_cast.metres,Heroes.Metres[t]);
             ArabicLabel.Set(HeroName,name);
-            HeroIndex.text=(i+1)+" / 16";
+            HeroIndex.text=(i+1)+" / 16   Lv "+passport.HeroLevel(i);
             ArabicLabel.Set(HeroAbility,desc);
             UnlockMeter.color=own?new Color(.18f,.97f,.82f):new Color(1,.79f,.13f);
             UnlockMeter.fillAmount=own?1f:Mathf.Clamp01((float)_cast.metres/Mathf.Max(1,Heroes.Metres[t]));
@@ -173,7 +174,7 @@ namespace MomNext
             Screen.orientation = ScreenOrientation.Portrait;
             AudioListener.volume=PlayerPrefs.GetInt(SoundKey,1)==0?0:1;
             _voices = VoiceTable.FromCsv(VoicesCsv.text);
-            _progress = EndlessProgress.Parse(PlayerPrefs.GetString(EndlessKey, ""));
+            RecoverData();_progress = EndlessProgress.Parse(PlayerPrefs.GetString(EndlessKey, ""));
             _sfx = gameObject.AddComponent<AudioSource>();
             _voice = gameObject.AddComponent<AudioSource>();
             _music = gameObject.AddComponent<AudioSource>(); _music.loop = true; _music.volume = .45f;
@@ -195,7 +196,7 @@ namespace MomNext
             if (Hud.Replay) { Hud.Replay.onClick.AddListener(StartReplay); Hud.Replay.gameObject.SetActive(false); }
             if (Bedroom)
             {
-                Bedroom.Init(_progress, p => { PlayerPrefs.SetString(EndlessKey, p.Serialize()); PlayerPrefs.Save(); });
+                Bedroom.Init(_progress, p => { PlayerPrefs.SetString(EndlessKey, p.Serialize()); SaveSnapshot(); });
                 if (Hud.Room) Hud.Room.onClick.AddListener(() => OpenRoom(true));
                 Bedroom.Back.onClick.AddListener(() => OpenRoom(false));
                 Bedroom.OnOutfit = o => OutfitPaint.Apply(Kid, o);
@@ -203,8 +204,8 @@ namespace MomNext
             }
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
-            Hud.Retry.onClick.AddListener(() => { if(stage!=null){ReloadStage(stage.Id);return;} _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
-            InitCast(); SetupTour(); SetupStore(); ThemeMenus();
+            Hud.Retry.onClick.AddListener(() => { if(stage!=null){ReloadStage(stage.Id);return;} if(_e!=null)replaySprint=_e.Mode; _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); });
+            InitCast(); SetupTour(); SetupStore(); SetupArcade(); SetupLines(); SetupShowroom(); ThemeMenus();
             if(MomRig.Anim){
                 toss=MomRig.Anim.gameObject.AddComponent<SlipperChase>();
                 toss.Setup(Mom,Kid,Art);
@@ -212,6 +213,7 @@ namespace MomNext
             }
              Wear(); KidRig.Play("Idle"); MomRig.Play("Idle");
             if(resumeMap!=0){int id=resumeMap;resumeMap=0;if(id<0)OpenMap();else StartMap(id);}
+            else if(replaySprint!=Sprint.Free){var modeToPlay=replaySprint;replaySprint=Sprint.Free;_retryEndless=false;Race(modeToPlay);}
             else if (_retryEndless) { _retryEndless = false; BeginEndless(); }
             else if (_retryDaily) { _retryDaily = false; BeginDaily(); }
             else if (_retryMom) { _retryMom = false; BeginAsMom(); }
@@ -226,7 +228,7 @@ namespace MomNext
             var k = Kid.position;
             Mom.position=k+new Vector3(1.04f,0,-1.37f);
             float sway = CamRig.ReducedMotion?0:Mathf.Sin(Time.time * .35f) * .35f;
-            var want = k + new Vector3(.72f + sway, 1.32f, Picker.activeSelf?3.32f:4.65f);
+            var want = k + new Vector3(.72f + sway, 1.32f, Picker.activeSelf?3.32f-zoom:4.65f);
             cam.position = Vector3.Lerp(cam.position, want, Mathf.Clamp01(dt * 3f));
             cam.rotation = Quaternion.Slerp(cam.rotation, Quaternion.LookRotation(k + new Vector3(0, Picker.activeSelf ? .29f : .146f, 0) - cam.position), Mathf.Clamp01(dt * 3f));
             KidRig.Tick(dt, 0, 0, false); MomRig.Tick(dt, 0, 0, false);
@@ -237,6 +239,9 @@ namespace MomNext
             if (open && _roomKid == null)
             {   // a copy of the kid stands in the room to try outfits on
                 var c = Instantiate(Kid.gameObject, Bedroom.transform); c.name = "RoomKid";
+                foreach(var copy in c.GetComponentsInChildren<BagAnchor>(true)){copy.gameObject.SetActive(false);Destroy(copy.gameObject);}
+                foreach(var cape in c.GetComponentsInChildren<CapeFollow>(true)){cape.Fabric=null;cape.Trim=null;Destroy(cape.gameObject);}
+                foreach(var pose in c.GetComponentsInChildren<RunnerActing>(true))pose.enabled=false;
                 foreach (var t in c.GetComponentsInChildren<Transform>(true))
                     if (t != c.transform && (t.name == "BlobShadow" || t.name == "ShieldBubble" || t.name == "Carpet")) t.gameObject.SetActive(false);
                 c.transform.localPosition = new Vector3(.5f, 0, -.4f); c.transform.localRotation = Quaternion.Euler(0, 15, 0);   // facing the room camera
@@ -277,7 +282,7 @@ namespace MomNext
             _lang=UiText.Language(index);
             PlayerPrefs.SetInt(LangKey,(int)_lang);PlayerPrefs.Save();
             welcomed=true;Welcome.SetActive(false);Hud.StartPanel.SetActive(true);
-            Hud.SetLang(_lang);LogoWords();CastLabels();UpdateOffers();TourLabels();BtnLabel(Hud.Start,MapTitle());
+            Hud.SetLang(_lang);LogoWords();ArcadeLabels();CastLabels();UpdateOffers();TourLabels();BtnLabel(Hud.Start,MapTitle());
         }
         public UnityEngine.UI.Button PauseRun,ResumeRun,LeaveRun,MotionMode;
         public UnityEngine.UI.Text PauseHeading,LiveCombo,TimedPower;
@@ -305,7 +310,7 @@ namespace MomNext
         }
         void Pause(){
             if((recover&&recover.activeSelf)||!_running || _cine || _replaying || Pilot!=null)return;
-            _paused=true;_delay=0;_leaveConfirm=false;_input.Reset();
+            StopLines(false);_paused=true;_delay=0;_leaveConfirm=false;_input.Reset();
             Time.timeScale=0;AudioListener.pause=true;
             BreakPanel.SetActive(true);BreakPanel.transform.SetAsLastSibling();
             ResumeRun.gameObject.SetActive(true);LeaveRun.gameObject.SetActive(true);
@@ -322,15 +327,15 @@ namespace MomNext
             _paused=false;_delay=0;Time.timeScale=1;AudioListener.pause=false;_input.Reset();
             if(BreakPanel)BreakPanel.SetActive(false);
         }
-        void OnApplicationPause(bool lost){if(lost)Pause();}
+        void OnApplicationPause(bool lost){if(lost){StopLines(false);SaveSnapshot();Pause();}}
         void OnApplicationFocus(bool focused){if(!focused)Pause();}
-        void OnDestroy(){Unfreeze();if(click)Destroy(click);if(cityLoop)Destroy(cityLoop);if(starIcon){Destroy(starIcon.texture);Destroy(starIcon);}
+        void OnDestroy(){StopLines(true);Unfreeze();if(rageBeat)Destroy(rageBeat);if(click)Destroy(click);if(cityLoop)Destroy(cityLoop);if(starIcon){Destroy(starIcon.texture);Destroy(starIcon);}
 #if MOM_REWARD_QA
             if(Ads is PreviewVideo)Ads=null;
 #endif
         }
         void LateUpdate(){
-            UpdateTour();PollOffers();
+            UpdateTour();ShowroomTick();PollOffers();
             bool show=_running&&!recover.activeSelf&&!_cine&&!_replaying&&!_paused;
             if(PauseRun.gameObject.activeSelf!=show)PauseRun.gameObject.SetActive(show);
             if(RunStrip.activeSelf!=_running)RunStrip.SetActive(_running);
@@ -341,7 +346,7 @@ namespace MomNext
             LiveCombo.enabled=combo>=2;
             if(combo!=lastCombo){
                 lastCombo=combo;
-                if(combo>=2)ArabicLabel.Set(LiveCombo,UiText.Format("streak",_lang,combo)+"  ×"+(int)_e.Multiplier);
+                if(combo>=2)ArabicLabel.Set(LiveCombo,RankText(combo)+" "+combo+"  ×"+(int)_e.Multiplier);
             }
             bool active=_e.Power!=PowerKind.None;
             TimedPower.enabled=active;
@@ -357,6 +362,8 @@ namespace MomNext
         bool HandleBreak(){
             if(Input.GetKeyDown(KeyCode.Escape)){
                 if(recover.activeSelf)Decline();
+                else if(albumPanel.activeSelf)albumPanel.SetActive(false);
+                else if(lobby.activeSelf)CloseLeague();
                 else if(club.activeSelf)CloseClub();
                 else if(modal.activeSelf)modal.SetActive(false);
                 else if(_paused){if(_delay>0)Pause();else Resume();}
@@ -501,7 +508,7 @@ namespace MomNext
         {
             Hud.StartPanel.SetActive(false); Hud.PlayHud(true);
             _running = true; _shown = false; _input.Reset();
-            _zBase = _z;EquipRun();
+            _zBase = _z;StartArcadeRun();EquipRun();
             if(stage!=null||(!_e.AfterStory&&_chase==null)){
                 var decor=new GameObject("Festival").AddComponent<FestivalStreet>();
                 decor.Build(Kid,stage?.Id??1,_zBase,stage==null?float.PositiveInfinity:stage.Metres,stage==null?aqua:Accent(stage));
@@ -575,7 +582,7 @@ namespace MomNext
                 var a = _input.Poll();
                 if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
                 else if (Pilot != null) Pilot.Drive(_e);
-                if (_chase != null) _chase.Update(dt); else _e.Update(dt);
+                if (_chase != null) _chase.Update(dt); else {if(focusTime>0){focusTime-=dt;dt*=.61f;}_e.Update(dt);}
             }
 
             var plan = _e.Plan;
@@ -612,13 +619,14 @@ namespace MomNext
             foreach (var e in _e.Events) OnEndlessEvent(e);
             _e.Events.Clear();
 
-            if (Fx) Fx.Tick(dt, v, r.Airborne, r.Sliding, baseY);
+            if (Fx) {Fx.Raining=_e.Rain;Fx.Tick(dt,v,r.Airborne,r.Sliding,baseY);}
             if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
 
-            DrawRide();ActRun(_chase!=null?_kidRun.Runner:r);
+            DrawRide();ArcadeStep(dt);ActRun(_chase!=null?_kidRun.Runner:r);
+            if(_e.Finished&&!_shown&&_e.Mode!=Sprint.Free){FinishRace();return;}
             if(_e.Finished&&!_shown&&OfferRevive())return;
             if(stage!=null){
                 Hud.Best.text=stage.Id+" / 30";
@@ -700,7 +708,7 @@ namespace MomNext
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
-                if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 200 * Time.deltaTime, 0, Space.World); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
+                if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin");if(s)s.localScale=Vector3.one*(h.Tag=="card"?1.75f:1); if (s) s.Rotate(0, 200 * Time.deltaTime, 0, Space.World); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
                 if (h.Type == HazType.Power)
                 {
                     var s2 = g.transform.Find("spin");
@@ -774,11 +782,16 @@ namespace MomNext
                 case "tutorial_complete": PlayerPrefs.SetInt(TutorialKey, 1); PlayerPrefs.Save(); break;
                 case "cue": if (arg.Length > 0) Hud.SetCue(CueText(arg), 2.5f); break;
                 case "coin": CoinSound(); if (Fx) Fx.Coin(Kid.position); break;
-                case "near_miss": Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
-                case "hit": PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
+                case "rage_start":BeginFury();break;
+                case "rage_win":Hud.SetCue(Fury+"   +"+arg,2);Sfx("yay",.9f);break;
+                case "card":Hud.SetCue(T("بطاقة الحارة|Postcard|Carte|Kart|Postal"),1.45f);Sfx("yay",.7f);break;
+                case "precision": Focus();Hud.SetCue(T("بالوقت المثالي|Perfect!|Parfait !|Kusursuz!|¡Perfecto!")+"  +2",.75f);Sfx("pick",.72f);break;
+                case "hide":Hud.SetCue(T("ضيّعتها!|Lost her!|Semée !|Atlattın!|¡La despistaste!"),.73f);break;
+                case "near_miss": Focus();Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
+                case "hit": if(Fx&&(arg=="Stall"||arg=="Melon"))Fx.Scatter(Kid.position); PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "bell": Sfx("ring", .9f); break;
-                case "throw_warning": Sfx("warn", .8f); break;
-                case "perfect_dodge": Sfx("near", .7f); break;
+                case "throw_warning": if(Fx)Fx.Sweat(Kid.position); Sfx("warn", .8f);CallOut(); break;
+                case "perfect_dodge": if(acting)acting.Taunt();Sfx("near", .7f); break;
                 case "voice": Voice(arg); break;
                 case "route": Hud.CueKey(arg == "stairs" ? "route_stairs" : "route_market", 1.6f); break;
                 case "route_bonus": Sfx("yay", .8f); break;
@@ -796,10 +809,15 @@ namespace MomNext
             switch (k)
             {
                 case "coin": CoinSound(); if (Fx) Fx.Coin(Kid.position); break;
-                case "near_miss": Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
-                case "hit": PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
-                case "throw_warning": Sfx("warn", .8f); break;
-                case "perfect_dodge": Sfx("near", .7f); break;
+                case "rage_start":BeginFury();break;
+                case "rage_win":Hud.SetCue(Fury+"   +"+arg,2);Sfx("yay",.9f);break;
+                case "card":Hud.SetCue(T("بطاقة الحارة|Postcard|Carte|Kart|Postal"),1.45f);Sfx("yay",.7f);break;
+                case "precision": Focus();Hud.SetCue(T("بالوقت المثالي|Perfect!|Parfait !|Kusursuz!|¡Perfecto!")+"  +2",.75f);Sfx("pick",.72f);break;
+                case "hide":Hud.SetCue(T("ضيّعتها!|Lost her!|Semée !|Atlattın!|¡La despistaste!"),.73f);break;
+                case "near_miss": Focus();Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
+                case "hit": if(Fx&&(arg=="Stall"||arg=="Melon"))Fx.Scatter(Kid.position); PulsePhone();Sfx("hit", .9f); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
+                case "throw_warning": if(Fx)Fx.Sweat(Kid.position); Sfx("warn", .8f);CallOut(); break;
+                case "perfect_dodge": if(acting)acting.Taunt();Sfx("near", .7f); break;
                 case "section": { var key = UiText.ForSection(e); if (key != null) Hud.CueKey(key, 2.2f); break; }
                 case "event": { var key = UiText.ForEvent(e); if (key != null) Hud.CueKey(key, 2.6f); Sfx(EventSfx(arg), .7f); break; }
                 case "shortcut_bonus": Hud.CueKey("shortcut_bonus", 1.6f); Sfx("yay", .8f); break;
@@ -849,8 +867,7 @@ namespace MomNext
             if (line == null) return;
             var who = UiText.Get(line.Speaker == "Mom" ? "who_mom" : line.Speaker == "Grandma" ? "who_grandma" : Girl ? "who_girl" : "who_boy", _lang);
             Hud.Say(who, L("voice_"+line.Id));
-            var clip = Resources.Load<AudioClip>("Voices/" + line.Id);   // recorded with consent; until then the bubble alone
-            if (clip) _voice.PlayOneShot(clip);
+            ReadLine(line.Id,L("voice_"+line.Id));
         }
 
         AudioSource bells;
@@ -877,7 +894,11 @@ namespace MomNext
             _cine = true; _running = false;
             var cam = CamRig.transform;
             Vector3 kid = Kid.position, momFrom = Mom.position, camFrom = cam.position; Quaternion camRotFrom = cam.rotation;
-            var momTo = kid + new Vector3(.9f, 0, -1.1f);
+            int gag=PlayerPrefs.GetInt("mom_gag",0)%10;
+            PlayerPrefs.SetInt("mom_gag",(gag+1)%10);
+            var cameo=Guest(gag,kid);var momTo = kid + new Vector3(gag%2==0?.9f:-.9f, 0, -1.1f);
+            bool punch=false;
+            if(follower)follower.SetActive(false);if(drumming)drumming.Stop();
             var camTo = kid + new Vector3(-2.6f, 2.2f, 4.2f);
             KidRig.Play("Stumble"); MomRig.Play("Run");
             float t = 0;
@@ -887,7 +908,13 @@ namespace MomNext
                 float k = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / .9f));
                 Mom.position = Vector3.Lerp(momFrom, momTo, k);
                 Mom.rotation = Quaternion.Slerp(Mom.rotation, Quaternion.LookRotation(kid - Mom.position + Vector3.forward * .01f), Time.deltaTime * 6);
-                if (t > .9f) MomRig.Play("Throw");
+                Entrance(gag,cameo,kid,t);
+                if(t>.8f&&!punch){
+                    punch=true;Hud.SetCue(T(punchlines[gag]),1.45f);
+                    Sfx(gag==7?"kick":gag==4?"ring":"near",.68f);
+                    KidRig.Play(gag==2||gag==4?"Slide":gag==0||gag==8?"Jump":"LookBackLaugh");
+                }
+                if (t > .9f) MomRig.Play(gag==3||gag==9?"Idle":"Throw");
                 float c = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / 1.4f));
                 cam.position = Vector3.Lerp(camFrom, camTo, c);
                 cam.rotation = Quaternion.Slerp(camRotFrom, Quaternion.LookRotation((kid + momTo) * .5f + Vector3.up * 1.1f - cam.position), c);
@@ -895,6 +922,7 @@ namespace MomNext
                 if (t > .5f && (Input.touchCount > 0 || Input.GetMouseButtonDown(0))) break;
                 yield return null;
             }
+            if(cameo)Destroy(cameo);
             then();
             _cine = false;
         }

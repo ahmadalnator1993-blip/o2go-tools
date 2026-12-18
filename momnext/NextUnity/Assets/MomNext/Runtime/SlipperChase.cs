@@ -24,6 +24,9 @@ namespace MomNext
     {
         RunnerActing.Chain arm;
         Transform mom,kid,shoe;
+        TrailRenderer streak;
+        Material trailPaint;
+        void OnDestroy(){if(trailPaint)Destroy(trailPaint);}
         int active=-1,seen=-1;
         float left,warning,returning,clock;
         Vector3 goal,origin;
@@ -45,6 +48,13 @@ namespace MomNext
             var src=temp.transform.Find("slipper");
             shoe=new GameObject("Grip").transform;
             shoe.SetParent(mom,false);
+            var particle=FindFirstObjectByType<Fx>();
+            if(particle&&particle.Soft){
+                streak=shoe.gameObject.AddComponent<TrailRenderer>();
+                streak.emitting=false;streak.time=.14f;streak.startWidth=.081f;streak.endWidth=0;
+                trailPaint=new Material(particle.Soft);streak.sharedMaterial=trailPaint;
+                streak.startColor=new Color(1,.82f,.2f,.88f);streak.endColor=new Color(1,.4f,.16f,0);
+            }
             var visual=Instantiate(src,shoe,false);visual.gameObject.SetActive(true);visual.localPosition=Vector3.zero;
             art.Release(HazType.Throw,temp);
             var rs=visual.GetComponentsInChildren<Renderer>();
@@ -81,6 +91,7 @@ namespace MomNext
             var grip=arm.last.position+mom.forward*.025f;
             var rotation=mom.rotation*Quaternion.Euler(-13-32*wind+88*swing,14,-side*14);
             returning=Mathf.Max(0,returning-Time.deltaTime);
+            if(streak)streak.emitting=launched&&!Reduced;
             if(!launched){
                 shoe.SetPositionAndRotation(grip,rotation);
                 shoe.localScale=Vector3.one*Mathf.SmoothStep(0,1,1-returning/.23f);

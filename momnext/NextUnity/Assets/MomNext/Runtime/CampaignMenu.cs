@@ -86,7 +86,7 @@ namespace MomNext
                 BtnLabel(b,m.Id+"   "+m.Name(_lang)+"    "+m.Metres+" m\n"+line);
             }
             ArabicLabel.Set(brief,Local("الوصول للنهاية يفتح المرحلة التالية\nنجمتان إضافيتان لجمع القطع وإنهاء الركضة بلا ضربة","Reach the finish to advance.\nExtra stars for coins and a clean run.","Termine pour avancer.\nÉtoiles bonus pour les pièces et la course sans choc.","Bitir ve ilerle.\nAltınlar ve hasarsız koşu için ek yıldızlar.","Llega a la meta para avanzar.\nEstrellas extra por monedas y correr sin golpes."));
-            StyleAtlas();BtnLabel(mapBack,L("room_back"));BtnLabel(story,Local("طور القصة","Story run","Histoire","Hikâye","Historia"));
+            StyleAtlas();DrawMini();BtnLabel(mapBack,L("room_back"));BtnLabel(story,Local("طور القصة","Story run","Histoire","Hikâye","Historia"));
         }
         void ReloadStage(int id){resumeHard=hard;resumeMap=id;SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);}
         void StartMap(int id){
@@ -143,6 +143,7 @@ namespace MomNext
             if(bonus>0)details+="\n"+Local("أول فوز","First clear","Première victoire","İlk zafer","Primera victoria")+" +"+bonus;
             if(chest>0)details+="\n"+Local("صندوق","Chest","Coffre","Sandık","Cofre")+" +"+chest;
             details+="\n"+UiText.Format("banked",_lang,_progress.BankedCoins);
+            if(bonusBank>0)details+="\n★ +"+bonusBank;
             if(prize)details+="\n"+ThemePrize((stage.Id-1)/6);
             if(won&&stage.Id==30&&!hard)details+="\n"+ExpertTitle+"  +";
             ArabicLabel.Set(Hud.ResultBody,details);

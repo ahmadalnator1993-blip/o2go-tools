@@ -10,8 +10,14 @@ namespace MomNext
         public Material Faded;
         Renderer[] _r; Material[][] _orig; Material[][] _fade; bool _faded;
 
+        Quaternion resting;
+        void Update(){
+            if(!Runner||QualityTiers.Tier==0||Mathf.Abs(Runner.position.z-transform.position.z)>49)return;
+            transform.localRotation=resting*Quaternion.Euler(2.75f*Mathf.Sin(Time.time*2+transform.position.z),0,0);
+        }
         void Awake()
         {
+            resting=transform.localRotation;
             _r = GetComponentsInChildren<Renderer>(); _orig = new Material[_r.Length][]; _fade = new Material[_r.Length][];
             for (int i = 0; i < _r.Length; i++)
             {   // kit models carry several materials each: every slot fades, not just the first

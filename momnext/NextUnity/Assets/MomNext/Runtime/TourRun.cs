@@ -41,7 +41,7 @@ namespace MomNext
             return true;
         }
         void EquipRun(){
-            if(Pilot!=null||_daily||_seededRun||_chase!=null||_e.AfterStory)return;
+            if(_e.Mode==Sprint.Weekly||Pilot!=null||_daily||_seededRun||_chase!=null||_e.AfterStory)return;
             mounted=pass.TakeRide();_e.Mount(mounted);
             if(pass.magnets>0){magnetic=15;_e.MagnetLeft=magnetic;pass.magnets--;}
             if(stage==null&&!usedShield&&pass.shields>0){usedShield=true;pass.shields--;ArmShield(_e);}
@@ -75,7 +75,8 @@ namespace MomNext
                     float tilt=runner.Airborne&&!CamRig.ReducedMotion?
                         -9*Mathf.Sin(2*Mathf.PI*Mathf.Clamp01(runner.JumpT/RunRules.JumpTime)):0;
                     mount.transform.position=Kid.position+Vector3.forward*(mounted==6?.64f:.015f)+Vector3.right*(mounted==4?-.13f:0);
-                    mount.transform.rotation=Quaternion.Euler(tilt,rideBank*11,mounted==6?0:-rideBank*7);
+                    float spin=mounted==5&&runner.Airborne&&!CamRig.ReducedMotion?360*Mathf.SmoothStep(0,1,Mathf.Clamp01(runner.JumpT/RunRules.JumpTime)):0;
+                    mount.transform.rotation=Quaternion.Euler(tilt,rideBank*11+spin,mounted==6?0:-rideBank*7);
                     float elevation=mounted==4?.16f:mounted==1?.28f:mounted==6?0:.115f;
                     Kid.position+=Vector3.up*elevation;
                     if(mounted==7&&!CamRig.ReducedMotion&&Time.frameCount%10==0&&Fx)Fx.Coin(mount.transform.position-Vector3.up);
@@ -113,7 +114,7 @@ namespace MomNext
         }
         void TrackRun(){
             if(Pilot!=null||_replaying)return;gearTimer.enabled=false;if(mount)mount.SetActive(false);
-            pass.Refresh(TourPass.Today());pass.Record(_e.DistanceMetres,_e.PickedCoins);Persist();
+            ReportArcade();pass.Refresh(TourPass.Today());pass.Record(_e.DistanceMetres,_e.PickedCoins);Persist();
         }
     }
     public sealed class CapeFollow:MonoBehaviour

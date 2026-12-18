@@ -25,7 +25,7 @@ namespace MomNext.Ads
         Action cancel;
         public MomRewardVideo(string hero,string shield,string coins,
             string revive=null,string magnet=null,string rideTrial=null,
-            string dailyChest=null,string bonusMission=null)
+            string dailyChest=null,string bonusMission=null,string petTrial=null,string outfitTrial=null)
         {
             unity=SynchronizationContext.Current ?? throw new InvalidOperationException("Install from Unity main thread");
             Add(Placement.HeroStep,hero);
@@ -36,6 +36,7 @@ namespace MomNext.Ads
             Add(Placement.RideTrial,rideTrial);
             Add(Placement.DailyChest,dailyChest);
             Add(Placement.BonusMission,bonusMission);
+            Add(Placement.PetTrial,petTrial);Add(Placement.OutfitTrial,outfitTrial);
         }
         void Add(Placement key,string id)
         {

@@ -160,7 +160,7 @@ jobs:
           sleep 25
           adb install -r game.apk
           adb logcat -c
-          timeout 1120 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
+          timeout 1440 adb logcat -s Unity AndroidRuntime >evidence/game.log 2>&1 &
           adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
           snap(){
             sleep "$2"
@@ -286,6 +286,24 @@ jobs:
           snap stage-end 4
           grep -Fq '[Maps] Start 1' evidence/game.log
           grep -Fq '[Maps] End 1' evidence/game.log
+          adb shell am force-stop "$app"
+          adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1
+          snap fresh 100
+          tap 540 1349
+          sleep 6
+          tap 897 1146
+          snap arcade 6
+          tap 540 720
+          snap survival 9
+          snap fury 8
+          for i in $(seq 1 18); do
+            if grep -Fq '[Chase] hand release' evidence/game.log; then break; fi
+            sleep 3
+          done
+          snap chase 3
+          grep -Fq '[Arcade] Start SlipperSurvival' evidence/game.log
+          grep -Fq '[Arcade] Rage' evidence/game.log
+          grep -Fq '[Chase] hand release' evidence/game.log
           adb logcat -d -s Unity:E AndroidRuntime:E > evidence/errors.txt
           ! grep -E 'FATAL EXCEPTION|MeshCollider|NullReferenceException|MissingReferenceException|IndexOutOfRangeException' evidence/errors.txt
           SCRIPT
@@ -305,7 +323,7 @@ jobs:
           profile: pixel_2
           disable-animations: false
           script: |
-            timeout 1140 bash smoke.sh
+            timeout 1480 bash smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

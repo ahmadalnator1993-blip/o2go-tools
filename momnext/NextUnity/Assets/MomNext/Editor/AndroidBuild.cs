@@ -16,6 +16,8 @@ namespace MomNext.EditorTools
         [MenuItem("MomNext/Build Debug APK")]
         public static void BuildDebugApk()
         {
+            bool bundle=Arg("-aabPath")!=null;
+            if(bundle&&Arg("-rewardQA")=="1")throw new InvalidOperationException("Cannot bundle simulated ads");
             HaraSceneBuilder.Build();
             var android = NamedBuildTarget.Android;
             PlayerSettings.SetApplicationIdentifier(android, AppId);
@@ -28,11 +30,12 @@ namespace MomNext.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64; // x86_64 too so the debug APK runs on the test emulator (ARM translation crashed with SIGILL)
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.useCustomKeystore = false;     // debug signing only, never production keys
-            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.buildAppBundle = bundle;
             EditorUserBuildSettings.development = false;
 
-            string outPath = Arg("-apkPath") ?? Arg("-customBuildPath") ?? "Builds/Android/MomNext-Codex.apk";
-            if (!outPath.EndsWith(".apk")) outPath = Path.Combine(outPath, "MomNext-Codex.apk");
+            string outPath = Arg("-aabPath") ?? Arg("-apkPath") ?? Arg("-customBuildPath") ?? "Builds/Android/MomNext-Codex.apk";
+            if(bundle&&!outPath.EndsWith(".aab"))throw new ArgumentException("Expected .aab");
+            if (!bundle&&!outPath.EndsWith(".apk")) outPath = Path.Combine(outPath, "MomNext-Codex.apk");
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath)));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

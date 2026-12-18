@@ -35,7 +35,8 @@ namespace MomNext
         float bank,landing,weight,elapsed;
         SkinnedMeshRenderer face;
         int fear=-1,warningId=-1;
-        float nextLook,lookTime=2;
+        float nextLook,lookTime=2,taunt;
+        public void Taunt(){if(!Reduced)taunt=.72f;}
         public void Alert(int id){
             if(id==warningId)return;
             warningId=id;if(lookTime>1.35f)nextLook=0;
@@ -125,6 +126,19 @@ namespace MomNext
                 hip.position-=up*(dip*.057f);
                 if(body)body.rotation=Quaternion.AngleAxis(-bank*12,fwd)*Quaternion.AngleAxis(dip*13,right)*body.rotation;
                 if(head)head.rotation=Quaternion.AngleAxis(bank*13,up)*head.rotation;
+            }
+            if(taunt>0){
+                taunt-=dt;
+                if(safe&&weight==0&&head)arms[0].Aim(head.position-right*.44f+up*.053f+fwd*.16f,-up-right,Mathf.Clamp01(Mathf.Sin(taunt*4.36f)));
+            }
+            if(!Preview&&state.IsName("Run")&&!Reduced&&body){
+                float phaseRun=state.normalizedTime*6.2831853f;
+                float swing=(1.7f+.32f*(style%5))*Mathf.Sin(phaseRun);
+                body.rotation=Quaternion.AngleAxis(swing,up)*Quaternion.AngleAxis((style%4)*1.3f,right)*body.rotation;
+            }
+            if(Air&&!Reduced&&body&&!Preview){
+                float move=Mathf.Sin(Mathf.Clamp01(state.normalizedTime%1)*Mathf.PI);
+                body.rotation=Quaternion.AngleAxis((style%2==0?1:-1)*move*(Ride==5?46:13),up)*body.rotation;
             }
             if(weight==0)return;
             bool bike=previous==1,cart=previous==6,board=previous==5,skates=previous==4;

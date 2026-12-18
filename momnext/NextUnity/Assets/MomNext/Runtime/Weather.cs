@@ -71,6 +71,22 @@ namespace MomNext
             _rain = -1; Tick(0, false, false);   // apply now
         }
 
+        float change;
+        Color oldSun,oldSky,oldFog,oldAmb,oldEqu,oldGnd;
+        float oldIntensity,oldExposure;
+        Quaternion oldRot;
+        public void Blend(int t){
+            Init();
+            oldSun=Sun?Sun.color:Color.white;oldRot=Sun?Sun.transform.rotation:Quaternion.identity;
+            oldIntensity=_sun0;oldFog=_fog0;oldAmb=_amb0;oldEqu=_equ0;oldGnd=_gnd0;
+            if(_sky){oldSky=_sky.GetColor("_SkyTint");oldExposure=_sky.GetFloat("_Exposure");}
+            change=0;SetTimeOfDay(t);change=7;
+            if(Sun){desiredSun=Sun.color;desiredRot=Sun.transform.rotation;}
+            if(_sky){desiredSky=_sky.GetColor("_SkyTint");desiredExposure=_sky.GetFloat("_Exposure");}
+        }
+        Color desiredSun,desiredSky;
+        Quaternion desiredRot;
+        float desiredExposure;
         public void Tick(float dt, bool rain, bool blackout)
         {
             Init();
@@ -82,6 +98,18 @@ namespace MomNext
             RenderSettings.ambientSkyColor = _amb0 * amb; RenderSettings.ambientEquatorColor = _equ0 * amb; RenderSettings.ambientGroundColor = _gnd0 * amb;
             RenderSettings.fogColor = Color.Lerp(Color.Lerp(_fog0, new Color(.55f, .58f, .62f), _rain), new Color(.05f, .06f, .09f), _dark);
 
+            if(change>0){
+                change=Mathf.Max(0,change-dt);float f=Mathf.SmoothStep(0,1,1-change/7);
+                if(Sun){
+                    Sun.color=Color.Lerp(oldSun,desiredSun,f);Sun.transform.rotation=Quaternion.Slerp(oldRot,desiredRot,f);
+                    Sun.intensity=Mathf.Lerp(oldIntensity,Sun.intensity,f);
+                }
+                if(_sky){_sky.SetColor("_SkyTint",Color.Lerp(oldSky,desiredSky,f));_sky.SetFloat("_Exposure",Mathf.Lerp(oldExposure,desiredExposure,f));}
+                RenderSettings.fogColor=Color.Lerp(oldFog,RenderSettings.fogColor,f);
+                RenderSettings.ambientSkyColor=Color.Lerp(oldAmb,RenderSettings.ambientSkyColor,f);
+                RenderSettings.ambientEquatorColor=Color.Lerp(oldEqu,RenderSettings.ambientEquatorColor,f);
+                RenderSettings.ambientGroundColor=Color.Lerp(oldGnd,RenderSettings.ambientGroundColor,f);
+            }
             if (Headlight)
             {
                 float hl = Mathf.Max(6f * _dark, _head0);

@@ -12,9 +12,11 @@ namespace MomNext
         public static void Apply(Transform kid, Outfit o)
         {
             if (kid == null || o == null) return;
+            var gear=kid.GetComponent<ClubGear>();if(!gear)gear=kid.gameObject.AddComponent<ClubGear>();gear.Change(o);
             _mpb ??= new MaterialPropertyBlock();
             foreach (var r in kid.GetComponentsInChildren<Renderer>(true))
             {
+                if(r.GetComponentInParent<BagAnchor>()||r.GetComponentInParent<CapeFollow>())continue;
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {

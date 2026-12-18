@@ -11,6 +11,7 @@ namespace MomNext
         public const string Key = "momnext_room_v1";
         public Transform CamPose;
         public GameObject BlanketPlain, Blanket, Poster, StarLamp, Cat;
+        public GameObject ConsolePrize,ToyPrize,PetBed;
         public GameObject[] Trophies;
         public GameObject Panel;
         public Button[] Buy;           // same order as Room.Shop
@@ -80,6 +81,9 @@ namespace MomNext
             BlanketPlain.SetActive(!State.Owned.Contains("blanket")); Blanket.SetActive(State.Owned.Contains("blanket"));
             Poster.SetActive(State.Owned.Contains("poster")); StarLamp.SetActive(State.Owned.Contains("starlamp"));
             int t = Room.Trophies(_wallet); for (int i = 0; i < Trophies.Length; i++) Trophies[i].SetActive(i < t);
+            if(ConsolePrize)ConsolePrize.SetActive(_wallet.BestDistance>=750);
+            if(ToyPrize)ToyPrize.SetActive(_wallet.Runs>=3);
+            if(PetBed)PetBed.SetActive(Room.HasCat(_wallet));
             bool cat = Room.HasCat(_wallet); if (Cat) Cat.SetActive(cat);
             if (!Open) return;
             ArabicLabel.Set(Coins, UiText.Format("room_coins", _lang, _wallet.BankedCoins));
@@ -100,7 +104,7 @@ namespace MomNext
             if (OutfitNext && Clothes != null)
             {
                 var o = Wardrobe.All[_shown];
-                SetLabel(OutfitNext, UiText.Format("outfit_next", _lang, UiText.Get("outfit_" + o.Id, _lang)));
+                SetLabel(OutfitNext, new string('★',Mathf.Clamp(_shown,1,4))+" "+UiText.Format("outfit_next", _lang, UiText.Get("outfit_" + o.Id, _lang)));
                 SetLabel(OutfitAct, Clothes.Worn == o.Id ? UiText.Get("outfit_worn", _lang) : Clothes.Owned.Contains(o.Id) ? UiText.Get("outfit_wear", _lang) : UiText.Format("outfit_buy", _lang, o.Price));
                 OutfitAct.interactable = Clothes.Worn != o.Id;
                 if (Kid) OutfitPaint.Apply(Kid, o);   // try it on in the room before buying
