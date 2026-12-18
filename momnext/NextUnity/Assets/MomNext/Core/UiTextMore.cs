@@ -99,6 +99,7 @@ namespace MomNext.Core
             { "chase_won", new[] { "¡Atrapado! Un abrazo y un tirón de oreja", "Attrapé ! Un câlin et une oreille tirée", "Yakaladın! Bir sarılma, bir kulak çekme" } },
             { "chase_lost", new[] { "¡Llegó primero al cole!", "Il est arrivé à l'école avant toi !", "Okula senden önce vardı!" } },
             { "chase_gap", new[] { "{0} m", "{0} m", "{0} m" } },
+            { "chase_left", new[] { "quedan {0} s", "encore {0} s", "{0} sn kaldı" } },
             { "chase_throw", new[] { "Lanza la chancla", "Lance la tong", "Terliği fırlat" } },
             { "combo_x", new[] { "¡Combo x{0}!", "Combo x{0} !", "Kombo x{0}!" } },
             { "chase_slipper_hit", new[] { "¡Zas! La chancla le dio", "Bam ! La tong l'a eu", "Şak! Terlik tam isabet" } },

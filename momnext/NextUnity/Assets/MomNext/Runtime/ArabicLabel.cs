@@ -85,12 +85,25 @@ namespace MomNext
                 return;
             }
             int hi = _bestFit ? Mathf.Max(_max, 1) : _size, lo = _bestFit ? Mathf.Max(1, Mathf.Min(_min, hi)) : _size;
+            float lineH = 1.18f * Mathf.Max(.5f, _t.lineSpacing);
+            int paras = _logical.Split('\n').Length;
             string best = null; int bestSize = lo;
-            for (int s = hi; s >= lo; s -= 2)
+            // a short label (a title, a counter, a name) keeps one line while it can stay at 70% of its size or more
+            for (int s = hi; s >= Mathf.Max(lo, Mathf.CeilToInt(hi * .7f)); s -= 2)
             {
                 int lines; string text = Lines(_logical, s, w, out lines);
-                best = text; bestSize = s;
-                if (h <= 4f || lines * s * 1.18f * Mathf.Max(.5f, _t.lineSpacing) <= h + .5f) break;
+                if (lines == paras && (h <= 4f || lines * s * lineH <= h + .5f)) { best = text; bestSize = s; break; }
+            }
+            if (best == null)
+            {
+                // otherwise the largest size whose lines fit the box, going a little under the best-fit floor before overflowing it
+                int floor = _bestFit ? Mathf.Max(12, Mathf.RoundToInt(lo * .7f)) : lo;
+                for (int s = hi; s >= floor; s -= 2)
+                {
+                    int lines; string text = Lines(_logical, s, w, out lines);
+                    best = text; bestSize = s;
+                    if (h <= 4f || lines * s * lineH <= h + .5f) break;
+                }
             }
             _t.resizeTextForBestFit = false;
             _t.fontSize = bestSize;

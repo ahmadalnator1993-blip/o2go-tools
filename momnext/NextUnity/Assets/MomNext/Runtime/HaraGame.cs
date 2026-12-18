@@ -541,7 +541,7 @@ namespace MomNext
             KidRig.Tick(dt, _kidRun.Speed, kr.Y, kr.Sliding);
             MomRig.Play(r.Airborne ? (MomRig.Has("Jump") ? "Jump" : "Throw") : r.Sliding ? (MomRig.Has("Slide") ? "Slide" : "Throw") : "Run");
             MomRig.Tick(dt, _e.Speed, r.Y, r.Sliding);
-            if (_chase.Seconds > 2.5f && Time.time > _cueHoldUntil) Hud.SetCue(UiText.Format("chase_gap", _lang, Mathf.CeilToInt(_chase.Gap)) + "   " + Mathf.CeilToInt(_chase.SecondsLeft) + "s", .2f);
+            if (_chase.Seconds > 2.5f && Time.time > _cueHoldUntil) Hud.SetCue(UiText.Format("chase_gap", _lang, Mathf.CeilToInt(_chase.Gap)) + "  ·  " + UiText.Format("chase_left", _lang, Mathf.CeilToInt(_chase.SecondsLeft)), .2f);
             SlipperTick();
         }
 
