@@ -96,7 +96,7 @@ namespace MomNext.Core
             { "outfit_buy", new[] { "Comprar por {0} monedas", "Acheter pour {0} pièces", "{0} altına al" } },
             { "start_mom", new[] { "Juega como mamá", "Jouer Maman", "Anne olarak oyna" } },
             { "chase_start", new[] { "¡Atrápalo antes de la puerta del cole!", "Attrape-le avant le portail de l'école !", "Okul kapısından önce yakala!" } },
-            { "chase_won", new[] { "¡Atrapado! Un abrazo y un tirón de oreja", "Attrapé ! Un câlin et une oreille tirée", "Yakaladın! Bir sarılma, bir kulak çekme" } },
+            { "chase_won", new[] { "¡Atrapado! Tirón de oreja", "Attrapé ! Oreille tirée", "Yakaladın! Kulak çekme" } },
             { "chase_lost", new[] { "¡Llegó primero al cole!", "Il est arrivé à l'école avant toi !", "Okula senden önce vardı!" } },
             { "chase_gap", new[] { "{0} m", "{0} m", "{0} m" } },
             { "chase_left", new[] { "quedan {0} s", "encore {0} s", "{0} sn kaldı" } },

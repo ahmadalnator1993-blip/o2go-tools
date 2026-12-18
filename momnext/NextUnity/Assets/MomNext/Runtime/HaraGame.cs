@@ -313,6 +313,7 @@ namespace MomNext
             if (Weather) Weather.SetTimeOfDay((int)(seed % 3));   // morning, day or sunset: the school run is in daylight
             StartEndless();
             CamRig.Target = Mom;
+            var loop = FindFirstObjectByType<StreetLoop>(); if (loop) loop.Runner = Mom;   // the camera trails Mom, so the street must stay laid behind her, not behind the kid
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             Hud.CueKey("chase_start", 2.4f);
             ShowThrowButton(true);

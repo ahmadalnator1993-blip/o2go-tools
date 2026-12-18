@@ -106,7 +106,7 @@ namespace MomNext.Core
             { "outfit_buy", new[] { "اشتريه بـ {0} قطعة", "Buy for {0} coins" } },
             { "start_mom", new[] { "العب دور الأم", "Play as Mom" } },
             { "chase_start", new[] { "امسكيه قبل ما يوصل باب المدرسة!", "Catch him before the school gate!" } },
-            { "chase_won", new[] { "مسكتيه! بوسة وقرصة أذن", "Caught him! A hug and an ear pinch" } },
+            { "chase_won", new[] { "مسكتيه! قرصة أذن", "Caught him! Ear pinch!" } },
             { "chase_lost", new[] { "وصل المدرسة قبلك!", "He made it to school first!" } },
             { "chase_gap", new[] { "{0} متر", "{0} m" } },
             { "chase_left", new[] { "باقي {0} ثانية", "{0}s left" } },
