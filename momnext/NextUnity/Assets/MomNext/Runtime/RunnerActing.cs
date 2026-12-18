@@ -18,6 +18,9 @@ namespace MomNext
             acting.Ride=mount&&mount.activeSelf?mounted:0;
             acting.Air=runner.Airborne;acting.jump=ChaseBeat.JumpPhase(runner);
             acting.Slide=runner.Sliding;
+            if(!runner.Airborne)acting.Vault=false;
+            else if(_e!=null)foreach(var h in _e.Hazards)
+                if(!h.Resolved&&Moves.Jump(h.Type)&&h.Dist>0&&h.Dist<9&&(h.AllLanes||runner.Lane==h.Lane)){acting.Vault=true;break;}
             acting.Reduced=CamRig.ReducedMotion;
             acting.Preview=false;
         }
@@ -26,7 +29,7 @@ namespace MomNext
     public sealed class RunnerActing:MonoBehaviour
     {
         public float Lean,jump;
-        public bool Air,Slide,Preview,Reduced;
+        public bool Air,Slide,Preview,Reduced,Vault;
         public int Ride;
         Transform basis,head,body,hip;
         Animator anim;
@@ -37,6 +40,10 @@ namespace MomNext
         int fear=-1,warningId=-1;
         float nextLook,lookTime=2,taunt;
         public void Taunt(){if(!Reduced)taunt=.72f;}
+        float scared,sideLook;
+        public void Fright(float side){
+            scared=1.13f;sideLook=side<0?-1:1;lookTime=0;nextLook=elapsed+4.2f;
+        }
         public void Alert(int id){
             if(id==warningId)return;
             warningId=id;if(lookTime>1.35f)nextLook=0;
@@ -113,12 +120,13 @@ namespace MomNext
                 nextLook=elapsed+4.4f+.29f*(style%4);lookTime=0;
             }
             lookTime+=dt;
-            float glance=safe?ChaseBeat.CheckBack(lookTime):0;
+            scared=Mathf.Max(0,scared-dt);
+            float glance=(safe||scared>0&&!Slide&&!Air)?ChaseBeat.CheckBack(lookTime):0;
             if(face)face.SetBlendShapeWeight(fear,100*glance);
             if(Slide||state.IsName("Stumble")||state.IsName("LookBackLaugh"))return;
             if(glance>0&&body&&head){
-                float sign=(style%2==0?1:-1)*glance*(Reduced?.45f:1);
-                body.rotation=Quaternion.AngleAxis(47*sign,up)*body.rotation;
+                float sign=(scared>0?sideLook:style%2==0?1:-1)*glance*(Reduced?.45f:1);
+                body.rotation=Quaternion.AngleAxis((scared>0?59:47)*sign,up)*body.rotation;
                 head.rotation=Quaternion.AngleAxis(84*sign,up)*Quaternion.AngleAxis(-7*glance,right)*head.rotation;
             }
             if(!Reduced){
@@ -145,6 +153,13 @@ namespace MomNext
                     }
                 }
                 body.rotation=Quaternion.AngleAxis(swing,up)*Quaternion.AngleAxis((style%4)*1.3f,right)*body.rotation;
+            }
+            if(Air&&!Reduced&&body&&!Preview&&Ride==0&&Vault){
+                float tuck=Mathf.Sin(jump*Mathf.PI);
+                body.rotation=Quaternion.AngleAxis(31*tuck,right)*Quaternion.AngleAxis(-26*tuck,fwd)*body.rotation;
+                arms[0].Aim(hip.position-right*.28f-up*.42f+fwd*.18f,-fwd-right,tuck);
+                arms[1].Aim(hip.position+right*.65f+up*.35f,-fwd+right,tuck);
+                for(int i=0;i<2;i++)legs[i].Aim(hip.position+right*(.3f+.19f*i)-up*.2f+fwd*(i==0?.27f:-.12f),fwd+up,tuck);
             }
             if(Air&&!Reduced&&body&&!Preview){
                 float move=Mathf.Sin(jump*Mathf.PI);

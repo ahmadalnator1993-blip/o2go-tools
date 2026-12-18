@@ -71,6 +71,24 @@ namespace MomNext
                     B(ink,.07f,.08f,.86f,.14f);B(ink,.14f,.15f,.12f,.78f);
                     B(ink,.2f,.43f,.7f,.5f);
                     for(int j=0;j<4;j++)for(int k=0;k<2;k++)if((j+k)%2==0)B(white,.26f+j*.15f,.48f+k*.2f,.15f,.2f);break;
+                case 12:case 13:case 14:case 15:
+                    D(ink,.5f,.49f,.497f,.49f);D(white,.5f,.52f,.465f,.46f);
+                    D(Kind==12?gold:Kind==13?mint:Kind==14?blue:red,.5f,.52f,.413f,.411f);
+                    if(Kind==12){
+                        D(ink,.5f,.55f,.314f,.222f);Q(ink,.34f,.44f,.53f,.41f,.32f,.22f,.32f,.22f);
+                        for(int j=0;j<3;j++)D(white,.36f+.14f*j,.55f,.044f,.044f);
+                    }else if(Kind==13){
+                        Q(ink,.23f,.73f,.77f,.73f,.72f,.38f,.28f,.38f);
+                        Q(ink,.28f,.39f,.72f,.39f,.5f,.19f,.5f,.19f);Star(.5f,.53f,.18f,gold);
+                    }else if(Kind==14){
+                        D(ink,.5f,.423f,.268f,.16f);D(ink,.5f,.627f,.195f,.213f);
+                        D(gold,.5f,.59f,.152f,.147f);D(ink,.46f,.55f,.06f,.029f);D(ink,.54f,.55f,.06f,.029f);
+                        D(ink,.45f,.63f,.019f,.024f);D(ink,.55f,.63f,.019f,.024f);
+                    }else{
+                        D(ink,.37f,.323f,.082f,.082f);D(ink,.69f,.446f,.082f,.082f);
+                        Q(ink,.18f,.4f,.18f,.57f,.8f,.79f,.82f,.62f);
+                        Q(gold,.23f,.48f,.23f,.54f,.77f,.73f,.77f,.67f);
+                    }break;
                 default:
                     D(ink,.5f,.5f,.47f,.47f);D(gold,.5f,.5f,.345f,.345f);D(ink,.5f,.5f,.26f,.26f);D(white,.5f,.5f,.09f,.09f);break;
             }

@@ -10,6 +10,9 @@ namespace MomNext
             "ارجع هون!|Come back here!|Reviens ici !|Buraya dön!|¡Vuelve aquí!",
             "وين رايح؟|Where are you going?|Tu vas où ?|Nereye gidiyorsun?|¿Adónde vas?",
             "تعال يا حبيبي تعال!|Come here, sweetheart!|Viens, mon cœur !|Gel canım!|¡Ven, cariño!",
+            "مين رح يلمّ هالفوضى؟|Who’s cleaning this up?|Qui va ranger ça ?|Bunu kim toplayacak?|¿Quién limpia esto?",
+            "وين دفتر الواجب؟|Where’s your homework?|Tes devoirs ?|Ödevin nerede?|¿Y los deberes?",
+            "يا ويلي من شقاوتك!|You little rascal!|Petite canaille !|Seni yaramaz!|¡Qué travieso!",
             "استنى بس أمسكك!|Just wait till I catch you!|Attends que je t’attrape !|Hele bir yakalayayım!|¡Ya te alcanzaré!"};
         int lineNo;
         float speechAt;
@@ -44,9 +47,15 @@ namespace MomNext
         }
         void CallOut(bool urgent=false){
             if(_replaying||_chase!=null||Time.unscaledTime<speechAt&&!urgent)return;
-            speechAt=Time.unscaledTime+10;
-            int index=urgent?0:1+(lineNo++%4);
-            var line=T(shouts[index]);Hud.Say(L("who_mom"),line);ReadLine("chase"+index,line);
+            speechAt=Time.unscaledTime+3.2f;
+            int index=urgent?0:1+(lineNo++%(shouts.Length-1));
+            var line=T(shouts[index]);
+            if(Girl&&Arabic)line=index switch{1=>"ارجعي هون!",2=>"وين رايحة؟",3=>"تعالي يا حبيبتي!",7=>"استني بس أمسكك!",_=>line};
+            if(motherLine){
+                ArabicLabel.Set(motherLine,line);speakUntil=Time.time+1.65f;
+                if(acting)acting.Fright(Mom.position.x-Kid.position.x);
+            }
+            ReadLine("chase"+index+(Girl&&Arabic?"_f":""),line);
         }
         static readonly string[] cameos={"pet_cat","prop_veg_cart","prop_crates","neighbor","prop_bread_cart","aunt","dad","football_kid2","pet_dog","grandpa"};
         static readonly string[] punchlines={

@@ -140,6 +140,8 @@ namespace MomNext.Core
             Ticks++;
             if(MagnetLeft>0)MagnetLeft-=Tick;
             if(Safety>0)Safety-=Tick;
+            if(DadLeft>0)DadLeft-=Tick;
+            if(AlibiLeft>0)AlibiLeft-=Tick;
             if(RideLeft>0)RideLeft-=Tick;
             double now = Clock;
             var a = Buffer.Take(Real, Runner.CanDo);
@@ -153,6 +155,7 @@ namespace MomNext.Core
             while (_evCur < Plan.Events.Count && Plan.Events[_evCur].T0 <= now) StartEvent(Plan.Events[_evCur++], now);
 
             while (_rowCur < Plan.Rows.Count && Plan.Rows[_rowCur].M - Distance <= ViewAhead) Spawn(Plan.Rows[_rowCur++]);
+            if(!PlayingMom)GoldTrail();
             while (_pickCur < Plan.Pickups.Count && Plan.Pickups[_pickCur].M - Distance <= ViewAhead)
             {
                 var p = Plan.Pickups[_pickCur++];
@@ -236,7 +239,7 @@ namespace MomNext.Core
         // ---------- hazards ----------
         Hazard Add(HazType t, int lane, PlannedRow r)
         {
-            var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn + (Pet==4&&t==HazType.Throw?.25f:0)+(HeroId == Hero.Noor && t == HazType.Throw ? .5f : 0), Lit = Blackout };
+            var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
             Hazards.Add(h); return h;
         }
 
@@ -245,15 +248,25 @@ namespace MomNext.Core
             if (r.AllLanes)
             {
                 var h = Add(r.Row.Lanes[1].Value, 1, r); h.AllLanes = true; h.Tag = r.Tag;
+                if(!PlayingMom&&Moves.Jump(h.Type)){
+                    int path=goldLane;
+                    if(Plan.Stage!=null&&3*(_rowCur-1)<Plan.Pickups.Count)path=Plan.Pickups[3*(_rowCur-1)].Lane;
+                    Gold(r.T-.095,path,"rise");Gold(r.T+.065,path,"vault");Gold(r.T+.225,path,"fall");
+                }
                 if (h.Type == HazType.RoofGap) Fire("landing_preview:" + h.Id);
             }
             else
             {
+                int toss=TossLane(r);
                 for (int l = 0; l < 3; l++)
                 {
                     if (!r.Row.Lanes[l].HasValue) continue;
-                    var h = Add(r.Row.Lanes[l].Value, l, r);
+                    var h = Add(toss==l?HazType.Throw:r.Row.Lanes[l].Value, l, r);
                     h.Tag = r.TagLane < 0 || r.TagLane == l ? r.Tag : "street";
+                    if(h.Type==HazType.Throw){
+                        h.Warn=Math.Max(1.6f,h.Warn)+(HeroId==Hero.Noor?.5f:0)+(Pet==4?.25f:0);
+                        if(toss==l)h.Tag=r.Row.Lanes[l]==HazType.Box?"jump_throw":"mom";
+                    }
                 }
             }
             if (r.Mandatory) _mandatory.Enqueue(r.T);
@@ -266,6 +279,13 @@ namespace MomNext.Core
             h.Resolved = true;
             bool inLane = InLane(h);
             bool magnet = MagnetLeft>0||ActiveRide==3||ActiveRide==7||Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
+            if(h.Type==HazType.Pickup&&(h.Tag=="rise"||h.Tag=="vault"||h.Tag=="fall")){
+                if(magnet||(inLane&&Runner.FeetY>.42f)){
+                    PickedCoins++;Coins+=h.Tag=="vault"?3:1;Fire("coin");
+                    if(h.Tag=="vault"){Score+=75;Fire("parkour");}
+                }
+                return;
+            }
             if (h.Type == HazType.Pickup) { if (inLane || magnet || PetGrab(h) || (HeroId == Hero.Sami && Math.Abs(Runner.Lane-h.Lane)<=1)) { PickedCoins++;if(h.Tag=="card"){Postcards++;Fire("card");} Coins += Heroes.CoinYield(HeroId, PickedCoins)+(ActiveRide==6||Mode==Sprint.CoinRush?1:0); Fire("coin"); } return; }
             if (h.Type == HazType.Power)
             {
@@ -291,8 +311,12 @@ namespace MomNext.Core
             bool clear = Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;
+            if(h.Tag=="jump_throw"&&Runner.FeetY>=RunRules.BoxClear)clear=true;
             if(clear)SkillBonus(h,inLane);
-            if(!clear&&Safety>0){h.Cleared=true;return;}
+            if(!clear&&(Safety>0||DadLeft>0)){h.Cleared=true;return;}
+            if(!clear&&ParryReady){
+                ParryReady=false;h.Cleared=true;Fire("power_block:Backpack");return;
+            }
             if(!clear&&!rideGuard&&(ActiveRide==1||ActiveRide==7||(ActiveRide==2&&h.Type==HazType.Throw))){
                 rideGuard=true;h.Cleared=true;Fire("power_block:Backpack");return;
             }

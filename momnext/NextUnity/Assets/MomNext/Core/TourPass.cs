@@ -3,7 +3,7 @@ namespace MomNext.Core
 {
     public static class Balance
     {
-        public static readonly int[] Cost={0,0,1000,1800,2500,0,3800,0};
+        public static readonly int[] Cost={0,650,1000,1800,2500,1400,3800,5200};
         public static readonly int[] Duration={0,18,16,19,22,20,15,25};
         public static readonly string[] Models={"","ride_bike","ride_scooter","ride_escooter","ride_roller","ride_skate","ride_cart","ride_escooter"};
         public static readonly int[] SignIn={50,0,100,0,150,0,300};
@@ -18,7 +18,14 @@ namespace MomNext.Core
         public int version=1,day=-1,week=-1,signDay=-1,signIndex,trial,equipped,owned=1,prizes,style;
         public int runs,coins,metres,weekly,total,claims,shields,magnets,choice;
         public bool chest,extra;
-        public int queuedGifts;
+        public int queuedGifts,tools;
+        public static int ToolPrice(int id)=>id==0?120:id==1?200:450;
+        public bool HasTool(int id)=>id>=0&&id<3&&(tools&(1<<id))!=0;
+        public bool BuyTool(int id,ref int coins){
+            if(id<0||id>2||HasTool(id)||coins<ToolPrice(id))return false;
+            coins-=ToolPrice(id);tools|=1<<id;return true;
+        }
+        public static int ZoneCoins(int zone)=>zone==1?350:zone==2?600:zone==4?1200:0;
         public int TrialCount=> (trial>0?1:0)+queuedGifts;
         public static int Today()=> (int)(DateTime.UtcNow-new DateTime(2020,1,6)).TotalDays;
         public void Refresh(int utc){
@@ -49,8 +56,7 @@ namespace MomNext.Core
         public bool Earn(int zone,MapSave book){
             if(zone<0||zone>4||book.District(zone)!=18||(prizes&(1<<zone))!=0)return false;
             prizes|=1<<zone;
-            int v=zone==1?1:zone==2?5:zone==4?7:0;
-            owned|=1<<v;return true;
+            return true;
         }
         public bool Has(int ride)=>ride>=0&&ride<8&&(owned&(1<<ride))!=0;
         public bool Equip(int ride,ref int wallet){

@@ -32,11 +32,11 @@ public class TourTests
     }
     [Test]public void PrizeAndEquipment(){
         var b=new MapSave();var p=new TourPass();int wallet=2000;
-        Assert.IsFalse(p.Equip(1,ref wallet));Assert.IsFalse(p.Earn(1,b));
+        Assert.IsFalse(p.Has(1));Assert.IsFalse(p.Earn(1,b));
         for(int i=1;i<=30;i++)b.Win(i,0,60);
         for(int i=0;i<5;i++){Assert.IsTrue(p.Earn(i,b));Assert.IsFalse(p.Earn(i,b));}
         Assert.IsTrue(b.Complete);Assert.IsTrue(p.Equip(1,ref wallet));Assert.IsTrue(p.Equip(2,ref wallet));
-        Assert.IsTrue(p.Equip(2,ref wallet));Assert.AreEqual(1000,wallet);
+        Assert.IsTrue(p.Equip(2,ref wallet));Assert.AreEqual(350,wallet);
         p.trial=4;Assert.AreEqual(4,p.TakeRide());Assert.AreEqual(2,p.TakeRide());
     }
     [Test]public void Recovery(){

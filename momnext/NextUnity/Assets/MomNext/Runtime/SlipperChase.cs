@@ -9,7 +9,7 @@ namespace MomNext
         void TrackThrow(Hazard h,Transform root,float speed,float floor){
             var item=root.Find("slipper");
             if(!item)return;
-            if(!toss)return;
+            if(!toss||!toss.Ready||_chase!=null){item.gameObject.SetActive(true);return;}
             if(item.gameObject.activeSelf)item.gameObject.SetActive(false);
             float remaining=_e==null?h.Dist/Mathf.Max(1,speed):(float)(h.T-_e.Clock);
             if(!h.Resolved&&remaining<=h.Warn){
@@ -51,7 +51,7 @@ namespace MomNext
             var particle=FindFirstObjectByType<Fx>();
             if(particle&&particle.Soft){
                 streak=shoe.gameObject.AddComponent<TrailRenderer>();
-                streak.emitting=false;streak.time=.14f;streak.startWidth=.081f;streak.endWidth=0;
+                streak.emitting=false;streak.time=.23f;streak.startWidth=.137f;streak.endWidth=0;
                 trailPaint=new Material(particle.Soft);streak.sharedMaterial=trailPaint;
                 streak.startColor=new Color(1,.82f,.2f,.88f);streak.endColor=new Color(1,.4f,.16f,0);
             }
@@ -63,7 +63,7 @@ namespace MomNext
                 var d=bounds.size;
                 var center=shoe.InverseTransformPoint(bounds.center);
                 var axis=d.y>d.x&&d.y>d.z?Vector3.up:d.x>d.z?Vector3.right:Vector3.forward;
-                float size=.47f/Mathf.Max(.02f,Mathf.Max(d.x,d.y,d.z));
+                float size=.59f/Mathf.Max(.02f,Mathf.Max(d.x,d.y,d.z));
                 var rot=Quaternion.FromToRotation(axis,Vector3.up);
                 visual.localScale*=size;visual.localRotation=rot*visual.localRotation;
                 visual.localPosition=Vector3.up*.14f-rot*(center*size);
@@ -88,10 +88,11 @@ namespace MomNext
             float bob=Reduced?0:.042f*Mathf.Sin(clock*10);
             Vector3 wanted=mom.TransformPoint(new Vector3(side*(.39f+.09f*wind),1.89f+bob-.16f*swing,.07f-.26f*wind+.68f*swing));
             arm.Aim(wanted,mom.right*side-mom.forward*.67f,1);
+            if(launched&&t>.35f)arm.Aim(mom.TransformPoint(new Vector3(side*.34f,1.19f,.61f)),mom.right*side,Mathf.Sin((t-.35f)*Mathf.PI/.65f));
             var grip=arm.last.position+mom.forward*.025f;
             var rotation=mom.rotation*Quaternion.Euler(-13-32*wind+88*swing,14,-side*14);
             returning=Mathf.Max(0,returning-Time.deltaTime);
-            if(streak)streak.emitting=launched&&!Reduced;
+            if(streak){streak.emitting=launched&&!Reduced;if(!launched)streak.Clear();}
             if(!launched){
                 shoe.SetPositionAndRotation(grip,rotation);
                 shoe.localScale=Vector3.one*Mathf.SmoothStep(0,1,1-returning/.23f);
@@ -101,9 +102,9 @@ namespace MomNext
                 }
             }else{
                 var from=origin;from.z+=kid.position.z;
-                var p=Vector3.Lerp(from,goal,t)+Vector3.up*(4*t*(1-t)*.82f);
+                var p=Vector3.Lerp(from,goal,t)+Vector3.up*(4*t*(1-t)*1.12f);
                 shoe.SetPositionAndRotation(p,Quaternion.AngleAxis(t*(Reduced?90:630),mom.right)*startRotation);
-                shoe.localScale=Vector3.one*(1+.31f*Mathf.Sin(t*Mathf.PI));
+                shoe.localScale=Vector3.one*(1+.87f*Mathf.Sin(t*Mathf.PI));
             }
             seen=-1;
         }

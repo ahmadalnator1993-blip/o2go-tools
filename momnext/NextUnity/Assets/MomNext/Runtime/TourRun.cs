@@ -12,6 +12,7 @@ namespace MomNext
         int mounted;
         float magnetic,rideBank;
         void SetupSecondChance(){
+            SetupTools();
             gearTimer=Note(Hud.StartPanel.transform.parent.gameObject,"",.06f,.762f,.88f,.049f,33,yellow);
             gearTimer.enabled=false;
             offerTitle=Note(recover,"",.055f,.58f,.89f,.18f,54,yellow);
@@ -42,11 +43,15 @@ namespace MomNext
         }
         void EquipRun(){
             if(_e.Mode==Sprint.Weekly||Pilot!=null||_daily||_seededRun||_chase!=null||_e.AfterStory)return;
-            mounted=pass.TakeRide();_e.Mount(mounted);
+            mounted=pass.trial>0?pass.trial:pass.Has(pass.equipped)?pass.equipped:0;
             if(pass.magnets>0){magnetic=15;_e.MagnetLeft=magnetic;pass.magnets--;}
             if(stage==null&&!usedShield&&pass.shields>0){usedShield=true;pass.shields--;ArmShield(_e);}
             Persist();
-            if(mounted==0)return;
+        }
+        void DeployRide(){
+            if(mounted==0||_e.Ride!=0||_e.DadLeft>0)return;
+            if(pass.TakeRide()!=mounted)return;
+            _e.Mount(mounted);Persist();
             var street=FindFirstObjectByType<WalkVisibility>();
             if(!street)return;
             foreach(var item in street.Items){

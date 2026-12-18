@@ -20,7 +20,7 @@ namespace MomNext.Core
 
         public MomChase(uint seed)
         {
-            Run = new EndlessDirector(seed) { Invulnerable = true, PowersOn = false, MischiefOn = false };
+            Run = new EndlessDirector(seed) { PlayingMom = true, Invulnerable = true, PowersOn = false, MischiefOn = false };
         }
 
         public void Input(Act a) { if (!Finished) Run.Input(a); }

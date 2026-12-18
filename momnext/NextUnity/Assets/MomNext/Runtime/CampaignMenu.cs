@@ -16,7 +16,7 @@ namespace MomNext
         Text chapter,starsLine,brief;
         int page;
         string Local(string ar,string en,string fr,string tr,string es)=>new[]{ar,en,fr,tr,es}[(int)_lang];
-        string MapTitle()=>Local("خريطة الهروب","Escape map","Carte de fuite","Kaçış haritası","Mapa de escape");
+        string MapTitle()=>Local("العب المراحل · 30","Play 30 stages","Jouer · 30 niveaux","30 bölüm oyna","Jugar 30 niveles");
         string DistrictName()=>new[]{
             Local("حارتنا","Our block","Notre quartier","Mahalle","El barrio"),
             Local("السوق","Market","Le marché","Pazar","Mercado"),
@@ -130,7 +130,7 @@ namespace MomNext
             int chest=won?book.Chest((stage.Id-1)/6):0;
             if(hard)bonus*=2;
             bool prize=won&&pass.Earn((stage.Id-1)/6,book);
-            _progress.BankedCoins+=_e.Coins+bonus+chest;
+            _progress.BankedCoins+=_e.Coins+bonus+chest+(prize?TourPass.ZoneCoins((stage.Id-1)/6):0);
             _cast.Record(_e.DistanceMetres);
             TrackRun();
             KidRig.Play(won?"LookBackLaugh":"Stumble");MomRig.Play("Idle");

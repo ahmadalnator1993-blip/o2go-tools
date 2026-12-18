@@ -22,12 +22,12 @@ namespace MomNext
         Button currentAd;
         readonly Color yellow=new Color(1,.8f,.16f),aqua=new Color(.23f,.96f,.81f),snow=new Color(.9f,.95f,1);
         string T(string strings)=>strings.Split('|')[(int)_lang];
-        string ClubTitle=>T("الجوائز|Rewards|Récompenses|Ödüller|Premios");
+        string ClubTitle=>T("المتجر|Shop|Boutique|Mağaza|Tienda");
         string GarageTitle=>T("الكراج|Garage|Garage|Garaj|Garaje");
         string ExpertTitle=>T("صعب|Hard|Difficile|Zor|Difícil");
         string NormalTitle=>T("عادي|Normal|Normal|Normal|Normal");
         string ThemePrize(int zone)=>zone==0?T("زي النجوم|Star outfit|Tenue étoile|Yıldız kıyafeti|Traje estelar"):
-            zone==3?T("زي العرس|Wedding outfit|Tenue de fête|Düğün elbisesi|Traje de boda"):RideName(zone==1?1:zone==2?5:7);
+            zone==3?T("زي العرس|Wedding outfit|Tenue de fête|Düğün elbisesi|Traje de boda"):"+"+TourPass.ZoneCoins(zone)+" "+T("كوينز|coins|pièces|altın|monedas");
         static readonly string[] rideLabels={
             "بدون مركبة|On foot|À pied|Yaya|A pie",
             "بسكليت|Bike|Vélo|Bisiklet|Bici",
@@ -117,7 +117,7 @@ namespace MomNext
         void OpenClub(bool gear){
             if(offers.Busy)return;
             Hud.StartPanel.SetActive(false);club.SetActive(true);club.transform.SetAsLastSibling();
-            garageTab=gear;confirmGear=false;RenderClub();
+            garageTab=gear;confirmTool=-1;confirmGear=false;RenderClub();
         }
         void CloseClub(){
             if(offers.Busy)return;
@@ -127,8 +127,9 @@ namespace MomNext
             do{pass.style=(pass.style+1)%3;}while(pass.style==1&&(pass.prizes&1)==0||pass.style==2&&(pass.prizes&8)==0);
             Persist();RenderClub();
         }
-        void ChangeRide(int delta){garage=(garage+delta+8)%8;confirmGear=false;RenderClub();}
+        void ChangeRide(int delta){confirmTool=-1;garage=(garage+delta+8)%8;confirmGear=false;RenderClub();}
         void Equip(){
+            confirmTool=-1;
             if(!pass.Has(garage)&&!confirmGear){confirmGear=true;RenderClub();return;}
             if(pass.Equip(garage,ref _progress.BankedCoins)){Persist();Sfx("yay",.55f);}
             confirmGear=false;RenderClub();
@@ -140,6 +141,7 @@ namespace MomNext
             ArabicLabel.Set(bank,UiText.Format("room_coins",_lang,_progress.BankedCoins)+"   "+RideName(pass.equipped));
             foreach(var b in new Component[]{gearArt,gearInfo,gearAction,trialButton,skin,prevGear,nextGear})b.gameObject.SetActive(garageTab);
             foreach(var b in tasks)b.gameObject.SetActive(!garageTab);
+            ShopTools();
             if(garageTab){
                 gearArt.texture=IconOf(garage==0?"boy":Balance.Models[garage]);
                 gearArt.color=Color.white;if(tabletop)tabletop.Ride(garage,gearArt,CamRig.ReducedMotion);

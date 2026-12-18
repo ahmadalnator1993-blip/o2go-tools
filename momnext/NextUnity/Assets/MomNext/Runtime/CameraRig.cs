@@ -11,7 +11,7 @@ namespace MomNext
         public float LookAhead = 5.25f;
         public bool ReducedMotion, NoShake;
         /// Visual ground height under the runner (endless rooftops). The runner's own jump height is never followed.
-        public float BaseY;
+        public float BaseY,PullBack;
         float _baseY;
         Camera _cam; float _shake, _near; Vector3 _vel;
 
@@ -24,6 +24,7 @@ namespace MomNext
             _near = Mathf.MoveTowards(_near, gap < 42 ? 1 : 0, dt * 1.5f);
             var off = Offset + new Vector3(0, _near * .7f, -_near * 1.8f);
             _baseY = Mathf.Lerp(_baseY, BaseY, Mathf.Clamp01(dt * 4f));
+            off+=new Vector3(0,.54f,-3.85f)*(ReducedMotion?.42f:1)*PullBack;
             var want = new Vector3(Target.position.x * .45f, _baseY, Target.position.z) + off;
             transform.position = Vector3.SmoothDamp(transform.position, want, ref _vel, .12f);
             var look = new Vector3(Target.position.x * .6f, 1.2f + _baseY, Target.position.z + LookAhead - _near * .8f);

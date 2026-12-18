@@ -231,6 +231,8 @@ jobs:
           snap shield 8
           tap 540 1955
           snap run 6
+          tap 925 2150
+          snap deployed 2
           tap 982 140
           snap paused 3
           snap still-paused 2
@@ -275,7 +277,8 @@ jobs:
           tap 520 494
           snap briefing 5
           tap 540 1965
-          snap stage-one 8
+          snap stage-one 6
+          snap stage-throw 3
           for i in $(seq 1 32); do
             if grep -Fq '[Tour] Revive offered' evidence/game.log; then
               tap 540 1544
