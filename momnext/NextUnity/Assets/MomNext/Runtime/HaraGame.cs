@@ -91,6 +91,7 @@ namespace MomNext
             if (Hud.Quality && Tiers) Hud.Quality.onClick.AddListener(() => { Tiers.Cycle(); Hud.SetQuality(QualityTiers.Tier); });
             Hud.SetQuality(QualityTiers.Tier);
             Hud.Retry.onClick.AddListener(() => AdGate.Then(() => { _retryMom = _chase != null; _retryEndless = _e != null && !_daily && _chase == null; _retryDaily = _e != null && _daily; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }));
+            MomRig.NaturalRun = 7.1f;   // Mom's Run clip covers more ground per step than the kids' (measured)
             KidRig.Play("Idle"); MomRig.Play("Idle");
             SetupMenus();   // HaraGame.Menus.cs: the main menu, shop, settings, pause and result screens
             if (_retryEndless) { _retryEndless = false; BeginEndless(); }

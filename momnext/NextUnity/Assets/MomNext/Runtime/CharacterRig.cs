@@ -7,6 +7,10 @@ namespace MomNext
     public sealed class CharacterRig : MonoBehaviour
     {
         public Animator Anim;
+        /// How fast the planted foot moves back at normal rate in this model's Run clip, metres a second (momnext-animcheck:
+        /// the kids' clips about 4.3, Mom's about 7.1). The clip plays at speed / NaturalRun so the feet keep up with the street,
+        /// up to MaxRate, past which a faster cadence only reads as a blur.
+        public float NaturalRun = 4.3f, MaxRate = 2.4f;
         string _state = ""; float _t;
         Transform _body;
 
@@ -54,7 +58,12 @@ namespace MomNext
             // The run clips cover about 4 m/s at normal rate (measured by momnext-animcheck); the game runs 11 to 20 m/s, so at
             // the old speed/11 rate the feet slid along the ground like skates. Play faster with the speed, up to a cadence
             // that still reads as running rather than a blur.
-            if (HasClips) { Anim.speed = _state == "Run" || _state == "Sprint" ? Mathf.Clamp(speed / 7.5f, 1.1f, 1.9f) : 1f; return; }
+            if (HasClips)
+            {
+                float natural = NaturalRun * Mathf.Clamp(Anim.transform.lossyScale.y, .5f, 2f);
+                Anim.speed = _state == "Run" || _state == "Sprint" ? Mathf.Clamp(speed / Mathf.Max(1f, natural), 1f, MaxRate) : 1f;
+                return;
+            }
             // placeholder motion
             float bob = _state == "Run" ? Mathf.Abs(Mathf.Sin(_t * speed * .9f)) * .08f : 0;
             _body.localPosition = new Vector3(0, bob, 0);
