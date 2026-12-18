@@ -18,6 +18,7 @@ Upload keystores are **never** in the repo — Ahmad keeps them.
 
 | App | Package | Category | Notes |
 |---|---|---|---|
+| Halaqat – Short Drama Series (حلقات) | com.techevo.halaqat | creator | Own micro-drama app (Android `android/halaqat` + iOS `ios-halaqat`, shared UI `halaqat/web`, remote catalog `halaqat/catalog.json`). 3 series (عنبر، الصهر، عقد سنة), first 3 eps free, unlock by rewarded ad / coins / VIP. Placeholder videos. TEST ad IDs + proposed prices, not published |
 | TrustTalk | com.ahmad.trusttalk | creator | Teleprompter selfie video, filters, voice FX (`android/prompter`) |
 | TrustTalk Captions | com.ahmad.ttcaptions | creator | Auto captions for videos (`android/captions`) |
 | Whisker Bean Café | com.techevo.whiskerbean | game | Cat café game (`android/catcafe`) |
