@@ -112,6 +112,7 @@ namespace MomNext.Core
             ("momnext_map_seen", SaveKind.Int), ("momnext_map_seen_hard", SaveKind.Int), ("momnext_pet", SaveKind.Text),
             // the album's own (Stickers.cs, Trophies.cs, WordHunt.cs, Hara.cs, settings)
             (AlbumKeys.Stickers, SaveKind.Text), (AlbumKeys.Trophies, SaveKind.Text), (AlbumKeys.Word, SaveKind.Text), (AlbumKeys.Hara, SaveKind.Text),
+            ("momnext_sweets_v1", SaveKind.Text), ("momnext_challenge_v1", SaveKind.Text), ("momnext_play_stage_boost", SaveKind.Int),
             (AlbumKeys.Ghost, SaveKind.Text), (AlbumKeys.MusicVolume, SaveKind.Float), (AlbumKeys.SfxVolume, SaveKind.Float), (AlbumKeys.Theme, SaveKind.Int),
         };
 
