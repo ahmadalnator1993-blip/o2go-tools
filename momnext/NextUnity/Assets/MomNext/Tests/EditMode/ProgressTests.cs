@@ -127,7 +127,7 @@ namespace MomNext.Tests
         {
             Assert.AreNotEqual(DailyChallenge.KindFor(100), DailyChallenge.KindFor(101));
             Assert.AreEqual(DailyChallenge.KindFor(100), DailyChallenge.KindFor(103));
-            Assert.AreEqual(500, DailyChallenge.Target(ChallengeKind.RoofMetres)); Assert.AreEqual(300, DailyChallenge.Target(ChallengeKind.NoCoinMetres)); Assert.AreEqual(200, DailyChallenge.Target(ChallengeKind.NoJumpMetres));
+            Assert.AreEqual(500, DailyChallenge.Target(ChallengeKind.RoofMetres)); Assert.AreEqual(300, DailyChallenge.Target(ChallengeKind.NoCoinMetres)); Assert.AreEqual(150, DailyChallenge.Target(ChallengeKind.NoJumpMetres));
             int roofDay = Enumerable.Range(0, 3).First(d => DailyChallenge.KindFor(d) == ChallengeKind.RoofMetres);
             var c = new DailyChallenge(); var wallet = new EndlessProgress(); var jar = new SweetJar();
             Assert.IsFalse(c.Apply(roofDay, new RunWatch { RoofMetres = 300 }, wallet, jar));
@@ -158,7 +158,7 @@ namespace MomNext.Tests
                 ran.Add(e.DistanceMetres);
                 if (new DailyChallenge().Apply(day, w, new EndlessProgress(), new SweetJar())) done++;
             }
-            Assert.Greater(done, 2, "200 m without a jump is within reach; ran " + string.Join(", ", ran));
+            Assert.Greater(done, 2, "150 m without a jump is within reach; ran " + string.Join(", ", ran));
         }
 
         // ---------------------------------------------------------------- seasons

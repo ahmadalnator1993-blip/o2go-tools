@@ -164,7 +164,7 @@ namespace MomNext.Core
         public int Day = -1, Progress; public bool Paid;
 
         public static ChallengeKind KindFor(int day) => (ChallengeKind)(((day % 3) + 3) % 3);
-        public static int Target(ChallengeKind k) => k == ChallengeKind.RoofMetres ? 500 : k == ChallengeKind.NoCoinMetres ? 300 : 200;
+        public static int Target(ChallengeKind k) => k == ChallengeKind.RoofMetres ? 500 : k == ChallengeKind.NoCoinMetres ? 300 : 150;
         public static string TextKey(ChallengeKind k) => k == ChallengeKind.RoofMetres ? "chal_roofs" : k == ChallengeKind.NoCoinMetres ? "chal_nocoin" : "chal_nojump";
         public ChallengeKind Kind => KindFor(Day);
 
