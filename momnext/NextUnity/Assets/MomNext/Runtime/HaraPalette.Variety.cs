@@ -44,7 +44,7 @@ namespace MomNext
             var c = Coats[coat];
             var root = new GameObject(); var r = root.transform;
             GameObject P(PrimitiveType p, float x, float y, float z, float sx, float sy, float sz, Color col, float ex = 0, float ey = 0, float ez = 0)
-            { var g = Prim(p, r, new Vector3(x, y, z), new Vector3(sx, sy, sz), Paint, new Vector3(ex, ey, ez)); Tint(g, col); return g; }
+            { var g = Prim(p, r, new Vector3(x, y, z), new Vector3(sx, sy, sz), Paint, new Vector3(ex, ey, ez)); Coat(g, col); return g; }
             Color dark = new Color(.18f, .18f, .2f), wood = new Color(.6f, .4f, .22f), metal = new Color(.6f, .62f, .65f), white = new Color(.93f, .93f, .9f);
             switch (look)
             {

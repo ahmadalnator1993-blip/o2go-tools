@@ -23,7 +23,7 @@ namespace MomNext
 
         MaterialPropertyBlock _paint;
 
-        void Tint(GameObject g, Color c)
+        void Coat(GameObject g, Color c)
         {
             _paint ??= new MaterialPropertyBlock();
             _paint.SetColor("_BaseColor", c); _paint.SetColor("_EmissionColor", Color.black);
@@ -75,7 +75,7 @@ namespace MomNext
                         for (int i = 0; i < 8; i++)
                         {
                             var c = Prim(PrimitiveType.Cube, pegs, new Vector3(0, Upper.LineHeight - .12f, 1.2f + i * 1.7f), new Vector3(.04f, .26f, .38f), Paint);
-                            Tint(c, BalloonPaint[i % BalloonPaint.Length] * .9f + new Color(.1f, .1f, .1f));
+                            Coat(c, BalloonPaint[i % BalloonPaint.Length] * .9f + new Color(.1f, .1f, .1f));
                         }
                         // the cue on the street: two chevrons pointing up (jump to grab it)
                         for (int k = 0; k < 2; k++)
@@ -99,7 +99,7 @@ namespace MomNext
                 float a = i * Mathf.PI * 2 / 5;
                 var pos = new Vector3(Mathf.Cos(a) * .32f, 2.75f + (i % 2) * .3f, Mathf.Sin(a) * .32f) * 1f;
                 var b = Prim(PrimitiveType.Sphere, bunch, pos * scale, new Vector3(.52f, .62f, .52f) * scale, Paint);
-                Tint(b, BalloonPaint[i]);
+                Coat(b, BalloonPaint[i]);
                 var mid = (pos + new Vector3(0, 1.35f, 0)) / 2;
                 float len = (pos - new Vector3(0, 1.35f, 0)).magnitude;
                 var s = Prim(PrimitiveType.Cylinder, bunch, mid * scale, new Vector3(.012f, len / 2, .012f) * scale, Or(Limestone, Wall));
@@ -113,9 +113,9 @@ namespace MomNext
         {
             var paint = CarPaint[(i * 7 + 3) % CarPaint.Length];
             float L = Upper.CarLength, B = Upper.Bonnet, T = Upper.CarTop, K = Upper.Boot;
-            Tint(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + .18f) / 2, L / 2), new Vector3(1.7f, B - .18f, L), Paint), paint);           // body
-            Tint(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + K) / 2, (3.6f + L) / 2), new Vector3(1.66f, K - B + .01f, L - 3.6f), Paint), paint);   // boot
-            Tint(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + T) / 2, 2.4f), new Vector3(1.5f, T - B, 1.7f), Paint), paint);             // cabin
+            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + .18f) / 2, L / 2), new Vector3(1.7f, B - .18f, L), Paint), paint);           // body
+            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + K) / 2, (3.6f + L) / 2), new Vector3(1.66f, K - B + .01f, L - 3.6f), Paint), paint);   // boot
+            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + T) / 2, 2.4f), new Vector3(1.5f, T - B, 1.7f), Paint), paint);             // cabin
             Slope(car, 1.05f, B, 1.55f, T, Or(Glass, Wall));     // windscreen
             Slope(car, 3.25f, T, 3.6f, K, Or(Glass, Wall));      // rear window
             foreach (var x in new[] { -.76f, .76f }) Prim(PrimitiveType.Cube, car, new Vector3(x, (B + T) / 2 + .02f, 2.4f), new Vector3(.02f, (T - B) * .7f, 1.55f), Or(Glass, Wall));
