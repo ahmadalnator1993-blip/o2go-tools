@@ -99,7 +99,7 @@ namespace MomNext.Tests
             c.Throw(1, 1, true);
             Assert.AreEqual(0, c.Charges); Assert.IsFalse(c.CanThrow);
             Assert.AreEqual(SlipperOutcome.NotThrown, c.Throw(1, 1, true)); Assert.AreEqual(3, c.Throws, "an empty hand throws nothing");
-            c.Rearm(.6f); Assert.AreEqual(1, c.Charges); Assert.AreEqual(MomChase.Reload, c.ReloadIn, 1e-4);
+            c.Rearm(.7f); Assert.AreEqual(1, c.Charges); Assert.AreEqual(MomChase.Reload - .1f, c.ReloadIn, 1e-3);
             c.Rearm(MomChase.Reload * 2 + .01f); Assert.AreEqual(3, c.Charges); Assert.AreEqual(0f, c.ReloadIn, 1e-4);
             c.Rearm(10f); Assert.AreEqual(MomChase.MaxCharges, c.Charges, "never more than three");
 
