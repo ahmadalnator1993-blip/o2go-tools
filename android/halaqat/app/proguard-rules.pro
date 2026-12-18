@@ -1,0 +1,5 @@
+-keepattributes JavascriptInterface,*Annotation*,Signature,InnerClasses,EnclosingMethod
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class com.techevo.halaqat.MainActivity$Bridge { *; }
+-keep class com.techevo.halaqat.CatalogWorker { *; }
+-dontwarn com.google.android.gms.**

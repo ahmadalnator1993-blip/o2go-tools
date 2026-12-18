@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">حلقات</string>
+    <string name="ch_new">حلقات جديدة</string>
+    <string name="ch_daily">المكافأة اليومية</string>
+    <string name="n_new_title">حلقة جديدة من «%1$s»</string>
+    <string name="n_new_body">نزلت الحلقة %1$d الآن. شاهدها قبل أن يحرقها لك أحد!</string>
+    <string name="n_daily_title">عملاتك اليومية بانتظارك</string>
+    <string name="n_daily_body">سجّل حضورك اليوم وحافظ على سلسلتك.</string>
+    <string name="n_resume_title">أين وصلت؟</string>
+    <string name="n_resume_body">قصتك تنتظر عودتك.</string>
+    <string name="ad_wait">الإعلان غير جاهز بعد، حاول بعد لحظة</string>
+</resources>

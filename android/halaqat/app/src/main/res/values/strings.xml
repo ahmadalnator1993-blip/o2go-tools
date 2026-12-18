@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Halaqat</string>
+    <string name="ch_new">New episodes</string>
+    <string name="ch_daily">Daily reward</string>
+    <string name="n_new_title">New episode of %1$s</string>
+    <string name="n_new_body">Episode %1$d is out now. Watch it before anyone spoils it!</string>
+    <string name="n_daily_title">Your daily coins are waiting</string>
+    <string name="n_daily_body">Check in today and keep your streak going.</string>
+    <string name="n_resume_title">Where were you?</string>
+    <string name="n_resume_body">Your story is waiting for you to come back.</string>
+    <string name="ad_wait">Ad not ready yet, try again in a moment</string>
+</resources>

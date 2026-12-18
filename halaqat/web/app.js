@@ -29,7 +29,7 @@
       endSub: 'تابع مسلسلاً آخر من حلقات', more: 'شاهد أيضاً', soonEp: 'هذه الحلقة قيد الإنتاج، ستتوفر قريباً', like: 'أعجبني', list: 'الحلقات', share: 'مشاركة',
       shareText: 'شاهد مسلسل «{t}» على تطبيق حلقات', store: 'متجر العملات', storeSub: 'العملات تفتح الحلقات ولا تنتهي صلاحيتها', bonus: '+{n} هدية', hot: 'الأكثر طلباً',
       vipT: 'عضوية VIP', vip1: 'كل حلقات كل المسلسلات مفتوحة', vip2: 'بلا إعلانات', vip3: 'الحلقات الجديدة فور نزولها', week: 'أسبوعياً', month: 'شهرياً', perWeek: '/ أسبوع', perMonth: '/ شهر', best: 'الأوفر',
-      vipOn: 'أنت مشترك في VIP', subFine: 'يتجدد الاشتراك تلقائياً ويمكنك إلغاؤه في أي وقت من إعدادات المتجر.', privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', restore: 'استعادة المشتريات',
+      vipOn: 'أنت مشترك في VIP', subFine: 'يتجدد الاشتراك تلقائياً ويمكنك إلغاؤه في أي وقت من إعدادات المتجر.', privacy: 'سياسة الخصوصية', adPriv: 'إعدادات خصوصية الإعلانات', terms: 'شروط الاستخدام', restore: 'استعادة المشتريات',
       wallet: 'رصيد العملات', daily: 'المكافأة اليومية', dayN: 'يوم {n}', claim: 'استلم {n} عملة', claimed: 'استلمت مكافأة اليوم، عد غداً', earn: 'اربح عملات إضافية',
       adCoins: 'شاهد إعلاناً واربح {n} عملة', buyCoins: 'اشترِ عملات', settings: 'الإعدادات', autoS: 'الفتح التلقائي بالعملات', autoSub: 'عند انتهاء الحلقة تُفتح التالية مباشرة',
       notif: 'تنبيهات الحلقات الجديدة', notifSub: 'وتذكير المكافأة اليومية', manage: 'إدارة الاشتراك', version: 'الإصدار', got: 'حصلت على {n} عملة',
@@ -49,7 +49,7 @@
       endSub: 'Start another Halaqat series', more: 'You may also like', soonEp: 'This episode is in production and coming soon', like: 'Like', list: 'Episodes', share: 'Share',
       shareText: 'Watch “{t}” on Halaqat', store: 'Coin store', storeSub: 'Coins unlock episodes and never expire', bonus: '+{n} bonus', hot: 'Popular',
       vipT: 'VIP membership', vip1: 'Every episode of every series', vip2: 'No ads', vip3: 'New episodes the moment they land', week: 'Weekly', month: 'Monthly', perWeek: '/ week', perMonth: '/ month', best: 'Best value',
-      vipOn: 'You are a VIP member', subFine: 'Subscription renews automatically. Cancel anytime in your store account settings.', privacy: 'Privacy Policy', terms: 'Terms of Use', restore: 'Restore purchases',
+      vipOn: 'You are a VIP member', subFine: 'Subscription renews automatically. Cancel anytime in your store account settings.', privacy: 'Privacy Policy', adPriv: 'Ad privacy settings', terms: 'Terms of Use', restore: 'Restore purchases',
       wallet: 'Coin balance', daily: 'Daily reward', dayN: 'Day {n}', claim: 'Claim {n} coins', claimed: 'Claimed today, come back tomorrow', earn: 'Earn more coins',
       adCoins: 'Watch an ad, earn {n} coins', buyCoins: 'Buy coins', settings: 'Settings', autoS: 'Auto-unlock with coins', autoSub: 'The next episode opens as soon as one ends',
       notif: 'New episode alerts', notifSub: 'and daily reward reminders', manage: 'Manage subscription', version: 'Version', got: 'You got {n} coins',
@@ -542,6 +542,7 @@
         <div class="li"><div class="tx">${T('autoS')}<small>${T('autoSub')}</small></div><button class="sw ${S.auto ? 'on' : ''}" id="swAuto"></button></div>
         <div class="li"><div class="tx">${T('notif')}<small>${T('notifSub')}</small></div><button class="sw ${S.notif ? 'on' : ''}" id="swNotif"></button></div>
         <div class="li"><div class="tx">${T('restore')}</div><button class="btn line mini" id="restore">${T('restore')}</button></div>
+        ${ST.privacyOptions ? `<div class="li"><div class="tx">${T('adPriv')}</div><button class="btn line mini" id="adPriv">›</button></div>` : ''}
         <div class="li"><div class="tx" style="font-size:13px;color:var(--tx3)"><a href="#" id="priv" style="color:var(--tx2)">${T('privacy')}</a> · ${T('version')} ${esc(ST.version || '1.0.0')}</div></div>
       </div><div style="height:20px"></div>`;
     bindStore(h); bindPlans(h);
@@ -555,6 +556,7 @@
     $('#swAuto').onclick = () => { S.auto = !S.auto; save(); renderRewards(); };
     $('#swNotif').onclick = () => { S.notif = !S.notif; save(); nat('notify', S.notif ? 'true' : 'false'); renderRewards(); };
     $('#restore').onclick = () => nat('restore');
+    const ap = $('#adPriv'); if (ap) ap.onclick = () => nat('privacyOptions');
     $('#priv').onclick = (e) => { e.preventDefault(); nat('open', PRIVACY); };
   }
   function planBtn(p) {
@@ -618,6 +620,7 @@
   let linkWaiting = null;
   function openLink(u) {
     if (!CAT) { linkWaiting = u; return; }
+    if (/^halaqat:\/\/rewards/.test(u)) { closePlayer(); closeSeries(); closeSheet(); tab('rewards'); return; }
     const m1 = u.match(/series\/([\w-]+)/), m2 = u.match(/[?&#]s=([\w-]+)/);
     const sid = (m1 && m1[1]) || (m2 && m2[1]);
     const e = u.match(/[?&](?:ep|e)=(\d+)/);

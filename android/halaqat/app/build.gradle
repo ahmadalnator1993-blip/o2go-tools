@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+// Ad unit IDs: Google TEST IDs until the real AdMob app + units exist (see apps/REGISTRY.md).
+def TEST_APP = 'ca-app-pub-3940256099942544~3347511713'
+def TEST_REWARDED = 'ca-app-pub-3940256099942544/5224354917'
+def TEST_INTER = 'ca-app-pub-3940256099942544/1033173712'
+def TEST_APPOPEN = 'ca-app-pub-3940256099942544/9257395921'
+android {
+    namespace 'com.techevo.halaqat'
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.techevo.halaqat"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+    buildTypes {
+        debug {
+            manifestPlaceholders = [admobAppId: TEST_APP]
+            buildConfigField 'String', 'AD_REWARDED', "\"${TEST_REWARDED}\""
+            buildConfigField 'String', 'AD_INTERSTITIAL', "\"${TEST_INTER}\""
+            buildConfigField 'String', 'AD_APPOPEN', "\"${TEST_APPOPEN}\""
+        }
+        // TODO before Play release: put the real AdMob IDs here (release still uses TEST IDs).
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            manifestPlaceholders = [admobAppId: TEST_APP]
+            buildConfigField 'String', 'AD_REWARDED', "\"${TEST_REWARDED}\""
+            buildConfigField 'String', 'AD_INTERSTITIAL', "\"${TEST_INTER}\""
+            buildConfigField 'String', 'AD_APPOPEN', "\"${TEST_APPOPEN}\""
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+// The UI is the shared web app in /halaqat/web (same files as iOS) — copied into assets at build time.
+tasks.register('copyWeb', Copy) {
+    from("$rootDir/../../halaqat/web") { include '*.html', '*.css', '*.js', 'catalog.json' }
+    into "$projectDir/src/main/assets"
+}
+preBuild.dependsOn copyWeb
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.13.0'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.work:work-runtime:2.10.1'
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+    implementation 'com.android.billingclient:billing:8.0.0'
+    implementation 'com.android.installreferrer:installreferrer:2.2'
+}
