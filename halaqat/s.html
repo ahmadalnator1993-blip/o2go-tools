@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حلقات – مسلسلات قصيرة</title>
+<meta property="og:title" content="حلقات – مسلسلات قصيرة">
+<meta property="og:description" content="أكمل المسلسل على تطبيق حلقات">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#0b0a0f;color:#f4f1ea;font:16px/1.6 "Segoe UI",Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center}
+main{width:100%;max-width:420px;padding:28px 22px;text-align:center}
+.art{aspect-ratio:3/4;border-radius:22px;margin:0 auto 22px;width:72%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:22px;background:radial-gradient(120% 80% at 30% 10%,var(--a1,#C77A1E),transparent 60%),radial-gradient(120% 80% at 80% 100%,var(--a2,#2B6CB0),transparent 60%),var(--bg,#140c06);box-shadow:0 20px 60px #0009}
+.art i{font-style:normal;font-size:56px;margin-bottom:auto;margin-top:18px}
+.art b{font-size:38px;line-height:1.1}
+h1{font-size:22px;margin:0 0 6px}p{margin:0 0 22px;color:#bdb7ab}
+a.btn{display:block;background:#F2B33D;color:#1b1206;font-weight:800;text-decoration:none;padding:15px;border-radius:14px;font-size:18px;margin:10px 0}
+a.alt{background:#24212b;color:#f4f1ea;font-weight:600;font-size:16px}
+small{color:#7d776c;display:block;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<div class="art" id="art"><i id="g">🎬</i><b id="t">حلقات</b></div>
+<h1 id="h">أكمل المسلسل على تطبيق «حلقات»</h1>
+<p id="p">الحلقات التالية بانتظارك في التطبيق.</p>
+<a class="btn" id="go" href="#">افتح التطبيق</a>
+<a class="btn alt" id="store" href="#">حمّل التطبيق</a>
+<small>حلقات · مسلسلات قصيرة</small>
+</main>
+<script>
+(function(){
+  var PKG='com.techevo.halaqat', IOS_ID=''; // App Store id once the app exists
+  var q=new URLSearchParams(location.search), s=(q.get('s')||'').replace(/[^a-z0-9_-]/gi,''), e=parseInt(q.get('e')||'0',10)||0;
+  var ua=navigator.userAgent, android=/Android/i.test(ua), ios=/iPhone|iPad|iPod/i.test(ua);
+  var path='series/'+(s||'')+(e?('?ep='+e):'');
+  var ref=encodeURIComponent('utm_source=facebook&s='+s+'&e='+e);
+  var play='https://play.google.com/store/apps/details?id='+PKG+'&referrer='+ref;
+  var appstore=IOS_ID?('https://apps.apple.com/app/id'+IOS_ID):'';
+  var scheme='halaqat://'+path;
+  var intent='intent://'+path+'#Intent;scheme=halaqat;package='+PKG+';S.browser_fallback_url='+encodeURIComponent(play)+';end';
+  var go=document.getElementById('go'), st=document.getElementById('store');
+  go.href=android?intent:scheme;
+  if(android) st.href=play; else if(ios&&appstore) st.href=appstore; else if(ios){st.textContent='قريبًا على App Store';st.removeAttribute('href');} else st.href=play;
+  fetch('catalog.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){
+    var x=(c.series||[]).filter(function(y){return y.id===s})[0]; if(!x)return;
+    var a=document.getElementById('art'), col=x.colors||[];
+    if(col[0])a.style.setProperty('--a1',col[0]); if(col[1])a.style.setProperty('--a2',col[1]); if(col[2])a.style.setProperty('--bg',col[2]);
+    document.getElementById('g').textContent=x.glyph||'🎬'; document.getElementById('t').textContent=x.title;
+    document.title=x.title+' – حلقات';
+    document.getElementById('h').textContent=e?('شاهد الحلقة '+e+' من «'+x.title+'»'):('شاهد «'+x.title+'» كاملًا');
+    if(x.tagline)document.getElementById('p').textContent=x.tagline;
+  }).catch(function(){});
+  // try to open the app right away; the store button stays as fallback
+  if(android||ios){ setTimeout(function(){ location.href=go.href; },350); }
+})();
+</script>
+</body>
+</html>

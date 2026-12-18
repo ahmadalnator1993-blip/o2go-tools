@@ -1,0 +1,390 @@
+{
+ "version": 1,
+ "mediaBase": "https://ahmadalnator1993-blip.github.io/o2go-tools/halaqat/media/",
+ "economy": {
+  "episodeCost": 30,
+  "welcomeCoins": 50,
+  "daily": [
+   10,
+   10,
+   15,
+   15,
+   20,
+   25,
+   50
+  ],
+  "adUnlocksPerDay": 15,
+  "coinAdsPerDay": 5,
+  "coinAdReward": 10
+ },
+ "ads": {
+  "interstitialEveryEpisodes": 3,
+  "interstitialGapSec": 120,
+  "appOpen": true
+ },
+ "products": {
+  "coins": [
+   {
+    "id": "coins_100",
+    "coins": 100,
+    "bonus": 0,
+    "price": "$0.99"
+   },
+   {
+    "id": "coins_300",
+    "coins": 300,
+    "bonus": 30,
+    "price": "$2.99",
+    "hot": true
+   },
+   {
+    "id": "coins_600",
+    "coins": 600,
+    "bonus": 120,
+    "price": "$4.99"
+   },
+   {
+    "id": "coins_1500",
+    "coins": 1500,
+    "bonus": 500,
+    "price": "$9.99"
+   }
+  ],
+  "vip": [
+   {
+    "id": "vip_weekly",
+    "period": "week",
+    "price": "$1.99"
+   },
+   {
+    "id": "vip_monthly",
+    "period": "month",
+    "price": "$5.99",
+    "best": true
+   }
+  ]
+ },
+ "series": [
+  {
+   "id": "anbar",
+   "title": "عنبر",
+   "titleEn": "Amber",
+   "tagline": "سبع سنوات في السجن… والآن جاء وقت الحساب",
+   "taglineEn": "Seven years in prison… now it's time to settle the score",
+   "description": "بعد سبع سنوات في السجن بتهمة تسميم أبيه، يخرج سليم الرّاشد ليجد عمّه قد استولى على دار العطور. ومن قلب الدار يبدأ انتقامه، عطرًا بعد عطر.",
+   "descriptionEn": "After seven years in prison for poisoning his father, Salim Al-Rashed walks out to find his uncle has taken the family perfume house. His revenge begins from inside it.",
+   "genres": [
+    "انتقام",
+    "دراما"
+   ],
+   "genresEn": [
+    "Revenge",
+    "Drama"
+   ],
+   "colors": [
+    "#C77A1E",
+    "#2B6CB0",
+    "#140c06"
+   ],
+   "glyph": "🕯️",
+   "badge": "جديد",
+   "badgeEn": "New",
+   "status": "live",
+   "freeEpisodes": 3,
+   "episodes": [
+    {
+     "n": 1,
+     "title": "الخروج",
+     "titleEn": "The Release",
+     "dur": 86,
+     "video": "anbar/e1.mp4",
+     "thumb": "anbar/e1.jpg"
+    },
+    {
+     "n": 2,
+     "title": "الشاهد الصامت",
+     "titleEn": "The Silent Witness",
+     "dur": 86,
+     "video": "anbar/e2.mp4",
+     "thumb": "anbar/e2.jpg"
+    },
+    {
+     "n": 3,
+     "title": "آدم",
+     "titleEn": "Adam",
+     "dur": 86,
+     "video": "anbar/e3.mp4",
+     "thumb": "anbar/e3.jpg"
+    },
+    {
+     "n": 4,
+     "title": "الصفقة",
+     "titleEn": "The Deal",
+     "dur": 86,
+     "video": "anbar/e4.mp4",
+     "thumb": "anbar/e4.jpg"
+    },
+    {
+     "n": 5,
+     "title": "الفخ",
+     "titleEn": "The Trap",
+     "dur": 86,
+     "video": "anbar/e5.mp4",
+     "thumb": "anbar/e5.jpg"
+    },
+    {
+     "n": 6,
+     "title": "ثمن الصمت",
+     "titleEn": "The Price of Silence",
+     "dur": 86,
+     "video": "anbar/e6.mp4",
+     "thumb": "anbar/e6.jpg"
+    },
+    {
+     "n": 7,
+     "title": "قلب العنبر",
+     "titleEn": "Heart of Amber",
+     "dur": 86,
+     "video": "anbar/e7.mp4",
+     "thumb": "anbar/e7.jpg"
+    },
+    {
+     "n": 8,
+     "title": "الابن",
+     "titleEn": "The Son",
+     "dur": 86,
+     "video": "anbar/e8.mp4",
+     "thumb": "anbar/e8.jpg"
+    },
+    {
+     "n": 9,
+     "title": "النار",
+     "titleEn": "The Fire",
+     "dur": 86,
+     "video": "anbar/e9.mp4",
+     "thumb": "anbar/e9.jpg"
+    },
+    {
+     "n": 10,
+     "title": "العطر الأخير",
+     "titleEn": "The Last Scent",
+     "dur": 86,
+     "video": "anbar/e10.mp4",
+     "thumb": "anbar/e10.jpg"
+    }
+   ]
+  },
+  {
+   "id": "sahr",
+   "title": "الصهر",
+   "titleEn": "The Son-in-Law",
+   "tagline": "مسلسل قصير جديد",
+   "taglineEn": "A new short series",
+   "description": "تفاصيل القصة تُضاف قريبًا.",
+   "descriptionEn": "Story details coming soon.",
+   "genres": [
+    "دراما"
+   ],
+   "genresEn": [
+    "Drama"
+   ],
+   "colors": [
+    "#9B1B3A",
+    "#3a0d1a",
+    "#12060a"
+   ],
+   "glyph": "💍",
+   "status": "live",
+   "freeEpisodes": 3,
+   "episodes": [
+    {
+     "n": 1,
+     "title": "الحلقة 1",
+     "titleEn": "Episode 1",
+     "dur": 86,
+     "video": "sahr/e1.mp4",
+     "thumb": "sahr/e1.jpg"
+    },
+    {
+     "n": 2,
+     "title": "الحلقة 2",
+     "titleEn": "Episode 2",
+     "dur": 86,
+     "video": "sahr/e2.mp4",
+     "thumb": "sahr/e2.jpg"
+    },
+    {
+     "n": 3,
+     "title": "الحلقة 3",
+     "titleEn": "Episode 3",
+     "dur": 86,
+     "video": "sahr/e3.mp4",
+     "thumb": "sahr/e3.jpg"
+    },
+    {
+     "n": 4,
+     "title": "الحلقة 4",
+     "titleEn": "Episode 4",
+     "dur": 86,
+     "video": "sahr/e4.mp4",
+     "thumb": "sahr/e4.jpg"
+    },
+    {
+     "n": 5,
+     "title": "الحلقة 5",
+     "titleEn": "Episode 5",
+     "dur": 86,
+     "video": "sahr/e5.mp4",
+     "thumb": "sahr/e5.jpg"
+    },
+    {
+     "n": 6,
+     "title": "الحلقة 6",
+     "titleEn": "Episode 6",
+     "dur": 86,
+     "video": "sahr/e6.mp4",
+     "thumb": "sahr/e6.jpg"
+    },
+    {
+     "n": 7,
+     "title": "الحلقة 7",
+     "titleEn": "Episode 7",
+     "dur": 86,
+     "video": "sahr/e7.mp4",
+     "thumb": "sahr/e7.jpg"
+    },
+    {
+     "n": 8,
+     "title": "الحلقة 8",
+     "titleEn": "Episode 8",
+     "dur": 86,
+     "video": "sahr/e8.mp4",
+     "thumb": "sahr/e8.jpg"
+    },
+    {
+     "n": 9,
+     "title": "الحلقة 9",
+     "titleEn": "Episode 9",
+     "dur": 86,
+     "video": "sahr/e9.mp4",
+     "thumb": "sahr/e9.jpg"
+    },
+    {
+     "n": 10,
+     "title": "الحلقة 10",
+     "titleEn": "Episode 10",
+     "dur": 86,
+     "video": "sahr/e10.mp4",
+     "thumb": "sahr/e10.jpg"
+    }
+   ]
+  },
+  {
+   "id": "aqd",
+   "title": "عقد سنة",
+   "titleEn": "One-Year Contract",
+   "tagline": "مسلسل قصير جديد",
+   "taglineEn": "A new short series",
+   "description": "تفاصيل القصة تُضاف قريبًا.",
+   "descriptionEn": "Story details coming soon.",
+   "genres": [
+    "رومانسي",
+    "دراما"
+   ],
+   "genresEn": [
+    "Romance",
+    "Drama"
+   ],
+   "colors": [
+    "#B0456E",
+    "#2a3570",
+    "#0d0f1f"
+   ],
+   "glyph": "📜",
+   "status": "live",
+   "freeEpisodes": 3,
+   "episodes": [
+    {
+     "n": 1,
+     "title": "الحلقة 1",
+     "titleEn": "Episode 1",
+     "dur": 86,
+     "video": "aqd/e1.mp4",
+     "thumb": "aqd/e1.jpg"
+    },
+    {
+     "n": 2,
+     "title": "الحلقة 2",
+     "titleEn": "Episode 2",
+     "dur": 86,
+     "video": "aqd/e2.mp4",
+     "thumb": "aqd/e2.jpg"
+    },
+    {
+     "n": 3,
+     "title": "الحلقة 3",
+     "titleEn": "Episode 3",
+     "dur": 86,
+     "video": "aqd/e3.mp4",
+     "thumb": "aqd/e3.jpg"
+    },
+    {
+     "n": 4,
+     "title": "الحلقة 4",
+     "titleEn": "Episode 4",
+     "dur": 86,
+     "video": "aqd/e4.mp4",
+     "thumb": "aqd/e4.jpg"
+    },
+    {
+     "n": 5,
+     "title": "الحلقة 5",
+     "titleEn": "Episode 5",
+     "dur": 86,
+     "video": "aqd/e5.mp4",
+     "thumb": "aqd/e5.jpg"
+    },
+    {
+     "n": 6,
+     "title": "الحلقة 6",
+     "titleEn": "Episode 6",
+     "dur": 86,
+     "video": "aqd/e6.mp4",
+     "thumb": "aqd/e6.jpg"
+    },
+    {
+     "n": 7,
+     "title": "الحلقة 7",
+     "titleEn": "Episode 7",
+     "dur": 86,
+     "video": "aqd/e7.mp4",
+     "thumb": "aqd/e7.jpg"
+    },
+    {
+     "n": 8,
+     "title": "الحلقة 8",
+     "titleEn": "Episode 8",
+     "dur": 86,
+     "video": "aqd/e8.mp4",
+     "thumb": "aqd/e8.jpg"
+    },
+    {
+     "n": 9,
+     "title": "الحلقة 9",
+     "titleEn": "Episode 9",
+     "dur": 86,
+     "video": "aqd/e9.mp4",
+     "thumb": "aqd/e9.jpg"
+    },
+    {
+     "n": 10,
+     "title": "الحلقة 10",
+     "titleEn": "Episode 10",
+     "dur": 86,
+     "video": "aqd/e10.mp4",
+     "thumb": "aqd/e10.jpg"
+    }
+   ]
+  }
+ ]
+}
