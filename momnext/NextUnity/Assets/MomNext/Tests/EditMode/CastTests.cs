@@ -74,9 +74,9 @@ namespace MomNext.Tests
                 for (int i = 0; i < 120; i++) d.Step();   // the first second of a run from the menu is empty street
                 return d.Gap - 50;
             }
-            Assert.AreEqual(0.6f, Regain(false, false), 0.02f);
-            Assert.AreEqual(0.45f, Regain(true, false), 0.02f);
-            Assert.AreEqual(0.3f, Regain(true, true), 0.02f);
+            Assert.AreEqual(EndlessDirector.BaseRegain, Regain(false, false), 0.02f);
+            Assert.AreEqual(EndlessDirector.BaseRegain - EndlessDirector.ChaserSlow, Regain(true, false), 0.02f);
+            Assert.AreEqual(EndlessDirector.BaseRegain - 2 * EndlessDirector.ChaserSlow, Regain(true, true), 0.02f);
         }
 
         [Test] public void The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid()

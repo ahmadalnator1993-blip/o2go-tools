@@ -103,7 +103,7 @@ namespace MomNext.Core
                 int lane = _rng.Range(0, 3);
                 float p = _rng.Value();
                 r.Lanes[lane] = p < 0.4f ? HazType.Box : p < 0.75f ? HazType.Rug : HazType.Wall;
-                if (_rng.Value() < 0.45f)
+                if (_rng.Value() < 0.35f)
                 {   // a second thing in another lane: still never a mandatory move, but the free lane has to be found
                     int l2 = (lane + 1 + _rng.Range(0, 2)) % 3; float q = _rng.Value();
                     r.Lanes[l2] = q < 0.4f ? HazType.Box : q < 0.7f ? HazType.Rug : HazType.Wall;

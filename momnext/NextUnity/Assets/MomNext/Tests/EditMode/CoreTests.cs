@@ -39,8 +39,8 @@ namespace MomNext.Tests
         [Test] public void Lanes_Speed_Jump_Match_ThePortMap()
         {
             CollectionAssert.AreEqual(new[] { -1.9f, 0f, 1.9f }, RunRules.Lanes);
-            Assert.AreEqual(11f, RunRules.Speed(0), 1e-4);
-            Assert.AreEqual(11f + 0.22f * 10, RunRules.Speed(10), 1e-4);
+            Assert.AreEqual(13f, RunRules.Speed(0), 1e-4);   // a quick start (18 Dec): the first seconds already feel like a chase
+            Assert.AreEqual(13f + 0.17f * 10, RunRules.Speed(10), 1e-4);
             Assert.AreEqual(RunRules.JumpHeight, RunRules.JumpY(RunRules.JumpTime / 2), 1e-4);
             Assert.AreEqual(0f, RunRules.JumpY(RunRules.JumpTime), 1e-6);
         }

@@ -22,7 +22,7 @@ namespace MomNext.Core
         public const float InputBuffer = 0.12f;     // 120 ms
         public const float BoxClear = 0.55f;        // feet must be above this to clear an amber box
         public const float RugClear = 0.9f;         // head must be below this to pass under a plum rug
-        public const float HitGapLoss = 30f;        // gap lost per collision outside training: two quick knocks and Mom has him
+        public const float HitGapLoss = 36f;        // gap lost per collision outside training: two quick knocks and Mom has him
         public const float ComboIdle = 3f;
 
         public static float LaneX(int lane) => Lanes[Math.Max(0, Math.Min(2, lane))];

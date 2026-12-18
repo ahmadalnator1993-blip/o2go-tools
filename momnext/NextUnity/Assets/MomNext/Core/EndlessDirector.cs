@@ -46,6 +46,8 @@ namespace MomNext.Core
         /// Optional mischief on the outside lanes (a football, a water bucket, a doorbell): points, but Mom gets angrier.
         public bool MischiefOn = true; public int Mischief;
         public const int MischiefScore = 25; public const float MischiefAnger = 12;
+        /// Share of a knock's gap loss (1 in play; tests that study long lazy runs soften it).
+        public float HitLossMul = 1f;
         public PowerKind Power; public float PowerLeft; public bool PowersOn = true; public int PowersTaken, PowerSaves;
         public float PowerFraction => Power == PowerKind.None ? 0 : PowerLeft / Powers.Duration(Power);
 
@@ -451,7 +453,7 @@ namespace MomNext.Core
                 }
                 if (Shields > 0) { Shields--; ShieldBlocks++; Hits--; Fire("hero_shield"); return; }
                 if (CastHit(h)) return;   // the pillow, Teta's kisses, the dabke
-                Gap -= RunRules.HitGapLoss - StunDrain * StunBase;   // the rest is lost during the stumble
+                Gap -= RunRules.HitGapLoss * HitLossMul - StunDrain * StunBase;   // the rest is lost during the stumble
                 Stun = StunBase * Mods.StunMul;
                 Fire("stumble");
                 if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }

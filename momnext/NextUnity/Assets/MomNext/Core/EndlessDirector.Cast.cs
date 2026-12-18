@@ -20,7 +20,7 @@ namespace MomNext.Core
         public const float HideTime = 2.8f, HideGap = 35f;
         public const float DanceTime = 2.2f, DanceGap = 8f, DanceRate = 8f * WebRate;
         public const float KissTime = 1.6f, KissGap = 12f, KissRate = 9f * WebRate;
-        public const float SisterTime = 13f, SisterRate = 3.5f * WebRate;
+        public const float SisterTime = 13f, SisterRate = 7f * WebRate;   // still drains faster than the (now quicker) regain
         public const float NoisyTime = 6f, NoisyRate = 4f * WebRate;
         public const float NeighbourTime = 3.2f, NeighbourRate = 10f * WebRate;
         public const float DadTime = 6f, DadRate = 18f * WebRate, BetrayAfter = 3f, BetrayGap = 28f;

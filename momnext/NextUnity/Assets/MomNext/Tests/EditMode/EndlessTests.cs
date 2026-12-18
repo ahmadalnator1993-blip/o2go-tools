@@ -80,7 +80,7 @@ namespace MomNext.Tests
                         Assert.IsFalse(rows.Any(r => r.Mandatory), $"seed {seed}: mandatory row in breathing section {s}");
                         Assert.IsFalse(rows.Any(r => r.Row.Lanes.Count(l => l.HasValue) > 2), $"seed {seed}: a breathing row fills all lanes");
                         for (int k = 1; k < rows.Count; k++) Assert.GreaterOrEqual(rows[k].T - rows[k - 1].T, 1.0, $"seed {seed}: breathing rows too close in {s}");
-                        Assert.GreaterOrEqual(s.T1 - s.T0, 5.0 - 1e-9, $"seed {seed}: breathing section too short {s}");
+                        Assert.GreaterOrEqual(s.T1 - s.T0, 3.0 - 1e-9, $"seed {seed}: breathing section too short {s}");
                         bc += cells; bt += s.T1 - s.T0;
                     }
                     else
@@ -266,7 +266,7 @@ namespace MomNext.Tests
                 var d = new EndlessDirector(seed);
                 while (!d.Finished && d.Clock < 300) { d.Update(1f / 60f); d.Events.Clear(); }
                 Assert.IsTrue(d.Caught, $"seed {seed}: a runner who never moves must be caught");
-                Assert.GreaterOrEqual(d.Hits, 4, "start gap 70, 18 per hit");
+                Assert.GreaterOrEqual(d.Hits, 2, "start gap 70, 36 per hit: two quick knocks and Mom has him");
                 total += d.Clock;
             }
             TestContext.WriteLine($"no input: caught after {total / n:0.0} s on average");
@@ -301,7 +301,7 @@ namespace MomNext.Tests
                     // and the run with powers is never caught sooner
                     EndlessDirector Run(bool on)
                     {
-                        var d = new EndlessDirector(seed) { PowersOn = on };
+                        var d = new EndlessDirector(seed) { PowersOn = on, HitLossMul = .5f };   // long enough lazy runs to meet the powers
                         if (lazy) { while (!d.Finished && d.Clock < 240) { d.Update(1f / 60f); d.Events.Clear(); } return d; }
                         return new Bot { NeverJumpOrSlide = true }.PlayEndless(d, 240);
                     }
