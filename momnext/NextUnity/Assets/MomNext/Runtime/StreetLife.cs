@@ -26,14 +26,23 @@ namespace MomNext
                 float metres=(float)_e.Distance-stage.Metres*.46f;
                 for(int i=0;i<parade.Length;i++){
                     var actor=parade[i];if(!actor)continue;
-                    bool show=metres>i*9;
+                    // Each guest waits beside the route, reacts, then falls behind.
+                    float spacing=stage.Metres*.41f/Mathf.Max(1,parade.Length);
+                    bool wedding=stage.Id==24;
+                    float cue=wedding?(i/2)*spacing*2:i*spacing;
+                    float passed=metres-cue;
+                    float pace=wedding?0:stage.Id==30?.67f-.055f*i:stage.Id==18?.47f:.36f;
+                    float z=-passed*(1-pace);
+                    bool show=z<46&&z> -12;
                     if(actor.gameObject.activeSelf!=show)actor.gameObject.SetActive(show);
                     if(!show)continue;
                     int sign=i%2==0?-1:1;
-                    float z=stage.Id==24?5+(i/2)*3:1.6f-i*.81f;
-                    float bob=CamRig.ReducedMotion?0:.09f*Mathf.Abs(Mathf.Sin(_e.Real*9+i));
-                    actor.position=new Vector3(sign*(3.24f+.33f*(i/2)),CamRig.BaseY+.17f+bob,Kid.position.z+z);
-                    actor.rotation=Quaternion.Euler(0,-sign*35,stage.Id==24?Mathf.Sin(_e.Real*7+i)*9:0);
+                    float near=ChaseBeat.Audience(z);
+                    float beat=CamRig.ReducedMotion?0:Mathf.Sin(_e.Real*(wedding?7:9)+i);
+                    float bob=(wedding?.14f:.06f)*Mathf.Abs(beat)*near;
+                    float x=sign*(3.89f+near*(wedding?.18f*beat:-.28f));
+                    actor.position=new Vector3(x,CamRig.BaseY+.17f+bob,Kid.position.z+z);
+                    actor.rotation=Quaternion.Euler(0,-sign*(wedding?90:Mathf.Lerp(148,36,Mathf.InverseLerp(12,-3,z))),wedding?beat*9:0);
                 }
             }
             if(_e.Real>=seasonAt&&Fx&&!CamRig.ReducedMotion){

@@ -16,7 +16,7 @@ namespace MomNext
             if(!acting)return;
             acting.Lean=Mathf.Clamp(RunRules.LaneX(runner.Lane)-runner.X,-1,1);
             acting.Ride=mount&&mount.activeSelf?mounted:0;
-            acting.Air=runner.Airborne;
+            acting.Air=runner.Airborne;acting.jump=ChaseBeat.JumpPhase(runner);
             acting.Slide=runner.Sliding;
             acting.Reduced=CamRig.ReducedMotion;
             acting.Preview=false;
@@ -25,7 +25,7 @@ namespace MomNext
     [DefaultExecutionOrder(220)]
     public sealed class RunnerActing:MonoBehaviour
     {
-        public float Lean;
+        public float Lean,jump;
         public bool Air,Slide,Preview,Reduced;
         public int Ride;
         Transform basis,head,body,hip;
@@ -134,13 +134,25 @@ namespace MomNext
             if(!Preview&&state.IsName("Run")&&!Reduced&&body){
                 float phaseRun=state.normalizedTime*6.2831853f;
                 float swing=(1.7f+.32f*(style%5))*Mathf.Sin(phaseRun);
+                if(weight==0&&safe&&glance==0&&taunt<=0&&style!=(int)Hero.Omar){
+                    // Offset the original running clip without changing foot timing or collision.
+                    float pump=style==(int)Hero.Zaid?16:5+(style*3)%9;
+                    float spread=style==(int)Hero.Karam?16:3+style%6;
+                    for(int i=0;i<2;i++){
+                        float side=i==0?-1:1;
+                        if(arms[i].first)arms[i].first.rotation=Quaternion.AngleAxis(side*spread,fwd)
+                            *Quaternion.AngleAxis(side*pump*Mathf.Sin(phaseRun),right)*arms[i].first.rotation;
+                    }
+                }
                 body.rotation=Quaternion.AngleAxis(swing,up)*Quaternion.AngleAxis((style%4)*1.3f,right)*body.rotation;
             }
             if(Air&&!Reduced&&body&&!Preview){
-                float move=Mathf.Sin(Mathf.Clamp01(state.normalizedTime%1)*Mathf.PI);
+                float move=Mathf.Sin(jump*Mathf.PI);
                 body.rotation=Quaternion.AngleAxis((style%2==0?1:-1)*move*(Ride==5?46:13),up)*body.rotation;
             }
             if(weight==0)return;
+            float trick=Air&&!Reduced&&previous==5?Mathf.Sin(jump*Mathf.PI):0;
+            hip.position-=up*(trick*.064f);
             bool bike=previous==1,cart=previous==6,board=previous==5,skates=previous==4;
             float phase=elapsed*9;
             for(int i=0;i<2;i++){
@@ -148,11 +160,11 @@ namespace MomNext
                 Vector3 V(float x,float y,float z)=>basis.position+right*x+up*y+fwd*z;
                 if(!cart){
                     float z=bike?.09f+s*.13f*Mathf.Cos(phase):skates?s*.15f*Mathf.Cos(phase):s*.18f;
-                    float y=bike?.119f+s*.121f*Mathf.Sin(phase):.072f;
+                    float y=bike?.119f+s*.121f*Mathf.Sin(phase):.072f+trick*(i==0?.18f:.115f);
                     legs[i].Aim(V(s*(board?.052f:.116f),y,z),fwd+right*s*.15f,weight);
                 }
                 if(board||skates){
-                    arms[i].Aim(V(s*.61f,.83f+s*.085f*Mathf.Sin(phase*.42f),-s*.13f),-up-fwd,weight*.82f);
+                    arms[i].Aim(V(s*.61f,.83f+s*(.085f*Mathf.Sin(phase*.42f)+trick*.24f),-s*.13f),-up-fwd,weight*.82f);
                 }else{
                     arms[i].Aim(V(.185f*s,bike?.69f:cart?.85f:.93f,cart?.31f:.4f),-up+right*s*.55f,weight);
                 }

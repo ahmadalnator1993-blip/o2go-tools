@@ -11,13 +11,21 @@ namespace MomNext
         Renderer[] _r; Material[][] _orig; Material[][] _fade; bool _faded;
 
         Quaternion resting;
+        bool fabric;
+        CameraRig rig;
         void Update(){
-            if(!Runner||QualityTiers.Tier==0||Mathf.Abs(Runner.position.z-transform.position.z)>49)return;
+            if(!fabric||!Runner)return;
+            if(!rig&&Cam)rig=Cam.GetComponent<CameraRig>();
+            if(QualityTiers.Tier==0||(rig&&rig.ReducedMotion)||Mathf.Abs(Runner.position.z-transform.position.z)>49){
+                transform.localRotation=resting;return;
+            }
             transform.localRotation=resting*Quaternion.Euler(2.75f*Mathf.Sin(Time.time*2+transform.position.z),0,0);
         }
         void Awake()
         {
             resting=transform.localRotation;
+            var id=name.ToLowerInvariant();
+            fabric=id.Contains("laundry")||id.Contains("bunting")||id.Contains("highline");
             _r = GetComponentsInChildren<Renderer>(); _orig = new Material[_r.Length][]; _fade = new Material[_r.Length][];
             for (int i = 0; i < _r.Length; i++)
             {   // kit models carry several materials each: every slot fades, not just the first

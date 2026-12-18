@@ -73,10 +73,11 @@ namespace MomNext
                     float turn=Mathf.Clamp(RunRules.LaneX(runner.Lane)-runner.X,-1f,1f);
                     rideBank=CamRig.ReducedMotion?0:Mathf.MoveTowards(rideBank,turn,Time.deltaTime*8);
                     float tilt=runner.Airborne&&!CamRig.ReducedMotion?
-                        -9*Mathf.Sin(2*Mathf.PI*Mathf.Clamp01(runner.JumpT/RunRules.JumpTime)):0;
+                        -9*Mathf.Sin(2*Mathf.PI*ChaseBeat.JumpPhase(runner)):0;
                     mount.transform.position=Kid.position+Vector3.forward*(mounted==6?.64f:.015f)+Vector3.right*(mounted==4?-.13f:0);
-                    float spin=mounted==5&&runner.Airborne&&!CamRig.ReducedMotion?360*Mathf.SmoothStep(0,1,Mathf.Clamp01(runner.JumpT/RunRules.JumpTime)):0;
-                    mount.transform.rotation=Quaternion.Euler(tilt,rideBank*11+spin,mounted==6?0:-rideBank*7);
+                    float spin=mounted==5&&runner.Airborne&&!CamRig.ReducedMotion?360*Mathf.SmoothStep(0,1,ChaseBeat.JumpPhase(runner)):0;
+                    float flip=mounted==5&&runner.Airborne&&!CamRig.ReducedMotion&&runner.Jumps%2==0?spin:0;
+                    mount.transform.rotation=Quaternion.Euler(tilt,rideBank*11+spin-flip,(mounted==6?0:-rideBank*7)+flip);
                     float elevation=mounted==4?.16f:mounted==1?.28f:mounted==6?0:.115f;
                     Kid.position+=Vector3.up*elevation;
                     if(mounted==7&&!CamRig.ReducedMotion&&Time.frameCount%10==0&&Fx)Fx.Coin(mount.transform.position-Vector3.up);

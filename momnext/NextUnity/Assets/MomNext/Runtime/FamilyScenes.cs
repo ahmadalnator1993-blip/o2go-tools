@@ -70,14 +70,39 @@ namespace MomNext
         }
         void Entrance(int id,GameObject guest,Vector3 p,float t){
             if(!guest)return;
-            float f=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/.85f));
+            float Ease(float start,float duration)=>Mathf.SmoothStep(0,1,Mathf.Clamp01((t-start)/duration));
             float side=id%2==0?-1:1;
-            float x=side*Mathf.Lerp(3.1f,1.21f,f);
-            if(id==0||id==8)x=Mathf.Lerp(-2.2f,2.2f,t/2.4f);
-            if(id==2||id==4)x=Mathf.Lerp(-2,.13f,f);
-            float bounce=id==0||id==6||id==7||id==8?Mathf.Abs(Mathf.Sin(t*8))*.11f:0;
-            guest.transform.position=p+new Vector3(x,bounce,id==2||id==4?.61f:-.16f);
-            guest.transform.rotation=Quaternion.Euler(0,id==0||id==8?90:side*-49,0);
+            float x=side*Mathf.Lerp(3.1f,1.21f,Ease(0,.85f)),z=-.16f,y=0;
+            float yaw=side*-49,roll=0,pitch=0;
+            float action=CamRig.ReducedMotion?0:1;
+            float beat=action*Mathf.Sin(Mathf.Max(0,t-.8f)*8);
+            switch(id){
+                case 0: // Cat rushes across, leaps and turns back to stare.
+                    x=Mathf.Lerp(-2.3f,1.45f,Ease(.2f,1.25f));z=.68f;
+                    y=.54f*action*Mathf.Sin(Mathf.PI*Ease(.7f,.65f));yaw=90+85*Ease(1.45f,.4f);break;
+                case 1: // Vegetable cart brakes near the runner.
+                    x=Mathf.Lerp(3.6f,1.1f,Ease(.03f,1.04f));z=.44f;
+                    yaw=-90;roll=beat*7*(1-Ease(1.1f,.56f));break;
+                case 2:
+                    x=Mathf.Lerp(-2.1f,0,Ease(.16f,.66f));z=.77f;y=.44f*action*(1-Ease(.58f,.32f));
+                    yaw=12;roll=beat*6*(1-Ease(1,1));break;
+                case 3: // Neighbour leans in and retreats.
+                    x+=.7f*Ease(1.53f,.63f);roll=12*action*(Ease(.5f,.52f)-Ease(1.4f,.4f));break;
+                case 4:
+                    x=Mathf.Lerp(-3.2f,2.4f,Ease(.07f,2.27f));z=.94f;yaw=90;break;
+                case 5:
+                    yaw+=54*action*(Ease(.78f,.3f)-Ease(1.5f,.31f));pitch=beat*6;break;
+                case 6:
+                    pitch=13*Mathf.Abs(beat);roll=beat*4;break;
+                case 7:
+                    y=.34f*action*Mathf.Sin(Mathf.PI*Ease(.72f,.78f));yaw-=action*92*Ease(.82f,.5f);break;
+                case 8:
+                    x=Mathf.Lerp(2.4f,-2.3f,Ease(.14f,1.85f));z=.71f;
+                    yaw=-90;y=.125f*Mathf.Abs(beat);break;
+                case 9:
+                    x=Mathf.Lerp(2.2f,1.06f,Ease(.07f,1.19f));pitch=action*11*Mathf.Sin(Mathf.PI*Ease(1.2f,.86f));break;
+            }
+            guest.transform.SetPositionAndRotation(p+new Vector3(x,y,z),Quaternion.Euler(pitch,yaw,roll));
         }
     }
 }
