@@ -74,6 +74,7 @@ namespace MomNext
                     else _e.StartWith(b);
                 }
             if (Weather) Weather.SetTimeOfDay(def.LightFor(hard));
+            StageSeasonSetup();   // HaraGame.Progress.cs: today's season dresses the stage too
             StartEndless();
             EnsureStageHud().Begin(_e, def, hard, _lang, StageRideKind());
             var clip = Resources.Load<AudioClip>("Audio/" + def.Music) ?? Resources.Load<AudioClip>("Audio/run-music");
@@ -110,11 +111,13 @@ namespace MomNext
         void StageTick(float dt)
         {
             if (_stageHud && _stageHud.Shown) _stageHud.Tick(_e, dt, _running && !_replaying);
+            ProgressTick();   // HaraGame.Progress.cs: the run's watcher
         }
 
         /// The stage's own events (the director fires them; the sound and the cue are here).
         bool StageOnEvent(string k, string arg)
         {
+            ProgressOnEvent(k, arg);   // HaraGame.Progress.cs: every event of every run, before anyone handles it
             switch (k)
             {
                 case "finish": return true;   // the celebration starts from OnCaughtEndless

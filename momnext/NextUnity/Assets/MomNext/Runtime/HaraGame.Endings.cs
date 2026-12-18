@@ -41,8 +41,10 @@ namespace MomNext
             if (_shots != null) { _shots.Cleanup(); _shots = null; }   // the last ending's rest pose ends before the new run is set up
             AuntJoined = UncleJoined = false; _introReason = -1;
             if (_e == null) return;
+            ProgressRunStart();   // HaraGame.Progress.cs: the run's watcher, the mood wheel's head start and «الماما سامحتك»
             if (_chase == null) StartCoroutine(RunWatch(_e));
-            if (EnsureCineUi() && _chase == null && !_e.AfterStory && !_replaying && _progress.Runs < 3) StartCoroutine(IntroPlay(_e));   // after three runs straight into the run
+            // after three runs straight into the run; a quick retry (deep study #3) never waits for the intro either
+            if (EnsureCineUi() && _chase == null && !_e.AfterStory && !_replaying && _progress.Runs < 3 && !QuickRestart) StartCoroutine(IntroPlay(_e));
         }
 
         // ------------------------------------------------------------------ the capture endings
@@ -56,7 +58,7 @@ namespace MomNext
             var bag = EndingBag.Parse(PlayerPrefs.GetString(EndBagKey, ""));
             int idx = ForcedEnding >= 0 ? ForcedEnding % EndingShots.Count : bag.Next(n => Random.Range(0, n));
             PlayerPrefs.SetString(EndBagKey, bag.Serialize()); PlayerPrefs.Save();
-            bool canSkip = bag.Seen || _progress.Runs >= 2;   // once an ending has been watched to the end, or from the third run: restarting is quick
+            bool canSkip = true;   // deep study #3: a tap skips the ending from the very first run, so a retry is quick
             if (_music) _music.Pause();
             if (_heroHud) _heroHud.Hide();
             var s = _shots = NewShots();
@@ -76,7 +78,7 @@ namespace MomNext
                     SayAs("who_boy", UiText.Get(Girl ? "who_girl" : "who_boy", _lang), EndingText.Get("v_ouch", _lang, Girl));
                 }
                 _cineUi.Tick(dt, cam, s.HeadPos());
-                if (canSkip && t > .25f && Tapped()) { s.SkipToEnd(); break; }
+                if (canSkip && t > .15f && Tapped()) { s.SkipToEnd(); break; }
                 yield return null;
             }
             _cineUi.Hide();
@@ -156,7 +158,7 @@ namespace MomNext
         {
             if (_e == null || _chase != null || _replaying || _daily || _seededRun || !EnsureCineUi()) return false;   // equal rules on shared streets
             if (!_e.CanRevive || _e.Real < ReviveRules.MinRunSeconds) return false;
-            return Monetize.RewardedReady || _progress.BankedCoins >= _e.ReviveCost;
+            return Monetize.RewardedReady || SorryRevive.CanPay(SweetStore.Jar, _e.ReviveCost);   // «بوس إيد أمك»: sweets or one ad
         }
 
         IEnumerator ReviveFlow()
@@ -164,8 +166,8 @@ namespace MomNext
             _cine = true; _running = false;
             if (_music) _music.Pause();
             var e = _e;
-            int cost = e.ReviveCost;
-            _reviveUi.Show(_lang, Girl, Monetize.RewardedReady, cost, _progress.BankedCoins, e.MaxRevives - e.Revives);
+            int cost = e.ReviveCost; var jar = SweetStore.Jar;
+            _reviveUi.Show(_lang, Girl, Monetize.RewardedReady, cost, jar.Sweets, jar.FreeRevives > 0);
             Buzz(80);
             int choice = 0; bool adBusy = false; float adWait = 0;
             _reviveUi.OnAd = () =>
@@ -174,7 +176,7 @@ namespace MomNext
                 adBusy = true; _reviveUi.Busy(true);
                 Monetize.ShowRewarded("revive", ok => { adBusy = false; if (choice == 0) choice = ok ? 1 : -2; });
             };
-            _reviveUi.OnCoins = () => { if (choice == 0 && !adBusy && _progress.BankedCoins >= cost) choice = 2; };
+            _reviveUi.OnCoins = () => { if (choice == 0 && !adBusy && SorryRevive.CanPay(jar, cost)) choice = 2; };
             _reviveUi.OnNo = () => { if (choice == 0 && !adBusy) choice = -1; };
             float left = ReviveRules.OfferSeconds, t = 0;
             while (choice == 0)
@@ -189,11 +191,8 @@ namespace MomNext
             }
             _reviveUi.Hide();
             _reviveUi.OnAd = _reviveUi.OnCoins = _reviveUi.OnNo = null;
-            if (choice == 2)
-            {
-                _progress.BankedCoins -= cost;
-                PlayerPrefs.SetString(EndlessKey, _progress.Serialize()); PlayerPrefs.Save();
-            }
+            if (choice == 2 && !SorryRevive.Pay(jar, cost)) choice = -1;   // the sweets (or the wheel's free kiss) pay
+            if (choice == 2) SweetStore.Save();
             if (choice > 0 && _e == e && e.Revive()) { ResumeAfterRevive(); yield break; }
             if (KidRig.HasClips) KidRig.Anim.speed = 1;
             if (MomRig.HasClips) MomRig.Anim.speed = 1;

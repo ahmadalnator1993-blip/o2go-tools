@@ -9,7 +9,7 @@ using System.Globalization;
 
 namespace MomNext.Core
 {
-    public enum Season { None, Ramadan, Eid, Summer, Winter, Christmas, NewYear, Football, Wedding }
+    public enum Season { None, Ramadan, Eid, Summer, Winter, Christmas, NewYear, Football, Wedding, SnowDay, BackToSchool }
 
     /// What a season brings: the decorations' kind, the token's id (also its model and its text key) and three goals.
     public sealed class SeasonDef
@@ -32,7 +32,18 @@ namespace MomNext.Core
             new SeasonDef { Id = Season.NewYear,   Decor = "fireworks", Token = "firework",  TokenGoalRun = 4, TokenGoalTotal = 30,  MetresGoal = 1000, RewardCoins = 500, RewardGems = 12 },
             new SeasonDef { Id = Season.Football,  Decor = "flags",     Token = "football",  TokenGoalRun = 5, TokenGoalTotal = 45, MetresGoal = 1500, RewardCoins = 600, RewardGems = 15 },
             new SeasonDef { Id = Season.Wedding,   Decor = "wedding",   Token = "rose",      TokenGoalRun = 5, TokenGoalTotal = 45, MetresGoal = 1500, RewardCoins = 600, RewardGems = 15 },
+            // a snow day (deep study #18): rare and one day long, school is off, so the goals are small and quick
+            new SeasonDef { Id = Season.SnowDay,   Decor = "snow",      Token = "snowball",  TokenGoalRun = 3, TokenGoalTotal = 12, MetresGoal = 600,  RewardCoins = 300, RewardGems = 8 },
+            new SeasonDef { Id = Season.BackToSchool, Decor = "school", Token = "pencil",    TokenGoalRun = 4, TokenGoalTotal = 30, MetresGoal = 1200, RewardCoins = 450, RewardGems = 10 },
         };
+
+        /// About one winter day in nine is a snow day (the same days for everyone): a short, surprising season of its own.
+        public static bool IsSnowDay(DateTime day)
+        {
+            uint h = (uint)(day.Year * 400 + day.Month * 32 + day.Day) * 2654435761u;
+            h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
+            return h % 9 == 4;
+        }
 
         static DateTime D(int y, int m, int d) => new DateTime(y, m, d);
         static SeasonWindow W(Season s, DateTime a, DateTime b) => new SeasonWindow { Id = s, From = a, To = b };
@@ -53,7 +64,8 @@ namespace MomNext.Core
         public static SeasonDef Def(Season s) { foreach (var d in Defs) if (d.Id == s) return d; return null; }
 
         /// The season on a given day: a dated one if any, else Christmas (18 to 26 Dec), New Year (27 Dec to 2 Jan),
-        /// wedding season (15 Jul to 31 Aug), summer holidays (10 Jun to 14 Jul) and winter (rest of Dec, Jan, Feb).
+        /// wedding season (15 Jul to 31 Aug), summer holidays (10 Jun to 14 Jul), back to school (1 to 15 Sep) and winter
+        /// (rest of Dec, Jan, Feb), where a rare snow day comes instead.
         public static Season Current(DateTime day)
         {
             day = day.Date;
@@ -63,7 +75,8 @@ namespace MomNext.Core
             if (m == 12 && d >= 27 || m == 1 && d <= 2) return Season.NewYear;
             if (m == 7 && d >= 15 || m == 8) return Season.Wedding;
             if (m == 6 && d >= 10 || m == 7) return Season.Summer;
-            if (m == 12 || m == 1 || m == 2) return Season.Winter;
+            if (m == 9 && d <= 15) return Season.BackToSchool;
+            if (m == 12 || m == 1 || m == 2) return IsSnowDay(day) ? Season.SnowDay : Season.Winter;
             return Season.None;
         }
 

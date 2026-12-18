@@ -5,15 +5,15 @@ using UnityEngine.UI;
 
 namespace MomNext
 {
-    /// The shop, in five tabs: coin packs, no ads and the season pass (real money, store prices); gems into coins;
+    /// The shop, in six tabs (the sixth: season outfits for coins, ShopView.Events): coin packs, no ads and the season pass (real money, store prices); gems into coins;
     /// upgrades (levels 0..5, PlayerPrefs momnext_up_<id>); pets (momnext_pet, momnext_pet_<id>); and free coins for a
     /// rewarded ad (placement "chest", 5 a day, PlayerPrefs momnext_chest) with the daily gift and the lucky wheel.
     public sealed class ShopView : MonoBehaviour
     {
         public const string ChestKey = "momnext_chest";
         public const string GemsAdKey = "momnext_gems_ad"; public const int GemsAdCap = 5, GemsPerAd = 5;
-        static readonly string[] TabIcons = { "coin", "gem", "arrow_up", "paw", "tv" };
-        static readonly string[] TabKeys = { "m_tab_coins", "m_tab_gems", "m_tab_upgrades", "m_tab_pets", "m_tab_free" };
+        static readonly string[] TabIcons = { "coin", "gem", "arrow_up", "paw", "tv", "shirt" };
+        static readonly string[] TabKeys = { "m_tab_coins", "m_tab_gems", "m_tab_upgrades", "m_tab_pets", "m_tab_free", "ev_tab" };   // ev_tab: the season outfits (deep study #19)
         static readonly string[] UpIcons = { "magnet", "pillow", "scooter", "chat", "food", "dad" };   // Economy.Upgrades order
 
         MenuHub _hub; RectTransform _content; Text _coins, _gems; Button[] _tabs; int _tab; bool _dirty;
@@ -81,10 +81,55 @@ namespace MomNext
                 case 1: Gems(); break;
                 case 2: Upgrades(); break;
                 case 3: Pets(); break;
+                case 5: Events(); break;
                 default: Free(); break;
             }
             if (!animate) return;
             int k = 0; foreach (Transform c in _content) UiTween.Pop(c, .02f + .035f * k++, .7f);
+        }
+
+        // ---------- season outfits (deep study #19) ----------
+        /// Every season's outfit: free while its season runs (from the season's tokens), and after it for run coins only,
+        /// never for real money. Owned ones can be worn from here or from the bedroom.
+        void Events()
+        {
+            bool rtl = _hub.Rtl; var g = _hub.Game;
+            var w = EventOutfits.Load(g);
+            var now = Seasons.Current(DateTime.Now);
+            var list = Wardrobe.Events; float h = .9f / list.Length;
+            var note = UiKit.Dark(_content, "Note", new Vector2(0, .91f), new Vector2(1, .99f), 26);
+            ArabicLabel.Set(note, _hub.T("ev_note"));
+            for (int i = 0; i < list.Length; i++)
+            {
+                var ev = list[i]; var o = ev.Look; string id = o.Id;
+                bool owned = w.Owned.Contains(id), worn = w.Worn == id, live = ev.Season == now;
+                var def = Seasons.Def(ev.Season);
+                string season = def != null ? _hub.T(def.Key) : "";
+                string sub = live ? _hub.F("ev_free_now", season) : _hub.F("ev_from", season);
+                var card = MenuRow.Card(_content, "Ev" + id, .9f - h * (i + 1) + .006f, .9f - h * i - .006f, null, _hub.T(ev.Key), sub, rtl, .62f);
+                var sw = UiKit.Img(card, "Swatch", Vector2.zero, Vector2.one, EventOutfits.Swatch(o));
+                sw.sprite = UiKit.Spr("ui_circle"); sw.preserveAspect = true;
+                UiKit.At(sw.rectTransform, new Vector2(.02f, .12f), new Vector2(.13f, .88f), rtl);
+                var sw2 = UiKit.Img(sw.transform, "Bottom", new Vector2(.25f, .0f), new Vector2(.75f, .4f), EventOutfits.OfHex(o.Bottom));
+                sw2.sprite = UiKit.Spr("ui_circle"); sw2.preserveAspect = true;
+                if (worn) { MenuRow.End(card, "Worn", UiKit.Slate, _hub.T("ev_worn"), "check", rtl, .34f, 28).interactable = false; continue; }
+                if (owned)
+                {
+                    MenuRow.End(card, "Wear", UiKit.Sky, _hub.T("ev_wear"), "shirt", rtl, .34f, 30).onClick.AddListener(() =>
+                    {
+                        if (EventOutfits.Wear(_hub.Game, id)) { _hub.Sfx("pick", .6f); _dirty = true; }
+                    });
+                    continue;
+                }
+                int price = o.Price;
+                MenuRow.End(card, "Buy", Wallet.Coins >= price ? UiKit.Leaf : UiKit.Slate, UiKit.Num(price), "coin", rtl, .34f, 32).onClick.AddListener(() =>
+                {
+                    if (!EventOutfits.Buy(_hub.Game, id)) { _hub.Toast(_hub.T("m_need_coins")); return; }
+                    _hub.Sfx("yay", .7f); Haptics.Buzz();
+                    _hub.Toast(_hub.T(ev.Key));
+                    _dirty = true;
+                });
+            }
         }
 
         // ---------- tabs ----------

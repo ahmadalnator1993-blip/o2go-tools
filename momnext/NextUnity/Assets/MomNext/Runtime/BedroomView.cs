@@ -23,7 +23,18 @@ namespace MomNext
         public MissionBook Book { get; private set; }
         public Wardrobe Clothes { get; private set; }
         public System.Action<Outfit> OnOutfit;
+        /// Adds what the run's watcher saw to a run's numbers before the goals are checked (HaraGame.Progress.cs).
+        public System.Func<RunStats, RunStats> Enrich;
+        /// The goals the last ApplyRun met, for the result lines with the family member's name.
+        public readonly System.Collections.Generic.List<Mission> LastMet = new System.Collections.Generic.List<Mission>();
         int _shown;
+        /// The outfits the room's buttons cycle through: the shop's five, then the season outfits already owned.
+        System.Collections.Generic.List<Outfit> Choices()
+        {
+            var list = new System.Collections.Generic.List<Outfit>(Wardrobe.All);
+            if (Clothes != null) foreach (var ev in Wardrobe.Events) if (Clothes.Owned.Contains(ev.Look.Id)) list.Add(ev.Look);
+            return list;
+        }
 
         public Room State { get; private set; }
         EndlessProgress _wallet; System.Action<EndlessProgress> _save; Lang _lang;
@@ -36,8 +47,8 @@ namespace MomNext
             for (int i = 0; i < Buy.Length && i < Room.Shop.Length; i++) { var id = Room.Shop[i].Id; Buy[i].onClick.AddListener(() => Purchase(id)); }
             Book = MissionBook.Parse(PlayerPrefs.GetString(MissionKey, ""));
             Clothes = Wardrobe.Parse(PlayerPrefs.GetString(WardrobeKey, ""));
-            _shown = System.Array.FindIndex(Wardrobe.All, o => o.Id == Clothes.Worn); if (_shown < 0) _shown = 0;
-            if (OutfitNext) OutfitNext.onClick.AddListener(() => { _shown = (_shown + 1) % Wardrobe.All.Length; Refresh(); });
+            _shown = Choices().FindIndex(o => o.Id == Clothes.Worn); if (_shown < 0) _shown = 0;
+            if (OutfitNext) OutfitNext.onClick.AddListener(() => { _shown = (_shown + 1) % Choices().Count; Refresh(); });
             if (OutfitAct) OutfitAct.onClick.AddListener(OutfitAction);
             Panel.SetActive(false);
             Refresh();
@@ -54,7 +65,8 @@ namespace MomNext
 
         void OutfitAction()
         {
-            var o = Wardrobe.All[_shown];
+            var choices = Choices(); if (_shown >= choices.Count) _shown = 0;
+            var o = choices[_shown];
             if (!Clothes.Owned.Contains(o.Id))
             {
                 if (!Clothes.Buy(o.Id, _wallet)) { ArabicLabel.Set(Info, UiText.Get("room_need", _lang)); return; }
@@ -68,9 +80,16 @@ namespace MomNext
         /// After a run: pays the goals that were met and returns them for the result screen.
         public System.Collections.Generic.List<Mission> ApplyRun(RunStats r)
         {
+            LastMet.Clear();
             if (Book == null) return new System.Collections.Generic.List<Mission>();
+            if (Enrich != null) r = Enrich(r);
             var met = Book.Apply(r, _wallet);
-            if (met.Count > 0) { PlayerPrefs.SetString(MissionKey, Book.Serialize()); _save(_wallet); }
+            LastMet.AddRange(met);
+            if (met.Count > 0)
+            {
+                SweetStore.Jar.Add(MissionBook.SweetsOf(met)); SweetStore.Save();   // each family goal pays sweets too
+                PlayerPrefs.SetString(MissionKey, Book.Serialize()); _save(_wallet);
+            }
             return met;
         }
 
@@ -94,12 +113,13 @@ namespace MomNext
             if (Missions && Book != null)
             {
                 var sb = new System.Text.StringBuilder(UiText.Get("missions_title", _lang));
-                for (int s = 0; s < MissionBook.Slots; s++) { var m = Book.Slot(s); sb.Append('\n').Append(string.Format(UiText.Get("mission_line", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward)); }
+                for (int s = 0; s < MissionBook.Slots; s++) { var m = Book.Slot(s); sb.Append('\n').Append(UiText.Get(m.GiverKey, _lang)).Append(": ").Append(string.Format(UiText.Get("mission_line", _lang), UiText.Format(m.Key, _lang, m.Target), m.Reward)); }
                 ArabicLabel.Set(Missions, sb.ToString());
             }
             if (OutfitNext && Clothes != null)
             {
-                var o = Wardrobe.All[_shown];
+                var choices = Choices(); if (_shown >= choices.Count) _shown = 0;
+                var o = choices[_shown];
                 SetLabel(OutfitNext, UiText.Format("outfit_next", _lang, UiText.Get("outfit_" + o.Id, _lang)));
                 SetLabel(OutfitAct, Clothes.Worn == o.Id ? UiText.Get("outfit_worn", _lang) : Clothes.Owned.Contains(o.Id) ? UiText.Get("outfit_wear", _lang) : UiText.Format("outfit_buy", _lang, o.Price));
                 OutfitAct.interactable = Clothes.Worn != o.Id;

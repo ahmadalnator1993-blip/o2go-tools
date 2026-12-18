@@ -53,16 +53,16 @@ namespace MomNext.Tests
             Assert.AreEqual(0, EndingBag.Parse("e1;1;4;4").Bag.Count, "a bag holding only the last ending is drawn again");
         }
 
-        [Test] public void Revive_Prices_Double_And_Stop_After_Three()
+        [Test] public void The_Sorry_Revive_Costs_At_Most_Two_Sweets_Once_A_Run()
         {
-            Assert.AreEqual(250, ReviveRules.Cost(0)); Assert.AreEqual(500, ReviveRules.Cost(1)); Assert.AreEqual(1000, ReviveRules.Cost(2));
             var d = new EndlessDirector(11);
             Assert.IsFalse(d.Revive(), "a run still going can't be revived");
-            for (int n = 1; n <= ReviveRules.MaxPerRun; n++)
+            for (int n = 1; n <= SorryRevive.PerRun; n++)
             {
                 RunUntilCaught(d);
                 Assert.IsTrue(d.CanRevive);
-                Assert.AreEqual(ReviveRules.Cost(n - 1), d.ReviveCost);
+                Assert.AreEqual(SorryRevive.Price(d.DistanceMetres), d.ReviveCost);
+                Assert.LessOrEqual(d.ReviveCost, 2, "never more than two sweets"); Assert.GreaterOrEqual(d.ReviveCost, 1);
                 Assert.IsTrue(d.Revive());
                 Assert.IsFalse(d.Caught); Assert.AreEqual(n, d.Revives);
                 Assert.AreEqual(ReviveRules.Gap, d.Gap, 1e-4, "Mom is pushed back");
@@ -72,7 +72,7 @@ namespace MomNext.Tests
                     "the obstacles right in front are gone");
             }
             RunUntilCaught(d);
-            Assert.IsFalse(d.CanRevive, "three revives a run at most");
+            Assert.IsFalse(d.CanRevive, "one revive a run");
             Assert.IsFalse(d.Revive());
             Assert.IsTrue(d.Caught);
         }
@@ -109,9 +109,9 @@ namespace MomNext.Tests
                     }
                     if (!d.Revive()) break;
                 }
-                Assert.AreEqual(ReviveRules.MaxPerRun, d.Revives, $"seed {seed}");
+                Assert.AreEqual(SorryRevive.PerRun, d.Revives, $"seed {seed}");
                 var g = d.Recording; g.Distance = d.DistanceMetres; g.Ticks = d.Ticks;
-                Assert.AreEqual(3, g.ReviveAt.Count);
+                Assert.AreEqual(SorryRevive.PerRun, g.ReviveAt.Count);
                 var back = GhostRecord.Parse(g.Serialize());
                 Assert.IsNotNull(back); CollectionAssert.AreEqual(g.ReviveAt, back.ReviveAt);
                 Assert.IsTrue(back.Verify(), $"seed {seed}: the revived run replays to {g.Distance} m in {g.Ticks} ticks");

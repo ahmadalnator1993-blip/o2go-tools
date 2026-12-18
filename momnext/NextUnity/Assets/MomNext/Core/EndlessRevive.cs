@@ -1,6 +1,6 @@
 // The second chance in endless (ported from the web game's offerRevive / doRevive). The director only knows the rule:
-// a caught run may be revived at most ReviveRules.MaxPerRun times; how it is paid for (rewarded ad or coins) is the
-// presentation's business. A revive is recorded with its tick so ghosts and replays repeat it exactly.
+// a caught run may be revived once (SorryRevive.PerRun, «بوس إيد أمك»); how it is paid for (sweets, a free revive from
+// Mom's mood wheel or one rewarded ad) is the presentation's business. A revive is recorded with its tick so ghosts and replays repeat it exactly.
 using System;
 using System.Globalization;
 
@@ -13,11 +13,11 @@ namespace MomNext.Core
         public float Grace;
 
         /// Campaign stages allow one revive with three seconds of protection (GameConfig.ReviveShieldSeconds).
-        public int MaxRevives = ReviveRules.MaxPerRun; public float ReviveGrace = ReviveRules.Grace;
+        public int MaxRevives = SorryRevive.PerRun; public float ReviveGrace = ReviveRules.Grace;
         public bool CanRevive => Caught && Revives < MaxRevives;
 
-        /// Coins the next revive costs (250, 500, 1000).
-        public int ReviveCost => ReviveRules.Cost(Revives);
+        /// Sweets the revive costs: one, two after a long run, never more (SorryRevive.Price).
+        public int ReviveCost => SorryRevive.Price(DistanceMetres);
 
         /// Brings a caught run back: Mom pushed back to ReviveRules.Gap, the stumble forgiven, the obstacles in the next
         /// ReviveRules.ClearAhead metres taken away, and ReviveRules.Grace seconds in which nothing can hit.
