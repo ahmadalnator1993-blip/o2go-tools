@@ -23,6 +23,9 @@ namespace MomNext
         /// taking real steps with the leg bones.
         public bool ShowLegs;
         Transform[] _legParts = new Transform[0];
+        PoseGuard _gArm, _gElbow;
+        /// Set by the game while she jumps an obstacle: the hem stays gathered over the Jump clip.
+        public bool Airborne;
 
         public static ThobeLift Attach(GameObject model, string side = "Right", float lift = 1f)
         {
@@ -44,7 +47,9 @@ namespace MomNext
             try { Bake(); _ready = _shape >= 0; if (_ready && ShowLegs) BuildLegs(bones); }
             catch (System.Exception e) { Debug.LogWarning("[" + name + "] hem lift off: " + e.Message); }
             Debug.Log("[MomNext] ThobeLift on " + name + " side=" + Side + " ready=" + _ready + " legs=" + _legParts.Length);
-            if (!_ready) enabled = false;
+            if (!_ready) { enabled = false; return; }
+            _anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            _gArm = new PoseGuard(_arm); _gElbow = new PoseGuard(_elbow);
         }
 
         void Bake()
@@ -134,8 +139,15 @@ namespace MomNext
         {
             if (!_ready || !_anim.isInitialized) return;
             var st = _anim.GetCurrentAnimatorStateInfo(0);
-            bool running = CharacterRig.Running(_anim, ref _rig, ref _rigLooked);
+            bool running = CharacterRig.Running(_anim, ref _rig, ref _rigLooked) || Airborne;
             _amount = Mathf.MoveTowards(_amount, running ? 1 : 0, Time.deltaTime * 8);
+            _gArm.Begin(); _gElbow.Begin();
+            Gather(st);
+            _gArm.End(); _gElbow.End();
+        }
+
+        void Gather(AnimatorStateInfo st)
+        {
             float bounce = .5f + .5f * Mathf.Sin(st.normalizedTime * Mathf.PI * 4);
             _cloth.SetBlendShapeWeight(_shape, _amount * (84 + 16 * bounce));
             foreach (var p in _legParts) if (p && p.gameObject.activeSelf != _amount > .25f) p.gameObject.SetActive(_amount > .25f);

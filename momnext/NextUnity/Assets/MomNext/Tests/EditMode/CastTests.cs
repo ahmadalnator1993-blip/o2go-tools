@@ -237,6 +237,22 @@ namespace MomNext.Tests
             Assert.AreEqual(60 - EndlessDirector.KissGap, d.Gap, 1f);
         }
 
+        [Test] public void Mom_Throws_Early_And_Often()
+        {
+            double firstSum = 0; int seeds = 200, in90 = 0, late = 0;
+            for (uint seed = 1; seed <= seeds; seed++)
+            {
+                var p = new EndlessPlanner(seed, 0, 1); p.PlanUntil(120);
+                var mine = p.Rows.Where(r => r.Row.Lanes.Any(l => l == HazType.Throw) && Cast.Thrower(r.Tag) == "mom").Select(r => r.T).OrderBy(t => t).ToList();
+                double first = mine.Count > 0 ? mine[0] : 120; firstSum += first; if (first > 30) late++;
+                in90 += mine.Count(t => t <= 90);
+            }
+            TestContext.WriteLine($"Mom's first throw at {firstSum / seeds:0.0} s on average, {in90 / (double)seeds:0.0} of hers in 90 s, {late} of {seeds} runs wait past 30 s");
+            Assert.Less(firstSum / seeds, 24, "the first slipper comes early");
+            Assert.GreaterOrEqual(in90 / (double)seeds, 3, "she keeps throwing");
+            Assert.Less(late, seeds / 10);
+        }
+
         [Test] public void Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds()
         {
             int weapons = 0, relatives = 0, mom = 0;

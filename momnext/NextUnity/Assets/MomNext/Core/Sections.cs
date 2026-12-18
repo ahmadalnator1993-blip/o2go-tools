@@ -528,7 +528,7 @@ namespace MomNext.Core
         /// a broom instead. The same random numbers are drawn whatever happens, so later sections never depend on it.
         void PlanMomThrows(List<Slot> slots, double t0, double len, float D)
         {
-            int n = _intenseCount == 0 ? 0 : 1 + (D > 0.35f ? 1 : 0);
+            int n = 1 + (_intenseCount > 0 && D > 0.2f ? 1 : 0);   // Ahmad, 18 Dec: she throws from the first busy street
             for (int k = 0; k < 2; k++)
             {
                 double tt = t0 + 2.2 + k * Math.Max(2.4, (len - 4.4) / 2) + _rng.Value() * 0.8;

@@ -14,12 +14,15 @@ namespace MomNext
         string _state = ""; float _t;
         Transform _body;
 
-        void Awake() { if (Anim == null) Anim = GetComponentInChildren<Animator>(); _body = transform.childCount > 0 ? transform.GetChild(0) : transform; }
+        void Awake() { if (Anim == null) Anim = GetComponentInChildren<Animator>(); _body = transform.childCount > 0 ? transform.GetChild(0) : transform; KeepAnimating(Anim); }
+        /// The runners are always on screen but their bounds can slip out of the phone's frustum (Mom at the bottom edge):
+        /// a culled animator stops writing the skeleton and the acting layers on top pile up. Never cull the main cast.
+        static void KeepAnimating(Animator a) { if (a) a.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
 
         /// A new model was swapped in (HeroModels): play its clips from now on.
         public void Rebind(Animator a)
         {
-            Anim = a; var s = _state; _state = "";
+            Anim = a; KeepAnimating(a); var s = _state; _state = "";
             if (a != null) { a.Rebind(); Play(string.IsNullOrEmpty(s) ? "Idle" : s, 0); }
         }
 
