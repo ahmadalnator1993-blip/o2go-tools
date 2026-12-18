@@ -276,7 +276,7 @@ namespace MomNext.Core
             if (Level != null && Level.Def.Sets != null && Level.Def.Sets.Length > 0)
             {   // the stages are where Play goes first: the parked cars (roofs, plank, washing line, balloons) come as the
                 // second stretch of every stage and every third one after it (Ahmad 18 Dec: «وين البساط وين العمودي»)
-                if (_intenseCount % 3 == 0) return SectionKind.Parking;
+                if (_intenseCount % 3 == 1) return SectionKind.Parking;   // 1, 4, 7…: the second stretch, then every third
                 return Level.Def.Sets[_setIdx++ % Level.Def.Sets.Length];
             }
             if (_intenseCount == 1) { _lastSpecial = SectionKind.Parking; return SectionKind.Parking; }   // the cars come early

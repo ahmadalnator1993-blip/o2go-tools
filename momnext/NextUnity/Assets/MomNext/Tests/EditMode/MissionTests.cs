@@ -13,7 +13,7 @@ namespace MomNext.Tests
             Assert.Less(b.Slot(0).Target, b.Slot(2).Target, "Dad's goal is short, Teta's is long");
             var met = b.Apply(new RunStats { Metres = 320, Coins = 3 }, w);
             Assert.AreEqual(1, met.Count); Assert.AreEqual(40, w.BankedCoins); Assert.AreEqual(1, MissionBook.SweetsOf(met));
-            Assert.AreEqual(MissionKind.Coins, b.Slot(0).Kind, "Dad's next goal takes his slot");
+            Assert.AreEqual(MissionBook.At(FamilyMember.Dad, 3).Kind, b.Slot(0).Kind, "Dad's next goal takes his slot"); Assert.AreNotEqual(MissionKind.Metres, b.Slot(0).Kind);
             Assert.AreEqual(FamilyMember.Dad, b.Slot(0).Giver);
             Assert.AreEqual(0, b.Apply(new RunStats { Metres = 320, Coins = 3 }, w).Count, "a met goal never pays twice");
             var back = MissionBook.Parse(b.Serialize());

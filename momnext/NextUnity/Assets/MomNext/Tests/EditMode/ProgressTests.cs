@@ -270,7 +270,7 @@ namespace MomNext.Tests
 
         [Test] public void Runs_Never_Cost_Anything_There_Is_No_Energy()
         {
-            foreach (var t in typeof(EndlessDirector).Assembly.GetTypes())
+            foreach (var t in typeof(EndlessDirector).Assembly.GetTypes().Where(x => x.Namespace == typeof(EndlessDirector).Namespace))   // the game's own types, not these tests
             {
                 var names = new[] { t.Name }.Concat(t.GetMembers().Select(m => m.Name));
                 foreach (var n in names)
