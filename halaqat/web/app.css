@@ -25,8 +25,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* hero */
 .hero{margin:4px 16px 18px;border-radius:22px;overflow:hidden;position:relative;height:min(62vh,120vw)}
-.hero .art b,.hero .art em{display:none}
-.hero .art .glyph{font-size:96px}
+.hero .art b,.hero .art em,.sd-head .art b,.sd-head .art em,.ph .art b,.ph .art em{display:none}
+.hero .art .glyph,.sd-head .art .glyph{font-size:96px}
 .hero .poster{position:absolute;inset:0}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(11,11,15,.92))}
 .hero .info{position:absolute;inset-inline:18px;bottom:18px}

@@ -59,7 +59,12 @@
       nextIn: 'Next episode', comingSeries: 'Premiering soon', notify: 'Notify me', notifyOn: 'We will let you know', season: 'Season one'
     }
   }[AR ? 'ar' : 'en'];
-  const T = (k, v) => String(L[k] || k).replace(/\{(\w+)\}/g, (_, x) => v && v[x] != null ? v[x] : '');
+  const T0 = (k, v) => String(L[k] || k).replace(/\{(\w+)\}/g, (_, x) => v && v[x] != null ? v[x] : '');
+  // Arabic number agreement: 3–10 take the plural, 2 the dual, 1 and 11+ the singular.
+  const NA = (t) => !AR ? t : String(t).replace(/(\d+) (حلقة|عملة)/g, (m, d, w) => {
+    const n = +d; if (n === 2) return w === 'حلقة' ? 'حلقتان' : 'عملتان';
+    if (n >= 3 && n <= 10) return d + ' ' + (w === 'حلقة' ? 'حلقات' : 'عملات'); return m; });
+  const T = (k, v) => NA(T0(k, v));
   const tt = (o, k) => (!AR && o[k + 'En']) ? o[k + 'En'] : o[k];
 
   /* ---------------- icons ---------------- */
@@ -235,7 +240,7 @@
         <button class="btn dark" id="heroInfo">${S.saved.includes(hs.id) ? I.check : I.plus}</button></div></div></div>
         <div class="dots">${lv.map((_, i) => `<b class="${i === heroIdx ? 'on' : ''}"></b>`).join('')}</div>` : '') +
       (contList.length ? `<div class="sec"><h2>${T('continue')}</h2></div><div class="row">${contList.map(s => cardWrap(s, 'wide', T('ep') + ' ' + S.prog[s.id].ep + ' / ' + epsCount(s))).join('')}</div>` : '') +
-      `<div class="sec"><h2>${T('exclusive')}</h2><small>${lv.length}</small></div><div class="grid">${lv.map(s => cardWrap(s, '', epsCount(s) + ' ' + T('eps'))).join('')}</div>` +
+      `<div class="sec"><h2>${T('exclusive')}</h2><small>${lv.length}</small></div><div class="grid">${lv.map(s => cardWrap(s, '', NA(epsCount(s) + ' ' + T('eps')))).join('')}</div>` +
       (coming.length ? `<div class="sec"><h2>${T('soon')}</h2></div><div class="row">${coming.map(s => cardWrap(s, '', T('comingSeries'))).join('')}</div>` : '');
     bindCards(h); bindStore(h);
     if (hs) {
@@ -261,7 +266,7 @@
     box.innerHTML = `<button class="back" id="sdBack">${I.back}</button>
       <div class="sd-head">${art(s)}<div class="shade"></div></div>
       <div class="sd-body"><h1>${esc(tt(s, 'title'))}</h1>
-        <div class="meta">${esc(genre(s))} · ${n} ${T('eps')} · ${T('season')}</div>
+        <div class="meta">${esc(genre(s))} · ${NA(n + ' ' + T('eps'))} · ${T('season')}</div>
         <div class="tags">${coming ? `<span class="tag">${T('comingSeries')}</span>` : `<span class="tag gold">${T('freeN', { n: freeN(s) })}</span>`}</div>
         <div class="sd-actions">${coming
           ? `<button class="btn gold" id="sdPlay">${I.bell.replace('<svg', '<svg width="18" height="18"')} ${S.notifySoon.includes(s.id) ? T('notifyOn') : T('notify')}</button>`
@@ -343,7 +348,7 @@
       return d;
     }
     epSheet(s) {
-      openSheet('eps', `<h2>${esc(tt(s, 'title'))}</h2><div class="sub">${epsCount(s)} ${T('eps')} · ${T('freeN', { n: freeN(s) })}</div><div class="eplist">${epGrid(s)}</div>`, sh => {
+      openSheet('eps', `<h2>${esc(tt(s, 'title'))}</h2><div class="sub">${NA(epsCount(s) + ' ' + T('eps'))} · ${T('freeN', { n: freeN(s) })}</div><div class="eplist">${epGrid(s)}</div>`, sh => {
         $$('.ep', sh).forEach(b => b.onclick = () => { closeSheet(); const n = +b.dataset.n; const j = this.items.findIndex(x => x.sid === s.id && x.n === n); if (j >= 0 && !this.opt.discover) this.go(j, false); else { this.pauseAll(); openPlayer(s.id, n); } });
       });
     }
