@@ -17,18 +17,30 @@ namespace MomNext
 
             bool inRun = g.MenuInRun || g.Paused;
             bool noAds = SafeNoAds(), privacy = SafePrivacy();
-            int rows = 5 + (noAds ? 1 : 2) + (privacy ? 1 : 0) + (inRun ? 0 : 2) + 1;
+            int rows = 5 + (noAds ? 1 : 2) + (privacy ? 1 : 0) + (inRun ? 0 : 2) + 1 + 1 + (inRun ? 0 : 1);   // + the music style, the backup code
+            pop.AddComponent<SaveOnDestroy>();   // the volume sliders save when the settings close
             float h = 1f / rows; int i = 0;
             System.Func<float> top = () => 1 - h * i - .006f;
             System.Func<float> bottom = () => 1 - h * (i + 1) + .006f;
 
             // sound and touch
-            var music = MenuRow.Card(body, "Music", bottom(), top(), GameSettings.Music ? "music" : "music_off", hub.T("m_music"), null, rtl); i++;
+            var music = MenuRow.Card(body, "Music", bottom(), top(), GameSettings.Music ? "music" : "music_off", hub.T("m_music"), null, rtl, .4f); i++;
             UiKit.Switch(music, "Switch", new Vector2(.76f, .22f), new Vector2(.96f, .78f), GameSettings.Music, rtl, v => GameSettings.Music = v);
             Mirror(music.Find("Switch"), rtl);
-            var sound = MenuRow.Card(body, "Sound", bottom(), top(), "sound_on", hub.T("m_sound"), null, rtl); i++;
+            AlbumKit.Volume(music, "Volume", new Vector2(.41f, .2f), new Vector2(.73f, .8f), GameSettings.MusicVolume, rtl, v => GameSettings.MusicVolume = v);
+            var sound = MenuRow.Card(body, "Sound", bottom(), top(), "sound_on", hub.T("m_sound"), null, rtl, .4f); i++;
             UiKit.Switch(sound, "Switch", new Vector2(.76f, .22f), new Vector2(.96f, .78f), GameSettings.Sfx, rtl, v => GameSettings.Sfx = v);
             Mirror(sound.Find("Switch"), rtl);
+            AlbumKit.Volume(sound, "Volume", new Vector2(.41f, .2f), new Vector2(.73f, .8f), GameSettings.SfxVolume, rtl, v => GameSettings.SfxVolume = v);
+            // the music style: the original pairing, calm or fast (Core/MusicTheme.cs, applied by RunAudio)
+            var theme = MenuRow.Card(body, "Theme", bottom(), top(), "music", hub.T("au_theme"), null, rtl); i++;
+            var tb = MenuRow.End(theme, "Cycle", UiKit.Pink, hub.T(MusicTheme.NameKey(GameSettings.Theme)), null, rtl, .3f);
+            tb.onClick.AddListener(() =>
+            {
+                GameSettings.Theme = (GameSettings.Theme + 1) % MusicTheme.Count;
+                UiKit.Label(tb, hub.T(MusicTheme.NameKey(GameSettings.Theme)));
+                var ra = UnityEngine.Object.FindFirstObjectByType<RunAudio>(); if (ra) ra.ThemeChanged();
+            });
             var vibe = MenuRow.Card(body, "Vibration", bottom(), top(), "vibrate", hub.T("m_vibration"), null, rtl); i++;
             UiKit.Switch(vibe, "Switch", new Vector2(.76f, .22f), new Vector2(.96f, .78f), GameSettings.Vibe, rtl, v => { GameSettings.Vibe = v; if (v) Haptics.Buzz(); });
             Mirror(vibe.Find("Switch"), rtl);
@@ -69,6 +81,11 @@ namespace MomNext
                     if (string.IsNullOrEmpty(c) || !ChallengeCode.TryDecode(c.Trim(), out _)) { hub.Toast(hub.T("m_bad_code")); return; }
                     hub.Go(() => g.MenuPlayCode(c));
                 });
+            }
+            if (!inRun)
+            {   // the offline save code (AlbumCodes.cs BackupView)
+                var bk = MenuRow.Card(body, "Backup", bottom(), top(), "book", hub.T("bk_title"), null, rtl); i++;
+                MenuRow.End(bk, "Open", UiKit.Purple, hub.T("m_open"), null, rtl, .3f).onClick.AddListener(hub.OpenBackup);
             }
             var cr = MenuRow.Card(body, "Credits", bottom(), top(), "heart", hub.T("m_credits"), null, rtl); i++;
             MenuRow.End(cr, "Open", UiKit.Pink, hub.T("m_open"), null, rtl, .3f).onClick.AddListener(hub.OpenCredits);

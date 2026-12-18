@@ -68,9 +68,9 @@ namespace MomNext
         {
             var g = hub.Game; bool rtl = hub.Rtl;
             GameObject pop = null;
-            pop = UiKit.Popup(hub.Root, "Modes", hub.T("m_modes"), UiKit.Purple, new Vector2(.04f, .1f), new Vector2(.96f, .78f), () => hub.Close(pop), out var body);
+            pop = UiKit.Popup(hub.Root, "Modes", hub.T("m_modes"), UiKit.Purple, new Vector2(.04f, .05f), new Vector2(.96f, .86f), () => hub.Close(pop), out var body);
             bool skip = g.TutorialDone;
-            int n = skip ? 7 : 6; float h = 1f / n;
+            int n = (skip ? 7 : 6) + 2; float h = 1f / n;   // + the sibling race and a friend's ghost (AlbumCodes.cs)
             int i = 0;
             System.Func<float> y = () => 1 - h * (i + 1) + .012f;
             var camp = CampaignStore.Campaign;
@@ -81,7 +81,9 @@ namespace MomNext
             if (skip) { MenuRow.Big(body, "Skip", y(), y() + h - .024f, UiKit.Sky, "replay", hub.T("start_skip"), hub.T("m_sub_skip"), rtl).onClick.AddListener(() => hub.Go(() => g.MenuPlayStory(true))); i++; }
             MenuRow.Big(body, "Daily", y(), y() + h - .024f, UiKit.Purple, "flag", hub.T("start_daily"), hub.T("m_sub_daily"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayDaily)); i++;
             MenuRow.Big(body, "Ladder", y(), y() + h - .024f, UiKit.Orange, "trophy", hub.T("m_ladder"), hub.T("m_sub_ladder"), rtl).onClick.AddListener(() => hub.Push(LadderView.Open(hub))); i++;
-            MenuRow.Big(body, "Mom", y(), y() + h - .024f, UiKit.Pink, "heart", hub.T("start_mom"), hub.T("m_sub_mom"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayMom));
+            MenuRow.Big(body, "Mom", y(), y() + h - .024f, UiKit.Pink, "heart", hub.T("start_mom"), hub.T("m_sub_mom"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayMom)); i++;
+            MenuRow.Big(body, "Sibling", y(), y() + h - .024f, UiKit.Orange, "hand", hub.T("sib_title"), hub.T("sib_sub"), rtl).onClick.AddListener(hub.OpenSibling); i++;
+            MenuRow.Big(body, "Ghost", y(), y() + h - .024f, UiKit.Sky, "hero", hub.T("gh_title"), hub.T("gh_sub"), rtl).onClick.AddListener(hub.OpenGhostCode);
             int k = 0; foreach (Transform t in body) UiTween.Pop(t, .05f + .045f * k++, .6f);
             return pop;
         }

@@ -64,6 +64,13 @@ namespace MomNext
         public void OpenMap(bool hard = false) => Push(WorldMapView.Open(this, hard));
         public void OpenGarage() => Push(GarageView.Open(this));
         public void OpenGoals(int tab = 0) => Push(GoalsView.Open(this, tab));
+        // the album's screens (AlbumViews.cs, AlbumCodes.cs)
+        public void OpenAlbum(int tab = 0) => Push(AlbumView.Open(this, tab));
+        public void OpenHara() => Push(HaraView.Open(this));
+        public void OpenWord() => Push(WordView.Open(this));
+        public void OpenSibling() => Push(SiblingView.Open(this));
+        public void OpenGhostCode() => Push(GhostCodeView.Open(this));
+        public void OpenBackup() => Push(BackupView.Open(this));
 
         public void OpenPause()
         {
@@ -99,6 +106,7 @@ namespace MomNext
             _tick -= Time.unscaledDeltaTime;
             if (_tick <= 0) { _tick = .25f; _main.Refresh(); }
             _run.Tick();
+            if (HaraGame.AlbumSiblingPending && Game.MenuOnMenu && !AnyOpen) { HaraGame.AlbumSiblingPending = false; Go(Game.AlbumSiblingBegin); }   // the sibling race's next turn after the reload
             if (Input.GetKeyDown(KeyCode.Escape)) Back();
         }
 

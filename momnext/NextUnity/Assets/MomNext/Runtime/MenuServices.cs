@@ -13,6 +13,27 @@ namespace MomNext
         public static bool Sfx { get => PlayerPrefs.GetInt(SfxKey, 1) == 1; set => Set(SfxKey, value); }
         public static bool Vibe { get => PlayerPrefs.GetInt(VibeKey, 1) == 1; set => Set(VibeKey, value); }
         static void Set(string k, bool v) { PlayerPrefs.SetInt(k, v ? 1 : 0); PlayerPrefs.Save(); Changed?.Invoke(); }
+
+        // Audio settings (idea 36, Core/MusicTheme.cs): two volumes and the music theme. Cached, because RunAudio reads them
+        // every frame; a slider writes them without saving each step and the settings popup saves when it closes.
+        static float _musicVol = -1, _sfxVol = -1; static int _theme = -1;
+        public static float MusicVolume
+        {
+            get { if (_musicVol < 0) _musicVol = MusicTheme.Volume01(PlayerPrefs.GetFloat(AlbumKeys.MusicVolume, 1f)); return _musicVol; }
+            set { _musicVol = MusicTheme.Volume01(value); PlayerPrefs.SetFloat(AlbumKeys.MusicVolume, _musicVol); }
+        }
+        public static float SfxVolume
+        {
+            get { if (_sfxVol < 0) _sfxVol = MusicTheme.Volume01(PlayerPrefs.GetFloat(AlbumKeys.SfxVolume, 1f)); return _sfxVol; }
+            set { _sfxVol = MusicTheme.Volume01(value); PlayerPrefs.SetFloat(AlbumKeys.SfxVolume, _sfxVol); }
+        }
+        public static int Theme
+        {
+            get { if (_theme < 0) _theme = MusicTheme.Clamp(PlayerPrefs.GetInt(AlbumKeys.Theme, 0)); return _theme; }
+            set { _theme = MusicTheme.Clamp(value); PlayerPrefs.SetInt(AlbumKeys.Theme, _theme); PlayerPrefs.Save(); }
+        }
+        /// After a backup code was restored: read the audio settings again.
+        public static void Reload() { _musicVol = _sfxVol = -1; _theme = -1; }
     }
 
     /// A short buzz on hits, when vibration is on (phones only; at most one every quarter second).
