@@ -10,6 +10,7 @@ namespace MomNext
     [DefaultExecutionOrder(160)]
     public sealed class MomRunPose : MonoBehaviour
     {
+        CharacterRig _rig; bool _rigLooked, _told;
         Animator _anim; Transform _root, _arm, _elbow, _hand, _spine, _chest, _head, _hips;
         float _amount, _scale = 1; bool _ready;
         /// 0..1 extra fury (Mom close behind or just after a knock): faster, wider swings.
@@ -45,6 +46,7 @@ namespace MomNext
             _hips = Bone("Hips"); _arm = Bone("RightArm"); _elbow = Bone("RightForeArm"); _hand = Bone("RightHand");
             _spine = Bone("Spine01", "Spine1", "Spine"); _chest = Bone("Spine02", "Spine2", "Chest"); _head = Bone("Head");
             _ready = _anim && _arm && _elbow && _hand && _hips;
+            Debug.Log("[MomNext] MomRunPose on " + name + " ready=" + (_anim && _arm && _elbow && _hand && _hips) + " arm=" + (_arm ? _arm.name : "-") + " runState=" + (_anim && _anim.HasState(0, Animator.StringToHash("Run"))));
             if (!_ready) { enabled = false; return; }
             var hd = _head ? _head : _hand;
             _scale = Mathf.Max(.3f, (_root.InverseTransformPoint(hd.position).y - _root.InverseTransformPoint(_hips.position).y) / .75f);
@@ -53,8 +55,9 @@ namespace MomNext
         void LateUpdate()
         {
             if (!_ready || !_anim.isInitialized) return;
+            if (!_told && Time.timeSinceLevelLoad > 8) { _told = true; Debug.Log("[MomNext] MomRunPose running=" + CharacterRig.Running(_anim, ref _rig, ref _rigLooked) + " rig=" + (_rig ? _rig.State : "none") + " amount=" + _amount); }
             var st = _anim.GetCurrentAnimatorStateInfo(0);
-            bool running = (st.IsName("Run") || st.IsName("Sprint")) && !_anim.IsInTransition(0);
+            bool running = CharacterRig.Running(_anim, ref _rig, ref _rigLooked);
             float tt = Time.time - _throwAt; bool throwing = tt < ThrowLen;
             _amount = Mathf.MoveTowards(_amount, running || throwing ? 1 : 0, Time.deltaTime * (throwing ? 30 : 6));
             if (_amount <= 0) return;

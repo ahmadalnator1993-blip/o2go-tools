@@ -36,6 +36,7 @@ namespace MomNext
         {
             if (!_momPoseLooked && Mom) { _momPoseLooked = true; _momPose = Mom.GetComponentInChildren<MomRunPose>(); }
             if (_momPose && _momPose.Live) _momPose.Throw();
+            if (_look) _look.Glance();   // he hears her wind up and looks back
         }
 
         void ThrowSlipper()
@@ -67,7 +68,7 @@ namespace MomNext
                 s.transform.localScale = new Vector3(.14f, .07f, .3f); s.GetComponent<Renderer>().material.color = new Color(.2f, .8f, .78f);
             }
             else s.transform.localScale = Vector3.one * 1.6f;
-            s.transform.position = from;
+            s.transform.position = from; SlipperTrail(s.transform);
             float t = 0, dur = .42f;
             while (t < dur && s != null)
             {

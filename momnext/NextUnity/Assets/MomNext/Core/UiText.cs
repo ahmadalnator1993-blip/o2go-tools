@@ -261,13 +261,14 @@ namespace MomNext.Core
         {
             if (M5.TryGetValue(key, out var m5)) return m5[(int)lang];   // UiTextMenus.cs: all five languages in one row
             if (C5.TryGetValue(key, out var c5)) return c5[(int)lang];   // UiTextCampaign.cs: the same, for the campaign
+            if (S5.TryGetValue(key, out var s5)) return s5[(int)lang];   // UiTextSeasons.cs: seasons and the living street
             if (lang >= Lang.Es && X.TryGetValue(key, out var x)) return x[lang - Lang.Es];
             if (!T.TryGetValue(key, out var v)) return key;
             return v[lang == Lang.Ar ? 0 : 1];
         }
 
         /// True when the key has its own text in that language (Arabic and English always do for UiText keys).
-        public static bool Has(string key, Lang lang) => M5.ContainsKey(key) || C5.ContainsKey(key) || (lang >= Lang.Es ? X.ContainsKey(key) : T.ContainsKey(key));
+        public static bool Has(string key, Lang lang) => M5.ContainsKey(key) || C5.ContainsKey(key) || S5.ContainsKey(key) || (lang >= Lang.Es ? X.ContainsKey(key) : T.ContainsKey(key));
 
         public static readonly Lang[] AllLangs = { Lang.Ar, Lang.En, Lang.Es, Lang.Fr, Lang.Tr };
 

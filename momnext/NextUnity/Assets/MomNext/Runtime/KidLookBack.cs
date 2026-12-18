@@ -9,8 +9,9 @@ namespace MomNext
     [DefaultExecutionOrder(170)]
     public sealed class KidLookBack : MonoBehaviour
     {
+        CharacterRig _rig; bool _rigLooked, _told;
         Animator _anim; Transform _root, _spine, _chest, _neck, _head;
-        GameObject _face; bool _ready;
+        GameObject _face, _sweat; bool _ready; SkinnedMeshRenderer _skin; int _startled = -1; Vector3 _sweat0;
         float _next, _start = -10, _side = 1;
         public const float Len = .95f;
         /// 0..1: how close Mom is; the glances come more often as she closes in.
@@ -24,7 +25,11 @@ namespace MomNext
 
         public bool Looking => Time.time - _start < Len;
         /// Look back now (Mom lunged, a knock) unless a look is already on.
-        public void Glance() { if (!Looking && Time.time - _start > Len + .4f) Begin(); }
+        public void Glance() { if (!Looking && Time.time - _start > Len + .4f) { _taunt = false; Begin(); } }
+        /// After a dodged slipper: a cheeky look back at her with a grin and the tongue out (V5 item 15). Only the upper body,
+        /// so the legs, lanes and input carry on as they were.
+        public void Taunt() { if (!Looking && Time.time - _start > Len + .2f) { _taunt = true; Begin(); } }
+        bool _taunt; Transform _mouth, _tongue; Vector3 _mouthScale; readonly System.Collections.Generic.List<GameObject> _brows = new System.Collections.Generic.List<GameObject>();
 
         void Start()
         {
@@ -36,6 +41,7 @@ namespace MomNext
             if (!_ready) { enabled = false; return; }
             _next = Time.time + 2f + Random.value;
             BuildFace(bones);
+            BakeStartled();
         }
 
         void Begin() { _start = Time.time; _side = -_side; _next = Time.time + Mathf.Lerp(4.2f, 2.2f, Fear) + Random.value * 1.3f; }
@@ -89,25 +95,79 @@ namespace MomNext
                      new Vector3(w * .26f, h * .035f, h * .03f), look * Quaternion.Euler(0, 0, s * -18f), m);
             // the mouth open in an O
             Part("mouth", PrimitiveType.Sphere, new Vector3(0, mouthY, 0) + face - c.y * Vector3.up - fwd * h * .03f, new Vector3(w * .2f, h * .14f, h * .05f), look, mouthM);
+            // a cartoon sweat drop at the temple, on the side away from the look
+            var sweatM = new Material(m); var sc = new Color(.55f, .85f, 1f); if (sweatM.HasProperty("_BaseColor")) sweatM.SetColor("_BaseColor", sc); if (sweatM.HasProperty("_Color")) sweatM.SetColor("_Color", sc);
+            if (sweatM.HasProperty("_Smoothness")) sweatM.SetFloat("_Smoothness", .9f);
+            Part("sweat", PrimitiveType.Sphere, new Vector3(0, eyeY + h * .1f, 0) + face - c.y * Vector3.up + right * w * .52f - fwd * h * .12f, new Vector3(w * .1f, h * .15f, w * .1f), look, sweatM);
+            _sweat = _face.transform.Find("sweat").gameObject; _sweat0 = _sweat.transform.localPosition;
+            var tongueM = new Material(m); var tc = new Color(.95f, .42f, .5f); if (tongueM.HasProperty("_BaseColor")) tongueM.SetColor("_BaseColor", tc); if (tongueM.HasProperty("_Color")) tongueM.SetColor("_Color", tc);
+            Part("tongue", PrimitiveType.Sphere, new Vector3(0, mouthY - h * .07f, 0) + face - c.y * Vector3.up + fwd * h * .01f, new Vector3(w * .14f, h * .09f, h * .07f), look, tongueM);
+            _mouth = _face.transform.Find("mouth"); _mouthScale = _mouth.localScale; _tongue = _face.transform.Find("tongue");
+            foreach (Transform ch in _face.transform) if (ch.name == "brow") _brows.Add(ch.gameObject);
             _face.SetActive(false);
+        }
+
+        /// A "Startled" blend shape made from the hero's own face (when the mesh is readable): the brows and upper lids
+        /// lift, the mouth opens a little. Same idea as the earlier branch's editor bake, done here so every hero gets it.
+        void BakeStartled()
+        {
+            var r = GetComponentsInChildren<SkinnedMeshRenderer>(true).OrderByDescending(x => x.sharedMesh ? x.sharedMesh.vertexCount : 0).FirstOrDefault();
+            if (!r || !r.sharedMesh || !r.sharedMesh.isReadable) return;
+            int have = r.sharedMesh.GetBlendShapeIndex("Startled");
+            if (have >= 0) { _skin = r; _startled = have; return; }
+            var baked = new Mesh(); r.BakeMesh(baked, false); var v = baked.vertices; Destroy(baked);
+            if (v.Length == 0 || v.Length != r.sharedMesh.vertexCount) return;
+            var pivot = _root.InverseTransformPoint(_head.position);
+            float top = 0, front = 0;
+            for (int i = 0; i < v.Length; i++)
+            {
+                v[i] = _root.InverseTransformPoint(r.transform.TransformPoint(v[i])) - pivot;
+                top = Mathf.Max(top, v[i].y); if (v[i].y > 0) front = Mathf.Max(front, v[i].z);
+            }
+            if (top < .05f || front < .03f) return;
+            var delta = new Vector3[v.Length]; int count = 0;
+            for (int i = 0; i < v.Length; i++)
+            {
+                var q = v[i]; float y = q.y / top, x = Mathf.Abs(q.x) / top;
+                if (x > .48f || y < -.04f || y > .73f || q.z < front * .46f) continue;
+                float mask = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.46f, .86f, q.z / front)) * (1 - Mathf.SmoothStep(0, 1, x / .48f));
+                float G(float c, float w) => Mathf.Exp(-Mathf.Pow((y - c) / w, 2));
+                float lift = top * mask * (.06f * G(.48f, .12f) - .028f * G(.294f, .072f) - .038f * G(.12f, .085f));   // brows up, lids up, jaw down
+                if (Mathf.Abs(lift) < .00008f) continue;
+                delta[i] = r.transform.InverseTransformVector(_root.TransformVector(Vector3.up * lift)); count++;
+            }
+            if (count < 12) return;
+            var copy = Instantiate(r.sharedMesh); copy.name = r.sharedMesh.name + "_startled";
+            copy.AddBlendShapeFrame("Startled", 100, delta, null, null);
+            r.sharedMesh = copy; _skin = r; _startled = copy.GetBlendShapeIndex("Startled");
         }
 
         void LateUpdate()
         {
             if (!_ready || !_anim.isInitialized) return;
             var st = _anim.GetCurrentAnimatorStateInfo(0);
-            bool running = st.IsName("Run") || st.IsName("Sprint");
+            bool running = CharacterRig.Running(_anim, ref _rig, ref _rigLooked);
             if (running && !Looking && Time.time >= _next) Begin();
             float t = Time.time - _start;
             float k = t >= Len || !running ? 0 : t < .22f ? Mathf.SmoothStep(0, 1, t / .22f) : t < .6f ? 1 : Mathf.SmoothStep(1, 0, (t - .6f) / (Len - .6f));
             if (_face && _face.activeSelf != k > .35f) _face.SetActive(k > .35f);
+            if (_face && k > .35f)
+            {   // scared: worried brows, an O mouth, sweat. Cheeky: a wide grin with the tongue out, no brows, no sweat
+                foreach (var b in _brows) if (b.activeSelf == _taunt) b.SetActive(!_taunt);
+                if (_tongue && _tongue.gameObject.activeSelf != _taunt) _tongue.gameObject.SetActive(_taunt);
+                if (_sweat && _sweat.activeSelf == _taunt) _sweat.SetActive(!_taunt);
+                if (_mouth) _mouth.localScale = _taunt ? Vector3.Scale(_mouthScale, new Vector3(1.9f, .45f, 1f)) : _mouthScale;
+            }
+            if (_skin && _startled >= 0) _skin.SetBlendShapeWeight(_startled, _taunt ? 0 : 100 * k);
+            if (_sweat && k > .35f) _sweat.transform.localPosition = _sweat0 - Vector3.up * (t * .05f) / Mathf.Max(.01f, _sweat.transform.parent.lossyScale.y);   // it runs down a little
             if (k <= 0) return;
             // turn toward Mom behind him, over one shoulder then the other
             float yaw = _side * k;
             if (_spine) _spine.rotation = Quaternion.AngleAxis(yaw * 18, Vector3.up) * _spine.rotation;
             if (_chest) _chest.rotation = Quaternion.AngleAxis(yaw * 26, Vector3.up) * _chest.rotation;
             if (_neck) _neck.rotation = Quaternion.AngleAxis(yaw * 28, Vector3.up) * _neck.rotation;
-            _head.rotation = Quaternion.AngleAxis(yaw * 48, Vector3.up) * Quaternion.AngleAxis(-8 * k, _root.right) * _head.rotation;
+            float wobble = _taunt ? Mathf.Sin(t * 22f) * 9f * k : 0;   // a cheeky head waggle
+            _head.rotation = Quaternion.AngleAxis(yaw * 48, Vector3.up) * Quaternion.AngleAxis(wobble, _root.forward) * Quaternion.AngleAxis(-8 * k, _root.right) * _head.rotation;
         }
     }
 }

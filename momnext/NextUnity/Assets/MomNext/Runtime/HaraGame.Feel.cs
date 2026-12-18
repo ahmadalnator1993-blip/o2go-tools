@@ -17,7 +17,7 @@ namespace MomNext
             if (c < _comboSeen) { _comboSeen = c; return; }
             if (c == _comboSeen) return;
             _comboSeen = c;
-            if (c < 5 || c % 5 != 0) return;
+            if (!ComboTiers.NewTier(c)) return;   // Good, Great, Amazing, Incredible, Unstoppable, Legendary
             int mul = Mathf.RoundToInt(_e.Multiplier);
             if (_comboPop == null)
             {
@@ -27,7 +27,7 @@ namespace MomNext
                 _comboGroup = _comboPop.gameObject.AddComponent<CanvasGroup>(); _comboGroup.blocksRaycasts = false;
             }
             _comboPop.transform.SetAsLastSibling();
-            ArabicLabel.Set(_comboPop, UiText.Format("combo_x", _lang, mul));
+            ArabicLabel.Set(_comboPop, UiText.Get(ComboTiers.Key(c), _lang) + "  " + UiText.Format("combo_x", _lang, mul));
             _comboPop.gameObject.SetActive(true); _comboGroup.alpha = 1;
             _comboPop.transform.localRotation = Quaternion.Euler(0, 0, Random.Range(-6f, 6f));
             UiTween.Pop(_comboPop.transform, 0, .3f);

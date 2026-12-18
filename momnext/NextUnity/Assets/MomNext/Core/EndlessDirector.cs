@@ -354,7 +354,7 @@ namespace MomNext.Core
             if (h.Type == HazType.Pickup)
             {
                 bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
-                if (inLane || magnet || reach || Ride != RideKind.None && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 2.9f) { GainCoins(1); Fire("coin"); }
+                if (inLane || magnet || reach || Ride != RideKind.None && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 2.9f) { GainCoins(1); Fire("coin"); if (ActiveSeason != Season.None && Seasons.IsToken(h.Id)) { SeasonTokens++; Fire("season_token"); } }
                 else PetCoin(h);
                 return;
             }
@@ -459,6 +459,9 @@ namespace MomNext.Core
                 if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }
             }
         }
+
+        /// The season on the street this run (set by the game from today's date) and its tokens picked up (Seasons.cs).
+        public Season ActiveSeason; public int SeasonTokens;
 
         public void GainCoins(int n)
         {

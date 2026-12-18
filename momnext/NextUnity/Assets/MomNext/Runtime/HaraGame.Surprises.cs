@@ -111,6 +111,7 @@ namespace MomNext
             t.position += new Vector3(side * out_, hop, Mathf.Min(3f, u * 6f));
             t.rotation = Quaternion.Euler(Mathf.Min(40, u * 120), 0, -side * Mathf.Min(85, u * 300));
             if (u < .02f && Fx) Fx.Hit(t.position + Vector3.up * .6f, CurrentSpeed);
+            if (u < .02f && _life) _life.Burst(h.Type, t.position, CurrentSpeed);   // fruit, planks, cardboard or newspapers fly
         }
 
         void ForgetView(int id)
@@ -145,9 +146,20 @@ namespace MomNext
             if (a == null) return;
             ThobeLift.Attach(a.gameObject, "Left", 1.35f);
             _momPose = MomRunPose.Attach(a.gameObject); _momPoseLooked = true;
-            if (KidRig && KidRig.Anim) _look = KidLookBack.Attach(KidRig.Anim.gameObject);   // he looks back at her every few seconds
+            KidLayers();
         }
-        KidLookBack _look;
+        KidLookBack _look; RunnerBody _bodyAct;
+
+        /// The acting layers ride on whichever hero model is in (a hero swap puts a new model under the kid's root).
+        void KidLayers()
+        {
+            if (!KidRig || !KidRig.Anim) return;
+            var g = KidRig.Anim.gameObject;
+            if (_look && _look.gameObject == g) return;
+            _look = KidLookBack.Attach(g);   // he looks back at her every few seconds
+            int style = HeroStore.Playing != null && HeroStore.Playing.Id != null ? (HeroStore.Playing.Id.Length * 7 + HeroStore.Playing.Id[0]) & 15 : 0;
+            _bodyAct = RunnerBody.Attach(g, Kid, style);   // lane lean, landing dip, ride hands and feet, menu wave
+        }
 
         /// The kid's knock: a real stumble (held for a moment, the body pitching forward) and Mom lunges at him.
         void OnKnock()

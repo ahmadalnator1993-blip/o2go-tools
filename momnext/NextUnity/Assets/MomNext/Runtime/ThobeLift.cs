@@ -11,6 +11,7 @@ namespace MomNext
     [DefaultExecutionOrder(150)]
     public sealed class ThobeLift : MonoBehaviour
     {
+        CharacterRig _rig; bool _rigLooked, _told;
         Animator _anim; SkinnedMeshRenderer _cloth; Transform _arm, _elbow, _hand, _hip, _root;
         float _side, _amount, _scale = 1; int _shape = -1; bool _ready;
 
@@ -39,9 +40,10 @@ namespace MomNext
             Transform Bone(string key) => bones.FirstOrDefault(b => b.name.EndsWith(key, System.StringComparison.OrdinalIgnoreCase));
             _hip = Bone("Hips"); _arm = Bone(Side + "Arm"); _elbow = Bone(Side + "ForeArm"); _hand = Bone(Side + "Hand");
             _cloth = GetComponentsInChildren<SkinnedMeshRenderer>(true).OrderByDescending(r => r.sharedMesh ? r.sharedMesh.vertexCount : 0).FirstOrDefault();
-            if (!_anim || !_hip || !_arm || !_elbow || !_hand || !_cloth || !_cloth.sharedMesh || !_cloth.sharedMesh.isReadable) { enabled = false; return; }
+            if (!_anim || !_hip || !_arm || !_elbow || !_hand || !_cloth || !_cloth.sharedMesh || !_cloth.sharedMesh.isReadable) { Debug.Log("[MomNext] ThobeLift off on " + name + ": anim=" + (bool)_anim + " hip=" + (bool)_hip + " arm=" + (bool)_arm + " cloth=" + (bool)_cloth + " readable=" + (_cloth && _cloth.sharedMesh && _cloth.sharedMesh.isReadable)); enabled = false; return; }
             try { Bake(); _ready = _shape >= 0; if (_ready && ShowLegs) BuildLegs(bones); }
             catch (System.Exception e) { Debug.LogWarning("[" + name + "] hem lift off: " + e.Message); }
+            Debug.Log("[MomNext] ThobeLift on " + name + " side=" + Side + " ready=" + _ready + " legs=" + _legParts.Length);
             if (!_ready) enabled = false;
         }
 
@@ -132,7 +134,7 @@ namespace MomNext
         {
             if (!_ready || !_anim.isInitialized) return;
             var st = _anim.GetCurrentAnimatorStateInfo(0);
-            bool running = (st.IsName("Run") || st.IsName("Sprint")) && !_anim.IsInTransition(0);
+            bool running = CharacterRig.Running(_anim, ref _rig, ref _rigLooked);
             _amount = Mathf.MoveTowards(_amount, running ? 1 : 0, Time.deltaTime * 8);
             float bounce = .5f + .5f * Mathf.Sin(st.normalizedTime * Mathf.PI * 4);
             _cloth.SetBlendShapeWeight(_shape, _amount * (84 + 16 * bounce));

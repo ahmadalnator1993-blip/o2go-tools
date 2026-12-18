@@ -36,6 +36,7 @@ namespace MomNext
         VoiceTable _voices; readonly SwipeInput _input = new SwipeInput();
         readonly Dictionary<int, GameObject> _views = new Dictionary<int, GameObject>();
         AudioSource _sfx, _music, _voice; RunAudio _runAudio;
+        StreetLife _life; MomNext.Core.SeasonDef _seasonDef; int _seasonTokensShown;
         float _z, _zBase, _carpetLift; bool _running, _shown, _momOnPhone, _cine; int _milestone;
         Lang _lang;
         static bool _retryEndless, _retryMom;
@@ -69,6 +70,7 @@ namespace MomNext
             if (Street) Street.FadeMat = Art ? Art.Fade : null;   // the washing lines over the clothesline street fade when the camera meets them
             SetUpMomRun();
             if (Weather) Weather.Runner = Kid;
+            _life = new GameObject("StreetLife").AddComponent<StreetLife>(); _life.Runner = Kid; _life.Weather = Weather;   // neighbours, pigeons, leaves, season decorations, breaking props
             int li = PlayerPrefs.GetInt(LangKey, 0);
             _lang = li >= 0 && li < UiText.AllLangs.Length ? (Lang)li : Lang.Ar;
             Hud.SetLang(_lang);
@@ -269,8 +271,10 @@ namespace MomNext
         void StartSeeded(uint seed)
         {
             _runSeed = seed;
-            if (Weather) Weather.SetTimeOfDay((int)(seed % 4));   // morning, day, sunset or night: the look only, never the street
+            if (Weather) { Weather.SetTimeOfDay((int)(seed % 4)); Weather.Cycle = true; }   // starts at morning, day, sunset or night and turns as he runs: the look only, never the street
             _e = new EndlessDirector(seed) { Girl = Girl, Recording = new GhostRecord { Seed = seed } }; ResetSurprises();
+            _e.ActiveSeason = _daily || _seededRun ? MomNext.Core.Season.None : MomNext.Core.Seasons.Current(System.DateTime.Now);   // equal rules for daily and challenge runs
+            _seasonDef = MomNext.Core.Seasons.Def(_e.ActiveSeason); _seasonTokensShown = 0;
             // the hero's ability only in a normal endless run; daily routes and challenge codes are equal rules for everyone
             _heroRun = !_daily && !_seededRun;
             if (_heroRun)
@@ -373,12 +377,15 @@ namespace MomNext
             if (Street) Street.Clear();
             KidRig.Play("Run"); MomRig.Play("Run");
             OnRunStart();   // the intro and the per-run watcher (HaraGame.Endings.cs)
+            if (_life) { var plan0 = _e != null ? _e.Plan : null; double d0 = _e != null ? _e.Distance : 0; _life.HeightAt = plan0 == null ? null : (System.Func<double, float>)(m => plan0.VisualHeightAt(d0 + m)); _life.Reduced = CamRig && CamRig.ReducedMotion; _life.BeginRun(_zBase, _e != null && _chase == null ? _e.ActiveSeason : MomNext.Core.Season.None); }
+            if (_seasonDef != null && _e != null && _chase == null) Hud.SetCue(UiText.Format("season_title", _lang, UiText.Get(_seasonDef.Key, _lang)), 2.6f);
             CastBegin();
         }
 
         void Update()
         {
             float dt = Time.deltaTime;
+            KidLayers();
             if (_cine) return;   // the caught scene moves the camera itself
             if (!_running && !_shown)
             {
@@ -546,6 +553,7 @@ namespace MomNext
 
         void Animate(RunnerSim r, float v, bool finished, float dt)
         {
+            KidLayers();
             if (CastKidPose(r, v, dt)) return;
             if (_e != null && _e.Ride == RideKind.None && StumblePose(dt)) { KidRig.Tick(dt, v, r.Y, r.Sliding); MomRig.Tick(dt, v, 0, false); return; }
             if (_e != null && _e.Ride != RideKind.None && !finished) KidRig.Play("Ride_" + _e.Ride);
@@ -555,6 +563,7 @@ namespace MomNext
             else if (!finished) KidRig.Play("Run");
             KidRig.Tick(dt, v, r.Y, r.Sliding);
             MomRig.Tick(dt, v, 0, false);
+            if (_bodyAct) _bodyAct.Drive(Mathf.Clamp(RunRules.LaneX(r.Lane) - r.X, -1, 1), r.Airborne, r.Sliding, _e != null && !finished ? _e.Ride : RideKind.None, CamRig && CamRig.ReducedMotion);
         }
 
         void SyncHazards(List<Hazard> list, float speed, System.Func<Hazard, float> baseY)
@@ -569,7 +578,7 @@ namespace MomNext
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
-                if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 200 * Time.deltaTime, 0, Space.World); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
+                if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 200 * Time.deltaTime, 0, Space.World); if (_life) _life.ShowToken(g, _e != null && _e.ActiveSeason != MomNext.Core.Season.None && MomNext.Core.Seasons.IsToken(h.Id)); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
                 if (h.Type == HazType.Power)
                 {
                     var s2 = g.transform.Find("spin");
@@ -597,6 +606,7 @@ namespace MomNext
                 if (h.Type == HazType.Throw)
                 {
                     var sl = g.transform.Find("slipper");
+                    if (sl) { SlipperTrail(sl); if (h.Dist > Mathf.Max(1, h.Warn * speed) * .95f) sl.GetComponent<TrailRenderer>().Clear(); }   // a pooled view starts clean
                     if (sl) { float k = Mathf.Clamp01(1 - h.Dist / Mathf.Max(1, h.Warn * speed)); sl.localPosition = new Vector3(0, .6f + Mathf.Sin(k * Mathf.PI) * 2.5f, -Mathf.Lerp(-8, 0, k)); sl.Rotate(0, 720 * Time.deltaTime, 0, Space.World); }
                 }
                 if (h.Type == HazType.Cat)
@@ -663,7 +673,7 @@ namespace MomNext
                 case "hit": Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "bell": Sfx("ring", .9f); break;
                 case "throw_warning": Sfx("warn", .8f); MomArmThrow(); if (!(_momPose && _momPose.Live)) MomRig.Play("Throw"); break;
-                case "perfect_dodge": Sfx("near", .7f); break;
+                case "perfect_dodge": Sfx("near", .7f); if (_look) _look.Taunt(); break;   // a cheeky look back after the slipper misses
                 case "voice": Voice(arg); break;
                 case "route": Hud.CueKey(arg == "stairs" ? "route_stairs" : "route_market", 1.6f); break;
                 case "route_bonus": Sfx("yay", .8f); break;
@@ -682,10 +692,11 @@ namespace MomNext
             if (CastOnEvent(e, k, arg)) return;
             switch (k)
             {
+                case "season_token": Sfx("pick", .8f); if (Fx) Fx.Coin(Kid.position + Vector3.up * .4f); if (_seasonDef != null && ++_seasonTokensShown % 5 == 0) Hud.SetCue(UiText.Format("season_run_tokens", _lang, _seasonTokensShown + " " + UiText.Get("token_" + _seasonDef.Token, _lang)), 1.2f); break;
                 case "coin": Sfx("pick", .5f); if (Fx) Fx.Coin(Kid.position); break;
                 case "hit": Sfx("hit", .9f); Haptics.Buzz(); CamRig.Shake(.6f); KidRig.Play("Stumble"); if (Fx) Fx.Hit(Kid.position, CurrentSpeed); break;
                 case "throw_warning": Sfx("warn", .8f); MomArmThrow(); if (!(_momPose && _momPose.Live)) MomRig.Play("Throw"); break;
-                case "perfect_dodge": Sfx("near", .7f); break;
+                case "perfect_dodge": Sfx("near", .7f); if (_look) _look.Taunt(); break;   // a cheeky look back after the slipper misses
                 case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
                 case "grace_pass": Hud.SetCue(EndingText.Get("close_call", _lang, Girl), .8f); Sfx("near", .5f); break;   // a hazard passed through during the revive's grace
                 case "excuse":
@@ -820,6 +831,37 @@ namespace MomNext
             Debug.Log("[MomNext] result " + string.Join("\n", _d.Log));
         }
 
+        static Material _trailMat;
+        /// A soft turquoise streak behind a flying slipper, so the throw reads at a glance (V5 item 12).
+        static void SlipperTrail(Transform sl)
+        {
+            if (sl.GetComponent<TrailRenderer>()) return;
+            var tr = sl.gameObject.AddComponent<TrailRenderer>();
+            if (_trailMat == null) { _trailMat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default")); var c = new Color(.55f, 1f, .95f, .55f); _trailMat.color = c; if (_trailMat.HasProperty("_BaseColor")) _trailMat.SetColor("_BaseColor", c); }
+            tr.sharedMaterial = _trailMat; tr.time = .22f; tr.startWidth = .16f; tr.endWidth = 0; tr.minVertexDistance = .08f;
+            tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; tr.numCapVertices = 2;
+        }
+
+        /// The season's goals after a run: tokens this run, total, metres; the reward is paid once, when all three are met.
+        void SeasonResult()
+        {
+            if (_life) _life.EndRun();
+            if (_seasonDef == null || _e == null || _chase != null) return;
+            var now = System.DateTime.Now; var key = MomNext.Core.Seasons.SaveKey(_e.ActiveSeason, now);
+            var sp = MomNext.Core.SeasonProgress.Parse(PlayerPrefs.GetString(key, ""));
+            int newly = sp.AddRun(_seasonDef, _e.SeasonTokens, _e.DistanceMetres);
+            var tok = UiText.Get("token_" + _seasonDef.Token, _lang);
+            Hud.AppendResult(UiText.Format("season_title", _lang, UiText.Get(_seasonDef.Key, _lang)) + " · " + UiText.Format("season_run_tokens", _lang, _e.SeasonTokens + " " + tok));
+            for (int i = 0; i < newly; i++) Hud.AppendResult(UiText.Get("season_goal_done", _lang));
+            if (sp.CanClaim(_seasonDef))
+            {
+                sp.Claimed = true; Wallet.AddCoins(_seasonDef.RewardCoins); HeroStore.AddGems(_seasonDef.RewardGems);
+                Hud.AppendResult(UiText.Get("season_claimed", _lang) + " · " + UiText.Format("season_reward", _lang, _seasonDef.RewardCoins, _seasonDef.RewardGems));
+            }
+            else if (!sp.Claimed) Hud.AppendResult(UiText.Format("season_goal_total", _lang, sp.Tokens + "/" + _seasonDef.TokenGoalTotal, tok));
+            PlayerPrefs.SetString(key, sp.Serialize()); PlayerPrefs.Save();
+        }
+
         void FinishEndless()
         {
             _shown = true; _running = false;
@@ -847,6 +889,7 @@ namespace MomNext
                 foreach (var r in won) { Wallet.AddCoins(r.Coins); Hud.AppendResult(UiText.Format("ladder_beat", _lang, UiText.Get(r.NameKey, _lang), r.Coins)); }
                 if (won.Count > 0) Hud.AppendResult(UiText.Format("ladder_rank", _lang, lad.Rank, WeeklyLadder.Count + 1));
             }
+            SeasonResult();
             Hud.AppendResult(HeroStore.Book.NextUnlockLine(_lang));
             if (_unlocked.Count > 0 && _heroes) _heroes.Celebrate(new List<string>(_unlocked), _lang);
             if (_heroHud) _heroHud.Hide();

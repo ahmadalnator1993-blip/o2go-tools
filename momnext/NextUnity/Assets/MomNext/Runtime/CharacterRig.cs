@@ -23,6 +23,19 @@ namespace MomNext
             if (a != null) { a.Rebind(); Play(string.IsNullOrEmpty(s) ? "Idle" : s, 0); }
         }
 
+        /// The state the game last asked for ("Run" even when the model's run state has another name and only plays as the
+        /// default), so the acting layers (MomRunPose, ThobeLift, KidLookBack) know she is running whatever the clip is called.
+        public string State => _state;
+
+        /// True when the model under this animator is running: by the rig's asked-for state when there is a rig, else by the clip.
+        public static bool Running(Animator a, ref CharacterRig rig, ref bool looked)
+        {
+            if (!looked) { looked = true; rig = a ? a.GetComponentInParent<CharacterRig>() : null; }
+            if (rig != null && rig.Anim == a) return (rig._state == "Run" || rig._state == "Sprint") && !a.IsInTransition(0);
+            var st = a.GetCurrentAnimatorStateInfo(0);
+            return (st.IsName("Run") || st.IsName("Sprint")) && !a.IsInTransition(0);
+        }
+
         public bool Has(string state) => HasClips && Anim.HasState(0, Animator.StringToHash(state));
 
         public bool HasClips => Anim != null && Anim.runtimeAnimatorController != null;

@@ -34,7 +34,7 @@ namespace MomNext.EditorTools
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             // Fahd's thobe is gathered up at run time (ThobeLift bakes a blend shape), which needs the mesh readable
             var stem = System.IO.Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant();
-            if (stem == "fahd" || stem == "mom") mi.isReadable = true;   // Mom gathers her prayer gown the same way (ThobeLift, left hand)
+            mi.isReadable = true;   // Fahd and Mom gather their thobe and prayer gown at run time (ThobeLift), and every hero's scared face is baked from its mesh (KidLookBack)
         }
 
         /// The Blender preview floor ("Plane", material "floor") was exported with older builds and rode along with the

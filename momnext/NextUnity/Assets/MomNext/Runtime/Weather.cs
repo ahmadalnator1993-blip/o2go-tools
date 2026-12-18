@@ -15,14 +15,25 @@ namespace MomNext
         public int Drops = 140;
 
         float _rain, _dark, _sun0, _head0;
-        // Time of day (presentation only, like the weather): 0 day, 1 morning, 2 sunset, 3 night. At night every obstacle
+        // Time of day (presentation only, like the weather). The clock runs 0 sunrise, 1 morning, 2 afternoon, 3 sunset,
+        // 4 night and back to sunrise, blending smoothly between them; in an endless run it turns about one step every
+        // 40 seconds, so a long run sees the sun go down and the street lamps and windows come on. At night every obstacle
         // keeps its glow strip on and the runner's headlight stays on at low power, so the street reads as well as by day.
-        public int TimeOfDay { get; private set; }
-        public bool Night => TimeOfDay == 3;
+        public float Clock { get; private set; } = 2f;
+        public bool Cycle;                       // the clock turns by itself (endless runs); a fixed time switches it off
+        public float CycleRate = 1f / 40f;       // steps per second
+        public float Glow { get; private set; }  // 0 daylight .. 1 night: lamps and windows
+        public int TimeOfDay => Clock < .5f || Clock >= 4.5f ? 1 : Clock < 1.5f ? 1 : Clock < 2.5f ? 0 : Clock < 3.5f ? 2 : 3;
+        public bool Night => Glow > .6f;
         float _daySun; Color _daySunCol, _dayAmb, _dayEqu, _dayGnd, _dayFog; Quaternion _daySunRot; Material _sky; Color _dayTint; float _dayExp, _dayAtmo;
+        Key[] _keys;
+        struct Key { public Quaternion Rot; public Color Col, Sky, Eq, Gnd, Fog, Tint; public float Pow, Exp, Atmo, Head, Glow; }
+        readonly System.Collections.Generic.List<Material> _windows = new System.Collections.Generic.List<Material>(), _lamps = new System.Collections.Generic.List<Material>();
+        readonly System.Collections.Generic.List<Color> _win0 = new System.Collections.Generic.List<Color>(), _lamp0 = new System.Collections.Generic.List<Color>();
+        float _glowShown = -1;
         Color _amb0, _equ0, _gnd0, _fog0;
         Transform[] _drops;
-        bool _init;
+        bool _init; float _cycleAcc;
 
         void Init()
         {
@@ -49,31 +60,85 @@ namespace MomNext
             }
             if (Headlight) Headlight.enabled = false;
             if (WetSheen) WetSheen.SetActive(false);
+            BuildKeys();
+            BuildSplashes();
         }
 
+        static Key K(Vector2 rot, Color col, float pow, Color sky, Color eq, Color gnd, Color fog, Color tint, float exp, float atmo, float head, float glow)
+            => new Key { Rot = Quaternion.Euler(rot.x, rot.y, 0), Col = col, Pow = pow, Sky = sky, Eq = eq, Gnd = gnd, Fog = fog, Tint = tint, Exp = exp, Atmo = atmo, Head = head, Glow = glow };
+
+        void BuildKeys()
+        {
+            _keys = new[]
+            {
+                K(new Vector2(5, 72), new Color(1f, .64f, .42f), .62f, new Color(.86f, .78f, .92f), new Color(1f, .8f, .72f), new Color(.86f, .76f, .72f), new Color(.96f, .72f, .6f), new Color(.72f, .5f, .58f), .95f, 1.5f, 1.2f, .3f),   // sunrise
+                K(new Vector2(20, 55), new Color(1f, .84f, .66f), .88f, new Color(.92f, .92f, 1f), new Color(1f, .93f, .86f), Color.white, new Color(.94f, .87f, .8f), new Color(.58f, .6f, .82f), 1.1f, 1.1f, 0, 0),        // morning
+                new Key { Rot = _daySunRot, Col = _daySunCol, Pow = 1f, Sky = Color.white, Eq = Color.white, Gnd = Color.white, Fog = _dayFog, Tint = _dayTint, Exp = _dayExp, Atmo = _dayAtmo },  // afternoon (the scene's own light)
+                K(new Vector2(8, -62), new Color(1f, .58f, .32f), .8f, new Color(.82f, .7f, .85f), new Color(1f, .74f, .6f), new Color(.8f, .66f, .6f), new Color(.93f, .6f, .42f), new Color(.8f, .45f, .42f), 1f, 1.7f, .6f, .45f),  // sunset
+                K(new Vector2(38, 20), new Color(.55f, .66f, 1f), .3f, new Color(.34f, .38f, .55f), new Color(.3f, .3f, .4f), new Color(.28f, .28f, .32f), new Color(.07f, .09f, .15f), new Color(.08f, .1f, .22f), .22f, .6f, 3.2f, 1f),  // night
+            };
+            // the lamps and windows of the street: shared materials, so one change lights every pooled chunk
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null) continue;
+                    var n = m.name.Replace(" (Instance)", "").ToLowerInvariant();
+                    bool lamp = n == "lampglow" || n == "light_bulb" || n == "festivebulb";
+                    bool win = n == "glass";
+                    if (!lamp && !win) continue;
+                    var list = lamp ? _lamps : _windows; if (list.Contains(m)) continue;
+                    list.Add(m); (lamp ? _lamp0 : _win0).Add(m.HasProperty("_EmissionColor") && m.IsKeywordEnabled("_EMISSION") ? m.GetColor("_EmissionColor") : Color.black);
+                }
+        }
+
+        /// A fixed time of day (stages, the school run, the night capture): 0 day, 1 morning, 2 sunset, 3 night. Stops the clock.
         public void SetTimeOfDay(int t)
         {
+            Cycle = false;
+            SetClock(t switch { 1 => 1f, 2 => 3f, 3 => 4f, _ => 2f });
+        }
+
+        /// Any point of the day, blended between its two neighbours (5 wraps to 0, sunrise).
+        public void SetClock(float c)
+        {
             Init();
-            TimeOfDay = Mathf.Clamp(t, 0, 3);
-            // sun angle (x, y), sun colour, sun power, ambient multipliers, fog, sky tint, exposure, haze
-            Vector2 rot; Color col, sky, eq, gnd, fog, tint; float pow, exp, atmo; _head0 = 0;
-            switch (TimeOfDay)
+            Clock = Mathf.Repeat(c, 5f);
+            int i = Mathf.FloorToInt(Clock) % 5; var a = _keys[i]; var b = _keys[(i + 1) % 5];
+            float k = Mathf.SmoothStep(0, 1, Clock - Mathf.Floor(Clock));
+            if (Sun) { Sun.color = Color.Lerp(a.Col, b.Col, k); Sun.transform.rotation = Quaternion.Slerp(a.Rot, b.Rot, k); }
+            _sun0 = _daySun * Mathf.Lerp(a.Pow, b.Pow, k);
+            _amb0 = _dayAmb * Color.Lerp(a.Sky, b.Sky, k); _equ0 = _dayEqu * Color.Lerp(a.Eq, b.Eq, k); _gnd0 = _dayGnd * Color.Lerp(a.Gnd, b.Gnd, k); _fog0 = Color.Lerp(a.Fog, b.Fog, k);
+            if (_sky) { _sky.SetColor("_SkyTint", Color.Lerp(a.Tint, b.Tint, k)); _sky.SetFloat("_Exposure", Mathf.Lerp(a.Exp, b.Exp, k)); _sky.SetFloat("_AtmosphereThickness", Mathf.Lerp(a.Atmo, b.Atmo, k)); }
+            _head0 = Mathf.Lerp(a.Head, b.Head, k);
+            Glow = Mathf.Lerp(a.Glow, b.Glow, k);
+            ShowGlow();
+            if (_rain < 0) _rain = 0;
+            Tick(0, _rain > .5f, _dark > .5f);   // apply now
+        }
+
+        void ShowGlow()
+        {
+            if (Mathf.Abs(Glow - _glowShown) < .02f) return;
+            _glowShown = Glow;
+            for (int i = 0; i < _windows.Count; i++)
             {
-                case 1: rot = new Vector2(20, 55); col = new Color(1f, .84f, .66f); pow = .88f; sky = new Color(.92f, .92f, 1f); eq = new Color(1f, .93f, .86f); gnd = Color.white; fog = new Color(.94f, .87f, .8f); tint = new Color(.58f, .6f, .82f); exp = 1.1f; atmo = 1.1f; break;
-                case 2: rot = new Vector2(8, -62); col = new Color(1f, .58f, .32f); pow = .8f; sky = new Color(.82f, .7f, .85f); eq = new Color(1f, .74f, .6f); gnd = new Color(.8f, .66f, .6f); fog = new Color(.93f, .6f, .42f); tint = new Color(.8f, .45f, .42f); exp = 1f; atmo = 1.7f; break;
-                case 3: rot = new Vector2(38, 20); col = new Color(.55f, .66f, 1f); pow = .3f; sky = new Color(.34f, .38f, .55f); eq = new Color(.3f, .3f, .4f); gnd = new Color(.28f, .28f, .32f); fog = new Color(.07f, .09f, .15f); tint = new Color(.08f, .1f, .22f); exp = .22f; atmo = .6f; _head0 = 3.2f; break;
-                default: rot = Vector2.zero; col = _daySunCol; pow = 1f; sky = eq = gnd = Color.white; fog = _dayFog; tint = _dayTint; exp = _dayExp; atmo = _dayAtmo; break;
+                var m = _windows[i]; if (!m || !m.HasProperty("_EmissionColor")) continue;
+                var c = Color.Lerp(_win0[i], new Color(1.25f, .86f, .42f), Glow * .9f);
+                if (c.maxColorComponent > .02f) m.EnableKeyword("_EMISSION"); else m.DisableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", c);
             }
-            if (Sun) { Sun.color = col; Sun.transform.rotation = TimeOfDay == 0 ? _daySunRot : Quaternion.Euler(rot.x, rot.y, 0); }
-            _sun0 = _daySun * pow;
-            _amb0 = _dayAmb * sky; _equ0 = _dayEqu * eq; _gnd0 = _dayGnd * gnd; _fog0 = fog;
-            if (_sky) { _sky.SetColor("_SkyTint", tint); _sky.SetFloat("_Exposure", exp); _sky.SetFloat("_AtmosphereThickness", atmo); }
-            _rain = -1; Tick(0, false, false);   // apply now
+            for (int i = 0; i < _lamps.Count; i++)
+            {
+                var m = _lamps[i]; if (!m || !m.HasProperty("_EmissionColor")) continue;
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", _lamp0[i].maxColorComponent > .01f ? _lamp0[i] * Mathf.Lerp(.35f, 2.2f, Glow) : new Color(2.4f, 1.9f, 1.1f) * Glow);
+            }
         }
 
         public void Tick(float dt, bool rain, bool blackout)
         {
             Init();
+            if (Cycle && dt > 0 && dt < .5f) { Clock = Mathf.Repeat(Clock + dt * CycleRate, 5f); _cycleAcc += dt; if (_cycleAcc > .25f) { _cycleAcc = 0; SetClock(Clock); } }
             _rain = _rain < 0 ? 0 : Mathf.MoveTowards(_rain, rain ? 1 : 0, dt * 1.5f);
             _dark = Mathf.MoveTowards(_dark, blackout ? 1 : 0, dt * 2.5f);
 
@@ -95,6 +160,7 @@ namespace MomNext
                 if (Runner) WetSheen.transform.position = new Vector3(0, .01f, Runner.position.z + 20f);
             }
             if (Runner == null) return;
+            TickSplashes(dt);
             int live = Mathf.RoundToInt(_drops.Length * _rain);
             for (int i = 0; i < _drops.Length; i++)
             {
@@ -109,12 +175,79 @@ namespace MomNext
             }
         }
 
+        // ---------- footstep splashes and the sound of rain ----------
+        Transform[] _splash; float[] _splashAge; int _splashNext; float _stepT; AudioSource _rainSrc; float _lastFootY;
+
+        void BuildSplashes()
+        {
+            _splash = new Transform[10]; _splashAge = new float[10];
+            var root = new GameObject("Splashes").transform; root.SetParent(transform, false);
+            Material m = RainMat ? new Material(RainMat) { name = "SplashMat" } : null;
+            for (int i = 0; i < _splash.Length; i++)
+            {
+                var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(g.GetComponent<Collider>());
+                g.name = "Splash"; g.transform.SetParent(root, false); if (m) g.GetComponent<Renderer>().sharedMaterial = m;
+                g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                g.SetActive(false); _splash[i] = g.transform; _splashAge[i] = 9;
+            }
+            _rainSrc = gameObject.AddComponent<AudioSource>(); _rainSrc.loop = true; _rainSrc.playOnAwake = false; _rainSrc.volume = 0; _rainSrc.spatialBlend = 0;
+            _rainSrc.clip = RainClip();
+        }
+
+        static AudioClip RainClip()
+        {   // two seconds of soft filtered noise with a few drips: loops without a seam because both ends fade to the same noise floor
+            const int rate = 22050; int n = rate * 2; var d = new float[n]; var rnd = new System.Random(7); float lp = 0, lp2 = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float w = (float)(rnd.NextDouble() * 2 - 1); lp += (w - lp) * .18f; lp2 += (lp - lp2) * .35f;
+                d[i] = lp2 * .55f;
+            }
+            for (int k = 0; k < 26; k++)
+            {
+                int at = rnd.Next(0, n - 800); float f = 900 + (float)rnd.NextDouble() * 1400;
+                for (int j = 0; j < 700; j++) d[at + j] += Mathf.Sin(j * f * 2 * Mathf.PI / rate) * Mathf.Exp(-j / 120f) * .12f;
+            }
+            var c = AudioClip.Create("RainLoop", n, 1, rate, false); c.SetData(d, 0); return c;
+        }
+
+        void TickSplashes(float dt)
+        {
+            if (_splash == null || Runner == null) return;
+            if (_rainSrc)
+            {
+                float want = _rain * .32f * AudioListener.volume;
+                _rainSrc.volume = Mathf.MoveTowards(_rainSrc.volume, want, dt * .6f);
+                if (_rainSrc.volume > .005f && !_rainSrc.isPlaying) _rainSrc.Play(); else if (_rainSrc.volume <= .005f && _rainSrc.isPlaying) _rainSrc.Stop();
+            }
+            float y = Runner.position.y;
+            bool grounded = y < .12f;
+            _stepT += dt;
+            bool landed = grounded && _lastFootY > .4f;
+            _lastFootY = y;
+            if (_rain > .3f && grounded && (_stepT > .27f || landed))
+            {
+                _stepT = 0;
+                var t = _splash[_splashNext]; _splashAge[_splashNext] = 0; _splashNext = (_splashNext + 1) % _splash.Length;
+                t.gameObject.SetActive(true);
+                t.position = Runner.position + new Vector3(Random.Range(-.18f, .18f), .02f, Random.Range(-.1f, .25f));
+                t.localScale = landed ? new Vector3(.9f, .01f, .9f) : new Vector3(.35f, .01f, .35f);
+            }
+            for (int i = 0; i < _splash.Length; i++)
+            {
+                if (_splashAge[i] > .45f) { if (_splash[i].gameObject.activeSelf) _splash[i].gameObject.SetActive(false); continue; }
+                _splashAge[i] += dt; float k = _splashAge[i] / .45f;
+                var s0 = _splash[i].localScale; float g = 1 + dt * 5.5f;
+                _splash[i].localScale = new Vector3(s0.x * g, .01f + .05f * Mathf.Sin(k * Mathf.PI), s0.z * g);
+            }
+        }
+
         void OnDisable()
         {
             if (!_init) return;
             if (Sun) { Sun.intensity = _daySun; Sun.color = _daySunCol; Sun.transform.rotation = _daySunRot; }
             _amb0 = _dayAmb; _equ0 = _dayEqu; _gnd0 = _dayGnd; _fog0 = _dayFog;
             RenderSettings.ambientSkyColor = _amb0; RenderSettings.ambientEquatorColor = _equ0; RenderSettings.ambientGroundColor = _gnd0; RenderSettings.fogColor = _fog0;
+            Glow = 0; _glowShown = -1; ShowGlow();
         }
     }
 }
