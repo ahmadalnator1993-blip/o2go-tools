@@ -1,0 +1,51 @@
+name: Build iOS Halaqat
+on:
+  push:
+    paths: ['ios-halaqat/**', 'halaqat/web/**', '.github/workflows/build-ios-halaqat.yml']
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: 'Upload to TestFlight (needs the App Store Connect app record first)'
+        type: boolean
+        default: false
+concurrency: { group: halaqat-ios, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-15-intel   # arm64 mac runners are often out of capacity
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
+          brew install xcodegen
+          pod --version || sudo gem install cocoapods
+          xcodebuild -version
+      - name: Shared web UI
+        run: |
+          mkdir -p ios-halaqat/Web
+          cp halaqat/web/index.html halaqat/web/app.css halaqat/web/app.js halaqat/web/catalog.json ios-halaqat/Web/
+          ls ios-halaqat/Web
+      - name: Generate project + pods
+        working-directory: ios-halaqat
+        run: |
+          xcodegen generate
+          pod install --repo-update
+      - name: Build for device (no signing)
+        working-directory: ios-halaqat
+        run: |
+          xcodebuild -workspace Halaqat.xcworkspace -scheme Halaqat -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 || { grep -nE "error:|ld: " build.log | head -60; tail -30 build.log; exit 1; }
+          grep -c "warning:" build.log || true
+          tail -5 build.log
+      - name: Upload to TestFlight
+        if: github.event_name == 'workflow_dispatch' && inputs.testflight
+        working-directory: ios-halaqat
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: ../scripts/ios-testflight.sh -workspace Halaqat.xcworkspace Halaqat ${{ github.run_number }}

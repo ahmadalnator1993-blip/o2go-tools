@@ -1,0 +1,32 @@
+name: Halaqat
+options:
+  bundleIdPrefix: com.techevo
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Halaqat:
+    type: application
+    platform: iOS
+    sources:
+      - path: Halaqat
+      - path: Web
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - sdk: StoreKit.framework
+      - sdk: UserNotifications.framework
+      - sdk: BackgroundTasks.framework
+    settings:
+      base:
+        PRODUCT_NAME: Halaqat
+        PRODUCT_BUNDLE_IDENTIFIER: com.techevo.halaqat
+        INFOPLIST_FILE: Halaqat/Info.plist
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: NO
