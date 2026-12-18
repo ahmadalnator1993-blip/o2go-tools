@@ -6,7 +6,7 @@ namespace MomNext
 {
     /// Materials from Design/03-Art-Audio.md, made by the editor builder so they are referenced (and included) in the build.
     /// limestone streets, petrol-blue awnings, cyan pickups, amber striped low boxes, plum overhead rugs with chevrons.
-    public sealed class HaraPalette : MonoBehaviour
+    public sealed partial class HaraPalette : MonoBehaviour
     {
         public Material Limestone, Asphalt, Awning, Pickup, AmberBox, PlumRug, Wall, Melon, Slipper, Warning, Door, Glass, Fade;
         // endless: void between roofs, cat fur, wedding stall cloth, school uniform, and the blackout glow that keeps obstacles readable
@@ -20,9 +20,10 @@ namespace MomNext
         readonly Dictionary<HazType, Stack<GameObject>> _pool = new Dictionary<HazType, Stack<GameObject>>();
         Transform _root;
 
-        public GameObject Get(HazType t)
+        public GameObject Get(HazType t,int skin=0)
         {
             if (_root == null) { _root = new GameObject("Hazards").transform; }
+            if(skin!=0)return MarketObstacle(t,skin);
             if (_pool.TryGetValue(t, out var s) && s.Count > 0) { var g = s.Pop(); g.SetActive(true); return g; }
             var go = Build(t); go.transform.SetParent(_root, false); go.name = t.ToString(); return go;
         }
@@ -30,6 +31,7 @@ namespace MomNext
         public void Release(HazType t, GameObject g)
         {
             g.SetActive(false);
+            if(variants.TryGetValue(g,out var pile)){pile.Push(g);return;}
             if (!_pool.TryGetValue(t, out var s)) _pool[t] = s = new Stack<GameObject>();
             s.Push(g);
         }

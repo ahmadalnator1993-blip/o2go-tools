@@ -32,6 +32,7 @@ namespace MomNext
         readonly Dictionary<GameObject, GameObject> _source = new Dictionary<GameObject, GameObject>();
         readonly List<int> _done = new List<int>();
 
+        public HaraPalette Materials;
         public void Sync(EndlessPlanner plan, double distance, float zOrigin)
         {
             foreach (var s in plan.Sections)
@@ -59,6 +60,11 @@ namespace MomNext
         {
             var list = new List<GameObject>();
             float a = z0 + (float)s.M0, b = z0 + (float)s.M1;
+            if(s.Route!=null&&Materials){
+                var market=new GameObject("MarketRoute");market.transform.SetParent(transform,false);
+                market.transform.position=new Vector3(0,0,z0+(float)s.Route.Start);
+                market.AddComponent<MarketScenery>().Make(s.Route,plan,Materials);list.Add(market);
+            }
             switch (s.Kind)
             {
                 case SectionKind.Bend:

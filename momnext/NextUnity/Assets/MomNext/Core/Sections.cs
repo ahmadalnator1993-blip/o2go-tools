@@ -39,6 +39,7 @@ namespace MomNext.Core
     public sealed class Section
     {
         public const float RoofHeight = 4.5f;
+        public MarketRoute Route;
         public int Index; public SectionKind Kind; public Intensity Intensity;
         public double T0, T1, M0, M1;      // endless clock seconds, metres along the run
         public int Side;                     // bend: -1 left / +1 right (visual only). restaurant: shortcut lane 0 or 2
@@ -282,7 +283,7 @@ namespace MomNext.Core
                 Events.Add(pe);
             }
 
-            for (double t = t0 + 0.9; t <= s.T1 - 0.6; t += 2.0 + _rng.Value() * 0.6)
+            for (double t = t0 + 0.9; t <= s.T1 - 0.6; t += 1.81 + _rng.Value() * 0.51)
             {
                 if (pe != null && t >= pe.T0 - 0.8 && t <= pe.T1 + 0.8) continue;   // the event is the content
                 slots.Add(new Slot { T = t, Base = true });
@@ -353,7 +354,7 @@ namespace MomNext.Core
             }
             s.T1 = t0 + len;
 
-            double g0 = 1.35 - 0.3 * D;
+            double g0 = 1.20 - 0.20 * D;
             for (double t = fillFrom; t <= fillTo; t += g0 + _rng.Value() * 0.12)
             {
                 bool near = false;

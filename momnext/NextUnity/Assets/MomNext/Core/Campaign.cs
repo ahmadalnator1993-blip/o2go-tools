@@ -31,7 +31,7 @@ namespace MomNext.Core
                 plan.Sections.Add(s);
             }
             if(Event!=EventKind.None)plan.Events.Add(new PlannedEvent{Kind=Event,T0=duration*.34,T1=duration*.64,Section=1,Variant=0});
-            double interval=(2.21-.035*Id)*(hard?.82:1);
+            double interval=Math.Max(.99,(1.83-.023*Id)*(hard?.85:1));
             int lane=1;
             for(double t=3.6;k.Dist(t)<Metres-24;t+=interval){
                 char key=Pattern[hard?Pattern.Length-1-n%Pattern.Length:n%Pattern.Length];
@@ -50,7 +50,10 @@ namespace MomNext.Core
                 else{
                     int block=lane;lane=lane==1?((Id+n/2+(hard?1:0))%2)*2:1;
                     row.Lanes[block]=type;
-                    if(hard||(Id>=7&&(n+Id)%3!=0))row.Lanes[3-block-lane]=type==HazType.Throw||((Id+n)%2==0)?HazType.Box:type;
+                    if(hard||(Id>=7&&(n+Id)%3!=0)||n%3==1){
+                        var alt=(Id+n)%4;
+                        row.Lanes[3-block-lane]=alt==0?HazType.Rug:alt==1?HazType.Melon:alt==2?HazType.Stall:HazType.Box;
+                    }
                 }
                 int sec=Math.Min(2,(int)(t*3/duration));
                 string tag=key=='S'?"laundry":"street";

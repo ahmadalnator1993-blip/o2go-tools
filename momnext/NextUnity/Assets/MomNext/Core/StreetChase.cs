@@ -62,6 +62,11 @@ namespace MomNext.Core
                         if(row.Row.Lanes[goldLane].HasValue)continue;
                     }
                 }
+                if(OnDeck(Plan.Kin.Dist(t),goldLane)){
+                    // Leave a lower line leading around the buses.
+                    if(goldRow<Plan.Rows.Count&&Plan.Rows[goldRow].T<t+.65&&Plan.Rows[goldRow].Row.Lanes[1].HasValue)continue;
+                    goldLane=1;
+                }
                 Gold(t,goldLane,"trail");
             }
         }

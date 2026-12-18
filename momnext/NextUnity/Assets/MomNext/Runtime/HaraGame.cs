@@ -598,7 +598,7 @@ namespace MomNext
             var plan = _e.Plan;
             float v = _e.Speed*_e.Pace;
             _z = _zBase + (float)_e.Distance;                       // world z follows the director exactly
-            float baseY = plan.VisualHeightAt(_e.Distance);          // rooftops lift the picture, never the rules
+            float baseY = _e.FloorAt(_e.Distance,_e.Runner.X);
             var r = _e.Runner;
             _carpetLift = Mathf.MoveTowards(_carpetLift, _e.Power == PowerKind.Carpet ? 1.3f : 0, dt * 4f);
             Kid.position = new Vector3(r.X, r.Y + baseY + _carpetLift, _z);
@@ -608,7 +608,8 @@ namespace MomNext
             else if (Grandma && Grandma.position.z > _z - 40 && Grandma.position.z < _z) Grandma.position = new Vector3(0, 0, 999);
             Kid.localScale = !KidRig.HasClips && r.Sliding && !r.Airborne ? new Vector3(1, .55f, 1) : Vector3.one;   // the Slide clip does the ducking when the model is in
             float momBack = AimDistance(dt);
-            Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .58f-.66f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
+            float motherX=Mathf.Lerp(Mom.position.x,r.X*.58f-.66f,dt*3);
+            Mom.position = new Vector3(motherX,_e.FloorAt(_e.Distance-momBack,motherX),_z-momBack);
 
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
             if (_ghost != null && _ghostView && !_replaying)
@@ -616,16 +617,16 @@ namespace MomNext
                 _ghost.StepTo(_e.Ticks);
                 var gd = _ghost.Director; var gr = gd.Runner;
                 float gz = _zBase + (float)gd.Distance;
-                _ghostView.position = new Vector3(gr.X, gr.Y + plan.VisualHeightAt(gd.Distance), gz);
+                _ghostView.position = new Vector3(gr.X, gr.Y + gd.FloorAt(gd.Distance,gr.X), gz);
                 if (_ghostRig) { _ghostRig.Play(gr.Airborne ? "Jump" : gr.Sliding ? "Slide" : gd.Finished ? "Stumble" : "Run"); _ghostRig.Tick(dt, gd.Finished ? 0 : v, gr.Y, gr.Sliding); }
                 if (gd.Finished && !_ghostCaughtShown) { _ghostCaughtShown = true; Hud.CueKey("ghost_caught", 2f); }
                 if (gd.Finished && gz < _z - 15) _ghostView.gameObject.SetActive(false);
             }
             bool phone = _e.Power == PowerKind.Phone && _chase == null;
             if (phone != _momOnPhone) { _momOnPhone = phone; MomRig.Play(phone ? "Idle" : "Run"); }
-            if (Street) Street.Sync(plan, _e.Distance, _zBase);
+            if (Street){Street.Materials=Art;Street.Sync(plan,_e.Distance,_zBase);}
             if (Weather) Weather.Tick(dt, _e.Rain, _e.Blackout);
-            SyncHazards(_e.Hazards, v, h => plan.VisualHeightAt(h.At));
+            SyncHazards(_e.Hazards,v,_e.FloorFor);
             foreach (var e in _e.Events) OnEndlessEvent(e);
             _e.Events.Clear();
 
@@ -633,6 +634,7 @@ namespace MomNext
             if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
+            CamRig.Grade=Mathf.Clamp(_e.FloorAt(_e.Distance+6,r.X)-baseY,-1.25f,1.25f);
             CamRig.Follow(v, _e.Gap, dt, false);
 
             DrawRide();ArcadeStep(dt);ActRun(_chase!=null?_kidRun.Runner:r);
@@ -712,15 +714,15 @@ namespace MomNext
             foreach (var h in list)
             {
                 live.Add(h.Id);
-                if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type); _views[h.Id] = g; }
+                if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type,h.Type==HazType.Throw?0:h.Skin); _views[h.Id] = g; }
                 float x = h.AllLanes ? 0 : RunRules.LaneX(h.Lane);
                 float y = baseY == null ? 0 : baseY(h);
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
                 if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin");if(s)s.localScale=Vector3.one*(h.Tag=="card"?1.75f:1); if (s) {
-                        s.localPosition=Vector3.up*(h.Tag=="vault"?2.15f:h.Tag=="rise"||h.Tag=="fall"?1.79f:.9f);
-                        if(s.childCount>0)s.localScale=Vector3.one*(h.Tag=="card"?1.95f:h.Tag=="vault"?1.63f:1.29f);
+                        s.localPosition=Vector3.up*(h.Tag=="crest"?2.1f:h.Tag=="launch"||h.Tag=="land"?1.62f:h.Tag=="vault"?2.15f:h.Tag=="rise"||h.Tag=="fall"?1.79f:.9f);
+                        if(s.childCount>0)s.localScale=Vector3.one*(h.Tag=="card"?1.95f:h.Tag=="crest"?1.94f:h.Tag=="upper"||h.Tag=="vault"?1.63f:1.29f);
                         else s.localScale=new Vector3(.59f,.065f,.59f);
                         s.Rotate(0, 160 * Time.deltaTime, 0, Space.World);
                     } if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
@@ -734,6 +736,16 @@ namespace MomNext
                         if (box) { _mpb ??= new MaterialPropertyBlock(); var c = PowerColor(h.Tag); _mpb.SetColor("_BaseColor", c); _mpb.SetColor("_EmissionColor", c * .8f); box.GetComponent<Renderer>().SetPropertyBlock(_mpb); }
                     }
                     if (h.Resolved && h.Dist < 0.5f) g.SetActive(false);
+                }
+                if(h.Skin!=0&&h.Type!=HazType.Throw){
+                    var moving=g.transform.Find("Motion");
+                    if(moving){
+                        float left=Mathf.Max(0,h.Dist/Mathf.Max(1,speed));
+                        if(h.Skin==1)moving.localScale=new Vector3(1,Mathf.Lerp(1,.42f,Mathf.SmoothStep(0,1,(left-.65f)*2)),1);
+                        if(h.Skin==3)moving.localRotation=Quaternion.Euler(11*Mathf.Sin(left*4),0,0);
+                        if(h.Skin==4)moving.localPosition=Vector3.right*(h.Lane==0?-1:1)*.33f*Mathf.SmoothStep(0,1,left);
+                        if(h.Skin==5)moving.localRotation=Quaternion.Euler(180*left,0,0);
+                    }
                 }
                 if (h.Type == HazType.Melon) { var m = g.transform.Find("melon"); if (m) m.Rotate(-400 * Time.deltaTime, 0, 0, Space.World); }
                 if (h.Type == HazType.Throw)
@@ -801,6 +813,7 @@ namespace MomNext
                 case "rage_win":Hud.SetCue(Fury+"   +"+arg,2);Sfx("yay",.9f);break;
                 case "card":Hud.SetCue(T("بطاقة الحارة|Postcard|Carte|Kart|Postal"),1.45f);Sfx("yay",.7f);break;
                 case "precision": Focus();Hud.SetCue(T("بالوقت المثالي|Perfect!|Parfait !|Kusursuz!|¡Perfecto!")+"  +2",.75f);Sfx("pick",.72f);break;
+                case "roof_chain": Hud.SetCue(T("قفزة السوق!|Market leap!|Saut du marché !|Pazar atlayışı!|¡Salto del mercado!")+"  +9   ★120",1.1f);Sfx("yay",.8f);if(Fx)Fx.Coin(Kid.position);break;
                 case "parkour": Hud.SetCue(T("باركور!|Parkour!|Parkour !|Parkur!|¡Parkour!")+" +75",.7f);Sfx("yay",.53f);break;
                 case "hide":Hud.SetCue(T("ضيّعتها!|Lost her!|Semée !|Atlattın!|¡La despistaste!"),.73f);break;
                 case "near_miss": Focus();Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;
@@ -829,6 +842,7 @@ namespace MomNext
                 case "rage_win":Hud.SetCue(Fury+"   +"+arg,2);Sfx("yay",.9f);break;
                 case "card":Hud.SetCue(T("بطاقة الحارة|Postcard|Carte|Kart|Postal"),1.45f);Sfx("yay",.7f);break;
                 case "precision": Focus();Hud.SetCue(T("بالوقت المثالي|Perfect!|Parfait !|Kusursuz!|¡Perfecto!")+"  +2",.75f);Sfx("pick",.72f);break;
+                case "roof_chain": Hud.SetCue(T("قفزة السوق!|Market leap!|Saut du marché !|Pazar atlayışı!|¡Salto del mercado!")+"  +9   ★120",1.1f);Sfx("yay",.8f);if(Fx)Fx.Coin(Kid.position);break;
                 case "parkour": Hud.SetCue(T("باركور!|Parkour!|Parkour !|Parkur!|¡Parkour!")+" +75",.7f);Sfx("yay",.53f);break;
                 case "hide":Hud.SetCue(T("ضيّعتها!|Lost her!|Semée !|Atlattın!|¡La despistaste!"),.73f);break;
                 case "near_miss": Focus();Hud.SetCue(T("يا دوب!|So close!|De justesse !|Kıl payı!|¡Por poco!"),.58f);Sfx("near",.55f);break;

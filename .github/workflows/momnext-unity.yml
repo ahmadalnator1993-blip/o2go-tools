@@ -277,8 +277,10 @@ jobs:
           tap 520 494
           snap briefing 5
           tap 540 1965
-          snap stage-one 6
+          snap approach 2
+          snap stage-one 4
           snap stage-throw 3
+          snap market-slope 6
           for i in $(seq 1 32); do
             if grep -Fq '[Tour] Revive offered' evidence/game.log; then
               tap 540 1544

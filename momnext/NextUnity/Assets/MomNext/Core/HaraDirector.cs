@@ -5,7 +5,7 @@ namespace MomNext.Core
 {
     public sealed class Hazard
     {
-        public int Id; public HazType Type; public int Lane; public float Dist; public bool AllLanes;
+        public int Id,Skin; public HazType Type; public int Lane; public float Dist; public bool AllLanes;
         public bool Resolved, Cleared, Training; public string Tag = "";
         public float Warn;   // seconds of visible warning before arrival (throws)
         // endless only: planned arrival on the endless clock and along the run, and blackout lighting

@@ -149,6 +149,7 @@ namespace MomNext.Core
             Runner.Step(Tick);
             Distance = Plan.Kin.Dist(now);
             Plan.PlanUntil(now + PlanAhead);
+            PrepareMarkets();
 
             while (_secCur < Plan.Sections.Count && Plan.Sections[_secCur].T0 <= now) EnterSection(Plan.Sections[_secCur++]);
             if (ActiveEvent != null && now >= ActiveEvent.T1) EndEvent(now);
@@ -240,6 +241,13 @@ namespace MomNext.Core
         Hazard Add(HazType t, int lane, PlannedRow r)
         {
             var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
+            if(!PlayingMom){
+                int roll=(_rowCur+lane*2+(Plan.Stage?.Id??0))%5;
+                if(t==HazType.Box&&roll!=0)h.Skin=roll<=2?1:2;
+                if((t==HazType.Rug||t==HazType.Laundry)&&roll<3)h.Skin=3;
+                if((t==HazType.Wall||t==HazType.Crowd)&&roll!=0)h.Skin=4;
+                if(t==HazType.Melon&&roll!=0)h.Skin=5;
+            }
             Hazards.Add(h); return h;
         }
 
@@ -278,6 +286,7 @@ namespace MomNext.Core
         {
             h.Resolved = true;
             bool inLane = InLane(h);
+            if(h.Type==HazType.Pickup&&(h.Tag=="upper"||h.Tag=="launch"||h.Tag=="crest"||h.Tag=="land")){CollectRoof(h,inLane);return;}
             bool magnet = MagnetLeft>0||ActiveRide==3||ActiveRide==7||Power == PowerKind.Shawarma || Power == PowerKind.Carpet;
             if(h.Type==HazType.Pickup&&(h.Tag=="rise"||h.Tag=="vault"||h.Tag=="fall")){
                 if(magnet||(inLane&&Runner.FeetY>.42f)){
