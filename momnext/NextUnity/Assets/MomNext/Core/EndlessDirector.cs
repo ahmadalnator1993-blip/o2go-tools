@@ -104,6 +104,37 @@ namespace MomNext.Core
 
         // ---------- the upper level and dodges, counted for the missions ----------
         public int RoofRuns, SlipperDodges, BusRuns, SpringJumps;
+        /// Runner study v3: the oncoming minibuses honked for, and the roof things jumped.
+        public int MinibusHorns, RoofThingsJumped;
+        int _mbCur;
+
+        /// Each oncoming minibus honks and flashes its lights Street.MinibusTell seconds before it drives into the 70 m view
+        /// ("minibus_horn:<lane>"), from the plan, so the warning is the same at every frame rate.
+        void StreetTick(double now)
+        {
+            var list = Plan.MinibusRows;
+            while (_mbCur < list.Count && list[_mbCur].T - Street.MinibusHorn(Speed) <= now)
+            {
+                var r = list[_mbCur++];
+                if (r.T < now - 0.5) continue;
+                int lane = 0; for (int l = 0; l < 3; l++) if (r.Row.Lanes[l] == HazType.Minibus) lane = l;
+                MinibusHorns++; Fire("minibus_horn:" + lane);
+            }
+        }
+
+        /// Something to hit in this lane in the planned rows within `within` seconds after t (no bonus prop right before one).
+        bool HurtAhead(int lane, double t, double within)
+        {
+            for (int i = Math.Max(0, _rowCur - 40); i < Plan.Rows.Count; i++)
+            {
+                var r = Plan.Rows[i];
+                if (r.T > t + within) break;
+                if (r.T < t) continue;
+                var h = r.Row.Lanes[lane];
+                if (r.AllLanes || (h.HasValue && !Moves.Harmless(h.Value))) return true;
+            }
+            return false;
+        }
 
         // ---------- Mom's temper (deep study #1: anger must cost something) ----------
         /// Each band of anger slows the kid's regain a little; boiling over sends Mom on a short sprint.
@@ -251,6 +282,7 @@ namespace MomNext.Core
             if (Finished) return;
             PlayTick(now);   // the play study: live throws, her shout, Teta's house, the aunties, the cat (EndlessDirector.Play.cs)
             if (Finished) return;
+            StreetTick(now);   // runner study v3: the minibuses' horns
 
             while (_rowCur < Plan.Rows.Count && Plan.Rows[_rowCur].M - Distance <= ViewAhead) Spawn(Plan.Rows[_rowCur++]);
             while (_pickCur < Plan.Pickups.Count && Plan.Pickups[_pickCur].M - Distance <= ViewAhead)
@@ -268,7 +300,7 @@ namespace MomNext.Core
                 var mk = _dealer.Mischief();
                 uint ex = _extras.Next();  // rides and puddles: dealt for every coin too
                 var rk = Rides.Deal(ex);
-                if (rk != RideKind.None && pw == PowerKind.None && RidesOn && PowersOn)
+                if (rk != RideKind.None && pw == PowerKind.None && RidesOn && PowersOn && !HurtAhead(p.Lane, p.T, Street.BonusClear))
                     Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Ride, Lane = p.Lane, T = p.T + .02, At = p.M + .5, Dist = (float)(p.M + .5 - Distance), Lit = Blackout, Tag = rk.ToString() });
                 if (Rain && PuddlesOn && (ex >> 9) % 3 == 0)
                 {
@@ -362,9 +394,11 @@ namespace MomNext.Core
         Hazard Add(HazType t, int lane, PlannedRow r)
         {
             var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
+            if (t == HazType.Minibus) h.Length = r.Length;   // its body, for the picture (never a support)
+            if (r.Height > 0 && !Moves.Span(t)) h.Height = r.Height;   // a thing on a bus roof
             if (Moves.Span(t))
             {
-                h.Bus = t != HazType.Line && (r.Tag == "bus" || r.Tag == "truck");   // the gas lorry has the bus's height
+                h.Bus = t != HazType.Line && (r.Tag == "bus" || r.Tag == "bus_stairs" || r.Tag == "truck");   // the gas lorry has the bus's height
                 h.Length = r.Length;
                 h.Height = t == HazType.Line ? Upper.LineHeight : h.Bus ? Upper.BusTop : Upper.CarTop;
                 h.RampLen = t == HazType.Ramp ? (h.Bus ? Upper.BusRampLen : Upper.RampLen) : 0;
@@ -382,7 +416,7 @@ namespace MomNext.Core
             for (int i = 0; i < Hazards.Count; i++)
             {
                 var h = Hazards[i];
-                if (h.Length <= 0) continue;
+                if (h.Length <= 0 || h.Type == HazType.Minibus) continue;
                 double rel = Distance - h.At;
                 if (rel < -h.RampLen || rel > h.Length) continue;
                 if (Math.Abs(r.X - RunRules.LaneX(h.Lane)) >= 0.95f) continue;
@@ -533,6 +567,12 @@ namespace MomNext.Core
                        : Moves.Jump(h.Type) ? !inLane || Runner.FeetY >= RunRules.BoxClear
                        : Moves.Slide(h.Type) ? !inLane || Runner.HeadY <= RunRules.RugClear
                        : !inLane;
+            if (h.Height > 0.5f && Moves.Jump(h.Type) && !Moves.Span(h.Type))
+            {   // a thing on a bus roof (the dish, the tank, the sign): only the kid up there meets it, and he jumps it there
+                bool up = Runner.FeetY > h.Height - 1.0f;
+                clear = !inLane || !up || Runner.Hanging || Runner.Floating || Runner.FeetY >= h.Height + RunRules.BoxClear;
+                if (clear && inLane && up) RoofThingsJumped++;
+            }
             if (!clear && Grace > 0) { h.Cleared = true; Fire("grace_pass"); return; }   // just revived: nothing hits, nothing is earned
             if (!clear && Power != PowerKind.None)
             {   // powers that turn a hit into a pass; each says so, so the player sees why

@@ -7,7 +7,9 @@ namespace MomNext.Core
     /// a row of parked cars to jump onto and run across, the same with a plank ramp up to it, a washing line to jump and hang
     /// from, and a bunch of balloons that lifts the kid over everything for a few seconds.
     /// Auntie: a neighbour leaning out of her window over a side lane (EndlessDirector.Play.cs); Letter: the golden letter token.
-    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food, Car, Ramp, Line, Balloon, Spring, Auntie, Letter }
+    /// Minibus (runner study v3 a): an oncoming minibus driving at the kid in its lane, never climbable (change lane, or be up on
+    /// the parked run the plan always puts beside it).
+    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food, Car, Ramp, Line, Balloon, Spring, Auntie, Letter, Minibus }
 
     /// What each hazard asks of the runner. New endless types map onto the same three answers as the Hara ones,
     /// so the fairness model and the bot read them the same way.
@@ -48,6 +50,9 @@ namespace MomNext.Core
     }
 
     /// Procedural rows that are always survivable within the modeled move set (lane change, jump, slide, recovery time).
+    /// The street's upper layer (runner study v3): lanes under a parked run are Covered while it lasts. Nothing is placed in
+    /// them and the street kid cannot be in them; a kid who went up stays on top. When a run ends the kid on its roof comes
+    /// down in its lane, so the generator also follows that kid (a track) and every row after it has to leave him a way too.
     public sealed class FairGenerator
     {
         public readonly uint Seed;
@@ -55,10 +60,36 @@ namespace MomNext.Core
         readonly Rng _rng;
         bool[] _reach = { false, true, false };   // lanes the runner can be in at the previous row
         public float Difficulty;                    // 0..1
+        /// Lanes under a parked car or bus run right now (set by the planner before each row); null or all false: none.
+        public bool[] Covered;
+        /// Other kids to keep alive besides the street kid: the ones who came down off a roof (each the lanes he can be in).
+        readonly List<bool[]> _tracks = new List<bool[]>();
+        public int Tracks => _tracks.Count;
 
         public FairGenerator(uint seed, float difficulty) { Seed = seed; _rng = new Rng(seed); Difficulty = difficulty; _reach = new[] { false, true, false }; }
 
-        public void Reset(int lane) { _reach = new bool[3]; _reach[lane] = true; }
+        public void Reset(int lane) { _reach = new bool[3]; _reach[lane] = true; _tracks.Clear(); }
+
+        /// A kid who was up on a run in this lane comes down here: rows from now on must leave him a way as well.
+        public void Land(int lane)
+        {
+            lane = Math.Max(0, Math.Min(2, lane));
+            if (Covers(lane)) return;   // the next run in the same lane carries him on
+            var t = new bool[3]; t[lane] = true;
+            AddTrack(t);
+        }
+
+        void AddTrack(bool[] t)
+        {
+            if (Contains(t, _reach)) return;                       // the street kid's own lanes already cover him
+            foreach (var o in _tracks) if (Contains(t, o)) return; // a kid with fewer lanes is already followed
+            _tracks.RemoveAll(o => Contains(o, t));
+            _tracks.Add(t);
+        }
+
+        static bool Contains(bool[] big, bool[] small) { for (int i = 0; i < 3; i++) if (small[i] && !big[i]) return false; return true; }
+
+        bool Covers(int lane) => Covered != null && Covered[lane];
 
         /// rowGap: seconds between this row and the previous one at the current speed.
         public Row NextRow(float rowGap)
@@ -66,13 +97,12 @@ namespace MomNext.Core
             for (int attempt = 0; attempt <= 8; attempt++)
             {
                 var r = Random();
-                var reach = Survivors(_reach, r, rowGap);
-                if (Any(reach)) { _reach = reach; return r; }
+                if (Accept(r, rowGap)) return r;
                 Retries++;
             }
             Fallbacks++;
             var empty = new Row { Recovery = true };
-            _reach = Survivors(_reach, empty, rowGap);
+            Accept(empty, rowGap, force: true);
             return empty;
         }
 
@@ -86,8 +116,12 @@ namespace MomNext.Core
                 float p = _rng.Value();
                 r.Lanes[lane] = p < 0.38f ? HazType.Box : p < 0.7f ? HazType.Rug : HazType.Wall;
             }
+            Uncover(r);
             return r;
         }
+
+        /// Nothing goes into a covered lane (the same random numbers are drawn either way).
+        void Uncover(Row r) { for (int l = 0; l < 3; l++) if (Covers(l)) r.Lanes[l] = null; }
 
         static bool Any(bool[] a) => a[0] || a[1] || a[2];
 
@@ -95,11 +129,32 @@ namespace MomNext.Core
         public bool[] Reach => (bool[])_reach.Clone();
 
         /// Accepts an authored row (section set piece or event) only if some lane still survives; nothing changes otherwise.
-        public bool TryAccept(Row r, float rowGap)
+        public bool TryAccept(Row r, float rowGap) => Accept(r, rowGap);
+
+        /// Every kid followed (the street kid and the ones who came down off a roof) must keep a lane; then all move on.
+        bool Accept(Row r, float rowGap, bool force = false)
         {
-            var reach = Survivors(_reach, r, rowGap);
-            if (!Any(reach)) return false;
-            _reach = reach; return true;
+            var reach = Survivors(_reach, r, rowGap, Covered);
+            if (!Any(reach))
+            {
+                if (!force) return false;
+                reach = new bool[3]; for (int l = 0; l < 3; l++) reach[l] = !Covers(l) && !Hurts(r.Lanes[l]);   // a fallback never leaves nobody
+            }
+            var next = new List<bool[]>(_tracks.Count);
+            foreach (var t in _tracks)
+            {
+                var o = Survivors(t, r, rowGap, Covered);
+                if (!Any(o))
+                {   // a kid whose lane is now under the next parked run went up onto it again (or was never there)
+                    bool under = false; for (int l = 0; l < 3; l++) under |= t[l] && Covers(l);
+                    if (force || under) continue;
+                    return false;
+                }
+                next.Add(o);
+            }
+            _reach = reach; _tracks.Clear();
+            foreach (var t in next) AddTrack(t);
+            return true;
         }
 
         /// A breathing-room row: one hazard in one lane, never a mandatory move. Same retry and recovery rule as NextRow.
@@ -116,13 +171,13 @@ namespace MomNext.Core
                     int l2 = (lane + 1 + _rng.Range(0, 2)) % 3; float q = _rng.Value();
                     r.Lanes[l2] = q < 0.4f ? HazType.Box : q < 0.7f ? HazType.Rug : HazType.Wall;
                 }
-                var reach = Survivors(_reach, r, rowGap);
-                if (Any(reach)) { _reach = reach; return r; }
+                Uncover(r);
+                if (Accept(r, rowGap)) return r;
                 Retries++;
             }
             Fallbacks++;
             var empty = new Row { Recovery = true };
-            _reach = Survivors(_reach, empty, rowGap);
+            Accept(empty, rowGap, force: true);
             return empty;
         }
 
@@ -130,9 +185,25 @@ namespace MomNext.Core
         public static bool Mandatory(Row r) => Hurts(r.Lanes[0]) && Hurts(r.Lanes[1]) && Hurts(r.Lanes[2]);
         static bool Hurts(HazType? t) => t.HasValue && !Moves.Harmless(t.Value);
         public static bool Empty(Row r) => !r.Lanes[0].HasValue && !r.Lanes[1].HasValue && !r.Lanes[2].HasValue;
+        /// A row that needs an answer from the street kid: at most one of the lanes not under a parked run is free (with one
+        /// such lane, it holds something). Runner study v3 (c) counts these per 10 s.
+        public static bool NeedsAnswer(Row r, bool[] covered)
+        {
+            int open = 0, free = 0;
+            for (int l = 0; l < 3; l++)
+            {
+                if (covered != null && covered[l]) continue;
+                open++; if (!Hurts(r.Lanes[l])) free++;
+            }
+            return open > 0 && (open == 1 ? free == 0 : free <= 1) && free < open;
+        }
+
+        public static bool[] Survivors(bool[] from, Row row, float rowGap) => Survivors(from, row, rowGap, null);
 
         /// Lanes in which the runner can be standing alive when the row passes, given where it could be at the previous row.
-        public static bool[] Survivors(bool[] from, Row row, float rowGap)
+        /// covered: lanes under a parked run. Nobody on the street is in one (stepping in is a knock on the bumper); a kid up
+        /// on the roof is safe there (nothing is placed in its lane) and is followed as a track once he comes down.
+        public static bool[] Survivors(bool[] from, Row row, float rowGap, bool[] covered)
         {
             var o = new bool[3];
             // The runner must also have finished a jump or slide begun at the previous row before acting again.
@@ -143,6 +214,7 @@ namespace MomNext.Core
                 bool harmless = h.HasValue && Moves.Harmless(h.Value);
                 bool passable = !h.HasValue || harmless || ((Moves.Jump(h.Value) || Moves.Slide(h.Value)) && canAct);
                 if (!passable) continue;
+                if (covered != null && covered[to]) continue;   // the street kid is never in a run's lane (a kid on top is a track)
                 for (int f = 0; f < 3; f++)
                 {
                     if (!from[f]) continue;

@@ -11,7 +11,9 @@ namespace MomNext.Core
         public static readonly float[] Lanes = { -1.9f, 0f, 1.9f };
         public const float StartSpeed = 13f;        // m/s, stage one (runners open fast: the first seconds must already feel quick)
         public const float Accel = 0.17f;           // m/s per second (top speed after ~76 s)
-        public const float MaxSpeed = 26f;
+        public const float DemoMaxSpeed = 26f;      // the Hara demo's own curve tops out here
+        /// The street never goes faster than this anywhere (runner study v3 d: the stage ceiling); WeeklyLadder checks it.
+        public const float MaxSpeed = 31f;
         public const float StartGap = 70f;          // Mom distance meter, out of MaxGap
         public const float MaxGap = 100f;
         public const float JumpTime = 0.66f;        // s in the air
@@ -35,7 +37,8 @@ namespace MomNext.Core
         public const float OverBlock = 1.15f;       // feet above this, hanging or floating, pass over carts and stalls
 
         public static float LaneX(int lane) => Lanes[Math.Max(0, Math.Min(2, lane))];
-        public static float Speed(float runSeconds) => Math.Min(MaxSpeed, StartSpeed + Accel * Math.Max(0, runSeconds));
+        /// The Hara demo's speed curve (the endless and stage curves are Kinematics, Sections.cs).
+        public static float Speed(float runSeconds) => Math.Min(DemoMaxSpeed, StartSpeed + Accel * Math.Max(0, runSeconds));
 
         /// Height of the feet at time t into a jump (parabola, apex at the middle).
         public static float JumpY(float t)

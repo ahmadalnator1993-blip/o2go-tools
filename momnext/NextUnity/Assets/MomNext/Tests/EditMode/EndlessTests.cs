@@ -187,21 +187,27 @@ namespace MomNext.Tests
             TestContext.WriteLine($"200 seeds x 600 s: {restaurants} restaurant shortcuts, {roofs} rooftop runs");
         }
 
-        [Test] public void Kinematics_Follow_The_RunRules_Speed_Curve()
+        [Test] public void Kinematics_Follow_The_Endless_Speed_Bands()
         {
+            // runner study v3 (d): 13 -> 18 m/s at 0.25 (20 s), -> 24 at 0.12 (about 70 s), -> 30 at 0.05 (about 190 s), then held
+            var k0 = new Kinematics(0, false);
+            Assert.AreEqual(13, k0.Speed(0), 1e-6); Assert.AreEqual(18, k0.Speed(20), 1e-6);
+            Assert.AreEqual(24, k0.Speed(70), 1e-6); Assert.AreEqual(30, k0.Speed(190), 1e-6); Assert.AreEqual(30, k0.Speed(500), 1e-6);
             foreach (double carry in new[] { 0.0, 30.0, 70.0 })
             {
                 var k = new Kinematics(carry, false); double d = 0;
-                for (int i = 1; i <= 120 * 200; i++)
+                Assert.AreEqual(Math.Max(13, RunRules.Speed((float)carry)), k.V0, 1e-4, "the endless run starts at the demo's speed");
+                for (int i = 1; i <= 120 * 300; i++)
                 {
                     double t = i / 120.0;
-                    Assert.AreEqual(RunRules.Speed((float)(carry + t)), k.Speed(t), 1e-3);
-                    d += (RunRules.Speed((float)(carry + t - 1 / 240.0))) / 120.0;   // midpoint rule
+                    Assert.GreaterOrEqual(k.Speed(t) + 1e-9, k.Speed(t - 1 / 120.0), "it never slows down");
+                    Assert.LessOrEqual(k.Speed(t), RunRules.MaxSpeed + 1e-9);
+                    d += k.Speed(t - 1 / 240.0) / 120.0;   // midpoint rule
                 }
-                Assert.AreEqual(d, k.Dist(200), 0.05, "distance is the integral of the speed curve");
+                Assert.AreEqual(d, k.Dist(300), 0.05, "distance is the integral of the speed curve");
             }
             var held = new Kinematics(0, true);
-            Assert.AreEqual(RunRules.StartSpeed, held.Speed(500), 1e-6);
+            Assert.AreEqual(GameConfig.EndlessStartSpeed, held.Speed(500), 1e-6);
         }
     }
 

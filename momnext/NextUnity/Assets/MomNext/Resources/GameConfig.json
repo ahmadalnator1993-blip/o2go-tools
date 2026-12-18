@@ -1,7 +1,10 @@
 {
  "_note": "Balance numbers for Run From Mom. Each key overrides the default of the same name in Core/GameConfig.cs at launch. Edit here to tune without code; unknown keys are ignored.",
- "StageBaseMetres": 560, "StageStepMetres": 40, "BossExtraMetres": 200,
- "StageBaseSpeed": 13.5, "StageSpeedStep": 0.22, "HardSpeedBonus": 2.6,
+ "StageBaseMetres": 600, "StageStepMetres": 35, "BossExtraMetres": 300,
+ "StageBaseSpeed": 12, "StageSpeedStep": 0.45, "HardSpeedBonus": 2.5,
+ "StageAccel": 0.2, "StageSpeedRise": 6, "SpeedCeiling": 31,
+ "EndlessStartSpeed": 13, "EndlessBand1": 18, "EndlessAccel1": 0.25, "EndlessBand2": 24, "EndlessAccel2": 0.12,
+ "EndlessTopSpeed": 30, "EndlessAccel3": 0.05,
  "StageBaseDifficulty": 0.16, "StageDifficultyStep": 0.025, "StageDifficultySpan": 0.32, "HardDifficultyBonus": 0.26,
  "CoinGoalBase": 4, "FirstWinBase": 40, "FirstWinStep": 10, "WorldEndCoins": 100,
  "HardRewardMul": 2, "ChestStars": 12, "ChestCoins": 150, "ReviveShieldSeconds": 3,

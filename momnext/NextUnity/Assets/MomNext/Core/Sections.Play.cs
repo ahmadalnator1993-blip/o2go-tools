@@ -121,9 +121,13 @@ namespace MomNext.Core
         {
             float roll = Play.Value(); double u = Play.Value(); int lane = Play.Range(0, 3);
             if (t0 < 15 || roll > 0.35f + 0.3f * D) return;
+            if (!Street.Has(ElemStage(t0), Street.Element.CrossingCat)) return;   // runner study v3: the crossing cat is stage 5's new thing
             double t = t0 + 1.5 + u * Math.Max(0.5, len - 3.5);
-            if (NearThrow(slots, t - 1.2, t + 1.2)) return;
+            if (NearThrow(slots, t - 1.2, t + 1.2) || Quiet(t, 0.3)) return;
+            if (Covered(lane, t - 0.5, t + 0.5)) { lane = OpenLane(t - 0.5, t + 0.5, roll); if (lane < 0) return; }
+            foreach (var sl in slots) if (!sl.Base && Math.Abs(sl.T - t) < 1.05) return;
             slots.Add(Authored(t, One(lane, HazType.Cat), "cat"));
+            ShowAlone(Street.Element.CrossingCat, t);
             CatRows++;
         }
 
@@ -173,7 +177,7 @@ namespace MomNext.Core
         /// awnings hang low; one lane is always open.
         double PlanSouk(List<Slot> slots, double t0, float D)
         {
-            double len = 9 + 2 * D;
+            double len = Math.Max(6.5, Math.Min(9 + 2 * D, Street.MaxGap(StageAt(t0)) - 1.5));   // never a stretch too long with nothing to climb
             int stall = Play.Value() < 0.5f ? 0 : 2, mid = 1, other = 2 - stall, k = 0;
             for (double t = t0 + 1.2; t < t0 + len - 1.0; t += 1.2 - 0.1 * D, k++)
             {

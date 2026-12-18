@@ -121,7 +121,14 @@ namespace MomNext.Tests
         {
             float v = Math.Max(1f, d.Speed);
             foreach (var h in d.Hazards)
-                if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Lane == lane && h.Dist - h.RampLen < within * v && h.Dist + h.Length > -0.5f) return true;
+            {
+                if ((h.Type != HazType.Car && h.Type != HazType.Ramp) || h.Lane != lane) continue;
+                // runner study v3: the street is full of parked runs; one whose plank (or a low car's front) is still ahead can
+                // be stepped into and walked up (or jumped onto)
+                if (h.Type == HazType.Ramp && h.Dist - h.RampLen > 0.25f * v) continue;
+                if (h.Type == HazType.Car && !h.Bus && h.Dist > 0.45f * v) continue;
+                if (h.Dist - h.RampLen < within * v && h.Dist + h.Length > -0.5f) return true;
+            }
             return false;
         }
 

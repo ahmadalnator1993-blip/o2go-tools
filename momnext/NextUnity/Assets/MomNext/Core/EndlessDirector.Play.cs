@@ -167,7 +167,7 @@ namespace MomNext.Core
         {
             if (!LiveThrowsOn || Finished || now < _liveAt || Gap >= LiveNear) return;
             if (ActiveEvent != null || MomDown > 0 || MomStop > 0 || TetaStop > 0 || ExcuseLeft > 0 || Hiding || DadLeft > 0 || Stun > 0) return;
-            if (Current == null || (Current.Kind != SectionKind.Straight && Current.Kind != SectionKind.Bend && Current.Kind != SectionKind.Courtyard)) return;
+            if (Current == null || (Current.Kind != SectionKind.Straight && Current.Kind != SectionKind.Bend && Current.Kind != SectionKind.Courtyard && Current.Kind != SectionKind.Parking)) return;
             if (Level != null && Distance > Plan.QuietFrom - 80) return;
             double t = now + ShoutLead + LiveWarn + Mods.WarnLead + 0.05, m = Plan.Kin.Dist(t);
             if (!LiveClearAt(t, m)) { _liveAt = now + 0.3; return; }
@@ -185,7 +185,8 @@ namespace MomNext.Core
             foreach (var o in Hazards)
             {
                 if (o.Resolved) continue;
-                if (o.Length > 0 && m > o.At - o.RampLen - 8 && m < o.At + o.Length + 6) return false;
+                // a parked run in the kid's own lane keeps the slipper off it (the street is full of them now: only his lane counts)
+                if (o.Length > 0 && (o.Lane == Runner.Lane || o.AllLanes || o.Type == HazType.Minibus) && m > o.At - o.RampLen - 8 && m < o.At + o.Length + 6) return false;
                 if (!Moves.Harmless(o.Type) && Math.Abs(o.T - t) < LiveClear) return false;
             }
             for (int i = _rowCur; i < Plan.Rows.Count && Plan.Rows[i].T < t + LiveClear; i++)

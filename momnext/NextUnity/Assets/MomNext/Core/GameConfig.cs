@@ -10,8 +10,14 @@ namespace MomNext.Core
     public static class GameConfig
     {
         // ---- campaign
-        public static int StageBaseMetres = 560, StageStepMetres = 40, BossExtraMetres = 200;
-        public static float StageBaseSpeed = 13.5f, StageSpeedStep = .22f, HardSpeedBonus = 2.6f;
+        // runner study v3 (d): a stage is 600 m + 35 m per stage (+300 m on a showdown); it starts at 12 m/s + 0.45 per stage
+        // and speeds up 0.20 m/s every second to its start + 6 m/s, never above 31 m/s
+        public static int StageBaseMetres = 600, StageStepMetres = 35, BossExtraMetres = 300;
+        public static float StageBaseSpeed = 12f, StageSpeedStep = .45f, HardSpeedBonus = 2.5f;
+        public static float StageAccel = .2f, StageSpeedRise = 6f, SpeedCeiling = 31f;
+        // endless (v3 d): three speed bands like Canabalt's tiered acceleration, 13 -> 18 -> 24 -> 30 m/s
+        public static float EndlessStartSpeed = 13f, EndlessBand1 = 18f, EndlessAccel1 = .25f, EndlessBand2 = 24f, EndlessAccel2 = .12f;
+        public static float EndlessTopSpeed = 30f, EndlessAccel3 = .05f;
         public static float StageBaseDifficulty = .16f, StageDifficultyStep = .025f, StageDifficultySpan = .32f, HardDifficultyBonus = .26f;
         public static int CoinGoalBase = 4;              // coin star: stage number + 4 (spec), raised by tuning only
         public static int FirstWinBase = 40, FirstWinStep = 10, WorldEndCoins = 100;
@@ -30,6 +36,8 @@ namespace MomNext.Core
         public static int StageMetres(int id, bool hard)
             => StageBaseMetres + StageStepMetres * (id - 1) + (id % 6 == 0 ? BossExtraMetres : 0) + (hard ? 80 : 0);
         public static float StageSpeed(int id, bool hard) => StageBaseSpeed + StageSpeedStep * (id - 1) + (hard ? HardSpeedBonus : 0);
+        /// The fastest a stage gets: its start speed plus StageSpeedRise, never above SpeedCeiling.
+        public static float StageTopSpeed(float start) => Math.Min(SpeedCeiling, start + StageSpeedRise);
         public static float StageDifficulty(int id, bool hard, bool end)
         {
             float d = StageBaseDifficulty + StageDifficultyStep * (id - 1) + (hard ? HardDifficultyBonus : 0) + (end ? StageDifficultySpan : 0);
