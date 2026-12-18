@@ -466,7 +466,8 @@ namespace MomNext
             float momBack = MomBack(_e.Gap, dt);                     // always in the picture, on his heels after a knock
             GrandmaTick(r, baseY, momBack, v, dt);
             DangerTick(_e.Gap, dt, _chase == null && !_e.Finished && !_replaying);
-            Mom.position = new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
+            Mom.position = _chase == null ? MomPath(r, plan.VisualHeightAt(_e.Distance - momBack), _z - momBack, dt)
+                : new Vector3(Mathf.Lerp(Mom.position.x, r.X * .7f, dt * 3), plan.VisualHeightAt(_e.Distance - momBack), _z - momBack);
 
             if (_e.Ride != _rideShown) ShowRide(_e.Ride);
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
@@ -578,6 +579,7 @@ namespace MomNext
                 g.transform.position = new Vector3(x, y, _z + h.Dist);
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
+                if (h.Type != HazType.Throw && BehindMom(g.transform.position)) { if (g.activeSelf) g.SetActive(false); continue; }
                 if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin"); if (s) s.Rotate(0, 200 * Time.deltaTime, 0, Space.World); if (_life) _life.ShowToken(g, _e != null && _e.ActiveSeason != MomNext.Core.Season.None && MomNext.Core.Seasons.IsToken(h.Id)); if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
                 if (h.Type == HazType.Power)
                 {
