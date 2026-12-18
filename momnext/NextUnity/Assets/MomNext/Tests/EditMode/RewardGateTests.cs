@@ -9,6 +9,9 @@ public class RewardGateTests {
         public void Show(Placement p,Action earned,Action closed){give=earned;close=closed;}
     }
     [TestCase(Placement.StartShield)] [TestCase(Placement.DoubleRunCoins)] [TestCase(Placement.HeroStep)]
+    [TestCase(Placement.Revive)] [TestCase(Placement.Magnet)] [TestCase(Placement.RideTrial)]
+    [TestCase(Placement.DailyChest)] [TestCase(Placement.BonusMission)] [TestCase(Placement.PetTrial)]
+    [TestCase(Placement.OutfitTrial)]
     public void OnlyOneCredit(Placement slot){
         var gate=new RewardGate();var v=new Video();int count=0,done=0;
         Assert.IsTrue(gate.Request(v,slot,()=>count++,()=>done++));

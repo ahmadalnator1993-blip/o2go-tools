@@ -109,6 +109,7 @@ namespace MomNext
                 float bottom=show?.449f:.385f;
                 Box(Hud.ResultBody,.078f,bottom,.844f,.55f-bottom);
             }
+            if(lobby)lobby.GetComponent<CanvasGroup>().interactable=!_watching;
             if(club)club.GetComponent<CanvasGroup>().interactable=!_watching;
             if(recover)recover.GetComponent<CanvasGroup>().interactable=!_watching;
             foreach(var panel in new[]{Hud.StartPanel,Picker,Hud.ResultPanel}){
@@ -116,10 +117,21 @@ namespace MomNext
             }
         }
         void PollOffers(){
-            if(_running||Time.unscaledTime<nextCheck)return;
+            if(offers.Busy||Time.unscaledTime<nextCheck)return;
             nextCheck=Time.unscaledTime+.5f;
+            // Keep time-sensitive rewards warm before the runner crashes.
+            Available(Placement.Revive);
+            if(_running){Available(Placement.DoubleRunCoins);return;}
             int state=(Available(Placement.StartShield)?1:0)+(Available(Placement.DoubleRunCoins)?2:0)+(Available(Placement.HeroStep)?4:0);
-            if(lastVideoState!=state){lastVideoState=state;UpdateOffers();}
+            if(lobby&&lobby.activeSelf){
+                state|=8;
+                if(Available(Placement.PetTrial))state|=16;
+                if(Available(Placement.OutfitTrial))state|=32;
+            }
+            if(lastVideoState!=state){
+                lastVideoState=state;UpdateOffers();
+                if(lobby&&lobby.activeSelf)ShowLeague();
+            }
         }
         void ShowAwards(){
             finalDistance=_e.DistanceMetres;runCoins=_e.Coins;claimed=false;addedCoins=0;
