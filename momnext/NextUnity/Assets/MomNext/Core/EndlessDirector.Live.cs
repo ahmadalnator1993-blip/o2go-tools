@@ -296,7 +296,7 @@ namespace MomNext.Core
         /// Share of the street's own rows (the rhythm's beats, the zigzags and gates) whose wall, crate or rug comes alive, by tier:
         /// the same answer in the same lane, now a door that swings open, a seller who steers in, a ball kicked across.
         public static readonly float[] UpgradeShare = { 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.5f };
-        public int Upgrades;
+        public int Upgrades, RhythmChains;
         bool _liveRest;
         /// Coins under the rugs before a stage's finish line (the coin star's top-up leaves them out of its count).
         public int UnderCoinsPlanned;
@@ -393,7 +393,7 @@ namespace MomNext.Core
                     ok = true;
                 }
                 if (!ok) { LiveWhy("live:busy"); continue; }
-                if (tier >= 1 && !_showcase && rng.Value() < 0.4f && RhythmChain(slots, t, tier)) { Count(Street.Pattern.Rhythm); PatternsPlanned++; LiveWhy("live:rhythm"); continue; }   // fifty list #7
+                if (tier >= 1 && !_showcase && rng.Value() < 0.4f && RhythmChain(slots, t, tier)) { RhythmChains++; PatternsPlanned++; LiveWhy("live:rhythm"); continue; }   // fifty list #7
                 // the district the kid is in when it comes (a long street can run into the next one)
                 string kind = _showcase ? LiveKinds.All[_showcaseNext % LiveKinds.All.Length] : LiveDistricts.Pick(DistrictAt(t), roll, ElemStage(t));
                 if (kind == null) continue;

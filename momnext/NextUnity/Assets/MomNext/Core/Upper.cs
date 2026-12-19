@@ -198,8 +198,7 @@ namespace MomNext.Core
         public static Element NewAt(int stage) => stage >= 1 && stage <= 18 ? (Element)stage : 0;
 
         /// The named chunk patterns (5-15 s each), each passed row by row through the fairness check.
-        /// Rhythm (round v4, fifty list #7): jump, slide, jump across the open lanes on the beat, in place of a zigzag now and then.
-        public enum Pattern { Zigzag, Gate, Funnel, RoofHop, CrossTraffic, Bait, Squeeze, StairRhythm, Rhythm }
+        public enum Pattern { Zigzag, Gate, Funnel, RoofHop, CrossTraffic, Bait, Squeeze, StairRhythm }
         public static bool PatternOpen(Pattern p, double stage)
         {
             switch (p)

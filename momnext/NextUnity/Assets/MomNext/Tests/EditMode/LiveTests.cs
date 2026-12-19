@@ -310,7 +310,7 @@ namespace MomNext.Tests
                 stops += p.Rows.Count(r => r.Move == LiveKinds.Bus && r.Row.Lanes[r.MoveLane] == HazType.Ramp && r.MoveLane != 1);
                 Assert.IsFalse(p.Rows.Any(r => r.Move == LiveKinds.Bus && r.MoveLane == 1), "a bus stop is on the pavement side");
                 rolls += p.Rows.Count(r => r.Tag == "cylinders" && r.Move == MoveKinds.Roll);
-                rhythm += (p.PatternCount.TryGetValue(Street.Pattern.Rhythm, out var n) ? n : 0) + (p.PatternCount.TryGetValue(Street.Pattern.Gate, out var g) ? g : 0);   // jump, duck, jump: across the street or in one lane
+                rhythm += p.RhythmChains + (p.PatternCount.TryGetValue(Street.Pattern.Gate, out var g) ? g : 0);   // jump, duck, jump: across the street or in one lane
                 foreach (var r in p.Rows.Where(r => r.Tag == "rhythm")) Assert.IsTrue(r.Row.Lanes.Any(x => x.HasValue) && r.Row.Lanes.All(x => !x.HasValue || x == HazType.Box || x == HazType.Rug));
             }
             TestContext.WriteLine($"20 runs: {stops} buses at their stops, {rolls} cylinders off the lorry, {rhythm} rhythm chains");
@@ -330,6 +330,26 @@ namespace MomNext.Tests
                 if (id >= 4 && p.LiveRows.Any(r => r.Move != LiveKinds.Bus)) with++;
             }
             Assert.GreaterOrEqual(with, 20, "most stages from 4 on have live things");
+        }
+
+        [Test] public void Report_What_The_Live_Street_Plans()
+        {
+            for (uint seed = 1; seed <= 4; seed++)
+            {
+                var p = Endless(seed, 240);
+                int walls = 0, wallsOpen = 0, moved = 0; var mv = new Dictionary<string, int>();
+                foreach (var r in p.Rows.Where(r => r.Height <= 0 && r.Length <= 0 && !r.AllLanes && r.M > 150))
+                {
+                    if (!r.Row.Lanes.Contains(HazType.Wall)) continue;
+                    walls++;
+                    if (Enumerable.Range(0, 3).Any(l => r.Row.Lanes[l] == HazType.Wall && !r.Covered[l]) && Enumerable.Range(0, 3).Any(l => !r.Covered[l] && !r.Row.Lanes[l].HasValue)) wallsOpen++;
+                    string k = (r.Tag.Length > 0 ? r.Tag : "-") + "/" + (r.Move.Length > 0 ? r.Move : "-");
+                    mv[k] = mv.TryGetValue(k, out var c) ? c + 1 : 1; if (r.Move.Length > 0) moved++;
+                }
+                TestContext.WriteLine($"endless {seed}: upgrades {p.Upgrades}, live rows {p.LiveRows.Count}, wall rows {walls} ({wallsOpen} with a free lane, {moved} moving): "
+                    + string.Join(", ", mv.OrderByDescending(x => x.Value).Take(14).Select(x => x.Key + " " + x.Value))
+                    + "; tries " + string.Join(", ", p.RunTries.Where(x => x.Key.StartsWith("live", StringComparison.Ordinal) || x.Key.StartsWith("drop:live", StringComparison.Ordinal)).Select(x => x.Key + " " + x.Value)));
+            }
         }
 
         [Test] public void Same_Seed_Same_Live_Street()
