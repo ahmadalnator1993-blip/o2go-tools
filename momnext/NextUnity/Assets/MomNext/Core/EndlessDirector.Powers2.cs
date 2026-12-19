@@ -29,7 +29,7 @@ namespace MomNext.Core
         /// Flights start only in play: tests that compare a run with and without powers turn them off (a kid in the sky never
         /// meets the bumpers and puddles under him, so his lanes would differ from the walking kid's).
         public bool SkyFlightsOn = true;
-        float _skyDownFrom, _skyDownT, _skyTotal; int _skyHitsAt;
+        float _skyDownFrom, _skyDownT, _skyTotal, _skyY; int _skyHitsAt;
         public bool InSky => SkyPhase != 0;
         /// 0..1 of the flight still to go, for the ring on the screen.
         public float SkyFraction => SkyPhase == 0 || _skyTotal <= 0 ? 0 : Math.Min(1f, SkyLeft / _skyTotal);
@@ -52,7 +52,8 @@ namespace MomNext.Core
         void PowersRushTick(double now)
         {
             SandalTick();
-            if (Power == PowerKind.EidBalloon && SkyPhase == 0 && PowerLeft > SkyRules.Descent && SkyFlightsOn) StartSky(now);
+            if (Power == PowerKind.EidBalloon && SkyPhase == 0 && Ride != RideKind.None && SkyFlightsOn) PowerLeft += Tick;   // the balloons wait for the ride to end
+            else if (Power == PowerKind.EidBalloon && SkyPhase == 0 && PowerLeft > SkyRules.Descent && SkyFlightsOn) StartSky(now);
             if (Power == PowerKind.EidBalloon && !SkyFlightsOn) { Fire("power_end:" + Power); Power = PowerKind.None; PowerLeft = 0; }   // inert where flights are off
             if (SkyPhase != 0) SkyTick(now);
         }
@@ -77,7 +78,6 @@ namespace MomNext.Core
         void StartSky(double now)
         {
             var r = Runner;
-            if (Ride != RideKind.None) EndRide(false);   // off the bike: the balloons take him
             _skyTotal = SkyLeft = Math.Max(SkyRules.Descent + .5f, PowerLeft);
             SkyHeld = 0; SkyPhase = 1; EidFlights++; Score += SkyRules.FlightScore; _skyHitsAt = Hits;
             r.Lift(SkyLeft);
@@ -112,7 +112,7 @@ namespace MomNext.Core
                     bool clear = !HurtAhead(r.Lane, now, SkyRules.Descent + SkyRules.LandSafe);
                     if (SkyRules.Commit(clear, SkyHeld))
                     {   // a clear stretch under him (or the balloons waited long enough): down he comes, gently
-                        SkyPhase = 2; SkyLeft = SkyRules.Descent; _skyDownFrom = r.Y; _skyDownT = 0;
+                        SkyPhase = 2; SkyLeft = SkyRules.Descent; _skyDownFrom = _skyY = r.Y; _skyDownT = 0;
                         r.FloatLeft = 0;
                         Grace = Math.Max(Grace, SkyRules.Descent + SkyRules.LandSafe);
                         Fire(clear ? "sky_down" : "sky_down_held");
@@ -124,7 +124,11 @@ namespace MomNext.Core
             {
                 SkyLeft -= Tick; _skyDownT += Tick;
                 if (!r.Airborne && !r.Hanging && !r.Floating && r.Y > r.Floor + .05f)
-                    r.Y = Math.Max(r.Floor, SkyRules.DownY(_skyDownFrom, r.Floor, _skyDownT / SkyRules.Descent));
+                {   // eased down to whatever is under him; a roof that ends under him never makes him drop faster than MaxDown
+                    float want = SkyRules.DownY(_skyDownFrom, r.Floor, _skyDownT / SkyRules.Descent);
+                    _skyY = r.Y = Math.Max(r.Floor, Math.Max(want, _skyY - SkyRules.MaxDown * Tick));
+                }
+                else _skyY = r.Y;
                 if (SkyLeft <= 0 || !r.InAir)
                 {
                     SkyPhase = 0; SkyLeft = 0; SkyLandings++;

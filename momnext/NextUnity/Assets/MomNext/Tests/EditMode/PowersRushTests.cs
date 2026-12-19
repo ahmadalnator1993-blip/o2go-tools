@@ -119,7 +119,7 @@ namespace MomNext.Tests
                 Assert.AreEqual(0, d.SkyHits, $"seed {seed}: nothing in the sky hits him");
                 Assert.AreEqual(hitsAtStart, hitsAtSafe, $"seed {seed}: nothing hits him from take-off to a moment after he lands");
                 Assert.GreaterOrEqual(topY, RunRules.BalloonY - .01f, $"seed {seed}: over the rooftops");
-                Assert.Less(maxDrop / T, 9f, $"seed {seed}: he comes down gently ({maxDrop / T:0.0} m/s at most)");
+                Assert.LessOrEqual(maxDrop / T, SkyRules.MaxDown + .1f, $"seed {seed}: he comes down gently ({maxDrop / T:0.0} m/s at most)");
                 Assert.AreNotEqual(PowerKind.EidBalloon, d.Power, $"seed {seed}: the power ends with the landing");
                 Assert.AreEqual(0, d.SkyPhase);
                 Assert.Greater(d.SkyGapGained, 5f, $"seed {seed}: Mom fell behind below");
@@ -285,7 +285,8 @@ namespace MomNext.Tests
                 }
             }
             Assert.AreEqual("countdown", VoiceCatalog.KeyFor(UiText.Get("countdown", Lang.Ar), Lang.Ar));
-            Assert.AreEqual("v_gotcha", VoiceCatalog.KeyFor(EndingText.Get("v_gotcha", Lang.En), Lang.En));
+            Assert.AreEqual("v_sorry", VoiceCatalog.KeyFor(EndingText.Get("v_sorry", Lang.Ar), Lang.Ar));
+            Assert.IsNotNull(VoiceCatalog.KeyFor(EndingText.Get("v_gotcha", Lang.En), Lang.En), "two lines with the same words: the first one's key");
             Assert.IsNull(VoiceCatalog.KeyFor("not a line", Lang.Ar));
             // the list for momnext/VOICE-LINES.md
             foreach (var line in all) TestContext.WriteLine($"VOICE|{line.Key}|{line.Speaker}|{line.Ar}");

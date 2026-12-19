@@ -55,6 +55,7 @@ namespace MomNext.Core
     {
         public const float RiseGrace = .45f;      // nothing hits him while the balloons pull him up past the street's things
         public const float Descent = .9f;          // seconds to come down from the sky, eased
+        public const float MaxDown = 7.5f;        // metres a second at most on the way down (a roof ending under him included)
         public const float LandSafe = 1.0f;       // nothing hits him for this long after he touches down
         public const float MaxHold = 2.5f;        // the balloons wait at most this long for a clear stretch
         public const float GapPerSecond = 3f;     // Mom keeps running below but loses ground
