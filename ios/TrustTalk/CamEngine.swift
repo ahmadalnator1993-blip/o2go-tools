@@ -25,6 +25,18 @@ struct FaceGeo {
 }
 
 /// Plain Metal-backed view we fully control (MTKView kept its own drawable and blocked ours).
+/// face landmark outlines (image space) for makeup
+struct FaceMk {
+    var lo: [CGPoint] = [], li: [CGPoint] = [], el: [CGPoint] = [], er: [CGPoint] = [], bl: [CGPoint] = [], br: [CGPoint] = [], nc: [CGPoint] = []
+    func mixed(_ o: FaceMk, _ k: CGFloat) -> FaceMk {
+        func m(_ a: [CGPoint], _ b: [CGPoint]) -> [CGPoint] {
+            guard a.count == b.count else { return b }
+            return zip(a, b).map { CGPoint(x: $0.x + ($1.x - $0.x) * k, y: $0.y + ($1.y - $0.y) * k) }
+        }
+        return FaceMk(lo: m(lo, o.lo), li: m(li, o.li), el: m(el, o.el), er: m(er, o.er), bl: m(bl, o.bl), br: m(br, o.br), nc: m(nc, o.nc))
+    }
+}
+
 final class PreviewView: UIView {
     override class var layerClass: AnyClass { CAMetalLayer.self }
     var metal: CAMetalLayer { layer as! CAMetalLayer }
@@ -60,6 +72,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     private let faceQ = DispatchQueue(label: "tt.face", qos: .userInitiated)
     private var faceBusy = false, faceT = 0.0, faceSeenT = 0.0, faceMiss = 0, faceState = 0
     private var face: FaceGeo?
+    private var faceMk: FaceMk?
     private var wantFace = false
     private var camDevice: AVCaptureDevice?
     private(set) var camFps = 30
@@ -279,7 +292,8 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     private func num(_ k: String, _ d: Double) -> Double { lock.lock(); defer { lock.unlock() }; return (P[k] as? NSNumber)?.doubleValue ?? d }
 
     /// camera frame -> filtered image filling W x H (cover), optional watermark
-    private func render(_ src: CIImage, W: CGFloat, H: CGFloat, neutral: Bool = false) -> CIImage {
+    /// look: false gives the beauty frame only (what gets recorded, so the look can still be changed in the review screen)
+    private func render(_ src: CIImage, W: CGFloat, H: CGFloat, neutral: Bool = false, look: Bool = true) -> CIImage {
         lock.lock(); let p = P; lock.unlock()
         var img = src
         let mirror = (p["mirror"] as? Bool) ?? true
@@ -394,23 +408,193 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
                 img = masked(wh.outputImage ?? img, over: img, ellipse(g.mouth, g.mouthW * 0.56, max(g.mouthH * 0.62, 2), min(0.9, te)))
             }
         }
+        _ = base
+        if faceOn { img = drawMakeup(img, fg, T: T, full: full, p: p, down: down) }
+        img = img.cropped(to: full)
+        if !look { return img }
         lock.lock(); let lutProto = lutFilter; lock.unlock()
-        if let lf = lutProto?.copy() as? CIFilter { lf.setValue(img, forKey: kCIInputImageKey); img = lf.outputImage ?? img }
+        return Self.applyLook(img, p: p, lut: lutProto, mark: mark, W: W, H: H)
+    }
+
+    /// Makeup like the Android version: masks drawn from the face landmarks at quarter size, blurred, then each colour blended in.
+    /// mk = [lip, lipRGB, blush, blushRGB, shadow, shadowRGB, liner, brow, contour, highlight]
+    private func drawMakeup(_ src: CIImage, _ fg: FaceGeo?, T: CGAffineTransform, full: CGRect, p: [String: Any], down: CGPoint) -> CIImage {
+        guard let arr = p["mk"] as? [Any], arr.count >= 16, let g0 = fg else { return src }
+        lock.lock(); let raw = (CACurrentMediaTime() - faceSeenT < 1.5) ? faceMk : nil; lock.unlock()
+        guard let m = raw, m.lo.count > 3 else { return src }
+        let v = arr.map { ($0 as? NSNumber)?.doubleValue ?? 0 }
+        let W = full.width, H = full.height, q: CGFloat = 0.25
+        let mw = max(8, Int(W * q)), mh = max(8, Int(H * q))
+        func tp(_ a: [CGPoint]) -> [CGPoint] { a.map { let o = $0.applying(T); return CGPoint(x: o.x * q, y: o.y * q) } }
+        func sp(_ c: CGPoint) -> CGPoint { CGPoint(x: c.x * q, y: c.y * q) }
+        let lo = tp(m.lo), li = tp(m.li), el = tp(m.el), er = tp(m.er), bl = tp(m.bl), br = tp(m.br), nc = tp(m.nc)
+        let eL = sp(g0.eyeL), eR = sp(g0.eyeR), mid = CGPoint(x: (eL.x + eR.x) / 2, y: (eL.y + eR.y) / 2)
+        let d = max(4, hypot(eR.x - eL.x, eR.y - eL.y)), ew = g0.eyeW * q, fw = d * 2.5, fh = d * 3.4
+        let dn = down, rt = CGPoint(x: -down.y, y: down.x)
+        let fc = CGPoint(x: mid.x + dn.x * d * 0.55, y: mid.y + dn.y * d * 0.55)
+        func add(_ a: CGPoint, _ b: CGPoint, _ k: CGFloat) -> CGPoint { CGPoint(x: a.x + b.x * k, y: a.y + b.y * k) }
+        func dot(_ a: CGPoint, _ b: CGPoint) -> CGFloat { a.x * b.x + a.y * b.y }
+        func sub(_ a: CGPoint, _ b: CGPoint) -> CGPoint { CGPoint(x: a.x - b.x, y: a.y - b.y) }
+        func mean(_ a: [CGPoint]) -> CGPoint { guard !a.isEmpty else { return .zero }; var x: CGFloat = 0, y: CGFloat = 0; for p in a { x += p.x; y += p.y }; return CGPoint(x: x / CGFloat(a.count), y: y / CGFloat(a.count)) }
+        let gray = CGColorSpaceCreateDeviceGray()
+        func mask(blur: CGFloat, _ draw: (CGContext) -> Void) -> CIImage? {
+            guard let c = CGContext(data: nil, width: mw, height: mh, bitsPerComponent: 8, bytesPerRow: 0, space: gray, bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
+            c.setFillColor(gray: 0, alpha: 1); c.fill(CGRect(x: 0, y: 0, width: mw, height: mh))
+            c.setLineCap(.round); c.setLineJoin(.round)
+            draw(c)
+            guard let cg = c.makeImage() else { return nil }
+            var im = CIImage(cgImage: cg, options: [.colorSpace: NSNull()])
+            if blur > 0.3 { im = im.clampedToExtent().applyingGaussianBlur(sigma: Double(blur)).cropped(to: im.extent) }
+            return im.transformed(by: CGAffineTransform(scaleX: W / CGFloat(mw), y: H / CGFloat(mh))).cropped(to: full)
+        }
+        func glow(_ c: CGContext, _ ctr: CGPoint, _ r: CGFloat, _ val: CGFloat) {
+            guard let gr = CGGradient(colorSpace: gray, colorComponents: [val, 1, val * 0.5, 1, 0, 1], locations: [0, 0.55, 1], count: 3) else { return }
+            c.setBlendMode(.lighten); c.drawRadialGradient(gr, startCenter: ctr, startRadius: 0, endCenter: ctr, endRadius: max(1, r), options: []); c.setBlendMode(.normal)
+        }
+        var img = src
+        func blend(_ layer: CIImage?, _ mk: CIImage?) {
+            guard let l = layer, let k = mk else { return }
+            let b = CIFilter.blendWithMask(); b.inputImage = l.cropped(to: full); b.backgroundImage = img; b.maskImage = k
+            img = (b.outputImage ?? img).cropped(to: full)
+        }
+        /// colour scaled by the picture's brightness: c*(k0 + k1*Y)
+        func lumTint(_ r: Double, _ g: Double, _ b: Double, _ k0: Double, _ k1: Double) -> CIImage? {
+            let f = CIFilter.colorMatrix(); f.inputImage = src
+            func row(_ c: Double) -> CIVector { CIVector(x: CGFloat(c * k1 * 0.299), y: CGFloat(c * k1 * 0.587), z: CGFloat(c * k1 * 0.114), w: 0) }
+            f.rVector = row(r); f.gVector = row(g); f.bVector = row(b); f.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+            f.biasVector = CIVector(x: CGFloat(r * k0), y: CGFloat(g * k0), z: CGFloat(b * k0), w: 0)
+            return f.outputImage
+        }
+        func scaled(_ kr: Double, _ kg: Double, _ kb: Double, bias: (Double, Double, Double) = (0, 0, 0)) -> CIImage? {
+            let f = CIFilter.colorMatrix(); f.inputImage = src
+            f.rVector = CIVector(x: CGFloat(kr), y: 0, z: 0, w: 0); f.gVector = CIVector(x: 0, y: CGFloat(kg), z: 0, w: 0); f.bVector = CIVector(x: 0, y: 0, z: CGFloat(kb), w: 0)
+            f.aVector = CIVector(x: 0, y: 0, z: 0, w: 1); f.biasVector = CIVector(x: CGFloat(bias.0), y: CGFloat(bias.1), z: CGFloat(bias.2), w: 0)
+            return f.outputImage
+        }
+        // upper lids (points above the eye centre, ordered across the face) and the outer corner side
+        func lid(_ e: [CGPoint]) -> (pts: [CGPoint], c: CGPoint, w: CGFloat, side: CGFloat)? {
+            guard e.count >= 4 else { return nil }
+            let c = mean(e)
+            let lo = e.min { dot($0, rt) < dot($1, rt) }!, hi = e.max { dot($0, rt) < dot($1, rt) }!
+            var up = e.filter { $0 == lo || $0 == hi || dot(sub($0, c), dn) < 0 }
+            up.sort { dot($0, rt) < dot($1, rt) }
+            return (up, c, dot(sub(hi, lo), rt), dot(sub(c, fc), rt) >= 0 ? 1 : -1)
+        }
+        let lids = [(lid(el), bl), (lid(er), br)]
+        // lips
+        if v[0] > 0.01 {
+            blend(lumTint(v[1], v[2], v[3], 0.42, 0.85), mask(blur: max(0.6, ew * 0.06)) { c in
+                let path = CGMutablePath(); path.addLines(between: lo); path.closeSubpath()
+                if li.count > 2 { path.addLines(between: li); path.closeSubpath() }
+                c.addPath(path); c.setFillColor(gray: CGFloat(min(1, v[0] * 0.85)), alpha: 1); c.fillPath(using: .evenOdd)
+            })
+        }
+        // blush
+        if v[4] > 0.01 {
+            let k = { (c: Double) in 1 + (c * 1.25 - 1) * 0.85 }
+            blend(scaled(k(v[5]), k(v[6]), k(v[7]), bias: (v[5] * 0.04, v[6] * 0.04, v[7] * 0.04)), mask(blur: 0) { c in
+                for e in [eL, eR] {
+                    let side: CGFloat = dot(sub(e, mid), rt) >= 0 ? 1 : -1
+                    glow(c, add(add(e, dn, d * 0.85), rt, side * d * 0.12), d * 0.45, CGFloat(min(1, v[4] * 0.55)))
+                }
+            })
+        }
+        // eye shadow
+        if v[8] > 0.01 {
+            blend(lumTint(v[9], v[10], v[11], 0.35, 0.75), mask(blur: max(0.8, ew * 0.11)) { c in
+                for (lz, brow) in lids {
+                    guard let l = lz, l.pts.count > 1 else { continue }
+                    let h = max(l.w * 0.25, brow.isEmpty ? l.w * 0.5 : dot(sub(l.c, mean(brow)), dn) * 0.9)
+                    let path = CGMutablePath(); path.addLines(between: l.pts)
+                    let n = l.pts.count
+                    for i in stride(from: n - 1, through: 0, by: -1) {
+                        let t = CGFloat(i) / CGFloat(max(1, n - 1)), arch = 0.62 + 0.25 * sin(.pi * t)
+                        path.addLine(to: add(l.pts[i], dn, -h * arch))
+                    }
+                    path.closeSubpath(); c.addPath(path)
+                }
+                c.setFillColor(gray: CGFloat(min(1, v[8] * 0.7)), alpha: 1); c.fillPath()
+            })
+        }
+        // eyeliner with a small wing
+        if v[12] > 0.01 {
+            blend(CIImage(color: CIColor(red: 0.04, green: 0.03, blue: 0.04)), mask(blur: 0.5) { c in
+                for (lz, _) in lids {
+                    guard let l = lz, l.pts.count > 1 else { continue }
+                    var line = l.pts.map { add($0, dn, -l.w * 0.012) }
+                    let outer = l.side > 0 ? line.last! : line.first!
+                    let wing = add(add(outer, rt, l.side * l.w * 0.2), dn, -l.w * 0.1)
+                    if l.side > 0 { line.append(wing) } else { line.insert(wing, at: 0) }
+                    c.addLines(between: line)
+                    c.setLineWidth(max(1, l.w * 0.065)); c.setStrokeColor(gray: CGFloat(min(1, v[12] * 0.9)), alpha: 1); c.strokePath()
+                }
+            })
+        }
+        // brows
+        if v[13] > 0.01 {
+            blend(scaled(0.42, 0.42, 0.42), mask(blur: max(0.5, ew * 0.04)) { c in
+                for b in [bl, br] where b.count > 2 {
+                    let path = CGMutablePath(); path.addLines(between: b); path.closeSubpath()
+                    c.addPath(path); c.setFillColor(gray: CGFloat(min(1, v[13] * 0.75)), alpha: 1); c.fillPath()
+                    c.addLines(between: b); c.setLineWidth(max(1, ew * 0.12)); c.setStrokeColor(gray: CGFloat(min(1, v[13] * 0.75)), alpha: 1); c.strokePath()
+                }
+            })
+        }
+        // contour: under the cheekbones and the sides of the nose
+        if v[14] > 0.01 {
+            blend(scaled(0.6, 0.6, 0.6), mask(blur: max(1, fw * 0.045)) { c in
+                for sg in [CGFloat(-1), 1] {
+                    let a = add(add(fc, rt, sg * fw * 0.47), dn, fh * 0.02), b = add(add(fc, rt, sg * fw * 0.25), dn, fh * 0.2)
+                    c.move(to: a); c.addLine(to: b); c.setLineWidth(fw * 0.055); c.setStrokeColor(gray: CGFloat(min(1, v[14] * 0.63)), alpha: 1); c.strokePath()
+                    if nc.count >= 2, let n0 = nc.first, let n1 = nc.last {
+                        let x0 = add(add(n0, sub(n1, n0), 0.2), rt, sg * fw * 0.055), x1 = add(add(n0, sub(n1, n0), 0.85), rt, sg * fw * 0.063)
+                        c.move(to: x0); c.addLine(to: x1); c.setLineWidth(fw * 0.016); c.setStrokeColor(gray: CGFloat(min(1, v[14] * 0.47)), alpha: 1); c.strokePath()
+                    }
+                }
+            })
+        }
+        // highlight: nose bridge, cheekbones, cupid's bow, chin, forehead
+        if v[15] > 0.01 {
+            let a = CGFloat(v[15])
+            blend(scaled(1, 1, 1, bias: (0.22, 0.213, 0.2)), mask(blur: max(1, fw * 0.018)) { c in
+                if nc.count >= 2, let n0 = nc.first, let n1 = nc.last {
+                    c.move(to: add(n0, sub(n1, n0), 0.1)); c.addLine(to: add(n0, sub(n1, n0), 0.8))
+                    c.setLineWidth(fw * 0.018); c.setStrokeColor(gray: min(1, a * 0.82), alpha: 1); c.strokePath()
+                }
+                for e in [eL, eR] {
+                    let side: CGFloat = dot(sub(e, mid), rt) >= 0 ? 1 : -1
+                    glow(c, add(add(e, dn, d * 0.55), rt, side * d * 0.22), fw * 0.09, min(1, a * 0.69))
+                }
+                let top = lo.max { dot($0, dn) > dot($1, dn) } ?? sp(g0.mouth)
+                glow(c, add(top, dn, -fh * 0.012), fw * 0.03, min(1, a * 0.78))
+                glow(c, add(sp(g0.mouth), dn, d * 0.75), fw * 0.06, min(1, a * 0.44))
+                glow(c, add(mid, dn, -d * 0.85), fw * 0.13, min(1, a * 0.44))
+            })
+        }
+        return img
+    }
+
+    /// The colour look (LUT, brightness, contrast, colour, warmth, sharpening, vignette, strength, watermark) on any W x H picture:
+    /// the camera preview, and the recorded take in the review screen and the export.
+    static func applyLook(_ src: CIImage, p: [String: Any], lut: CIFilter?, mark: CIImage, W: CGFloat, H: CGFloat) -> CIImage {
+        func n(_ k: String, _ d: Double) -> Double { (p[k] as? NSNumber)?.doubleValue ?? d }
+        var img = src
+        if let lf = lut?.copy() as? CIFilter { lf.setValue(img, forKey: kCIInputImageKey); img = lf.outputImage ?? img }
         let cc = CIFilter.colorControls(); cc.inputImage = img
-        cc.brightness = Float(num("bri", 1) - 1) * 0.5; cc.contrast = Float(num("con", 1)); cc.saturation = Float(num("sat", 1))
+        cc.brightness = Float(n("bri", 1) - 1) * 0.5; cc.contrast = Float(n("con", 1)); cc.saturation = Float(n("sat", 1))
         img = cc.outputImage ?? img
-        let warm = num("warm", 0)
+        let warm = n("warm", 0)
         if abs(warm) > 0.005 {
             let t = CIFilter.temperatureAndTint(); t.inputImage = img
             t.neutral = CIVector(x: 6500, y: 0); t.targetNeutral = CIVector(x: CGFloat(6500 + warm * 4000), y: 0)
             img = t.outputImage ?? img
         }
-        let sharp = num("sharp", 0)
+        let sharp = n("sharp", 0)
         if sharp > 0 { let f = CIFilter.sharpenLuminance(); f.inputImage = img; f.sharpness = Float(sharp * 0.8); img = f.outputImage ?? img }
-        let vig = num("vig", 0)
+        let vig = n("vig", 0)
         if vig > 0 { let v = CIFilter.vignette(); v.inputImage = img; v.intensity = Float(vig * 1.6); v.radius = Float(min(W, H) / 120); img = v.outputImage ?? img }
-        let inten = num("int", 1)
-        if inten < 0.99 { let d = CIFilter.dissolveTransition(); d.inputImage = base; d.targetImage = img; d.time = Float(inten); img = d.outputImage ?? img }
+        let inten = n("int", 1)
+        if inten < 0.99 { let d = CIFilter.dissolveTransition(); d.inputImage = src; d.targetImage = img; d.time = Float(inten); img = d.outputImage ?? img }
         img = img.cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
         if (p["mark"] as? Bool) ?? true {
             let mw = W * 0.30, sc = mw / mark.extent.width
@@ -418,6 +602,13 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
             img = m.composited(over: img)
         }
         return img
+    }
+
+    /// true when the look changes nothing (the take can be kept without re-encoding)
+    static func lookIsIdentity(_ p: [String: Any]) -> Bool {
+        func n(_ k: String, _ d: Double) -> Double { (p[k] as? NSNumber)?.doubleValue ?? d }
+        return ((p["lut"] as? String) ?? "").isEmpty && n("bri", 1) == 1 && n("con", 1) == 1 && n("sat", 1) == 1 && n("warm", 0) == 0
+            && n("sharp", 0) == 0 && n("vig", 0) == 0 && !((p["mark"] as? Bool) ?? false)
     }
 
     /* ---------------------------------------------------------------- capture callbacks */
@@ -443,7 +634,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
                 var out: CVPixelBuffer?
                 CVPixelBufferPoolCreatePixelBuffer(nil, pool, &out)
                 if let o = out {
-                    ci.render(render(src, W: CGFloat(outW), H: CGFloat(outH)), to: o, bounds: CGRect(x: 0, y: 0, width: outW, height: outH), colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+                    ci.render(render(src, W: CGFloat(outW), H: CGFloat(outH), look: false), to: o, bounds: CGRect(x: 0, y: 0, width: outW, height: outH), colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
                     ad.append(o, withPresentationTime: t); lastPts = t
                     recorded = o        // the preview shows this finished frame instead of filtering the camera frame a second time
                 }
@@ -532,7 +723,10 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         } else {
             g.jawL = CGPoint(x: bb.minX + bb.width * 0.12, y: bb.minY + bb.height * 0.22); g.jawR = CGPoint(x: bb.maxX - bb.width * 0.12, y: bb.minY + bb.height * 0.22)
         }
+        let mkNow = FaceMk(lo: pts(lm.outerLips), li: pts(lm.innerLips), el: pts(lm.leftEye), er: pts(lm.rightEye),
+                           bl: pts(lm.leftEyebrow), br: pts(lm.rightEyebrow), nc: pts(lm.noseCrest))
         lock.lock()
+        faceMk = faceMk.map { $0.mixed(mkNow, 0.5) } ?? mkNow
         face = face.map { $0.mixed(g, 0.4) } ?? g
         faceSeenT = CACurrentMediaTime(); faceMiss = 0
         lock.unlock()
@@ -558,7 +752,9 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
             let f = CIImage(cvPixelBuffer: d)
             let k = max(W / f.extent.width, H / f.extent.height)
             let sc = f.transformed(by: CGAffineTransform(scaleX: k, y: k))
-            img = sc.transformed(by: CGAffineTransform(translationX: -(sc.extent.width - W) / 2, y: -(sc.extent.height - H) / 2)).cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
+            let fit = sc.transformed(by: CGAffineTransform(translationX: -(sc.extent.width - W) / 2, y: -(sc.extent.height - H) / 2)).cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
+            lock.lock(); let p = P, lf = lutFilter; lock.unlock()
+            img = Self.applyLook(fit, p: p, lut: lf, mark: mark, W: W, H: H)
         } else { img = render(s, W: W, H: H) }
         ci.render(img, to: dr.texture, commandBuffer: cb, bounds: CGRect(x: 0, y: 0, width: W, height: H), colorSpace: CGColorSpaceCreateDeviceRGB())
         cb.present(dr); cb.commit()
@@ -641,7 +837,34 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
         }
     }
 
-    private func reFx(raw: URL, fx: String, wet: Int, sfx: [(Double, [Float])], idx: Int, done: @escaping (URL?) -> Void) {
+    /// clean voice of a take (raw mic + sound effects), as 48 kHz mono float
+    func cleanSamples(base: String) -> [Float]? {
+        let raw = Self.recDir.appendingPathComponent(base + "_raw.mp4")
+        let asset = AVURLAsset(url: raw)
+        guard let at = asset.tracks(withMediaType: .audio).first, let reader = try? AVAssetReader(asset: asset) else { return nil }
+        let ro = AVAssetReaderTrackOutput(track: at, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48000.0, AVNumberOfChannelsKey: 1,
+                                                                      AVLinearPCMBitDepthKey: 32, AVLinearPCMIsFloatKey: true, AVLinearPCMIsNonInterleaved: false, AVLinearPCMIsBigEndianKey: false])
+        reader.add(ro); reader.startReading()
+        var samples = [Float]()
+        while let sb = ro.copyNextSampleBuffer(), let bb = CMSampleBufferGetDataBuffer(sb) {
+            var len = 0; var ptr: UnsafeMutablePointer<Int8>?
+            CMBlockBufferGetDataPointer(bb, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: &len, dataPointerOut: &ptr)
+            if let p = ptr { p.withMemoryRebound(to: Float.self, capacity: len / 4) { samples.append(contentsOf: UnsafeBufferPointer(start: $0, count: len / 4)) } }
+        }
+        for (t, pcm) in lastSfx[raw.lastPathComponent] ?? [] {
+            let s0 = Int(t * 48000); if s0 >= samples.count { continue }
+            for i in 0..<pcm.count where s0 + i < samples.count { samples[s0 + i] += pcm[i] * 0.85 }
+        }
+        return samples
+    }
+
+    /// review export, step 1: the take with the new voice effect (video kept as recorded)
+    func reFxBase(_ base: String, fx: String, wet: Int, idx: Int, done: @escaping (URL?) -> Void) {
+        let raw = Self.recDir.appendingPathComponent(base + "_raw.mp4")
+        reFx(raw: raw, fx: fx, wet: wet, sfx: lastSfx[raw.lastPathComponent] ?? [], idx: idx, report: false, done: done)
+    }
+
+    private func reFx(raw: URL, fx: String, wet: Int, sfx: [(Double, [Float])], idx: Int, report: Bool = true, done: @escaping (URL?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
             let asset = AVURLAsset(url: raw)
             guard let at = asset.tracks(withMediaType: .audio).first, let vt = asset.tracks(withMediaType: .video).first else { done(nil); return }
@@ -704,7 +927,7 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
                 for c in 0..<Int(ob.format.channelCount) { let p = ob.floatChannelData![c]; for i in 0..<Int(ob.frameLength) { p[i] = tanhf(p[i] * 1.1) / 1.1 * 1.0 } }
                 try? af.write(from: ob)
                 let pr = Int(Double(eng.manualRenderingSampleTime) / Double(total) * 80)
-                if idx > 0, pr != lastP { lastP = pr; self.js("window.onReFx && onReFx({progress:\(pr)})") }
+                if idx > 0, report, pr != lastP { lastP = pr; self.js("window.onReFx && onReFx({progress:\(pr)})") }
             }
             eng.stop()
             // 3. mux: original video track + new audio, no video re-encode

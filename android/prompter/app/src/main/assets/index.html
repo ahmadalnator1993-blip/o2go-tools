@@ -1246,7 +1246,7 @@ async function toApp(shareIt){
 let edOn = false, edDur = 0, edPlaying = false, edDrag = false, edTab = 'look', edAdjI = 0, edOut = null, edBusy = false, edN = 0, edSeekT = 0, edParT = 0;
 const edHas = () => !!(window.Android && Android.edAvailable && natRec);
 function lookP(){ const g = lookOf(S.look).g, a = adjOf(S.look);
-  return { lut:g.lut || '', glow:g.glow || 0, bri:1 + S.br / 100, con:a.con / 100, sat:a.sat / 100, warm:(S.wm + a.warm) / 100,
+  return { lut:g.lut || '', glow:g.glow || 0, sharp:g.sharp || 0, bri:1 + S.br / 100, con:a.con / 100, sat:a.sat / 100, warm:(S.wm + a.warm) / 100,
            vig:a.vig / 100, grain:a.grain / 100, int:a.int / 100, mark:!!S.mark }; }
 const edKey = () => JSON.stringify([natRec && natRec.name, lookP(), S.pfx, S.pwet]);
 const edFrac = () => { const r = $('edView').getBoundingClientRect(); return Math.max(0, Math.min(.8, 1 - r.bottom / innerHeight)); };

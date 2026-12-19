@@ -8,6 +8,7 @@ import Photos
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     private var web: WKWebView!
     private var cam: CamEngine!
+    private var rv: Reviewer!
     private var store: Store!
     private var ads: Ads!
 
@@ -29,6 +30,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         cam.preview.frame = view.bounds
         cam.preview.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(cam.preview)
+        rv = Reviewer(js: makeJS(), cam: cam)
+        rv.view.frame = view.bounds
+        rv.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(rv.view)
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
@@ -59,6 +64,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         let j = store.stateJSON()
         web?.evaluateJavaScript("window.__ttState=\(j);window.onStore&&window.onStore(\(j))", completionHandler: nil)
     }
+
+    override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); rv?.layout() }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -104,6 +111,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
           } catch (e) {} });
           window.Android = {
             camAvailable: () => true,
+            hasMakeup: () => true,
+            edAvailable: () => true,
+            edOpen: j => post('edOpen', [j]),
+            edClose: () => post('edClose'),
+            edParams: j => post('edParams', [j]),
+            edFx: (f, w) => post('edFx', [f, w]),
+            edPlay: on => post('edPlay', [!!on]),
+            edSeek: ms => post('edSeek', [ms]),
+            edPanel: f => post('edPanel', [f]),
+            edExport: j => post('edExport', [j]),
             camCaps: () => '\(caps)',
             camOpen: j => post('camOpen', [j]),
             camClose: () => post('camClose'),
@@ -135,13 +152,29 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         guard let body = message.body as? [String: Any], let m = body["m"] as? String else { return }
         let a = body["a"] as? [Any] ?? []
         switch m {
+        case "edOpen":
+            if let j = a.first as? String {
+                cam.close(); camIsOpen = false
+                web.isOpaque = false; web.backgroundColor = .clear; web.scrollView.backgroundColor = .clear
+                rv.open(j)
+            }
+        case "edClose":
+            rv.close()
+            if !camIsOpen { web.isOpaque = true; web.backgroundColor = .black }
+        case "edParams": if let j = a.first as? String { rv.params(j) }
+        case "edFx": if a.count >= 2 { rv.setFx(a[0] as? String ?? "studio", (a[1] as? NSNumber)?.intValue ?? 30) }
+        case "edPlay": rv.play((a.first as? Bool) ?? false)
+        case "edSeek": rv.seek((a.first as? NSNumber)?.doubleValue ?? 0)
+        case "edPanel": rv.setPanel(CGFloat((a.first as? NSNumber)?.doubleValue ?? 0))
+        case "edExport": if let j = a.first as? String { rv.export(j) }
         case "camOpen":
+            rv.close()
             if let j = a.first as? String, let d = j.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
                 web.isOpaque = false; web.backgroundColor = .clear; web.scrollView.backgroundColor = .clear
                 cam.open(o); camIsOpen = true
             }
         case "openUrl": if let u = URL(string: a.first as? String ?? "") { UIApplication.shared.open(u) }
-        case "camClose": camIsOpen = false; cam.close(); web.isOpaque = true; web.backgroundColor = .black
+        case "camClose": camIsOpen = false; cam.close(); if !rv.isOpen { web.isOpaque = true; web.backgroundColor = .black }
         case "camParams": if let j = a.first as? String { cam.params(j) }
         case "camAudio": if a.count >= 2 { cam.fx = a[0] as? String ?? "studio"; cam.wet = (a[1] as? NSNumber)?.intValue ?? 30 }
         case "camRecord": if (a.first as? Bool) == true { cam.start() } else { cam.stop() }
