@@ -29,13 +29,13 @@ namespace MomNext
         public void CueKey(string key, float hold = 2.5f) => SetCue(UiText.Get(key, Lang), hold);
         public void Say(string who, string s) => Say(who, s, null);
         /// With the speaker given, the line comes out of a speech bubble over their head with no name (Ahmad, 18 Dec);
-        /// the plain caption with the name is only for a speaker who isn't on screen.
+        /// a speaker who isn't on screen gets the plain caption, also with no name (Ahmad, 19 Dec).
         public void Say(string who, string s, Transform speaker)
         {
             VoiceLines.Say(s, Lang);   // rush5: the line's own recording, if Ahmad has dropped one in (Runtime/VoiceLines.cs)
             if (speaker != null && Speech() is SpeechBubble b && b.Show(s, speaker)) { _bubbleT = 0; if (Bubble) Bubble.enabled = false; return; }
             if (_speech) _speech.Hide();
-            ArabicLabel.Set(Bubble, who + ": " + s); _bubbleT = 2.8f; if (Bubble) Bubble.enabled = true;
+            ArabicLabel.Set(Bubble, s); _bubbleT = 2.8f; if (Bubble) Bubble.enabled = true;   // no speaker name, ever (Ahmad, 19 Dec): the line alone
         }
         SpeechBubble _speech;
         SpeechBubble Speech()
