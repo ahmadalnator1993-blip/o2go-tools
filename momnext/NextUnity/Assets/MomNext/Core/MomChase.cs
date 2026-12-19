@@ -15,7 +15,7 @@ namespace MomNext.Core
 
     public sealed class MomChase
     {
-        public const float StartGap = 22f, Limit = 75f, CloseRate = .12f, PassPull = .5f, CluePull = .4f, HitPush = 3f, MaxGap = 32f;
+        public const float StartGap = 30f, Limit = 75f, CloseRate = .12f, PassPull = .35f, CluePull = .2f, HitPush = 3f, MaxGap = 40f;   // 19 Dec: the busier street and the sure first throw had her catching him in 2 s
 
         /// Mom's slippers (runner study v3, 8f): MaxCharges in her hands, one more every Reload seconds. Any throw with a
         /// slipper in hand flies; past ThrowRange metres it lands short. Auto-aim sends it at the kid's lane: lined up
@@ -24,7 +24,7 @@ namespace MomNext.Core
         /// double slipper across his lane and the next one (DoubleCost slippers): in range it cannot be sidestepped.
         public const int MaxCharges = 3, DoubleCost = 2;
         public const float Reload = 1.2f, ThrowRange = 12f;
-        public const float SlipperPull = 3f, PerfectPull = 5f, DoublePull = 4f, DodgePush = 1f;
+        public const float SlipperPull = 2.2f, PerfectPull = 3.5f, DoublePull = 3f, DodgePush = 1f;
         /// Chance that he sidesteps a single non-green slipper: same lane but mid-jump or mid-step, one lane off, two lanes off.
         public const float DodgeUnsteady = .25f, DodgeOneLane = .5f, DodgeTwoLanes = .75f;
 
