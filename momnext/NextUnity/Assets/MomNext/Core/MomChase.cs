@@ -51,7 +51,7 @@ namespace MomNext.Core
 
         public MomChase(uint seed)
         {
-            Run = new EndlessDirector(seed) { Invulnerable = true, PowersOn = false, MischiefOn = false };
+            Run = new EndlessDirector(seed) { Invulnerable = true, PowersOn = false, MischiefOn = false, ChaseOn = false };   // round v4's chase moments are for the kid's runs
             _rng = new Rng(seed * 2654435761u + 77u);
         }
 

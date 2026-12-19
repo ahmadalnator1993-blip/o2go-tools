@@ -14,6 +14,9 @@ namespace MomNext
         public bool ReducedMotion, NoShake;
         /// Visual ground height under the runner (endless rooftops). The runner's own jump height is never followed.
         public float BaseY;
+        /// Round v4 (#20, the close chase): 0..1 swings the camera round beside the kid and looks back, so Mom on his heels
+        /// is in the picture (HaraGame.Chase.cs eases it). Reduced motion leaves it straight.
+        public float Turn;
         float _baseY;
         Camera _cam; float _shake, _near; Vector3 _vel, _kick;
 
@@ -27,10 +30,12 @@ namespace MomNext
             if (Target == null) return;
             _near = Mathf.MoveTowards(_near, gap < 42 ? 1 : 0, dt * 1.5f);
             var off = Offset + new Vector3(0, _near * .7f, -_near * 1.8f);
+            float turn = ReducedMotion ? 0f : Mathf.Clamp01(Turn);
+            if (turn > .001f) off = Quaternion.Euler(0, 42f * turn, 0) * off + new Vector3(0, -.8f * turn, 0);
             _baseY = Mathf.Lerp(_baseY, BaseY, Mathf.Clamp01(dt * 4f));
             var want = new Vector3(Target.position.x * .45f, _baseY, Target.position.z) + off;
             transform.position = Vector3.SmoothDamp(transform.position, want, ref _vel, .12f);
-            var look = new Vector3(Target.position.x * .6f, 1.2f + _baseY, Target.position.z + LookAhead - _near * .8f);
+            var look = new Vector3(Target.position.x * .6f, 1.2f + _baseY, Target.position.z + LookAhead - _near * .8f - turn * (LookAhead + 2.5f));
             transform.rotation = Quaternion.LookRotation(look - transform.position);
             float fov = calm || ReducedMotion ? 60f : 60f + Mathf.Clamp((speed - 9.5f) * .55f, 0, 9);
             _cam.fieldOfView = Mathf.Lerp(_cam.fieldOfView, fov, dt * 3f);

@@ -54,8 +54,10 @@ namespace MomNext
     public sealed class Chasers : MonoBehaviour
     {
         public HaraPalette Art;
-        CastActor _aunt, _uncle;
+        CastActor _aunt, _uncle, _umm;
         readonly Follower _a = new Follower(-1.3f, .7f), _u = new Follower(1.35f, 1f);
+        /// Round v4: the weekly boss Um Mohammad from next door runs on Mom's other side (EndlessDirector.Chase.cs).
+        readonly Follower _m = new Follower(1.5f, 1.5f);
 
         sealed class Follower
         {
@@ -66,20 +68,23 @@ namespace MomNext
 
         public void Clear()
         {
-            _a.Lag = _u.Lag = -1; _a.Down = _u.Down = false;
+            _a.Lag = _u.Lag = _m.Lag = -1; _a.Down = _u.Down = _m.Down = false;
             if (_aunt != null) _aunt.Show(false);
             if (_uncle != null) _uncle.Show(false);
+            if (_umm != null) _umm.Show(false);
         }
 
         public Vector3 AuntHand => _aunt != null && _aunt.Visible ? _aunt.Hand : Vector3.zero;
         public Vector3 UncleHand => _uncle != null && _uncle.Visible ? _uncle.Hand : Vector3.zero;
         public Transform Aunt => _aunt != null && _aunt.Visible ? _aunt.T : null;
         public Transform Uncle => _uncle != null && _uncle.Visible ? _uncle.T : null;
+        public Vector3 UmmHand => _umm != null && _umm.Visible ? _umm.Hand : Vector3.zero;
+        public Transform Umm => _umm != null && _umm.Visible ? _umm.T : null;
 
         /// A relative's throw: a quick arm swing ("Role" is the aunt's wave and the uncle's shout in the cast clips).
         public void Throw(string who)
         {
-            var f = who == "aunt" ? _a : who == "uncle" ? _u : null;
+            var f = who == "aunt" ? _a : who == "uncle" ? _u : who == "umm" ? _m : null;
             if (f != null) f.ActUntil = Time.time + .5f;
         }
 
@@ -89,6 +94,8 @@ namespace MomNext
             if (e.UncleJoined && _uncle == null) _uncle = CastActor.Make("uncle", transform, Art, new Color(.3f, .4f, .3f), 1.8f);
             Follow(_aunt, _a, e.AuntJoined, e.AuntDown > 0, e, mom, dt);
             Follow(_uncle, _u, e.UncleJoined, e.UncleDown > 0, e, mom, dt);
+            if (e.BossUp && _umm == null) _umm = CastActor.Make("neighbor", transform, Art, new Color(.7f, .45f, .6f));   // the balcony neighbour's model
+            Follow(_umm, _m, e.BossUp, false, e, mom, dt);
         }
 
         void Follow(CastActor who, Follower f, bool joined, bool down, EndlessDirector e, Transform mom, float dt)

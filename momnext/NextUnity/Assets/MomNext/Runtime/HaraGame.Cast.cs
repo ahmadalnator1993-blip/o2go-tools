@@ -242,7 +242,7 @@ namespace MomNext
             if (!flying) { proj.position = spot; return; }
             float k = Mathf.Clamp01(1 - h.Dist / lead);
             string who = Cast.Thrower(h.Tag);
-            if (who != "aunt" && who != "uncle" && who != "sandal" && _momPose && _momPose.Live)
+            if (who != "aunt" && who != "uncle" && who != "sandal" && who != "umm" && _momPose && _momPose.Live)
             {   // Mom's own: it stays in her raised hand through the wind-up and leaves it as her arm whips forward
                 float kRel = Mathf.Clamp(MomRunPose.ReleaseAt * speed / lead, 0, .6f);
                 if (k < kRel) { proj.gameObject.SetActive(false); return; }
@@ -261,6 +261,7 @@ namespace MomNext
             {
                 case "aunt": { var p = _chasers ? _chasers.AuntHand : Vector3.zero; if (p != Vector3.zero) return p; break; }
                 case "uncle": { var p = _chasers ? _chasers.UncleHand : Vector3.zero; if (p != Vector3.zero) return p; break; }
+                case "umm": { var p = _chasers ? _chasers.UmmHand : Vector3.zero; if (p != Vector3.zero) return p; break; }   // round v4: the weekly boss
                 case "sandal": return new Vector3(-EventCast.Pavement, spot.y + 1.5f, spot.z + 3f);   // Teta at her door (EventCast puts her on the left)
             }
             var hand = _weapons ? _weapons.Hand : Vector3.zero;

@@ -282,6 +282,8 @@ namespace MomNext.Core
             while (_evCur < Plan.Events.Count && Plan.Events[_evCur].T0 <= now) StartEvent(Plan.Events[_evCur++], now);
             CastTick(now);
             if (Finished) return;
+            ChaseTick(now);   // round v4: the skateboard's lead, the close chase, Mom ahead, Dad's pickup, the weekly boss (EndlessDirector.Chase.cs)
+            if (Finished) return;
             PlayTick(now);   // the play study: live throws, her shout, Teta's house, the aunties, the cat (EndlessDirector.Play.cs)
             if (Finished) return;
             StreetTick(now);   // runner study v3: the minibuses' horns
@@ -508,6 +510,7 @@ namespace MomNext.Core
             if (CastResolve(h, inLane, magnet)) return;
             if (PlayResolve(h, inLane, magnet)) return;   // the golden letter, the aunties
             if (LiveStreetResolve(h, inLane)) return;           // the soapy doorstep (EndlessDirector.Live.cs)
+            if (ChaseResolve(h, inLane)) return;   // Mom standing ahead, the pickup's bed (EndlessDirector.Chase.cs)
             if (h.Type == HazType.Pickup)
             {
                 bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
@@ -676,6 +679,7 @@ namespace MomNext.Core
             GarageRideUsed = true; StartRide(k); GarageRide = true; ApplyRideTraits(k);
             RideTotal = RideLeft = Math.Max(RideLeft, GameConfig.GarageRideSeconds * Mods.RideMul + Upg.RideSeconds);
             Fire("garage_ride:" + k);
+            ChaseRideStart(k);   // the skateboard's lead over Mom (EndlessDirector.Chase.cs)
             return true;
         }
         public bool GarageRideUsed, GarageRide; public int RideBlocks;   // GarageRide: the running ride is the equipped vehicle (its traits apply)

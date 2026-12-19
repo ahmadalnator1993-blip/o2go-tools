@@ -35,8 +35,7 @@ namespace MomNext.Tests
                         Assert.AreEqual(HazType.Throw, h.Type);
                         Assert.GreaterOrEqual(h.Warn, 1.3f - 1e-4f, "every live throw is marked 1.3 s ahead");
                         Assert.Greater(h.T - d.Clock, h.Warn + EndlessDirector.ShoutLead - 0.02, "and her shout comes first");
-                        foreach (var o in d.Hazards)
-                            if (o != h && !o.Resolved && Hurts(o)) Assert.GreaterOrEqual(Math.Abs(o.T - h.T), EndlessDirector.LiveClear - 1e-6, $"seed {seed}: nothing else round a live throw");
+                        ChaseTests.AssertFairAtKid(d, h, "seed " + seed);   // round v4: a free lane beside him, nothing else in his lane round it
                         Assert.GreaterOrEqual(d.Clock, EndlessDirector.LiveFrom);
                         live++;
                     }
@@ -54,10 +53,10 @@ namespace MomNext.Tests
                 far += a.ShortThrows; Assert.AreEqual(0, a.LiveThrows, "no extra throws when she is far");
                 var b = new EndlessDirector(seed) { Invulnerable = true };
                 while (b.Clock < 120) { b.Gap = 60; b.Step(); b.Events.Clear(); }
-                near += b.ShortThrows; Assert.AreEqual(0, b.LiveThrows);
+                near += b.ShortThrows; Assert.Greater(b.LiveThrows, 0, "round v4: she throws at him at 60 m too");
             }
             Assert.Greater(far, 20, "far ahead, some of her throws fall short");
-            Assert.AreEqual(0, near, "in between, her throws are the planned ones");
+            Assert.AreEqual(0, near, "in between, none falls short");
         }
 
         [Test] public void The_Bot_Still_Survives_With_Mom_Close()

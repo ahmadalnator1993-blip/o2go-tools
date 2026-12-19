@@ -103,7 +103,7 @@ namespace MomNext
             _stageHud.OnRide = () =>
             {
                 if (_e == null || !_running || _e.GarageRideUsed || _e.Finished) return;
-                _e.UseGarageRide(StageRideKind());
+                ChaseRide(StageRideKind());   // round v4: the skateboard is free once, then with a rewarded ad (HaraGame.Chase.cs)
             };
             return _stageHud;
         }

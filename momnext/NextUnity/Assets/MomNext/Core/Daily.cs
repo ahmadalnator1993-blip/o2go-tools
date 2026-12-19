@@ -61,6 +61,8 @@ namespace MomNext.Core
         /// The shop upgrades and the pet of a normal run, kept in memory for its replay only (never saved: daily routes and
         /// challenge codes, whose ghosts are saved, run without them).
         public Upgrades Upg; public PetKind Pet;
+        /// The weekly boss ran in this run (EndlessDirector.Chase.cs), for its replay only (never saved).
+        public bool Boss;
         public int Distance, Ticks;   // what the run reached, as recorded
         public readonly List<int> At = new List<int>();
         public readonly List<Act> Acts = new List<Act>();
@@ -137,6 +139,7 @@ namespace MomNext.Core
             if (!g.Upg.Equals(default(Upgrades))) Director.ApplyUpgrades(g.Upg);
             if (g.Pet != PetKind.None) Director.SetPet(g.Pet);
             Director.MaxRevives = Math.Max(Director.MaxRevives, g.ReviveAt.Count);   // today's free chance is a revive on top (Feel.cs)
+            if (g.Boss) Director.StartBoss();
         }
 
         public void StepTo(int tick)
