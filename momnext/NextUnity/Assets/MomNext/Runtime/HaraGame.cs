@@ -758,12 +758,22 @@ namespace MomNext
                 bool wide = h.AllLanes && h.Type != HazType.RoofGap;   // the roof gap is built full width
                 g.transform.localScale = wide ? new Vector3(3.2f, 1, 1) : Vector3.one;
                 if(h.Broken){g.SetActive(false);continue;}
+                if(_e!=null&&_e.OffSkyRoute(h)){
+                    if(g.activeSelf)g.SetActive(false);
+                    continue;
+                }
                 if(h.Skin>=500){DrawCable(h,g.transform.GetChild(0),y);continue;}
                 if (h.Type == HazType.Pickup) { var s = g.transform.Find("spin");if(s)s.localScale=Vector3.one*(h.Tag=="card"?1.75f:1); if (s) {
                         s.localPosition=Vector3.up*(h.Altitude>0?h.Altitude+.78f:h.Tag=="crest"?2.1f:h.Tag=="launch"||h.Tag=="land"?1.62f:h.Tag=="vault"?2.15f:h.Tag=="rise"||h.Tag=="fall"?1.79f:.9f);
                         if(s.childCount>0)s.localScale=Vector3.one*(h.Tag=="card"?1.95f:h.Tag=="crest"?1.94f:h.Tag=="upper"||h.Tag=="vault"?1.63f:1.29f);
                         else s.localScale=new Vector3(.59f,.065f,.59f);
-                        s.Rotate(0, 160 * Time.deltaTime, 0, Space.World);
+                        if(_e!=null&&h.Altitude>0){
+                            // Keep the next flight visible in the distance without hiding the road below.
+                            bool following=_e.Aloft&&h.T-_e.Clock<EndlessDirector.FlightDuration;
+                            s.localScale*=following?1f:.64f;
+                        }else if(_e!=null&&_e.Aloft&&_e.Lift>.65f&&h.Tag!="card"&&_e.MagnetLeft<=0)
+                            s.localScale*=.47f;
+                        if(!CamRig.ReducedMotion)s.Rotate(0,160*Time.deltaTime,0,Space.World);
                     } if (h.Resolved && h.Dist < 0.5f) g.SetActive(false); }
                 if (h.Type == HazType.Power)
                 {
@@ -877,7 +887,7 @@ namespace MomNext
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             switch (k)
             {
-                case "hop_hint": Hud.SetCue(T("↑ انط وارجع للحبل|↑ Jump and regrip|↑ Saute et raccroche|↑ Zıpla ve tutun|↑ Salta y vuelve"),.86f);break;
+                case "hop_hint": break;
                 case "regrip": Hud.SetCue(T("قفزة الحبل|Line hop|Saut du fil|İp atlayışı|Salto de cuerda")+"  +100",.69f);Sfx("yay",.61f);break;
                 case "counter": ShowCounter();break;
                 case "smash":
@@ -888,10 +898,10 @@ namespace MomNext
                     Sfx("hit",.51f);CamRig.Shake(.19f);break;
                 case "street_star": if(Fx)Fx.Festival(Kid.position+Vector3.up,yellow);
                     Hud.SetCue(T("3 حركات! مغناطيس|3 tricks! Magnet|3 figures ! Aimant|3 hareket! Mıknatıs|¡3 trucos! Imán"),1.2f);Sfx("yay",.8f);break;
-                case "balloon_hint": Hud.SetCue(T("↑ انط للبالونات|↑ Jump for balloons|↑ Saute vers les ballons|↑ Balonlara zıpla|↑ Salta a los globos"),1.08f);Debug.Log("[Sky] Balloon ahead");break;
-                case "rope_hint": Hud.SetCue(T("↑ امسك الحبل|↑ Grab the line|↑ Attrape le fil|↑ İpe tutun|↑ Agarra la cuerda"),1.08f);Debug.Log("[Sky] Line ahead");break;
-                case "balloon": Debug.Log("[Sky] Flying");Hud.SetCue(T("وجّه البالونات|Steer the balloons|Dirige les ballons|Balonları yönlendir|Guía los globos"),1.2f);Sfx("yay",.65f);break;
-                case "line": Debug.Log("[Sky] Hanging");Hud.SetCue(T("اسحب لتحت للتفلّت|Swipe down to let go|Glisse pour lâcher|Bırakmak için aşağı kaydır|Desliza abajo para soltar"),1.1f);Sfx("pick",.78f);break;
+                case "balloon_hint": Debug.Log("[Sky] Balloon ahead");break;
+                case "rope_hint": Debug.Log("[Sky] Line ahead");break;
+                case "balloon": Debug.Log("[Sky] Flying");Sfx("yay",.65f);break;
+                case "line": Debug.Log("[Sky] Hanging");Sfx("pick",.78f);break;
                 case "sky_combo": Hud.SetCue("15/15   +12   ★250",1.2f);Sfx("yay",.9f);break;
                 case "sky_land": CamRig.Shake(.15f);break;
                 case "coin": CoinSound(); if (Fx) Fx.Coin(Kid.position); break;
@@ -962,10 +972,14 @@ namespace MomNext
         AudioClip cityLoop;
         float lastCoinAt;
         int tone;
+        // A rising pentatonic phrase for each five airborne pickups.
+        static readonly float[] skyNotes={1f,1.12246f,1.25992f,1.49831f,1.68179f};
         void CoinSound(){
             if(!bells)bells=gameObject.AddComponent<AudioSource>();
             tone=Time.time-lastCoinAt<.65f?(tone+1)%6:0;lastCoinAt=Time.time;
-            bells.pitch=1+tone*.082f;var note=Resources.Load<AudioClip>("Audio/sfx/pick");
+            int flightNote=_e!=null&&_e.Aloft?_e.FlightCoins:0;
+            bells.pitch=flightNote>0?skyNotes[(flightNote-1)%5]*(1+.08f*((flightNote-1)/5)):1+tone*.082f;
+            var note=Resources.Load<AudioClip>("Audio/sfx/pick");
             if(note)bells.PlayOneShot(note,.42f);
         }
         void Sfx(string name, float vol)

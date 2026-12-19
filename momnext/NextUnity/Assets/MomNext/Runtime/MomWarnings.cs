@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using MomNext.Core;
+using SkySignal=MomNext.Core.EndlessDirector.SkySignal;
 namespace MomNext
 {
     public sealed partial class HaraGame
@@ -12,6 +13,31 @@ namespace MomNext
         float untilShoe;
         bool inGreen;
         Text counterHint;
+        Image routeCue;
+        Text routeText;
+        RectTransform routeArrow;
+        SkySignal lastSignal;
+        void DrawRouteCue(bool live){
+            var signal=live&&_e!=null?_e.SkyGuide():SkySignal.None;
+            if(signal==lastSignal)return;
+            lastSignal=signal;
+            routeCue.gameObject.SetActive(signal!=SkySignal.None);
+            if(signal==SkySignal.None)return;
+            bool ready=signal==SkySignal.Balloon||signal==SkySignal.Rope;
+            bool turn=signal==SkySignal.Left||signal==SkySignal.Right;
+            routeArrow.gameObject.SetActive(!ready);
+            routeCue.color=ready?new Color(.04f,.075f,.19f,.95f):turn?new Color(1,.8f,.16f):new Color(.13f,.96f,.72f);
+            routeText.color=ready?Color.white:new Color(.025f,.05f,.16f);
+            Box(routeText,ready?.035f:.215f,.06f,ready?.93f:.75f,.88f);
+            routeArrow.localRotation=Quaternion.Euler(0,0,turn?(signal==SkySignal.Left?90:-90):0);
+            string label=signal==SkySignal.Balloon?T("بالونات قدّامك|Balloons ahead|Ballons en vue|Balonlar yakında|Globos cerca"):
+                signal==SkySignal.Rope?T("حبل الغسيل|Clothesline ahead|Fil à linge|Çamaşır ipi|Tendedero"):
+                signal==SkySignal.Hop?T("انط عن الحبل|Hop now|Saute !|Şimdi zıpla|¡Salta ya!"):
+                signal==SkySignal.Jump?T("انط هسّا|Jump now|Saute !|Şimdi zıpla|¡Salta ya!"):
+                signal==SkySignal.Left?T("شمال|Left|Gauche|Sol|Izquierda"):T("يمين|Right|Droite|Sağ|Derecha");
+            ArabicLabel.Set(routeText,label);
+            if(!ready)Debug.Log("[SkyGuide] "+signal+" at "+_e.Clock);
+        }
         void SetupWords(){
             Image Plate(string id,Color color){
                 var g=new GameObject(id,typeof(RectTransform),typeof(Image));
@@ -19,6 +45,18 @@ namespace MomNext
                 var img=g.GetComponent<Image>();img.sprite=Hud.Start.image.sprite;
                 img.type=Image.Type.Sliced;img.color=color;img.raycastTarget=false;
                 g.SetActive(false);return img;
+            }
+            routeCue=Plate("SkyGuide",Color.white);
+            Box(routeCue,.275f,.628f,.45f,.052f);
+            routeText=NewLabel(routeCue.transform,40,Color.white);
+            routeArrow=new GameObject("Direction",typeof(RectTransform)).GetComponent<RectTransform>();
+            routeArrow.SetParent(routeCue.transform,false);Box(routeArrow,.06f,.26f,.12f,.48f);
+            for(int side=-1;side<=1;side+=2){
+                var stroke=new GameObject("Chevron",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+                stroke.transform.SetParent(routeArrow,false);stroke.raycastTarget=false;
+                stroke.color=new Color(.025f,.05f,.16f);
+                Box(stroke,.39f+side*.205f,.12f,.22f,.76f);
+                stroke.transform.localRotation=Quaternion.Euler(0,0,side*39);
             }
             motherWords=Plate("MomSays",new Color(1,.95f,.73f,.98f));
             motherLine=NewLabel(motherWords.transform,36,new Color(.09f,.04f,.21f));Box(motherLine,.04f,.07f,.92f,.88f);
@@ -35,6 +73,7 @@ namespace MomNext
         void UpdateWords(bool show){
             if(!motherWords)return;
             bool live=show&&_chase==null;
+            DrawRouteCue(live);
             bool talking=live&&Time.time<speakUntil;
             motherWords.gameObject.SetActive(talking);
             if(talking){

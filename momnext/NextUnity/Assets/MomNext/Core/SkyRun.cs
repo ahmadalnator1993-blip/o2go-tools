@@ -28,6 +28,49 @@ namespace MomNext.Core
             float bend=(float)Math.Sin(Math.PI*elapsed/Duration);
             return (1.12f+(peak-1.12f)*rise+(ride==SkyRide.Line?-.38f:.42f)*bend)*Smooth((Duration-elapsed)/.71);
         }
+        // Guidance only. Use simulation time so pausing and the beginner lesson keep it in sync.
+        public enum SkySignal { None, Balloon, Rope, Jump, Hop, Left, Right }
+        public SkySignal SkyGuide(){
+            if(Finished||PlayingMom||Mode!=Sprint.Free)return SkySignal.None;
+            double now=Clock;
+            if(Aloft){
+                if(dropAt>=0)return SkySignal.None;
+                if(Flight==SkyRide.Line)
+                    return Gripping&&now-launch>=.69&&now-launch<1.04?SkySignal.Hop:SkySignal.None;
+                // Preview the next bend just before the last coin of this lane.
+                Hazard next=null;
+                foreach(var h in Hazards){
+                    if(h.Resolved||h.T<=now||h.T>now+.375||h.T>launch+Duration||
+                       (h.Tag!="sky"&&h.Tag!="skyEnd"))continue;
+                    if(next==null||h.T<next.T)next=h;
+                }
+                if(next==null)return SkySignal.None;
+                if(next.Lane==Runner.Lane){
+                    foreach(var h in Hazards)
+                        if(!h.Resolved&&h.T>next.T&&h.T<=now+.375&&h.T<=launch+Duration&&
+                           (h.Tag=="sky"||h.Tag=="skyEnd")&&h.Lane!=Runner.Lane)
+                            return h.Lane<Runner.Lane?SkySignal.Left:SkySignal.Right;
+                    return SkySignal.None;
+                }
+                // Do not send a player back for a coin after they already turned.
+                if(next.T-now<.19){
+                    foreach(var h in Hazards)
+                        if(!h.Resolved&&h.T>next.T&&h.T<=now+.41&&
+                           (h.Tag=="sky"||h.Tag=="skyEnd")&&h.Lane==Runner.Lane)
+                            return SkySignal.None;
+                }
+                return next.Lane<Runner.Lane?SkySignal.Left:SkySignal.Right;
+            }
+            foreach(var h in Hazards){
+                double left=h.T-now;
+                if(h.Resolved||(h.Skin!=500&&h.Skin!=501)||left>1.24||left<.105)continue;
+                if(h.Lane!=Runner.Lane)return left>.38?(h.Lane<Runner.Lane?SkySignal.Left:SkySignal.Right):SkySignal.None;
+                if(Runner.Airborne)return SkySignal.None;
+                if(left<=.54)return SkySignal.Jump;
+                return h.Skin==500?SkySignal.Balloon:SkySignal.Rope;
+            }
+            return SkySignal.None;
+        }
         void SkyPath(double now,Act action){
             if(PlayingMom||Mode!=Sprint.Free)return;
             while(Plan.Kin.Dist(gateTime)-Distance<54){
@@ -79,8 +122,11 @@ namespace MomNext.Core
                 Lift=0;Flight=SkyRide.Street;Safety=Math.Max(Safety,.42f);Fire("sky_land");
             }
         }
+        double lastHookEnd=-1;
+        public bool OffSkyRoute(Hazard coin)=>coin.Altitude>0&&coin.T<=lastHookEnd&&(!Aloft||dropAt>=0);
         bool SkyPickup(Hazard h,bool inLane){
             if(h.Skin==500||h.Skin==501){
+                lastHookEnd=h.T+Duration;
                 if(!Aloft&&inLane&&Runner.FeetY>.44f&&!Runner.Sliding){
                     Flight=h.Skin==500?SkyRide.Balloon:SkyRide.Line;
                     launch=Clock;Lift=Runner.Y;dropAt=-1;Flights++;chainSky=0;hintedHop=false;hopHits=0;

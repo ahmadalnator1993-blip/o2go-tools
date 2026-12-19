@@ -107,4 +107,49 @@ public class TrickRunTests
         Assert.AreEqual(20,EndlessDirector.StampPrize(5,6,true));
         Assert.AreEqual(0,EndlessDirector.StampPrize(7,7,true));
     }
+
+    [TestCase(1,30,150)][TestCase(1,30,300)][TestCase(2,60,200)]
+    [TestCase(8,120,300)][TestCase(13,60,250)][TestCase(25,30,300)]
+    public void FirstFlightCanBePerfectByFollowingSignals(int stage,int fps,int delayMs){
+        var e=Fresh(stage);
+        var last=EndlessDirector.SkySignal.None;
+        int wait=-1;
+        while(e.Clock<6.8&&!e.Finished){
+            var signal=e.SkyGuide();
+            if(signal!=last){
+                last=signal;
+                wait=(int)System.Math.Ceiling(delayMs*fps/1000.0);
+            }
+            if(wait--==0){
+                switch(signal){
+                    case EndlessDirector.SkySignal.Jump:
+                    case EndlessDirector.SkySignal.Hop:e.Input(Act.Jump);break;
+                    case EndlessDirector.SkySignal.Left:e.Input(Act.Left);break;
+                    case EndlessDirector.SkySignal.Right:e.Input(Act.Right);break;
+                }
+            }
+            for(int i=0;i<120/fps;i++)e.Step();
+        }
+        Assert.AreEqual(1,e.Flights);
+        Assert.AreEqual(15,e.SkyCoins);
+        Assert.AreEqual(0,e.Hits);
+    }
+    [Test]public void FirstSkyPreviewDoesNotPromptAnEarlyJump(){
+        var e=Fresh();To(e,1.95);
+        Assert.AreEqual(EndlessDirector.SkySignal.Balloon,e.SkyGuide());
+        To(e,2.60);Assert.AreEqual(EndlessDirector.SkySignal.Jump,e.SkyGuide());
+        e.Input(Act.Jump);To(e,2.72);
+        Assert.AreEqual(EndlessDirector.SkySignal.None,e.SkyGuide());
+    }
+
+    [Test]public void MissingOneHookOnlyHidesItsOwnCoins(){
+        var e=Fresh();To(e,3.21);
+        var first=e.Hazards.Find(h=>h.Altitude>0&&h.T<6);
+        Assert.IsNotNull(first);
+        Assert.IsTrue(e.OffSkyRoute(first));
+        To(e,5.4);
+        var second=e.Hazards.Find(h=>h.Altitude>0&&h.T>9);
+        Assert.IsNotNull(second);
+        Assert.IsFalse(e.OffSkyRoute(second));
+    }
 }
