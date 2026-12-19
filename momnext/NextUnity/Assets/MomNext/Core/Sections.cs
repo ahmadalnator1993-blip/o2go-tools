@@ -821,6 +821,7 @@ namespace MomNext.Core
             Patterns(slots, a + shift + 0.6, b, stage, chunks);
             StreetThrows(slots, a + shift + 1.4, b - 0.6, stage, len);
             Cats(slots, t0 + shift, len - shift, D);
+            if (len - shift >= 9) Cats(slots, t0 + shift + (len - shift) / 2, (len - shift) / 2, D);   // a long street: a second cat's chance
             BeatSlots(slots, a + shift + 0.5, b, stage);
             return len;
         }
@@ -1082,10 +1083,7 @@ namespace MomNext.Core
                     if (Covered(ml, tm - 1.6, tm + 0.4)) { Why("mb:lane"); continue; }
                     if (Covered(third, tm - 0.7, tm + 0.4)) { Why("mb:third"); continue; }
                     // beside it a bus run up its plank when one fits (the buses are the street), else four parked cars
-                    PlannedRun run = null;
-                    double busFront = t + Upper.BusRampLen / v + 0.12;
-                    if (tm > busFront + 0.2 && LayBus(slots, idx, rl, t, b, stage, _rng.Value(), _rng.Value(), _rng.Value(), rest: true) >= 0) run = _prevPart;
-                    if (run == null) run = Cars(slots, idx, rl, front, Upper.Length(6), true, true);
+                    var run = Cars(slots, idx, rl, front, Upper.Length(6), true, true);
                     slots.Add(new Slot { T = tm, Row = One(ml, HazType.Minibus), Tag = "minibus", TagLane = -1, Length = MinibusLength, Need = run });   // and the rule (StreetFairness)
                     AddCover(ml, tm - 1.6, tm - 0.25, true);   // nothing else in its lane while it drives in
                     _keepOpen.Add(new double[] { third, tm - 0.8, tm + 0.5 });
@@ -1143,7 +1141,7 @@ namespace MomNext.Core
             {   // a stage spreads its lines over its length (two in one street when it is behind), with a few tries each
                 if (!Due(ref _nextLineM, Level != null ? b - 3 : a, Level != null ? Street.Lines(Level.Def.Id) : 0, LinesPlanned, 300)) return;
                 bool done = false;
-                for (int k = 0; k < 10 && !done; k++) done = Line(slots, a, b);
+                for (int k = 0; k < 16 && !done; k++) done = Line(slots, a, b);
                 if (!done) { if (Level == null) _nextLineM = Kin.Dist(a); return; }
                 a = _lastLineEnd + 1.0;
             }
@@ -1173,11 +1171,11 @@ namespace MomNext.Core
             if (Level != null && !Street.Has(st, Street.Element.BalloonAndRoofHop)) return;
             if (!Due(ref _nextBalloonM, Level != null ? b - 2 : a, Level != null ? Street.Balloons(Level.Def.Id) : 0, BalloonsPlanned, Street.EndlessBalloonEvery)) return;
             double t = 0; int lane = -1;
-            for (int k = 0; k < 6 && lane < 0; k++)
+            for (int k = 0; k < 12 && lane < 0; k++)
             {
                 t = a + 0.8 + _rng.Value() * Math.Max(0, b - a - 2.5);
                 if (Kin.Dist(t) > QuietFrom - 40 || Quiet(t, 0.2)) continue;
-                if (!Street.Combines(st, Street.Element.BalloonAndRoofHop) && HurtNear(slots, t, 1.2)) continue;   // new: alone
+                if (!FirstSeen.ContainsKey(Street.Element.BalloonAndRoofHop) && HurtNear(slots, t, 1.2)) continue;   // the first one: alone
                 lane = OpenLane(t - 0.3, t + 1.2, _rng.Value());
             }
             if (lane < 0) { if (Level == null) _nextBalloonM = Kin.Dist(a); return; }
@@ -1351,7 +1349,7 @@ namespace MomNext.Core
                 int lane = (int)(_rng.Value() * 2.999f);
                 float who = _rng.Value(), wv = _rng.Value();
                 bool roofNew = !Street.Combines(ElemStage(a), Street.Element.RoofHazards);
-                for (int tries = 0; tries < 10 && (Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || HurtNear(slots, tt, 0.35) || OpenLanes(tt - 0.5, tt + 0.3).Count < 2 || (roofNew && NearTag(slots, tt, 1.2, "roof_"))); tries++)
+                for (int tries = 0; tries < 20 && (Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || HurtNear(slots, tt, 0.35) || OpenLanes(tt - 0.5, tt + 0.3).Count < 2 || (roofNew && NearTag(slots, tt, 1.2, "roof_"))); tries++)
                     tt = a + (b - a) * _rng.Value();
                 if (tt > b || Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || (roofNew && NearTag(slots, tt, 1.2, "roof_"))) continue;
                 if (OpenLanes(tt - 0.5, tt + 0.3).Count < 2) continue;   // she throws into an open lane and leaves another open
@@ -1774,6 +1772,10 @@ namespace MomNext.Core
             DroppedRows++;
             string k = string.IsNullOrEmpty(sl.Tag) ? "?" : sl.Tag;
             if (why.Length > 0) Why("drop:" + k + ":" + why);
+            // a new thing first shown by this row, which was left out: it is shown again in a later street
+            Street.Element? gone = null;
+            foreach (var e in FirstSeen) if (Math.Abs(e.Value - sl.T) < 1e-9) { gone = e.Key; break; }
+            if (gone.HasValue) FirstSeen.Remove(gone.Value);
             DropsByTag[k] = DropsByTag.TryGetValue(k, out var n) ? n + 1 : 1;
         }
 
