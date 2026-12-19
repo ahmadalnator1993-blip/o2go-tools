@@ -115,6 +115,7 @@ namespace MomNext
             ProgressTick();   // HaraGame.Progress.cs: the run's watcher
             StoryTick();      // HaraGame.Story.cs: the chapter's half-way moment
             MetaTick(dt);     // HaraGame.Meta.cs: the loot over the street and the event multiplier
+            ShardsTick(dt);   // HaraGame.Shards.cs: the shard's look on the street and its count in the HUD
         }
 
         /// The stage's own events (the director fires them; the sound and the cue are here).

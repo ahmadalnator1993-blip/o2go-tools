@@ -965,6 +965,7 @@ namespace MomNext
             ProgressAfterRun(false, false);   // HaraGame.Progress.cs: family missions, sweets, the mood wheel, challenges
             AlbumAfterRun(false);             // HaraGame.Album.cs: stickers, failure trophies, the word hunt, the hara
             MetaAfterRun(false, false);       // HaraGame.Meta.cs: streak, pass, event, big challenge, league, story step, boxes
+            ShardsAfterRun();                 // HaraGame.Shards.cs: the run's basil-pot shards, Teta's glued pot and its street floor
             Hud.AppendResult(HeroStore.Book.NextUnlockLine(_lang));
             if (_unlocked.Count > 0 && _heroes) _heroes.Celebrate(new List<string>(_unlocked), _lang);
             if (_heroHud) _heroHud.Hide();

@@ -44,6 +44,7 @@ namespace MomNext
             if (_e == null) return;
             ProgressRunStart();   // HaraGame.Progress.cs: the run's watcher, the mood wheel's head start and «الماما سامحتك»
             MetaRunStart();       // HaraGame.Meta.cs: the run's boxes, key and event tokens
+            ShardsRunStart();     // HaraGame.Shards.cs: the basil-pot shards on the street and the player's street floor
             if (_chase == null) StartCoroutine(RunWatch(_e));
             // after three runs straight into the run; a quick retry (deep study #3) never waits for the intro either
             if (EnsureCineUi() && _chase == null && !_e.AfterStory && !_replaying && _progress.Runs < 3 && !QuickRestart) StartCoroutine(IntroPlay(_e));
@@ -171,6 +172,7 @@ namespace MomNext
             var e = _e;
             int cost = e.ReviveCost; var jar = SweetStore.Jar;
             _reviveUi.Show(_lang, Girl, Monetize.RewardedReady, cost, jar.Sweets, jar.FreeRevives > 0);
+            _reviveUi.SetRun(e.DistanceMetres, _progress.BestDistance);   // «تيتا بتنقذك!»: this run against the best (ReviveView.cs)
             Buzz(80);
             int choice = 0; bool adBusy = false; float adWait = 0;
             FeelDailyShow(_reviveUi, e, () => { if (choice == 0 && !adBusy) choice = 3; });   // today's free chance (HaraGame.Feel2.cs)
