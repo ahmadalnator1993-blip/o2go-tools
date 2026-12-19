@@ -77,7 +77,8 @@ namespace MomNext
             MenuRow.Big(body, "Campaign", y(), y() + h - .024f, UiKit.Red, "star", hub.T("c_campaign"),
                 hub.T("c_sub_campaign") + "  ★" + camp.TotalStars(false) + "/90", rtl).onClick.AddListener(() => { hub.Close(pop); hub.OpenMap(); }); i++;
             MenuRow.Big(body, "Endless", y(), y() + h - .024f, UiKit.Sun, "play", hub.T("start_endless"), hub.T("m_sub_endless"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayEndless)); i++;
-            MenuRow.Big(body, "Story", y(), y() + h - .024f, UiKit.Leaf, "book", hub.T("m_story"), hub.T("m_sub_story"), rtl).onClick.AddListener(() => hub.Go(() => g.MenuPlayStory(false))); i++;
+            bool pro = StoryStore.PrologueSeen;   // the story (StoryViews.cs): where it stands, and its Chapters list
+            MenuRow.Big(body, "Story", y(), y() + h - .024f, UiKit.Leaf, "book", Story.RowLabel(camp, pro, hub.Lang), Story.RowSub(camp, pro, hub.Lang), rtl).onClick.AddListener(() => { hub.Close(pop); hub.OpenChapters(); }); i++;
             if (skip) { MenuRow.Big(body, "Skip", y(), y() + h - .024f, UiKit.Sky, "replay", hub.T("start_skip"), hub.T("m_sub_skip"), rtl).onClick.AddListener(() => hub.Go(() => g.MenuPlayStory(true))); i++; }
             MenuRow.Big(body, "Daily", y(), y() + h - .024f, UiKit.Purple, "flag", hub.T("start_daily"), hub.T("m_sub_daily"), rtl).onClick.AddListener(() => hub.Go(g.MenuPlayDaily)); i++;
             MenuRow.Big(body, "Ladder", y(), y() + h - .024f, UiKit.Orange, "trophy", hub.T("m_ladder"), hub.T("m_sub_ladder"), rtl).onClick.AddListener(() => hub.Push(LadderView.Open(hub))); i++;
