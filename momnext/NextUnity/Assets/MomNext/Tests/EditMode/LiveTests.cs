@@ -11,7 +11,7 @@ namespace MomNext.Tests
     public class LiveTests
     {
         static readonly string[] Every = LiveKinds.All.Concat(new[] { LiveKinds.Bus }).Concat(LiveKinds.Movers).ToArray();
-        static bool Opens(string k) => k == LiveKinds.HouseDoor || k == LiveKinds.Wash || k == LiveKinds.Shutter || k == LiveKinds.Barrier || k == MoveKinds.Door;
+        static bool Opens(string k) => k == LiveKinds.CarIn || k == LiveKinds.HouseDoor || k == LiveKinds.Wash || k == LiveKinds.Shutter || k == LiveKinds.Barrier || k == MoveKinds.Door;
 
         static EndlessPlanner Endless(uint seed, double until = 240) { var p = new EndlessPlanner(seed, 0, 1); p.PlanUntil(until); return p; }
         static EndlessPlanner Stage(int id, bool hard = false) { var p = new EndlessPlanner(new StagePlan(CampaignBook.Get(id), hard)); p.PlanUntil(400); return p; }
@@ -126,7 +126,8 @@ namespace MomNext.Tests
             double rate = n * 10 / Math.Max(1, time);
             TestContext.WriteLine($"live rows per 10 s of street: {rate:0.00}; " + string.Join(", ", counts.OrderByDescending(x => x.Value).Select(x => x.Key + " " + x.Value)));
             Assert.Greater(rate, 0.6, "live things on every street");
-            foreach (var k in LiveKinds.All) Assert.IsTrue(counts.ContainsKey(k), k + " is on the street in 20 runs");
+            foreach (var k in LiveKinds.All) if (k != LiveKinds.Car) Assert.IsTrue(counts.ContainsKey(k), k + " is on the street in 20 runs");
+            Assert.IsTrue(counts.ContainsKey(LiveKinds.Car) || counts.ContainsKey(LiveKinds.CarIn), "a car crossing or turning in");   // across two lanes only where all three are open
         }
 
         [Test] public void Each_District_Has_Its_Own_Live_Things_Every_500_Metres()

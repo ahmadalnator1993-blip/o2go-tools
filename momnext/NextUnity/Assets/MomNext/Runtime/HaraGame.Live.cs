@@ -32,6 +32,7 @@ namespace MomNext
                 case LiveKinds.Shutter: return "live_shutter";
                 case LiveKinds.Barrier: return "live_barrier";
                 case LiveKinds.Car: return "live_car";
+                case LiveKinds.CarIn: return "live_carin";
                 case MoveKinds.Roll: return "live_roll";
                 case MoveKinds.Door: return "live_taxi";
                 case MoveKinds.SlowCart: return "live_slowcart";
@@ -102,6 +103,14 @@ namespace MomNext
                             car.localScale = new Vector3(dir < 0 ? -1 : 1, 1, 1);   // built nose left: from the left it drives right
                             var l = car.Find("lights"); if (l && l.gameObject.activeSelf != (!p.Tell || blink)) l.gameObject.SetActive(!p.Tell || blink);
                         }
+                        break;
+                    }
+                case LiveKinds.CarIn:
+                    {   // across the street as it noses out, then turned along the lane, its lights blinking with the horn
+                        t.position += new Vector3(p.X, 0, 0);
+                        int from = dir != 0 ? dir : side;
+                        var car = t.Find("car"); if (car) car.localRotation = Quaternion.Euler(0, 90f * from * (1 - p.Open), 0);
+                        var l = car ? car.Find("lights") : null; if (l && l.gameObject.activeSelf != (!p.Tell || blink)) l.gameObject.SetActive(!p.Tell || blink);
                         break;
                     }
                 case LiveKinds.Bus:

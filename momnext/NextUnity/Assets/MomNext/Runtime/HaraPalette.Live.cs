@@ -27,6 +27,7 @@ namespace MomNext
                 case "live_shutter": LiveShutter(r); break;
                 case "live_barrier": LiveBarrier(r); break;
                 case "live_car": LiveCar(r); break;
+                case "live_carin": LiveCarIn(r); break;
                 case "live_alley": LiveAlley(r); return root;   // a house wall: no outline, no shadow
                 case "live_roll": LiveCylinder(r); break;
                 case "live_taxi": LiveTaxi(r); break;
@@ -170,6 +171,22 @@ namespace MomNext
                     Prim(PrimitiveType.Cylinder, car, new Vector3(x, .32f, z), new Vector3(.62f, .12f, .62f), Or(Asphalt, Wall), new Vector3(90, 0, 0));
             var lights = Part("lights", car);
             foreach (var z in new[] { -.6f, .6f }) Prim(PrimitiveType.Cube, lights, new Vector3(-2.01f, .7f, z), new Vector3(.04f, .16f, .3f), Or(Pickup, Glass));
+            Ground(car, 4.4f);
+        }
+
+        /// A car turning in from a side street: built along the lane (nose toward the kid), HaraGame.Live.cs turns it in.
+        void LiveCarIn(Transform r)
+        {
+            var car = Part("car", r);
+            var paint = LiveCarPaint[Random.Range(0, LiveCarPaint.Length)];
+            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, .58f, 0), new Vector3(1.75f, .72f, 4.0f), Paint), paint);
+            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, 1.2f, .2f), new Vector3(1.6f, .58f, 2.1f), Paint), paint * .85f);
+            Prim(PrimitiveType.Cube, car, new Vector3(0, 1.2f, -.88f), new Vector3(1.45f, .45f, .02f), Or(Glass, Wall), new Vector3(25, 0, 0));
+            foreach (var x in new[] { -.82f, .82f })
+                foreach (var z in new[] { -1.35f, 1.35f })
+                    Prim(PrimitiveType.Cylinder, car, new Vector3(x, .32f, z), new Vector3(.62f, .12f, .62f), Or(Asphalt, Wall), new Vector3(0, 0, 90));
+            var lights = Part("lights", car);
+            foreach (var x in new[] { -.6f, .6f }) Prim(PrimitiveType.Cube, lights, new Vector3(x, .7f, -2.01f), new Vector3(.3f, .16f, .04f), Or(Pickup, Glass));
             Ground(car, 4.4f);
         }
 

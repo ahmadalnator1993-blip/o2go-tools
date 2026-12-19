@@ -22,9 +22,10 @@ namespace MomNext.Core
         public const string Shutter = "shutter";      // a shop's shutter rolls down to head height (slide under)
         public const string Barrier = "barrier";      // a parking barrier bobs up and down, then comes down (slide under)
         public const string Car = "carcross";         // a car noses out of a side street and stops across two lanes (change lane)
+        public const string CarIn = "carin";          // a car turns in from a side street and stops in the lane (change lane)
 
         /// Placed as live rows on the street (the bus is a bus run's own look).
-        public static readonly string[] All = { HouseDoor, Seller, Ball, Wash, TwoWay, Shutter, Barrier, Car };
+        public static readonly string[] All = { HouseDoor, Seller, Ball, Wash, TwoWay, Shutter, Barrier, Car, CarIn };
         /// Round v3's movers, moving now too: the rolling gas cylinder, the taxi door, the handcart that slows down.
         public static readonly string[] Movers = { MoveKinds.Roll, MoveKinds.Door, MoveKinds.SlowCart };
 
@@ -69,7 +70,7 @@ namespace MomNext.Core
                 case Wash: return 4;
                 case Shutter: case Bus: return 5;
                 case Barrier: return 6;
-                case Car: return Street.MinibusFrom;   // a vehicle crossing, with the minibuses
+                case Car: case CarIn: return Street.MinibusFrom;   // a vehicle crossing, with the minibuses
             }
             return 2;
         }
@@ -98,7 +99,7 @@ namespace MomNext.Core
                 case LiveKinds.Bus: return 4.4f;
                 case LiveKinds.Seller: return 2.8f;
                 case LiveKinds.HouseDoor: return 2.6f;
-                case LiveKinds.Car: return 2.7f;
+                case LiveKinds.Car: case LiveKinds.CarIn: return 2.7f;
             }
             return 2.4f;
         }
@@ -184,6 +185,14 @@ namespace MomNext.Core
                         p.X = from * 7.0f * (1 - k2);
                         break;
                     }
+                case LiveKinds.CarIn:
+                    {   // turns in out of a side street (across the street at first, then along the lane) and stops
+                        int from = dir != 0 ? dir : side;
+                        float k2 = Out(s + 1.5, s, t);
+                        p.X = from * 6.0f * (1 - k2);
+                        p.Open = k2;   // how far it has turned into the lane
+                        break;
+                    }
                 case MoveKinds.Roll:
                     {   // a gas cylinder rolls off the pavement (or off the lorry) and comes to rest in the lane
                         float k2 = Out(s + 1.4, s, t);
@@ -223,13 +232,13 @@ namespace MomNext.Core
         static readonly string[][] Mix =
         {
             new[] { LiveKinds.HouseDoor, LiveKinds.Ball, LiveKinds.Wash, LiveKinds.Seller },     // the old lane: doors, kids, doorsteps
-            new[] { LiveKinds.Car, LiveKinds.Ball, LiveKinds.Seller, LiveKinds.Barrier },        // the seaside quarter: traffic
+            new[] { LiveKinds.Car, LiveKinds.Ball, LiveKinds.Seller, LiveKinds.Barrier, LiveKinds.CarIn },   // the seaside quarter: traffic
             new[] { LiveKinds.Seller, LiveKinds.TwoWay, LiveKinds.Shutter, LiveKinds.Ball },     // the green market: carts and stalls
             new[] { LiveKinds.TwoWay, LiveKinds.Shutter, LiveKinds.HouseDoor, LiveKinds.Seller },// the lantern bazaar: stalls and shutters
             new[] { LiveKinds.Wash, LiveKinds.HouseDoor, LiveKinds.Barrier, LiveKinds.Ball },    // jasmine quarter: washing day
-            new[] { MoveKinds.Roll, LiveKinds.Barrier, LiveKinds.Car, LiveKinds.Wash },          // the stone steps: cylinders rolling down
+            new[] { MoveKinds.Roll, LiveKinds.Barrier, LiveKinds.Car, LiveKinds.Wash, LiveKinds.CarIn },     // the stone steps: cylinders rolling down
         };
-        static readonly int[][] Weight = { new[] { 4, 3, 2, 1 }, new[] { 4, 2, 3, 1 }, new[] { 4, 3, 2, 1 }, new[] { 4, 3, 2, 1 }, new[] { 4, 3, 2, 1 }, new[] { 4, 2, 3, 1 } };
+        static readonly int[][] Weight = { new[] { 4, 3, 2, 1 }, new[] { 2, 2, 3, 1, 3 }, new[] { 4, 3, 2, 1 }, new[] { 4, 3, 2, 1 }, new[] { 4, 3, 2, 1 }, new[] { 4, 2, 1, 1, 3 } };
 
         public static IList<string> Kinds(int d) => Mix[((d % Count) + Count) % Count];
 
@@ -250,6 +259,24 @@ namespace MomNext.Core
             for (int i = mix.Length - 1; i >= 0; i--) if (Open(mix[i], stage)) return mix[i];
             return null;
         }
+
+        /// Like Pick, among the things of one answer only (null when the district has none open).
+        public static string PickOf(int d, float roll, double stage, HazType answer)
+        {
+            var mix = Mix[((d % Count) + Count) % Count]; var w = Weight[((d % Count) + Count) % Count];
+            int total = 0;
+            for (int i = 0; i < mix.Length; i++) if (Open(mix[i], stage) && Answer(mix[i]) == answer) total += w[i];
+            if (total == 0) return null;
+            float x = roll * total, c = 0; string last = null;
+            for (int i = 0; i < mix.Length; i++)
+            {
+                if (!Open(mix[i], stage) || Answer(mix[i]) != answer) continue;
+                c += w[i]; last = mix[i];
+                if (x < c) return mix[i];
+            }
+            return last;
+        }
+        static HazType Answer(string kind) => kind == MoveKinds.Roll ? HazType.Wall : LiveKinds.Type(kind);
 
         public static bool Open(string kind, double stage)
             => kind == MoveKinds.Roll ? Street.Combines(stage, Street.Element.RollingCylinder) : stage >= LiveKinds.From(kind);
@@ -351,7 +378,7 @@ namespace MomNext.Core
             {
                 int l = (s0 + k) % 3;
                 if (lanes[l] != from || cov[l] || (LiveKinds.Side(kind) && l == 1)) continue;
-                string move = kind;
+                string move = kind == LiveKinds.CarIn ? LiveKinds.WithSide(kind, l == 0 ? -1 : l == 2 ? 1 : (r2 < 0.5f ? -1 : 1)) : kind;
                 if (kind == LiveKinds.Seller)
                 {   // he starts in a free lane next to his own
                     int f = Free(l - 1) ? l - 1 : Free(l + 1) ? l + 1 : -1;
@@ -381,23 +408,32 @@ namespace MomNext.Core
             var rng = LiveRng;
             int n = (int)Math.Floor(LivePer10[tier] * (b - a) / 10 + rng.Value());
             if (_showcase) n = Math.Max(n, (int)((b - a) / 2.5));
+            // the moments along the street with room for one more thing: nothing within the answer gap, Mom's marks well clear
+            var spots = new List<double>();
+            for (double tt = a + 0.6; tt <= b - 0.8; tt += 0.2)
+                if (!Quiet(tt, 0.8) && !HurtNear(slots, tt, gap) && !NearThrow(slots, tt - 1.2, tt + 1.2) && !NearTag(slots, tt, 1.7, "new_")) spots.Add(tt);
             for (int k = 0; k < n; k++)
             {
-                float roll = rng.Value(), r2 = rng.Value(), r3 = rng.Value(), r4 = rng.Value();
+                float roll = rng.Value(), r2 = rng.Value(), r3 = rng.Value(), r4 = rng.Value(), rw = rng.Value(), rp = rng.Value();
                 double t = 0; bool ok = false;
-                for (int tries = 0; tries < 14 && !ok; tries++)
+                for (int tries = 0; tries < 6 && !ok && spots.Count > 0; tries++)
                 {
-                    t = a + 0.8 + (b - a - 1.6) * (n <= 1 ? rng.Value() : (k + rng.Value()) / n);
-                    if (t > b - 0.8 || t < a + 0.6) continue;
-                    if (Quiet(t, 0.8) || HurtNear(slots, t, gap) || NearThrow(slots, t - 1.2, t + 1.2) || NearTag(slots, t, 1.7, "new_")) continue;
-                    ok = true;
+                    int i = (int)(rp * (spots.Count - 0.001f)); rp = rng.Value();
+                    t = spots[i]; spots.RemoveAt(i);
+                    ok = !HurtNear(slots, t, gap);   // a thing placed since may sit close
                 }
                 if (!ok) { LiveWhy("live:busy"); continue; }
-                if (tier >= 1 && !_showcase && rng.Value() < 0.4f && RhythmChain(slots, t, tier)) { RhythmChains++; PatternsPlanned++; LiveWhy("live:rhythm"); continue; }   // fifty list #7
-                // the district the kid is in when it comes (a long street can run into the next one)
-                string kind = _showcase ? LiveKinds.All[_showcaseNext % LiveKinds.All.Length] : LiveDistricts.Pick(DistrictAt(t), roll, ElemStage(t));
+                if (tier >= 1 && !_showcase && rng.Value() < 0.3f && RhythmChain(slots, t, tier)) { RhythmChains++; PatternsPlanned++; LiveWhy("live:rhythm"); continue; }   // fifty list #7
+                // the district the kid is in when it comes (a long street can run into the next one); where two lanes are open, most
+                // often one of its things that closes a lane (a door, the seller, a car), which the street's own rows rarely have
+                string kind;
+                if (_showcase) kind = LiveKinds.All[_showcaseNext++ % LiveKinds.All.Length];
+                else
+                {
+                    kind = OpenLanes(t - 0.7, t + 0.4).Count >= 2 && rw < 0.65f ? LiveDistricts.PickOf(DistrictAt(t), roll, ElemStage(t), HazType.Wall) : null;
+                    kind = kind ?? LiveDistricts.Pick(DistrictAt(t), roll, ElemStage(t));
+                }
                 if (kind == null) continue;
-                if (_showcase) _showcaseNext++;   // the capture: the next kind each time
                 if (!LiveRow(slots, kind, t, r2, r3, r4)) LiveWhy("live:nolane:" + kind); else LiveWhy("live:ok");
             }
         }
@@ -440,6 +476,7 @@ namespace MomNext.Core
                     move = LiveKinds.WithSide(kind, free - lane);
                 }
                 else free = others[(int)(r3 * (others.Count - 0.001f))];
+                if (kind == LiveKinds.CarIn) move = LiveKinds.WithSide(kind, lane == 0 ? -1 : lane == 2 ? 1 : (r3 < 0.5f ? -1 : 1));   // it turns in from the side street nearest its lane
                 if (open.Count == 3 && r4 < 0.6f)
                 {   // a still thing in the third lane: its free lane has to be read
                     int m = 3 - lane - free;

@@ -16,6 +16,7 @@ namespace MomNext.Core
             { "warn_twoway", new[] { "بسطة! وطّي تحتها أو نطّ فوقها", "A stall! Duck under it or jump on top", "¡Un puesto! Agáchate debajo o salta encima", "Un étal ! Glisse dessous ou saute dessus", "Tezgâh! Altından kay ya da üstüne zıpla" } },
             { "warn_shutter", new[] { "باب المحل الحديد نازل! وطّي", "A shop shutter is coming down! Duck", "¡Baja la persiana de la tienda! Agáchate", "Le rideau du magasin descend ! Baisse-toi", "Dükkân kepengi iniyor! Eğil" } },
             { "warn_barrier", new[] { "الحاجز بنزل وبطلع... وطّي!", "The barrier bobs up and down: duck!", "¡La barrera sube y baja: agáchate!", "La barrière monte et descend : baisse-toi !", "Bariyer inip kalkıyor: eğil!" } },
+            { "warn_carin", new[] { "سيارة لافّة من الحارة! زمّور", "A car is turning in from a side street!", "¡Un coche gira desde una calle lateral!", "Une voiture débouche d’une ruelle !", "Yan sokaktan bir araba dönüyor!" } },
             { "warn_carcross", new[] { "سيارة قاطعة الشارع! دير بالك", "A car is pulling out across the street!", "¡Un coche sale cruzando la calle!", "Une voiture sort en travers de la rue !", "Bir araba yolun karşısına çıkıyor!" } },
             // each district's own street, said under its name when the kid runs into it
             { "live_tip_0", new[] { "أبواب بتنفتح فجأة وولاد بلعبوا طابة", "Doors swing open and kids kick balls", "Puertas que se abren y niños con la pelota", "Des portes qui s’ouvrent et des gamins au ballon", "Aniden açılan kapılar, top oynayan çocuklar" } },
