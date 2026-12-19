@@ -68,7 +68,7 @@ namespace MomNext.Core
         public const int StormBonus = 200, StormCoins = 40; public int StormsSurvived; int _stormHits;
         /// Stages: every StageMetres the street becomes another quarter (Districts paints it); reaching one pays a little,
         /// more the deeper the run goes, and the banner names it.
-        public const float StageMetres = 600; public int Stage;
+        public const float StageMetres = (float)LiveDistricts.Metres; public int Stage;   // round v4: a named district every 500 m
         public static int StageCoins(int stage) => Math.Min(60, 10 * stage);
         public static int StageScore(int stage) => 250 * stage;
         /// After a hit the kid stumbles and Mom gains during it; the classic total stays RunRules.HitGapLoss.
@@ -283,6 +283,7 @@ namespace MomNext.Core
             PlayTick(now);   // the play study: live throws, her shout, Teta's house, the aunties, the cat (EndlessDirector.Play.cs)
             if (Finished) return;
             StreetTick(now);   // runner study v3: the minibuses' horns
+            LiveTick(now);     // round v4: the live street's warnings, the districts, the secret alleys (EndlessDirector.Live.cs)
 
             while (_rowCur < Plan.Rows.Count && Plan.Rows[_rowCur].M - Distance <= ViewAhead) Spawn(Plan.Rows[_rowCur++]);
             while (_pickCur < Plan.Pickups.Count && Plan.Pickups[_pickCur].M - Distance <= ViewAhead)
@@ -504,6 +505,7 @@ namespace MomNext.Core
             bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet || (GarageRide && Garage.Magnetic(Ride));
             if (CastResolve(h, inLane, magnet)) return;
             if (PlayResolve(h, inLane, magnet)) return;   // the golden letter, the aunties
+            if (LiveResolve(h, inLane)) return;           // the soapy doorstep (EndlessDirector.Live.cs)
             if (h.Type == HazType.Pickup)
             {
                 bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
@@ -581,6 +583,7 @@ namespace MomNext.Core
                 clear = !inLane || !up || Runner.Hanging || Runner.Floating || Runner.FeetY >= h.Height + RunRules.BoxClear;
                 if (clear && inLane && up) RoofThingsJumped++;
             }
+            clear = LiveClear(h, inLane, clear);   // the two-way stall's table (EndlessDirector.Live.cs)
             if (!clear && Grace > 0) { h.Cleared = true; Fire("grace_pass"); return; }   // just revived: nothing hits, nothing is earned
             if (!clear && Power != PowerKind.None)
             {   // powers that turn a hit into a pass; each says so, so the player sees why

@@ -548,6 +548,7 @@ namespace MomNext.Core
                 slots.Add(new Slot { T = t, Base = true });
             }
 
+            if (idx > 0 && (pe == null || AlleyFits(pe.Kind))) Alley(slots, t0, s.T1, idx);   // the narrow alley (EndlessDirector.Live.cs): one lane for a few seconds
             if (idx > 0) Bridge(slots, s, t0, s.T1, idx);   // parked cars at its edges when nothing to climb would last too long
             // a rest that got no parked run (its event keeps the lanes): the next stretch is the street, not a set piece with
             // nothing to climb (runner study v3 a: never too long without a vehicle)
@@ -571,6 +572,8 @@ namespace MomNext.Core
             double ts = t0 + 0.8 + _rng.Value() * Math.Max(0, len - 3.2);
             Trail(coins, ts, Level != null ? 7 : 5, 0.3, -1, idx, first);
             if (Level != null && len > 4.5) Trail(coins, Math.Min(s.T1 - 1.8, ts + 2.4), 6, 0.3, -1, idx, first);   // stages: enough coins for the coin star
+            UnderCoins(coins, first, idx);
+            foreach (var al in AlleySpans) if (al[0] >= t0 && al[1] <= s.T1) Trail(coins, al[0] + 0.25, (int)((al[1] - al[0]) / 0.3), 0.3, (int)al[2], idx, first);   // coins along the alley
             Commit(coins);
             StageTopUp(t0, s.T1, idx, first);   // stages: keep pace with the coin star
 
@@ -679,6 +682,8 @@ namespace MomNext.Core
             }
             else { Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 4, 0.3, -1, idx, first); SpringCoins(coins, first, idx); }
             Specials(coins, s, idx, first);   // the golden letter and the spotter aunties
+            UnderCoins(coins, first, idx);    // coins under every rug, sheet, shutter and barrier (EndlessDirector.Live.cs)
+            if (street) Secret(s, first);     // a secret side alley now and then
             Commit(coins);
             StageTopUp(t0, s.T1, idx, first);   // stages: keep pace with the coin star
 
@@ -807,7 +812,7 @@ namespace MomNext.Core
         double PlanStreet(Section s, List<Slot> slots, double t0, float D, bool parking, int chunksOverride = 0)
         {
             double stage = StageAt(t0); int tier = Street.Tier(stage), chunks = chunksOverride > 0 ? chunksOverride : Street.ChunksPerRest(stage);
-            double len = chunks * (5.0 + 0.6 * _rng.Value());
+            double len = chunks * (Street.ChunkSeconds[tier] + 0.6 * _rng.Value());   // longer rhythm groups higher up (runner study v3 c)
             if (s.Kind == SectionKind.Bend) s.Side = _rng.Value() < 0.5f ? -1 : 1;
             Owe(Kin.Dist(t0 + len));
             double a = t0 + 0.3, b = t0 + len - 0.5;
@@ -827,6 +832,7 @@ namespace MomNext.Core
             FreeSprings(slots, a + shift, b, stage);
             Patterns(slots, a + shift + 0.6, b, stage, chunks);
             StreetThrows(slots, a + shift + 1.4, b - 0.6, stage, len);
+            LiveSlots(slots, a + shift + 0.8, b - 0.4, stage);   // the live street (EndlessDirector.Live.cs): doors, carts, a crossing car
             Cats(slots, t0 + shift, len - shift, D);
             if (len - shift >= 9) Cats(slots, t0 + shift + (len - shift) / 2, (len - shift) / 2, D);   // a long street: a second cat's chance
             BeatSlots(slots, a + shift + 0.5, b, stage);
@@ -1027,7 +1033,8 @@ namespace MomNext.Core
                 // only a plank or stairs front is the street kid's way in; a bus front past cars, a spring or a roof gap is
                 // reached from above (its lane stays covered for it), and it needs what leads up to it
                 slots.Add(new Slot { T = f, Row = One(lane, type), Tag = tag, TagLane = -1, Length = length, Own = run.Ramp ? lane + 1 : 0, Run = run, Key = run,
-                                     Need = p == 0 ? access : firstRun == null ? null : (object)_prevPart });
+                                     Need = p == 0 ? access : firstRun == null ? null : (object)_prevPart,
+                                     Move = p == 0 && !rest ? StopBus(lane, way, f) : null, MoveLane = lane });   // fifty list #5: now and then it pulls out of its stop
                 _prevPart = run;
                 if (firstRun == null) firstRun = run;
                 if (p > 0) Count(Street.Pattern.RoofHop);
@@ -1072,11 +1079,11 @@ namespace MomNext.Core
         void Minibuses(List<Slot> slots, double a, double b, double stage, int idx)
         {
             if (ElemStage(a) < Street.MinibusFrom) return;
-            _minibusDebt = Math.Min(_minibusDebt, 1.6);   // what could not be placed is not carried on and on (it would fill the streets)
+            _minibusDebt = Math.Min(_minibusDebt, 2.6);   // what could not be placed is not carried on and on (it would fill the streets)
             for (int guard = 0; guard < 3 && (_minibusDebt >= 1 || (_minibusDebt > 0.25 && _rng.Value() < _minibusDebt)); guard++)
             {
                 bool placed = false;
-                for (int k = 0; k < 8 && !placed; k++)
+                for (int k = 0; k < 12 && !placed; k++)
                 {   // a few spots along the street, and the lanes round
                     double t = a + 0.6 + _rng.Value() * Math.Max(0, b - a - 2.4);
                     int rl = (int)(_rng.Value() * 2.999f), side = _rng.Value() < 0.5f ? -1 : 1, ml = rl + side;
@@ -1099,7 +1106,7 @@ namespace MomNext.Core
                     run.Beside = ml; MinibusesPlanned++; _rampDebt -= 1; Why("mb:ok");
                     placed = true;
                 }
-                _minibusDebt -= placed ? 1 : 0.4;
+                _minibusDebt -= placed ? 1 : 0.25;
             }
         }
         public const float MinibusLength = 6.5f;
@@ -1262,6 +1269,7 @@ namespace MomNext.Core
                 switch (pat)
                 {
                     case Street.Pattern.Zigzag:
+                        if (tier >= 1 && LiveRng.Value() < 0.35f && RhythmChain(slots, t, open, tier)) { pat = Street.Pattern.Rhythm; done = true; break; }   // fifty list #7
                         if (open.Count < 3) break;
                         {   // full blocks leaving one side, then the other side, then back: 1.0 s apart, 0.7 s at the top tier
                             double step = Math.Max(gap, 1.0 - 0.06 * tier); int free = l == 1 ? 0 : l;
@@ -1375,12 +1383,12 @@ namespace MomNext.Core
         }
 
         /// Something to hit among the authored rows within r seconds of t (vehicle fronts and bonus props aside).
-        static bool HurtNear(List<Slot> slots, double t, double r)
+        static bool HurtNear(List<Slot> slots, double t, double r, bool flyingAside = false)
         {
             foreach (var sl in slots)
             {
                 if (sl.Base || sl.Row == null || Math.Abs(sl.T - t) >= r) continue;
-                for (int l = 0; l < 3; l++) { var h = sl.Row.Lanes[l]; if (h.HasValue && !Moves.Harmless(h.Value) && h != HazType.Car) return true; }
+                for (int l = 0; l < 3; l++) { var h = sl.Row.Lanes[l]; if (h.HasValue && !Moves.Harmless(h.Value) && h != HazType.Car && !(flyingAside && h == HazType.Throw)) return true; }
             }
             return false;
         }
@@ -1395,7 +1403,7 @@ namespace MomNext.Core
             for (double t = a; t <= b - 0.3; t += every * (0.88 + 0.24 * _rng.Value()))
             {
                 if (Quiet(t, 0)) { Why("beat:quiet"); continue; }
-                if (HurtNear(slots, t, gap)) { Why("beat:authored"); continue; }   // off any authored row with something to hit (parked fronts and props aside)
+                if (HurtNear(slots, t, gap, true)) { Why("beat:authored"); continue; }   // off any authored row with something to hit (parked fronts and props aside)
                 slots.Add(new Slot { T = t, Beat = true });
                 _rng.Value();   // (the old filler roll, kept so the sequence does not shift)
             }
@@ -1806,6 +1814,7 @@ namespace MomNext.Core
             if (!string.IsNullOrEmpty(move) && moveLane >= 0) { pr.Move = move; pr.MoveLane = moveLane; }
             if (string.IsNullOrEmpty(tag) && !allLanes) Surprise(pr);
             Rows.Add(pr);
+            LiveAdded(pr);   // the live street's own list (EndlessDirector.Live.cs)
         }
 
         /// Street surprises on plain rows (Ahmad, 18 Dec): the vegetable seller pushing his cart across the road, a flower pot

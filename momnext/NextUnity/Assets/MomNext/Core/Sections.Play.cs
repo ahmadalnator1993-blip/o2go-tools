@@ -185,7 +185,9 @@ namespace MomNext.Core
                 var r = new Row();
                 if (k % 2 == 0) { r.Lanes[b] = HazType.Box; r.Lanes[c] = HazType.Wall; }
                 else { r.Lanes[b] = HazType.Wall; r.Lanes[c] = HazType.Box; }
-                slots.Add(Authored(t, r, "cylinders"));
+                var roll = LorryRoll(t, k);   // fifty list #9: now and then a cylinder rolls off the lorry into the far lane
+                if (roll != null) slots.Add(new Slot { T = t, Row = r, Tag = "cylinders", TagLane = -1, Move = roll, MoveLane = c });
+                else slots.Add(Authored(t, r, "cylinders"));
             }
             slots.Add(Authored(t0 + len - 0.7, One(a, HazType.Throw), "mom", warn: 1.3f));
             MomThrows++;
