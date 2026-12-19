@@ -71,11 +71,11 @@ namespace MomNext.Core
         public static float Pips(int basePips, int level) => basePips + PipPerLevel * (ClampLevel(level) - 1);
 
         /// Speed: how fast he wins ground back from Mom (the gap's regain). 3 pips = the old classic pace.
-        public static float RegainMul(float pips) => 1f + .06f * (pips - 3f);
+        public static float RegainMul(float pips) => 1f + .08f * (pips - 3f);
         /// Jump: how high he jumps. Never below the old classic jump (so every bus, car and line stays in reach).
         public static float JumpMul(float pips) => 1f + .035f * Math.Max(0f, pips - 2f);
         /// Strength: how much of the gap a knock costs. 3 pips = the old classic knock.
-        public static float KnockMul(float pips) => Math.Max(.65f, 1f - .07f * (pips - 3f));
+        public static float KnockMul(float pips) => Math.Max(.65f, 1f - .08f * (pips - 3f));
 
         /// How long the button power lasts (seconds) at a level; 0 for the instant ones (Dash, and Backpack waits for a hit).
         public static float PowerSeconds(HeroPower p, int level)

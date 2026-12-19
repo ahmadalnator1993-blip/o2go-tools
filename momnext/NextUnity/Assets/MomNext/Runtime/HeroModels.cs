@@ -26,6 +26,7 @@ namespace MomNext
             var g = Object.Instantiate(p, parent, false); g.name = id;
             if (id == "fahd") ThobeLift.Attach(g);
             if (id == "mom") { ThobeLift.Attach(g, "Left"); MomRunPose.Attach(g); }   // gown hem up in one hand, slipper up in the other
+            if (id == "slipper") OutfitPaint.Slipper(g.transform, HeroStore.Looks.Current(MomNext.Core.LookKind.Slipper));   // the skin bought for Mom's slipper (round v4)
             g.transform.localPosition = localPos; g.transform.localRotation = Quaternion.Euler(0, yaw, 0);
             return g;
         }

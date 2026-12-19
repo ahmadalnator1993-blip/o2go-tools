@@ -23,6 +23,11 @@ namespace MomNext
         public Action<string> Sfx;
         public Action Equipped;                   // the equipped hero changed: the game swaps the runner's model
         public Action Closed;
+        // round v4: the kid's outfits live in the wardrobe (the bedroom's save); the view only shows and picks them
+        public Func<Wardrobe> Clothes;
+        public Action SaveClothes;
+        public Action<Outfit> WoreOutfit;
+        public Action LooksChanged;               // the slipper skin or the trail changed: the game repaints the runner
 
         Lang _lang; bool _girl; int _index; List<HeroDef> _list;
         Transform _stage, _turn; GameObject _model; float _spin, _spinVel;
@@ -30,13 +35,18 @@ namespace MomNext
         Image _abilityPic;
         Text _title, _wallet, _name, _state, _ability, _abilityIcon, _compare, _note, _confirmText, _partyName, _partyTitle;
         Button _back, _tabB, _tabG, _prev, _next, _equip, _play, _coins, _gems, _adBtn, _buy, _restore, _yes, _no, _partyEquip, _partyPlay, _partySkip;
-        readonly Text[] _statLabel = new Text[4], _statPct = new Text[4];
-        readonly Image[] _statFill = new Image[4];
+        readonly Text[] _statLabel = new Text[3], _statPct = new Text[3];
+        readonly Image[] _statFill = new Image[3];
+        // round v4: the button power, the level with its cards and the ten power levels, the level-up and the looks
+        Text _power, _level; Image _powerPic, _cardsFill; readonly Image[] _pips = new Image[HeroKit.MaxLevel];
+        Button _levelUp, _looksBtn;
+        GameObject[] _barRows = new GameObject[3];
         Text _reqMetres, _reqAds; Image _reqMetresFill, _reqAdsFill;
         Action _onYes; string _adHero; List<string> _partyQueue = new List<string>();
         readonly List<RectTransform> _confetti = new List<RectTransform>();
 
-        static readonly string[] StatKeys = { "stat_speed", "stat_jump", "stat_agility", "stat_defence" };
+        static readonly string[] StatKeys = { "hr_bar_speed", "hr_bar_jump", "hr_bar_strength" };
+        static readonly Color[] BarColors = { new Color(.25f, .72f, .97f), new Color(.4f, .95f, .55f), new Color(1f, .55f, .35f) };
         static readonly Color Gold = new Color(.98f, .75f, .15f), Sky = new Color(.13f, .83f, .93f), Pink = new Color(.95f, .5f, .62f),
                               Plum = new Color(.62f, .45f, .85f), Card = new Color(.08f, .07f, .12f, .82f), Pale = new Color(.95f, .95f, .95f);
 
@@ -45,8 +55,8 @@ namespace MomNext
         {
             var root = UiKit.Rect("HeroSelect", safe, Vector2.zero, Vector2.one);
             var v = root.gameObject.AddComponent<HeroSelectView>();
-            v.BuildStage(stageAt); v.BuildUi(root); v.BuildConfirm(root); v.BuildParty(root);
-            v._panel.SetActive(false); v._confirm.SetActive(false); v._party.SetActive(false);
+            v.BuildStage(stageAt); v.BuildUi(root); v.BuildLooks(root); v.BuildConfirm(root); v.BuildParty(root);
+            v._panel.SetActive(false); v._confirm.SetActive(false); v._party.SetActive(false); v._looks.SetActive(false);
             Monetize.Changed += v.StoreChanged;   // prices arrive from Play after the screen is built
             return v;
         }
@@ -97,14 +107,31 @@ namespace MomNext
             _abilityPic = UiKit.Icon(icon.transform, "Pic", "star", new Vector2(.14f, .14f), new Vector2(.86f, .86f));
             _ability = UiKit.Txt(card, "Ability", new Vector2(.03f, .69f), new Vector2(.84f, .86f), 32, TextAnchor.MiddleRight);
             _compare = UiKit.Txt(card, "Compare", new Vector2(.03f, .62f), new Vector2(.97f, .69f), 24, TextAnchor.MiddleCenter, new Color(.8f, .8f, .85f));
-            for (int i = 0; i < 4; i++)
+            // the button power (once per run), under the permanent ability
+            var pic = UiKit.Img(card, "PowerIcon", new Vector2(.87f, .555f), new Vector2(.97f, .625f), new Color(.98f, .62f, .2f));
+            pic.sprite = UiKit.Spr("ui_circle"); pic.preserveAspect = true;
+            _powerPic = UiKit.Icon(pic.transform, "Pic", "star", new Vector2(.14f, .14f), new Vector2(.86f, .86f));
+            _power = UiKit.Txt(card, "Power", new Vector2(.03f, .55f), new Vector2(.85f, .63f), 28, TextAnchor.MiddleRight, new Color(1f, .85f, .55f));
+            // three honest bars: speed, jump, strength (level growth included)
+            for (int i = 0; i < 3; i++)
             {
-                float y0 = .555f - i * .07f;
-                _statLabel[i] = UiKit.Txt(card, "Stat" + i, new Vector2(.7f, y0), new Vector2(.97f, y0 + .06f), 28, TextAnchor.MiddleRight);
-                _statFill[i] = UiKit.Meter(card, "StatBar" + i, new Vector2(.2f, y0 + .015f), new Vector2(.68f, y0 + .045f), Sky);
-                _statPct[i] = UiKit.Txt(card, "StatPct" + i, new Vector2(.03f, y0), new Vector2(.19f, y0 + .06f), 26, TextAnchor.MiddleLeft);
-                UiKit.Img(_statFill[i].transform.parent, "Classic", new Vector2(.497f, -.2f), new Vector2(.503f, 1.2f), Color.white);   // the classic kid's mark
+                float y0 = .48f - i * .066f;
+                var row = UiKit.Rect("BarRow" + i, card, new Vector2(0, y0), new Vector2(1, y0 + .06f)); _barRows[i] = row.gameObject;
+                _statLabel[i] = UiKit.Txt(row, "Stat", new Vector2(.7f, 0), new Vector2(.97f, 1), 28, TextAnchor.MiddleRight);
+                _statFill[i] = UiKit.Meter(row, "StatBar", new Vector2(.2f, .25f), new Vector2(.68f, .75f), BarColors[i]);
+                _statPct[i] = UiKit.Txt(row, "StatPct", new Vector2(.03f, 0), new Vector2(.19f, 1), 26, TextAnchor.MiddleLeft);
+                for (int k = 1; k < HeroKit.MaxPips; k++)   // pip marks on the track
+                    UiKit.Img(_statFill[i].transform.parent, "Pip" + k, new Vector2(k / 7.25f - .002f, .1f), new Vector2(k / 7.25f + .002f, .9f), new Color(1, 1, 1, .35f));
             }
+            // the level: ten power-level pips, the level and the cards towards the next one
+            for (int i = 0; i < HeroKit.MaxLevel; i++)
+            {
+                float x0 = .03f + i * .043f;
+                _pips[i] = UiKit.Img(card, "LevelPip" + i, new Vector2(x0, .282f), new Vector2(x0 + .036f, .322f), new Color(1, 1, 1, .2f));
+                _pips[i].sprite = UiKit.Spr("ui_circle_btn"); _pips[i].preserveAspect = true;
+            }
+            _level = UiKit.Txt(card, "Level", new Vector2(.47f, .27f), new Vector2(.97f, .335f), 28, TextAnchor.MiddleCenter, Gold);
+            _cardsFill = UiKit.Meter(card, "CardsBar", new Vector2(.5f, .245f), new Vector2(.95f, .265f), Gold);
             _reqMetres = UiKit.Txt(card, "ReqMetres", new Vector2(.03f, .2f), new Vector2(.97f, .26f), 28, TextAnchor.MiddleCenter);
             _reqMetresFill = UiKit.Meter(card, "ReqMetresBar", new Vector2(.1f, .175f), new Vector2(.9f, .195f), Gold);
             _reqAds = UiKit.Txt(card, "ReqAds", new Vector2(.03f, .12f), new Vector2(.97f, .17f), 26, TextAnchor.MiddleCenter);
@@ -117,6 +144,8 @@ namespace MomNext
             _buy = UiKit.Btn(p, "Buy", new Vector2(.66f, .072f), new Vector2(.98f, .112f), Pale, 24);
             _restore = UiKit.Btn(p, "Restore", new Vector2(.70f, .80f), new Vector2(.98f, .835f), new Color(1, 1, 1, .7f), 24);
             _restore.gameObject.SetActive(false);   // shown on the boys' tab, where the purchases are
+            _levelUp = UiKit.Btn(p, "LevelUp", new Vector2(.02f, .072f), new Vector2(.49f, .112f), new Color(.4f, .85f, .4f), 28);
+            _looksBtn = UiKit.Btn(p, "Looks", new Vector2(.51f, .072f), new Vector2(.98f, .112f), Plum, 28);
             _equip = UiKit.Btn(p, "Equip", new Vector2(.04f, .01f), new Vector2(.46f, .065f), Sky, 40);
             _play = UiKit.Btn(p, "Play", new Vector2(.5f, .01f), new Vector2(.96f, .065f), Gold, 48);
 
@@ -133,6 +162,8 @@ namespace MomNext
             _adBtn.onClick.AddListener(StartTestAd);
             _buy.onClick.AddListener(BuyShown);
             _restore.onClick.AddListener(RestoreBought);
+            _levelUp.onClick.AddListener(AskLevelUp);
+            _looksBtn.onClick.AddListener(() => ShowLooks(true));
         }
 
         void BuildConfirm(Transform root)
@@ -181,7 +212,7 @@ namespace MomNext
             _lang = lang; Open = open; _panel.SetActive(open);
             if (!open)
             {
-                _confirm.SetActive(false);
+                _confirm.SetActive(false); if (_looks) _looks.SetActive(false);
                 if (_model) { Destroy(_model); _model = null; }
                 Closed?.Invoke(); return;
             }
@@ -221,9 +252,31 @@ namespace MomNext
                 var m = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")); m.color = _girl ? Pink : Sky;
                 _model.GetComponent<Renderer>().sharedMaterial = m;
             }
+            if (!HeroStore.Book.Owns(h.Id)) Silhouette(_model);   // round v4: a locked hero is a black shadow until he is won
             var a = _model.GetComponentInChildren<Animator>();
             if (a != null && a.runtimeAnimatorController != null)
                 StartCoroutine(SelectThenIdle(a));
+        }
+
+        static Material _shadowMat;
+        /// Every renderer of the shown model in solid black, unlit, with no shadow: only the shape of the hero shows.
+        static void Silhouette(GameObject g)
+        {
+            if (g == null) return;
+            if (_shadowMat == null)
+            {
+                var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Universal Render Pipeline/Lit");
+                if (sh == null) return;
+                _shadowMat = new Material(sh) { color = Color.black };
+                if (_shadowMat.HasProperty("_BaseColor")) _shadowMat.SetColor("_BaseColor", Color.black);
+            }
+            foreach (var r in g.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer || r is TrailRenderer) { r.enabled = false; continue; }
+                var mats = new Material[Mathf.Max(1, r.sharedMaterials.Length)];
+                for (int i = 0; i < mats.Length; i++) mats[i] = _shadowMat;
+                r.sharedMaterials = mats; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
 
         static IEnumerator SelectThenIdle(Animator a)
@@ -242,7 +295,7 @@ namespace MomNext
             ArabicLabel.Set(_wallet, UiText.Format("banked", _lang, w != null ? w.BankedCoins : 0) + "     " + UiText.Format("gems", _lang, b.Gems));
             UiKit.Label(_back, UiText.Get("room_back", _lang));
             UiKit.Label(_tabB, UiText.Get("tab_boys", _lang)); UiKit.Label(_tabG, UiText.Get("tab_girls", _lang));
-            ArabicLabel.Set(_name, h.Name(_lang));
+            ArabicLabel.Set(_name, owns ? h.Name(_lang) : UiText.Get("hr_secret", _lang));   // a locked hero keeps his secret
             _name.alignment = _lang == Lang.Ar ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
             ArabicLabel.Set(_state, UiText.Get(on ? "equipped" : owns ? "owned" : "locked", _lang));
             _state.alignment = _lang == Lang.Ar ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
@@ -250,19 +303,47 @@ namespace MomNext
             Place(_name.rectTransform, rtl ? new Vector2(.25f, .86f) : new Vector2(.03f, .86f), rtl ? new Vector2(.97f, .99f) : new Vector2(.75f, .99f));
             Place(_state.rectTransform, rtl ? new Vector2(.03f, .87f) : new Vector2(.7f, .87f), rtl ? new Vector2(.3f, .98f) : new Vector2(.97f, .98f));
             _state.color = on ? new Color(.5f, 1f, .6f) : owns ? Pale : new Color(1f, .6f, .55f);
-            ArabicLabel.Set(_ability, h.Desc(_lang));
+            ArabicLabel.Set(_ability, UiText.Format("hr_always", _lang, h.Desc(_lang)));
             _ability.alignment = _lang == Lang.Ar ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
             _abilityPic.sprite = UiKit.IconSprite(AbilityIcon(h.Stat)) ?? UiKit.IconSprite("star"); _abilityPic.color = Color.white;
             _abilityIcon.text = _abilityPic.sprite != null ? "" : Glyph(h.Stat);
-            ArabicLabel.Set(_compare, UiText.Get("compare", _lang));
-            var stats = HeroMods.For(h).Stats();
-            for (int i = 0; i < 4; i++)
+            // round v4: the personality, the button power, three bars and the level (a locked hero shows only his powers)
+            var prof = HeroKit.Profile(h.Id); int lvl = b.Level(h.Id);
+            ArabicLabel.Set(_compare, owns ? UiText.Get("hr_line_" + h.Id, _lang) : UiText.Get("hr_secret_hint", _lang));
+            var pName = UiText.Get("hr_power_" + prof.Power, _lang);
+            float secs = HeroKit.PowerSeconds(prof.Power, owns ? lvl : 1);
+            var pDesc = prof.Power == HeroPower.Dash ? UiText.Format("hr_power_desc_Dash", _lang, Mathf.RoundToInt(HeroKit.DashMetres(owns ? lvl : 1)))
+                : UiText.Format("hr_power_desc_" + prof.Power, _lang, secs.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture));
+            ArabicLabel.Set(_power, UiText.Format("hr_button", _lang, pName + " · " + pDesc));
+            _power.alignment = _ability.alignment;
+            var psp = UiKit.IconSprite(HeroKit.PowerIcon(prof.Power)); _powerPic.sprite = psp != null ? psp : UiKit.IconSprite("star");
+            var bars = HeroMods.Bars(h, lvl);
+            for (int i = 0; i < 3; i++)
             {
+                _barRows[i].SetActive(owns);
+                if (!owns) continue;
                 ArabicLabel.Set(_statLabel[i], UiText.Get(StatKeys[i], _lang));
-                int pct = Mathf.RoundToInt((stats[i] - 1f) * 100f);
-                ArabicLabel.Set(_statPct[i], pct == 0 ? "—" : (pct > 0 ? "+" : "") + UiText.Format("stat_pct", _lang, pct));
-                UiKit.SetMeter(_statFill[i], stats[i] / 2f);
-                _statFill[i].color = pct > 0 ? new Color(.4f, .95f, .55f) : pct < 0 ? new Color(1f, .6f, .5f) : Sky;
+                float pips = bars[i] * HeroKit.Pips(HeroKit.MaxPips, HeroKit.MaxLevel);
+                _statPct[i].text = pips.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+                UiKit.SetMeter(_statFill[i], bars[i]);
+            }
+            for (int i = 0; i < _pips.Length; i++) _pips[i].color = owns && i < lvl ? Gold : new Color(1, 1, 1, .2f);
+            _cardsFill.transform.parent.gameObject.SetActive(owns);
+            if (owns)
+            {
+                int need = HeroKit.CardsToNext(lvl);
+                ArabicLabel.Set(_level, UiText.Format("hr_level", _lang, lvl, HeroKit.MaxLevel) + "  ·  " + (need > 0 ? UiText.Format("hr_cards", _lang, b.Cards(h.Id), need) : UiText.Get("hr_cards_max", _lang)));
+                UiKit.SetMeter(_cardsFill, need > 0 ? Mathf.Clamp01(b.Cards(h.Id) / (float)need) : 1f);
+            }
+            else ArabicLabel.Set(_level, UiText.Format("hr_power_levels", _lang, HeroKit.MaxLevel));
+            // the level-up and the looks, where the ways to buy a locked hero would be
+            _levelUp.gameObject.SetActive(owns); _looksBtn.gameObject.SetActive(owns);
+            if (owns)
+            {
+                int coins = HeroKit.CoinsToNext(lvl);
+                UiKit.Label(_levelUp, lvl >= HeroKit.MaxLevel ? UiText.Get("hr_cards_max", _lang) : UiText.Format("hr_level_up", _lang, coins));
+                _levelUp.interactable = lvl < HeroKit.MaxLevel;
+                UiKit.Label(_looksBtn, UiText.Get("hr_looks", _lang));
             }
             // what it takes, with progress
             bool metres = h.HasMetres && !owns;
@@ -296,7 +377,7 @@ namespace MomNext
             UiKit.Label(_play, UiText.Get(owns ? "play" : "m_try_hero", _lang));
             _play.interactable = true;
             if (!owns && !string.IsNullOrEmpty(_noteText) && Time.unscaledTime < _noteUntil) ArabicLabel.Set(_note, _noteText);
-            else { ArabicLabel.Set(_note, owns ? "" : b.NextUnlockLine(_lang)); _noteText = ""; }
+            else { ArabicLabel.Set(_note, owns ? (h.Free ? UiText.Get("hr_starter", _lang) : "") : b.NextUnlockLine(_lang)); _noteText = ""; }
         }
 
         string _noteText = ""; float _noteUntil;
@@ -351,11 +432,151 @@ namespace MomNext
             HeroStore.PlayGirl = _girl; HeroStore.Save(); Sfx?.Invoke("pick"); Equipped?.Invoke(); Refresh();
         }
 
+        // ---------- round v4: a level up, paid with the hero's cards and coins, confirmed first ----------
+        void AskLevelUp()
+        {
+            var h = Shown; var w = Wallet?.Invoke(); var b = HeroStore.Book;
+            if (h == null || w == null || !b.Owns(h.Id)) return;
+            int l = b.Level(h.Id); if (l >= HeroKit.MaxLevel) return;
+            int cards = HeroKit.CardsToNext(l), coins = HeroKit.CoinsToNext(l);
+            if (b.Cards(h.Id) < cards) { Note(UiText.Format("hr_level_need", _lang, cards - b.Cards(h.Id))); return; }
+            if (w.BankedCoins < coins) { Note(UiText.Get("not_enough", _lang)); return; }
+            Ask(UiText.Format("hr_level_confirm", _lang, h.Name(_lang), l + 1, coins, cards), () =>
+            {
+                var r = HeroStore.Book.LevelUp(h.Id, Wallet(), true);
+                if (r == BuyResult.Ok) { HeroStore.SaveWith(SaveWallet); Sfx?.Invoke("yay"); Note(UiText.Format("hr_level_done", _lang, HeroStore.Book.Level(h.Id))); UiTween.Pop(_level.transform, 0, .6f); }
+                else Note(UiText.Get("not_enough", _lang));
+                Refresh();
+            });
+        }
+
+        // ---------- round v4: the looks (the kid's outfit, Mom's slipper, the trail behind him) ----------
+        GameObject _looks; Text _looksTitle, _looksNote; Button _looksClose;
+        readonly Text[] _lookName = new Text[3], _lookHead = new Text[3];
+        readonly Button[] _lookAct = new Button[3], _lookPrev = new Button[3], _lookNext = new Button[3];
+        readonly Image[] _lookA = new Image[3], _lookB = new Image[3];
+        readonly int[] _lookAt = new int[3];
+        static readonly string[] LookHeads = { "hr_look_outfit", "hr_look_slipper", "hr_look_trail" };
+
+        void BuildLooks(Transform root)
+        {
+            _looks = UiKit.Img(root, "Looks", Vector2.zero, Vector2.one, new Color(0, 0, 0, .7f), true).gameObject;
+            var box = UiKit.Img(_looks.transform, "Box", new Vector2(.05f, .24f), new Vector2(.95f, .76f), new Color(.15f, .13f, .2f, .97f)).transform;
+            _looksTitle = UiKit.Txt(box, "Title", new Vector2(.05f, .86f), new Vector2(.95f, .98f), 52, TextAnchor.MiddleCenter, Gold);
+            for (int i = 0; i < 3; i++)
+            {
+                int row = i; float y1 = .83f - i * .25f, y0 = y1 - .23f;
+                var r = UiKit.Img(box, "Row" + i, new Vector2(.04f, y0), new Vector2(.96f, y1), new Color(1, 1, 1, .07f)).transform;
+                _lookHead[i] = UiKit.Txt(r, "Head", new Vector2(.03f, .62f), new Vector2(.97f, .97f), 30, TextAnchor.MiddleCenter, new Color(.8f, .8f, .9f));
+                _lookA[i] = UiKit.Img(r, "SwatchA", new Vector2(.04f, .1f), new Vector2(.14f, .55f), Color.white);
+                _lookB[i] = UiKit.Img(r, "SwatchB", new Vector2(.1f, .06f), new Vector2(.17f, .32f), Color.white);
+                _lookPrev[i] = UiKit.Btn(r, "Prev", new Vector2(.19f, .1f), new Vector2(.29f, .56f), new Color(1, 1, 1, .85f), 40);
+                _lookName[i] = UiKit.Txt(r, "Name", new Vector2(.3f, .1f), new Vector2(.62f, .56f), 32, TextAnchor.MiddleCenter);
+                _lookNext[i] = UiKit.Btn(r, "Next", new Vector2(.63f, .1f), new Vector2(.73f, .56f), new Color(1, 1, 1, .85f), 40);
+                _lookAct[i] = UiKit.Btn(r, "Act", new Vector2(.75f, .08f), new Vector2(.97f, .58f), Gold, 26);
+                UiKit.Label(_lookPrev[i], "<"); UiKit.Label(_lookNext[i], ">");
+                _lookPrev[i].onClick.AddListener(() => LookStep(row, -1)); _lookNext[i].onClick.AddListener(() => LookStep(row, 1));
+                _lookAct[i].onClick.AddListener(() => LookAct(row));
+            }
+            _looksNote = UiKit.Txt(box, "Note", new Vector2(.05f, .03f), new Vector2(.62f, .1f), 24, TextAnchor.MiddleCenter, new Color(1f, .85f, .55f));
+            _looksClose = UiKit.Btn(box, "Close", new Vector2(.65f, .02f), new Vector2(.95f, .1f), Pale, 32);
+            _looksClose.onClick.AddListener(() => ShowLooks(false));
+        }
+
+        /// The outfits on offer: the five colour sets and any season outfit already won.
+        List<Outfit> OutfitChoices()
+        {
+            var l = new List<Outfit>(Wardrobe.All); var w = Clothes?.Invoke();
+            if (w != null) foreach (var ev in Wardrobe.Events) if (w.Owned.Contains(ev.Look.Id)) l.Add(ev.Look);
+            return l;
+        }
+
+        public void ShowLooks(bool open)
+        {
+            _looks.SetActive(open);
+            if (!open) { Refresh(); return; }
+            _looks.transform.SetAsLastSibling();
+            var w = Clothes?.Invoke();
+            _lookAt[0] = Mathf.Max(0, OutfitChoices().FindIndex(o => w != null && o.Id == w.Worn));
+            _lookAt[1] = Mathf.Max(0, Array.FindIndex(HeroLooks.Slippers, x => x.Id == HeroStore.Looks.Slipper));
+            _lookAt[2] = Mathf.Max(0, Array.FindIndex(HeroLooks.Trails, x => x.Id == HeroStore.Looks.Trail));
+            RefreshLooks();
+        }
+
+        static Color Hex(uint c) => c == 0 ? new Color(1, 1, 1, .15f) : new Color(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
+
+        void RefreshLooks()
+        {
+            ArabicLabel.Set(_looksTitle, UiText.Get("hr_looks", _lang)); UiKit.Label(_looksClose, UiText.Get("room_back", _lang));
+            var w = Clothes?.Invoke(); var looks = HeroStore.Looks;
+            for (int i = 0; i < 3; i++)
+            {
+                ArabicLabel.Set(_lookHead[i], UiText.Get(LookHeads[i], _lang));
+                string name; int price; bool own, worn; uint a, bcol;
+                if (i == 0)
+                {
+                    var list = OutfitChoices(); var o = list[Mathf.Clamp(_lookAt[0], 0, list.Count - 1)];
+                    name = UiText.Get("outfit_" + o.Id, _lang); price = o.Price; own = w != null && w.Owned.Contains(o.Id); worn = w != null && w.Worn == o.Id; a = o.Top; bcol = o.Bottom;
+                    _lookAct[i].gameObject.SetActive(w != null);
+                }
+                else
+                {
+                    var k = i == 1 ? LookKind.Slipper : LookKind.Trail; var it = HeroLooks.Of(k)[Mathf.Clamp(_lookAt[i], 0, HeroLooks.Of(k).Length - 1)];
+                    name = UiText.Get((i == 1 ? "hr_slipper_" : "hr_trail_") + it.Id, _lang); price = it.Price; own = looks.Owns(k, it.Id); worn = looks.Worn(k) == it.Id; a = it.A; bcol = it.B;
+                }
+                ArabicLabel.Set(_lookName[i], name);
+                _lookA[i].color = Hex(a); _lookB[i].color = Hex(bcol);
+                UiKit.Label(_lookAct[i], worn ? UiText.Get("hr_look_worn", _lang) : own ? UiText.Get("hr_look_wear", _lang) : UiText.Format("hr_look_buy", _lang, price));
+                _lookAct[i].interactable = !worn;
+            }
+            var playing = HeroStore.Playing;
+            ArabicLabel.Set(_looksNote, playing != null && !playing.Free ? UiText.Get("hr_look_outfit_note", _lang) : "");
+        }
+
+        void LookStep(int row, int d)
+        {
+            int n = row == 0 ? OutfitChoices().Count : HeroLooks.Of(row == 1 ? LookKind.Slipper : LookKind.Trail).Length;
+            _lookAt[row] = (_lookAt[row] + d + n) % n; Sfx?.Invoke("swipe"); RefreshLooks();
+        }
+
+        void LookAct(int row)
+        {
+            var wallet = Wallet?.Invoke(); if (wallet == null) return;
+            if (row == 0)
+            {
+                var w = Clothes?.Invoke(); if (w == null) return;
+                var o = OutfitChoices()[Mathf.Clamp(_lookAt[0], 0, OutfitChoices().Count - 1)];
+                if (w.Owned.Contains(o.Id)) { w.Wear(o.Id); SaveClothes?.Invoke(); WoreOutfit?.Invoke(o); Sfx?.Invoke("pick"); RefreshLooks(); return; }
+                if (wallet.BankedCoins < o.Price) { ArabicLabel.Set(_looksNote, UiText.Get("not_enough", _lang)); return; }
+                Ask(UiText.Format("hr_look_confirm", _lang, UiText.Get("outfit_" + o.Id, _lang), o.Price), () =>
+                {
+                    if (w.Buy(o.Id, Wallet())) { w.Wear(o.Id); HeroStore.SaveWith(() => { SaveWallet?.Invoke(); SaveClothes?.Invoke(); }); WoreOutfit?.Invoke(o); Sfx?.Invoke("yay"); }
+                    RefreshLooks();
+                });
+                return;
+            }
+            var k = row == 1 ? LookKind.Slipper : LookKind.Trail; var it = HeroLooks.Of(k)[Mathf.Clamp(_lookAt[row], 0, HeroLooks.Of(k).Length - 1)];
+            var looks = HeroStore.Looks;
+            if (looks.Owns(k, it.Id)) { looks.Wear(k, it.Id); HeroStore.SaveLooks(); LooksChanged?.Invoke(); Sfx?.Invoke("pick"); RefreshLooks(); return; }
+            if (wallet.BankedCoins < it.Price) { ArabicLabel.Set(_looksNote, UiText.Get("not_enough", _lang)); return; }
+            Ask(UiText.Format("hr_look_confirm", _lang, UiText.Get((row == 1 ? "hr_slipper_" : "hr_trail_") + it.Id, _lang), it.Price), () =>
+            {
+                if (HeroStore.Looks.Buy(k, it.Id, Wallet(), true) == BuyResult.Ok)
+                {
+                    HeroStore.Looks.Wear(k, it.Id); HeroStore.SaveLooksWith(SaveWallet); LooksChanged?.Invoke(); Sfx?.Invoke("yay");
+                }
+                RefreshLooks();
+            });
+        }
+
+        /// CI capture: the looks panel on the shown hero.
+        public void LooksForCapture() => ShowLooks(true);
+
         // ---------- coins and gems: confirmed, all or nothing ----------
         void Ask(string text, Action yes)
         {
             ArabicLabel.Set(_confirmText, text); UiKit.Label(_yes, UiText.Get("yes", _lang)); UiKit.Label(_no, UiText.Get("no", _lang));
-            _onYes = yes; _confirm.SetActive(true);
+            _onYes = yes; _confirm.SetActive(true); _confirm.transform.SetAsLastSibling();
         }
 
         void AskCoins()
@@ -455,7 +676,7 @@ namespace MomNext
         // ---------- unlock celebration ----------
         string PartyHero => _partyQueue.Count > 0 ? _partyQueue[0] : null;
 
-        void Won(string id) { Sfx?.Invoke("yay"); Celebrate(new List<string> { id }, _lang); }
+        void Won(string id) { Sfx?.Invoke("yay"); if (Shown != null && Shown.Id == id) ShowModel(); Celebrate(new List<string> { id }, _lang); }
 
         /// Shows the celebration for each newly unlocked hero in turn (after a run, a purchase or an ad). Skippable.
         public void Celebrate(List<string> ids, Lang lang)

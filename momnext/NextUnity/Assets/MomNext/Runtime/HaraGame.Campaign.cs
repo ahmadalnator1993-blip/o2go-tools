@@ -65,7 +65,7 @@ namespace MomNext
                 if (!(hp != null && HeroModels.Swap(Kid, KidRig, hp.Id))) HeroModels.Restore(Kid, KidRig);
             }
             _e.Girl = Girl;
-            _e.ApplyHero(HeroStore.Playing);
+            ApplyRunHero(HeroStore.Playing);   // round v4: his level and button power (HaraGame.Heroes.cs)
             CastSetup();   // the shop's upgrades and pet (HaraGame.Cast.cs)
             _trialRide = RideKind.None;
             if (boosts != null)
