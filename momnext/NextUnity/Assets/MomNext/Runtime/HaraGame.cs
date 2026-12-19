@@ -323,6 +323,7 @@ namespace MomNext
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             Hud.CueKey("chase_start", 2.4f);
             ShowThrowButton(true);
+            MomThrowBegin();   // the slipper lesson and a clear corner for the button (HaraGame.Slipper.cs)
         }
 
         void FinishChase()
@@ -456,6 +457,7 @@ namespace MomNext
             {
                 var a = _input.Poll();
                 if (_resuming) a = Act.None;   // the three-two-one after a pause
+                if (_chase != null) a = MomTapFilter(a);   // Play as Mom: a tap on the right throws the slipper (HaraGame.Slipper.cs)
                 if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
                 else if (Pilot != null) Pilot.Drive(_e);
                 if (_chase != null) _chase.Update(dt); else _e.Update(dt);
@@ -481,7 +483,7 @@ namespace MomNext
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
             if (_chase == null) { CastUpdate(dt, baseY); MarkersTick(); PlayUpdate(dt); }
             else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
-            if (_heroHud) _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying);
+            if (_heroHud) { if (_chase != null) _heroHud.Hide(); else _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying); }   // Play as Mom: nothing near her throw button
             ComboTick();
             if (_cast && _chase == null) _cast.Tick(_z, _e.DistanceMetres, baseY);
             CreditRun(false);
