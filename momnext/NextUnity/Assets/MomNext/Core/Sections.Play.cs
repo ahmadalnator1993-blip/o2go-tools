@@ -58,6 +58,7 @@ namespace MomNext.Core
         {
             int have = Introduced, tier = ArsenalTier(t0 + 1.8);
             if (have >= tier) return 0;
+            if (MomThrows == 0) return 0;   // her very first throw of a run is a plain slipper, a warning shot (then her arsenal)
             string w = Cast.Arsenal[have]; _introduced = have + 1;
             AddWeapon(slots, t0 + 1.8, Play.Range(0, 3), w, true);
             WeaponIntros.Add(t0 + 1.8);

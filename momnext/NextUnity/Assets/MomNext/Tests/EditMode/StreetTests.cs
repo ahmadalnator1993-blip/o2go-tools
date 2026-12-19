@@ -548,7 +548,8 @@ namespace MomNext.Tests
                 TestContext.WriteLine($"  sections: " + string.Join(" ", p.Sections.Where(x => x.M0 < p.QuietFrom).Select(x => x.Kind.ToString().Substring(0, 3) + (x.Intensity == Intensity.Intense ? "!" : "") + "@" + x.T0.ToString("0") + "-" + x.T1.ToString("0")
                     + "(" + p.Runs.Count(r => r.Section == x.Index) + "r" + BusRuns(p).Count(r => r.Section == x.Index) + "b)")));
             }
-            var twenty = Stage(20); TestContext.WriteLine("stage 20 trace: " + string.Join("; ", twenty.Trace));
+            var twenty = Stage(25); TestContext.WriteLine("stage 25 trace: " + string.Join("; ", twenty.Trace));
+            var en = new EndlessPlanner(17, 0, 1); en.PlanUntil(200); TestContext.WriteLine("endless 17 trace: " + string.Join("; ", en.Trace));
             var ten = Stage(10); TestContext.WriteLine("stage 10 trace: " + string.Join("; ", ten.Trace) + $" (finish line {ten.QuietFrom:0} m); line rows {ten.Rows.Count(r => r.Tag == "line")}");
             var e = new EndlessPlanner(1, 0, 1); e.PlanUntil(300);
             TestContext.WriteLine($"endless seed 1: runs {e.Runs.Count}, beats {e.Beats}, dropped {e.DroppedRows}: " + string.Join(", ", e.DropsByTag.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)));

@@ -809,12 +809,13 @@ namespace MomNext.Core
             ForceIntro(stage);
             // the ways up that take a lane for a while come first, then the stage's new thing alone, then the parked runs
             Minibuses(slots, !_firstRunLaid ? a + 5.5 : a + shift, b, stage, s.Index);   // the first plank comes first
-            Lines(slots, a + shift, b, stage);
-            Balloons(slots, a + shift, b);
+            double ways = !_firstRunLaid ? a + 4.5 : a + shift;   // the first plank comes first
+            Lines(slots, ways, b, stage);
+            Balloons(slots, ways, b);
             IntroMover(slots, a + shift, b);
             IntroCat(slots, a + shift, b);
             for (int k = 0; k < 4 && Introducing(Street.Element.Funnel); k++)   // stage 11 shows its funnel alone: a few spots
-                Patterns(slots, a + shift + 0.4 + 1.6 * k, Math.Min(b, a + shift + 6 + 1.6 * k), stage, 1);
+                Patterns(slots, a + shift + 1.2 + 1.6 * k, Math.Min(b, a + shift + 6.8 + 1.6 * k), stage, 1);
             LayRuns(slots, s.Index, Runs.Count == 0 && BusRunsPlanned == 0 ? a : a + shift, b, stage, parking);
             FreeSprings(slots, a + shift, b, stage);
             Patterns(slots, a + shift + 0.6, b, stage, chunks);
@@ -869,7 +870,20 @@ namespace MomNext.Core
                 // the other times too; parked cars fill in between
                 bool bus = !first && (_busDebt >= 0.35 || (BusRunsPlanned == 0 && cursor > 8.5) || r4 < 0.45f + 0.06f * tier); int busBefore = BusRunsPlanned;
                 int lane = PickRunLane(cursor, Math.Min(b, cursor + 2.2), r1);
-                if (lane < 0) { Why("run:nolane"); cursor += 0.5; continue; }
+                if (lane < 0)
+                {
+                    Why("run:nolane");
+                    if (_nolaneTrace < 12 && Kin.Dist(cursor) < QuietFrom)
+                    {
+                        _nolaneTrace++;
+                        var sb = new System.Text.StringBuilder(string.Format(System.Globalization.CultureInfo.InvariantCulture, "nolane {0:0.0}-{1:0.0}s:", cursor, Math.Min(b, cursor + 2.2)));
+                        foreach (var k in _covers) if (k.To >= cursor - 0.3 && k.From <= Math.Min(b, cursor + 2.2) + LandClear)
+                            sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, " L{0}[{1:0.0},{2:0.0}]{3}", k.Lane, k.From, k.To, k.NoLand ? "n" : ""));
+                        foreach (var k in _keepOpen) if (k[2] >= cursor - 0.3 && k[1] <= cursor + 3.1) sb.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, " K{0}[{1:0.0},{2:0.0}]", (int)k[0], k[1], k[2]));
+                        Trace.Add(sb.ToString());
+                    }
+                    cursor += 0.5; continue;
+                }
                 double end = -1;
                 for (int k = 0; bus && end < 0 && k < 3; k++)
                 {   // a bus wants a long free lane: try the others before falling back to cars
@@ -1039,7 +1053,7 @@ namespace MomNext.Core
         public int BusStairsPlanned;
 
         static readonly string[] RoofThings = { "dish", "tank", "sign" };
-        PlannedRun _prevPart; bool _firstRunLaid;
+        PlannedRun _prevPart; bool _firstRunLaid; int _nolaneTrace;
         public const float RoofThingLength = 1.2f;
 
         /// Oncoming minibuses as owed (from stage 7): each comes with its own parked run with a plank in the lane beside it,
@@ -1087,9 +1101,10 @@ namespace MomNext.Core
             var e = Street.NewAt(Level.Def.Id);
             string mv = e == Street.Element.RollingCylinder ? MoveKinds.Roll : e == Street.Element.TaxiDoor ? MoveKinds.Door : e == Street.Element.SlowCart ? MoveKinds.SlowCart : null;
             if (mv == null || FirstSeen.ContainsKey(e)) return;
-            double t = a + 1.4 + _rng.Value() * 1.2; int lane = -1;
-            for (int k = 0; k < 8 && lane < 0; k++, t = a + 1.0 + _rng.Value() * Math.Max(0, b - a - 2.5))
+            double t = 0; int lane = -1;
+            for (int k = 0; k < 8 && lane < 0; k++)
             {
+                t = k == 0 ? a + 1.4 + _rng.Value() * 1.2 : a + 1.0 + _rng.Value() * Math.Max(0, b - a - 2.5);
                 if (t > b - 1.5 || Quiet(t, 0.2) || Busy(slots, t - 1.15, t + 1.15)) continue;
                 lane = OpenLane(t - 0.6, t + 0.6, _rng.Value());
             }
@@ -1224,7 +1239,7 @@ namespace MomNext.Core
             for (int c = 0; c < chunks; c++)
             {
                 double t = a + c * span + 0.3 + _rng.Value() * Math.Max(0, span - 3.6);
-                if (t > b - 2.4 || Quiet(t, 0.6) || NearThrow(slots, t - 1.0, t + 3.0)) continue;
+                if (t > b - 2.4 || Quiet(t + 1.3, 2.0) || NearThrow(slots, t - 1.0, t + 3.0)) continue;
                 var pat = (Street.Pattern)(int)(_rng.Value() * 7.999f);
                 if (Introducing(Street.Element.Funnel)) pat = Street.Pattern.Funnel;   // stage 11 shows its funnel in its first streets
                 if (!Street.PatternOpen(pat, es) || pat == Street.Pattern.RoofHop || pat == Street.Pattern.StairRhythm) pat = Street.Pattern.Zigzag;
@@ -1321,7 +1336,7 @@ namespace MomNext.Core
         {
             int tier = Street.Tier(stage);
             // the rate is per 10 s of the run: the street carries the rest block's share too (events bring their own)
-            double want = Street.ThrowsPer10[tier] * (len + 2.2 * Street.RestSeconds[tier]) / 10 + _rng.Value();
+            double want = Street.ThrowsPer10[tier] * (len + 3.0 * Street.RestSeconds[tier]) / 10 + _rng.Value();
             int n = Math.Max(1, (int)Math.Floor(want));
             float lead = LeadAt(a);
             for (int k = 0; k < n; k++)
