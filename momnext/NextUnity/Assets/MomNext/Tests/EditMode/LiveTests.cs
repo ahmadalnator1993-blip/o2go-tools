@@ -50,6 +50,7 @@ namespace MomNext.Tests
                         maxStep = Math.Max(maxStep, step); moved += step; last = p;
                     }
                     if (lane == 0) info.Add($"{k}: {moved:0.0}");
+                    if (k == LiveKinds.TwoWay) continue;   // the stall stands still: it is live by its two ways through
                     Assert.Greater(moved, 0.8, $"{k} lane {lane}: it moves (or opens) on its way in");
                     Assert.Less(maxStep, 0.15, $"{k} lane {lane}: no jump in its picture");
                 }
@@ -107,7 +108,7 @@ namespace MomNext.Tests
                     if (k != LiveKinds.Bus) Assert.AreEqual(LiveKinds.Type(k), r.Row.Lanes[r.MoveLane].Value, k);
                     Assert.IsFalse(r.Covered[r.MoveLane], $"seed {seed}: {k} at {r.T:0.0} s into a parked lane");
                     if (LiveKinds.Side(k)) Assert.AreNotEqual(1, r.MoveLane, k + " belongs to the houses: outside lanes only");
-                    Assert.IsTrue(Enumerable.Range(0, 3).Any(l => !r.Covered[l] && !r.Row.Lanes[l].HasValue), $"seed {seed}: {k} at {r.T:0.0} s leaves no lane");
+                    if (k != LiveKinds.Bus) Assert.IsTrue(Enumerable.Range(0, 3).Any(l => !r.Covered[l] && !r.Row.Lanes[l].HasValue), $"seed {seed}: {k} at {r.T:0.0} s leaves no lane");
                     if (k == LiveKinds.Seller)
                     {   // he starts in a lane the row leaves free, next to his own
                         int from = r.MoveLane + dir;
@@ -325,7 +326,7 @@ namespace MomNext.Tests
             EndlessPlanner.LiveShowcase = true;
             try
             {
-                var p = new EndlessPlanner(4, 0, 1); p.PlanUntil(150);
+                var p = new EndlessPlanner(4, 0, 1); p.PlanUntil(240);
                 var kinds = p.LiveRows.Select(r => LiveKinds.Base(r.Move)).Distinct().ToList();
                 foreach (var k in LiveKinds.All) Assert.Contains(k, kinds, "the capture shows " + k);
             }

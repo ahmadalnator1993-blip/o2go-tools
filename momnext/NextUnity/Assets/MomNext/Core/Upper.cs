@@ -181,9 +181,6 @@ namespace MomNext.Core
         /// Challenge chunks between two rest blocks: two up to tier 1, three from tier 2; rests get shorter, never under 3.5 s.
         public static int ChunksPerRest(double stage) => Tier(stage) < 2 ? 2 : 3;
         public static readonly float[] RestSeconds = { 5f, 4.7f, 4.4f, 4.1f, 3.8f, 3.5f };
-        /// Seconds of one challenge chunk by tier: the rhythm groups grow from 5 s to about 10 s (runner study v3 c: 5-10 s in the
-        /// first tier, 15-20 s in the last), so the higher tiers are mostly street with its buses and fewer rests (round v4).
-        public static readonly float[] ChunkSeconds = { 5.0f, 5.8f, 6.8f, 7.8f, 8.8f, 9.8f };
 
         /// One new thing per stage, first shown alone, mixed into combinations two stages later (the Mario rule).
         public enum Element

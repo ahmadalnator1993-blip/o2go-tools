@@ -812,7 +812,7 @@ namespace MomNext.Core
         double PlanStreet(Section s, List<Slot> slots, double t0, float D, bool parking, int chunksOverride = 0)
         {
             double stage = StageAt(t0); int tier = Street.Tier(stage), chunks = chunksOverride > 0 ? chunksOverride : Street.ChunksPerRest(stage);
-            double len = chunks * (Street.ChunkSeconds[tier] + 0.6 * _rng.Value());   // longer rhythm groups higher up (runner study v3 c)
+            double len = chunks * (5.0 + 0.6 * _rng.Value());
             if (s.Kind == SectionKind.Bend) s.Side = _rng.Value() < 0.5f ? -1 : 1;
             Owe(Kin.Dist(t0 + len));
             double a = t0 + 0.3, b = t0 + len - 0.5;
@@ -1383,12 +1383,12 @@ namespace MomNext.Core
         }
 
         /// Something to hit among the authored rows within r seconds of t (vehicle fronts and bonus props aside).
-        static bool HurtNear(List<Slot> slots, double t, double r, bool flyingAside = false)
+        static bool HurtNear(List<Slot> slots, double t, double r)
         {
             foreach (var sl in slots)
             {
                 if (sl.Base || sl.Row == null || Math.Abs(sl.T - t) >= r) continue;
-                for (int l = 0; l < 3; l++) { var h = sl.Row.Lanes[l]; if (h.HasValue && !Moves.Harmless(h.Value) && h != HazType.Car && !(flyingAside && h == HazType.Throw)) return true; }
+                for (int l = 0; l < 3; l++) { var h = sl.Row.Lanes[l]; if (h.HasValue && !Moves.Harmless(h.Value) && h != HazType.Car) return true; }
             }
             return false;
         }
@@ -1403,7 +1403,7 @@ namespace MomNext.Core
             for (double t = a; t <= b - 0.3; t += every * (0.88 + 0.24 * _rng.Value()))
             {
                 if (Quiet(t, 0)) { Why("beat:quiet"); continue; }
-                if (HurtNear(slots, t, gap, true)) { Why("beat:authored"); continue; }   // off any authored row with something to hit (parked fronts and props aside)
+                if (HurtNear(slots, t, gap)) { Why("beat:authored"); continue; }   // off any authored row with something to hit (parked fronts and props aside)
                 slots.Add(new Slot { T = t, Beat = true });
                 _rng.Value();   // (the old filler roll, kept so the sequence does not shift)
             }
