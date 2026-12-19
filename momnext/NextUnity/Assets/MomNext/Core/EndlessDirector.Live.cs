@@ -303,7 +303,7 @@ namespace MomNext.Core
         /// can become the soapy doorstep: both are jumped), so the fairness the generator checked still holds.
         void LiveUpgrade(PlannedRow pr)
         {
-            if (!_streetSection || pr.Move.Length > 0 || pr.AllLanes || pr.Height > 0 || pr.Length > 0) return;
+            if (!_streetSection || (pr.Move.Length > 0 && !PlainMover(pr.Move)) || pr.AllLanes || pr.Height > 0 || pr.Length > 0) return;
             if (!(pr.Tag == "beat" || pr.Tag == "zigzag" || pr.Tag == "gate" || pr.Tag == "fill" || pr.Tag == "")) return;
             if (!LiveOn(pr.T)) return;
             int tier = TierAt(pr.T);
@@ -321,6 +321,9 @@ namespace MomNext.Core
                 if (TryUpgrade(pr, kind, cov, r2)) { Upgrades++; if (_showcase) _showcaseNext = start + k + 1; return; }
             }
         }
+
+        /// Round v2's plain surprises (a cart, a neighbour crossing, a pot, a blanket) may become the district's own live thing.
+        static bool PlainMover(string m) => m == MoveKinds.Cart || m == MoveKinds.Walker || m == MoveKinds.Oncoming || m == MoveKinds.Drop || m == MoveKinds.Sheet;
 
         bool TryUpgrade(PlannedRow pr, string kind, bool[] cov, float r2)
         {
@@ -448,7 +451,7 @@ namespace MomNext.Core
         /// their roofs the kid runs over the crowd; the stalls stand where the vans are not.
         void SoukVans(List<Slot> slots, int lane, double t0, double len)
         {
-            if (!LiveOn(t0) || LiveRng.Value() >= 0.6f) return;
+            if (Level != null || !LiveOn(t0) || LiveRng.Value() >= 0.6f) return;   // endless only
             double cur = t0 + 0.2, stage = StageAt(t0);
             for (int g = 0; g < 4 && cur < t0 + len - 2.0; g++)
             {
@@ -485,7 +488,7 @@ namespace MomNext.Core
         /// its mouth is one row the generator checks like any other.
         void Alley(List<Slot> slots, double t0, double t1, int idx)
         {
-            if (!LiveOn(t0) || (Level == null && Kin.Dist(t0) < 300) || (Level != null && Level.Def.Id < 3 && !Level.Hard)) return;
+            if (Level != null || !LiveOn(t0) || Kin.Dist(t0) < 300) return;   // endless only: a stage's street stays as its book has it
             if (_nextAlleyT < 0) _nextAlleyT = Level != null ? 20 : 30;
             if (t0 < _nextAlleyT && !_showcase) return;
             var rng = LiveRng;
@@ -667,7 +670,7 @@ namespace MomNext.Core
         /// The secret alley coming up: the seconds before the next one reaches the kid, and its lane (for the HUD and the view).
         public PlannedSecret NextSecret => _secretCur < Plan.Secrets.Count ? Plan.Secrets[_secretCur] : null;
 
-        /// The soapy step: handled here in full (true). A kid on the ground in its lane slips one lane over, loses a little
+        /// The soapy step: handled here in full (true). A kid on the ground in its lane slips (in his lane), loses a little
         /// ground and his legs are heavy for a second; jumping it, being up high or the dry hero passes.
         bool LiveStreetResolve(Hazard h, bool inLane)
         {
@@ -684,9 +687,6 @@ namespace MomNext.Core
             if (Mods.PuddleImmune) { h.Cleared = true; DrySteps++; Fire("hero_dry"); return true; }
             BreakChain();
             Slips++; SoapSlips++; Hits++; LiveHits++; Combo = 0; ComboIdle = 0; _cleanBest = CleanMetres; _cleanFrom = Distance; LossCause = "Wash";
-            Runner.FromLane = Runner.Lane; Runner.SinceLane = 0;
-            Runner.Lane = Runner.Lane == 1 ? (h.Id % 2 == 0 ? 0 : 2) : 1;
-            foreach (var x in Hazards) if (x.Type == HazType.Throw && !x.Resolved && x.Lane == Runner.Lane && IsFirstShot(x)) FirstThrow(x);   // her warning shot still goes wide (as after a bump)
             Fire("slip"); Fire("live_slip");
             if (Heavy <= 0) { _heavyBase = Runner.LaneTimeS; Runner.LaneTimeS = _heavyBase * HeavyMul; }
             Heavy = HeavyTime;
