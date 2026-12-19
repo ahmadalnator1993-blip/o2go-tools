@@ -128,7 +128,7 @@ namespace MomNext
             {
                 float x0 = .03f + i * .043f;
                 _pips[i] = UiKit.Img(card, "LevelPip" + i, new Vector2(x0, .282f), new Vector2(x0 + .036f, .322f), new Color(1, 1, 1, .2f));
-                _pips[i].sprite = UiKit.Spr("ui_circle_btn"); _pips[i].preserveAspect = true;
+                _pips[i].sprite = UiKit.Spr("ui_circle_btn"); _pips[i].type = Image.Type.Simple; _pips[i].preserveAspect = true;
             }
             _level = UiKit.Txt(card, "Level", new Vector2(.47f, .27f), new Vector2(.97f, .335f), 28, TextAnchor.MiddleCenter, Gold);
             _cardsFill = UiKit.Meter(card, "CardsBar", new Vector2(.5f, .245f), new Vector2(.95f, .265f), Gold);
