@@ -270,6 +270,7 @@ namespace MomNext.Core
             }
             Distance = Plan.Kin.Dist(now);
             Supports();
+            MovesTick(now);   // the kid's new verbs and their props (EndlessDirector.Moves.cs)
             Plan.PlanUntil(now + PlanAhead);
             if (Level != null && Distance >= Level.Metres && !Caught) { Won = true; Fire("finish"); return; }
             int st = Level != null ? 0 : (int)Math.Floor(Distance / StageMetres);
@@ -434,7 +435,7 @@ namespace MomNext.Core
             if (roof && !_wasRoof) { RoofRuns++; Fire(floor > Upper.CarTop + .3f ? "bus_roof" : "roof"); if (floor > Upper.CarTop + .3f) BusRuns++; }
             _wasRoof = roof;
             if (inside != null && floor <= 0) Bump(inside);
-            if (r.Hanging && line == null) { r.Release(); Fire("hang_end"); }
+            if (r.Hanging && line == null && OnWire == null) { r.Release(); Fire("hang_end"); }   // on a wire it is MovesTick's
             else if (!r.Hanging && line != null && r.Airborne && r.JumpT > 0.08f && r.Y + RunRules.LineReach >= line.Height - 0.12f)
             {
                 r.Hang(line.Height - RunRules.LineReach); Fire("hang");
@@ -568,7 +569,7 @@ namespace MomNext.Core
                 return;
             }
             ResolvedHazards++;
-            bool high = Runner.Hanging || Runner.Floating || Runner.FeetY >= RunRules.OverAll;   // flung up by a spring: over it all
+            bool high = Runner.Hanging || Runner.Floating || Runner.WallRunning || Runner.FeetY >= RunRules.OverAll;   // flung up by a spring: over it all; along a wall: over a cart
             bool clear = high && Runner.FeetY >= RunRules.OverAll ? true
                        : high && Moves.Blocks(h.Type) && h.Type != HazType.Throw && Runner.FeetY >= RunRules.OverBlock ? true
                        : h.Type == HazType.Car ? !inLane || Runner.FeetY >= Upper.FrontClear(h.Bus)
