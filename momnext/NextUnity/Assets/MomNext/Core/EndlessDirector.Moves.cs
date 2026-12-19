@@ -30,7 +30,7 @@ namespace MomNext.Core
         public const int WallFrom = 5, WireFrom = 6, TrampolineFrom = 9;
         /// Share of the eligible obstacles (a cart or stall alone in an outer lane) that get a wall beside them, and of the
         /// eligible bus runs that get a trampoline or a wire.
-        public const float WallShare = .45f, TrampolineShare = .3f, WireShare = .35f;
+        public const float WallShare = .6f, TrampolineShare = .3f, WireShare = .35f;
         /// The wall starts this far before the obstacle and ends this far after it; walls stand at least WallSpacing apart.
         public const float WallBefore = 14f, WallAfter = 4f, WallSpacing = 110f;
         /// The trampoline on the last bus of a run: up to about four and a half metres, for a long flight full of flips.
@@ -59,6 +59,8 @@ namespace MomNext.Core
 
         /// Type of obstacle a wall can stand beside: one that only a lane change answers and stays where it is.
         public static bool WallObstacle(HazType t) => t == HazType.Wall || t == HazType.Stall || t == HazType.Crowd;
+        /// What a wall can stand beside: a cart or a stall to run over, or a low box.
+        public static bool WallBeside(HazType t) => WallObstacle(t) || t == HazType.Box;
         /// What a kid running along a wall (feet at RunRules.WallY) goes over: low boxes, puddles, carts and stalls.
         public static bool WallPasses(HazType t) => Moves.Harmless(t) || t == HazType.Box || t == HazType.Puddle || WallObstacle(t);
     }
@@ -108,7 +110,7 @@ namespace MomNext.Core
                 if (h.Id > top) top = h.Id;
                 if (h.Dist < 30 || h.Resolved) continue;
                 if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Bus && h.Tag != "truck") BusProp(h);
-                else if (MovesRules.WallObstacle(h.Type) && !h.AllLanes && (h.Lane == 0 || h.Lane == 2) && h.Move.Length == 0 && h.Length <= 0) WallProp(h);
+                else if (MovesRules.WallBeside(h.Type) && !h.AllLanes && (h.Lane == 0 || h.Lane == 2) && h.Move.Length == 0 && h.Length <= 0) WallProp(h);
             }
             _mvSeen = top;
         }
@@ -187,7 +189,7 @@ namespace MomNext.Core
             }
         }
 
-        /// A cart or a stall alone in an outer lane: sometimes a house wall stands beside it to run along, over the obstacle.
+        /// A cart, a stall or a box in an outer lane: sometimes a house wall stands beside it to run along, over the obstacle.
         void WallProp(Hazard h)
         {
             if (Plan.StageAtM(h.At) < MovesRules.WallFrom) return;
