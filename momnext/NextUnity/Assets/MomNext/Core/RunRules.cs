@@ -4,7 +4,7 @@ using System;
 
 namespace MomNext.Core
 {
-    public enum Act { None, Left, Right, Jump, Slide, Excuse, Chat, Hero }   // Hero: the hero's once-per-run button power (round v4)
+    public enum Act { None, Left, Right, Jump, Slide, Excuse, Chat, Hero, Kaak }   // Hero: the hero's once-per-run button power (round v4); Kaak: a ka'ek tossed to Mom (round v5)
 
     public static class RunRules
     {

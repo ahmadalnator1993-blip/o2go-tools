@@ -227,6 +227,20 @@ namespace MomNext
             yield return Shot("sc-feel-rain");
             _game.NightForCapture(); for (int f = 0; f < 30; f++) yield return null;
             yield return Shot("sc-feel-night");
+            // round v5 (rush2): the ka'ek slots full, the chase bar with Mom close, a ring in the air, Mom munching (HaraGame.Bribe.cs)
+            _game.BribeForCapture(false); for (int f = 0; f < 8; f++) yield return null;
+            yield return Shot("sc-bribe-slots");
+            if (_game.Endless != null) _game.Endless.Gap = 21f;
+            for (int f = 0; f < 24; f++) yield return null;
+            yield return Shot("sc-bribe-bar-close");
+            bool tossed = false; for (int i = 0; i < 10 && !tossed; i++) { tossed = _game.BribeForCapture(true); if (!tossed) for (int f = 0; f < 20; f++) yield return null; }
+            Debug.Log("[capture] ka'ek toss " + tossed);
+            for (int f = 0; f < 30 && tossed && _game.KaakFlight < 0; f++) yield return null;   // the toss starts on the next tick
+            for (int f = 0; f < 90 && _game.KaakFlight < .4f && _game.KaakFlight >= 0; f++) yield return null;
+            yield return Shot("sc-bribe-toss");
+            for (int f = 0; f < 90 && _game.KaakFlight >= 0; f++) yield return null;
+            for (int f = 0; f < 10; f++) yield return null;
+            yield return Shot("sc-bribe-eat");
             if (_game.Endless != null) _game.Endless.Invulnerable = false;
             for (int f = 0; f < 200; f++) yield return null;
             bool replay = _game.HitReplayForCapture(); Debug.Log("[capture] hit replay " + replay);

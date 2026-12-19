@@ -247,7 +247,7 @@ namespace MomNext
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
             _running = true; _input.Reset();
             KidRig.Play("Run"); MomRig.Play("Run");
-            if (skip) Hud.CueKey("countdown", 1.5f);
+            if (skip) MomCountStart();   // round v5: Mom counts to three over her head (HaraGame.Bribe.cs), was the "countdown" line
         }
 
         /// Endless straight from the menu.
@@ -304,7 +304,7 @@ namespace MomNext
             if (_heroRun) EnsureStageHud().Begin(_e, null, false, _lang, StageRideKind());   // endless: the garage ride button only
             if (_ghost != null) Hud.CueKey("ghost_on", 2f);
             _music.clip = Resources.Load<AudioClip>("Audio/run-music"); _music.Play();
-            Hud.CueKey("countdown", 1.5f);
+            MomCountStart();   // round v5: Mom counts to three over her head (HaraGame.Bribe.cs), was the "countdown" line
         }
 
         /// Play as Mom: the same street, the player is Mom and the kid runs ahead, played by the autopilot a few metres
@@ -413,6 +413,7 @@ namespace MomNext
                 return;
             }
             if (!_running) { CamRig.Follow(0, 100, dt, true); if (_heroHud) _heroHud.Hide(); return; }
+            MomCountFrame(dt);   // round v5: Mom's count to three at the start (HaraGame.Bribe.cs)
             if (_e != null) { UpdateEndless(dt); return; }
 
             var a = _input.Poll();
@@ -492,6 +493,7 @@ namespace MomNext
             if (_chase == null) { CastUpdate(dt, baseY); MarkersTick(); PlayUpdate(dt); LiveUpdate(dt); }
             else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
             if (_heroHud) { if (_chase != null) _heroHud.Hide(); else _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying); }   // Play as Mom: nothing near her throw button
+            BribeFrame(dt);    // round v5: the ka'ek in the air and in Mom's hands (HaraGame.Bribe.cs)
             HeroesFrame(dt);   // round v4: the trail, the cards earned, the button's first lesson (HaraGame.Heroes.cs)
             ComboTick();
             MovesFrame(r, baseY, dt);   // the double jump, the two-handed hang, walls, wires, rails, the chain (HaraGame.Moves.cs)
@@ -726,6 +728,7 @@ namespace MomNext
         void OnEndlessEvent(string e)
         {
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
+            if (BribeOnEvent(e, k, arg)) return;   // round v5: the ka'ek for Mom (HaraGame.Bribe.cs)
             if (StageOnEvent(k, arg)) return;
             if (RushOnEvent(k, arg)) return;   // close calls, the slipper smash and the two chains' popups (HaraGame.Rush.cs)
             if (MovesOnEvent(k, arg)) return;   // the kid's new verbs (HaraGame.Moves.cs)

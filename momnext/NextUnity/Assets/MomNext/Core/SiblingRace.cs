@@ -120,7 +120,8 @@ namespace MomNext.Core
             {
                 if (!Pack.ReadVar(b, ref i, out ulong v)) return null;
                 int act = (int)(v & 7);
-                if (act < 1 || act > (int)Act.Hero) return null;
+                if (act == 0) act = (int)Act.Kaak;   // round v5: Act.Kaak (8) packs to 0 in the low 3 bits, a value no other input uses
+                if (act < 1 || act > (int)Act.Kaak) return null;
                 at += (long)(v >> 3);
                 if (at > int.MaxValue) return null;
                 g.Add((int)at, (Act)act);
