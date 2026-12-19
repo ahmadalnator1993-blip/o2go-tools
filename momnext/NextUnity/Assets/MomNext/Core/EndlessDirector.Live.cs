@@ -297,13 +297,16 @@ namespace MomNext.Core
         /// the same answer in the same lane, now a door that swings open, a seller who steers in, a ball kicked across.
         public static readonly float[] UpgradeShare = { 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.5f };
         public int Upgrades;
+        bool _liveRest;
+        /// Coins under the rugs before a stage's finish line (the coin star's top-up leaves them out of its count).
+        public int UnderCoinsPlanned;
 
         /// Called by Add for each street row as it goes into the plan (after the generator accepted it): now and then one of its
         /// things becomes one of the district's live things of the same answer. The lanes and the answer never change (a crate
         /// can become the soapy doorstep: both are jumped), so the fairness the generator checked still holds.
         void LiveUpgrade(PlannedRow pr)
         {
-            if (!_streetSection || (pr.Move.Length > 0 && !PlainMover(pr.Move)) || pr.AllLanes || pr.Height > 0 || pr.Length > 0) return;
+            if (!(_streetSection || _liveRest) || (pr.Move.Length > 0 && !PlainMover(pr.Move)) || pr.AllLanes || pr.Height > 0 || pr.Length > 0) return;
             if (!(pr.Tag == "beat" || pr.Tag == "zigzag" || pr.Tag == "gate" || pr.Tag == "fill" || pr.Tag == "")) return;
             if (!LiveOn(pr.T)) return;
             int tier = TierAt(pr.T);
@@ -372,7 +375,7 @@ namespace MomNext.Core
         /// most come with a second, still thing in another lane so the one free lane has to be read.
         void LiveSlots(List<Slot> slots, double a, double b, double stage)
         {
-            if (!LiveOn(a)) return;
+            if (!LiveOn(a) || (Level != null && !_showcase)) return;   // a stage's rows stay its book's: there its own rows come alive (LiveUpgrade)
             int tier = Street.Tier(stage);
             double gap = Street.MinInputGap[tier];
             var rng = LiveRng;
@@ -570,6 +573,7 @@ namespace MomNext.Core
                     {
                         double tc = r.T + (c - (n - 1) / 2.0) * 0.1;
                         into.Add(new PlannedPickup { T = tc, M = Kin.Dist(tc), Lane = l, Section = idx, Y = UnderY });
+                        if (tc < (Level != null ? TimeAt(QuietFrom) : double.MaxValue)) UnderCoinsPlanned++;
                     }
                     if (r.Move == LiveKinds.TwoWay && r.MoveLane == l)
                         for (int c = 0; c < 3; c++)
