@@ -125,6 +125,13 @@ namespace MomNext.Core
         /// The street's hook: true while this week's theme adds that kind of thing ("cats", "balls", "wedding", "rain",
         /// "carts", "kites"). A street part can raise its own odds while it is true.
         public static bool Has(string flag) => !string.IsNullOrEmpty(flag) && Current.Flag == flag;
+        /// Whole days left in the week's event (1 on Sunday), counted in UTC like WeeklyLadder.
+        public static int DaysLeft(DateTime utc)
+        {
+            double d = (utc - new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc)).TotalDays;
+            double into = d - Math.Floor(d / 7.0) * 7.0;
+            return Math.Max(1, Math.Min(7, (int)Math.Ceiling(7.0 - into)));
+        }
         /// The highest score multiplier this week's tokens can give.
         public static float MaxScoreMultiplier => Current.MaxMul;
         /// The run's score multiplier after `tokens` of the week's tokens.

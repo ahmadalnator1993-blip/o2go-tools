@@ -359,6 +359,9 @@ namespace MomNext.Tests
             Assert.AreEqual(1f, WeeklyEvent.Multiplier(0, cat)); Assert.AreEqual(1.2f, WeeklyEvent.Multiplier(2, cat), 1e-5);
             Assert.AreEqual(cat.MaxMul, WeeklyEvent.Multiplier(50, cat)); Assert.AreEqual(1f, WeeklyEvent.Multiplier(3, null));
             Assert.AreEqual((int)Math.Round((80 + 50) * 1.2), WeeklyEvent.RunPoints(Run(800), 2, 1.2f));
+            Assert.AreEqual(7, WeeklyEvent.DaysLeft(new DateTime(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc)), "a Monday");
+            Assert.AreEqual(1, WeeklyEvent.DaysLeft(new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc)), "a Sunday");
+            Assert.AreEqual(2, WeeklyEvent.DaysLeft(new DateTime(2026, 12, 19, 12, 0, 0, DateTimeKind.Utc)), "a Saturday");
         }
 
         [Test]

@@ -14,7 +14,8 @@ namespace MomNext
         RectTransform _card, _rays;
         Text _big, _bigLabel, _best, _coins, _metres;
         GameObject _stats;
-        Button _double, _home, _mood;
+        Button _double, _home, _mood, _beat;   // _beat: «تحدّى صاحبك» (round v4 #49)
+        Color _labelColour;
         bool _counting;   // the score is still counting up: a tap shows the final number at once (deep study #3)
         static string _doubledRun;   // the run whose coins were already doubled
         bool _built;
@@ -86,6 +87,9 @@ namespace MomNext
             _mood = UiKit.IconBtn(_card, "Mood", "wheel", new Vector2(.015f, .655f), new Vector2(.17f, .83f), UiKit.Pink, "", 22);
             _mood.gameObject.AddComponent<UiPulse>().Amount = .06f;
             _mood.onClick.AddListener(() => _hub.Push(MoodWheelView.Open(_hub, ShowMood)));
+            _labelColour = _bigLabel.color;   // round v4: the label turns into "X m left to your record" (#37)
+            _beat = UiKit.IconBtn(_card, "Beat", "hand", new Vector2(.83f, .655f), new Vector2(.985f, .83f), UiKit.Sky, "", 22);   // challenge a friend (#49)
+            _beat.onClick.AddListener(() => { if (_hub.Game) MetaViews.Share(_hub, _hub.Game.RunMetres, _hub.Game.MetaRunSeed); });
             var skip = _card.gameObject.AddComponent<Button>(); skip.transition = Selectable.Transition.None;
             skip.onClick.AddListener(FinishCount);   // a tap on the card ends the count-up
             _home = UiKit.IconBtn(p, "Home", "home", new Vector2(.03f, .065f), new Vector2(.2f, .17f), UiKit.Orange);
@@ -113,6 +117,11 @@ namespace MomNext
                 ArabicLabel.Set(_bigLabel, UiText.Get("m_score", l));
                 ArabicLabel.Set(_big, UiKit.Num(g.RunScore));   // digits: hands the label back to plain best-fit after a chase
             }
+            string rk = endless && !chase && !g.InStage ? RecordGap.KeyFor(g.RunMetres, g.BestMetres) : null;   // round v4 #37: "80 m left to your record!"
+            if (rk != null) ArabicLabel.Set(_bigLabel, UiText.Format(rk, l, UiKit.Num(RecordGap.Left(g.RunMetres, g.BestMetres))));
+            _bigLabel.color = rk != null ? new Color(.8f, .22f, .18f) : _labelColour;
+            _beat.transform.parent.gameObject.SetActive(endless && !chase && !g.InStage && g.RunMetres > 0);
+            { var bc = UiKit.Caption(_beat); if (bc) ArabicLabel.Set(bc, UiText.Get("me_beat_btn", l)); }
             ArabicLabel.Set(_best, endless ? UiText.Format("m_metres", l, UiKit.Num(g.BestMetres)) : UiKit.Num(g.BestScore));
             _coins.text = "+" + UiKit.Num(g.RunCoins);
             _metres.transform.parent.gameObject.SetActive(endless);

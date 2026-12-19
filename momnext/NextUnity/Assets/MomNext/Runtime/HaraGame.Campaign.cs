@@ -114,6 +114,7 @@ namespace MomNext
             if (_stageHud && _stageHud.Shown) _stageHud.Tick(_e, dt, _running && !_replaying);
             ProgressTick();   // HaraGame.Progress.cs: the run's watcher
             StoryTick();      // HaraGame.Story.cs: the chapter's half-way moment
+            MetaTick(dt);     // HaraGame.Meta.cs: the loot over the street and the event multiplier
         }
 
         /// The stage's own events (the director fires them; the sound and the cue are here).
@@ -187,6 +188,7 @@ namespace MomNext
             AdGate.RunEnded(GetInstanceID());
             ProgressAfterRun(true, won);   // HaraGame.Progress.cs
             AlbumAfterRun(true);           // HaraGame.Album.cs
+            MetaAfterRun(true, won);       // HaraGame.Meta.cs
             int runCoins = _e.Coins, runMetres = _e.DistanceMetres;
             if (!StoryAfterStage(o, () => StageResultView.Show(_menu, this, o, runCoins, runMetres)))   // HaraGame.Story.cs: a won chapter's after-panel first
                 StageResultView.Show(_menu, this, o, runCoins, runMetres);

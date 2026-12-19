@@ -123,6 +123,7 @@ namespace MomNext
                 var hi = hero.gameObject.AddComponent<Image>(); hi.sprite = UiKit.IconSprite("hero"); hi.preserveAspect = true; hi.raycastTarget = false;
                 var sh = hero.gameObject.AddComponent<Shadow>(); sh.effectDistance = new Vector2(0, -6); sh.effectColor = new Color(0, 0, 0, .35f);
                 hero.gameObject.AddComponent<UiBob>().Pixels = 14;
+                if (!hard) MetaViews.StepsBadge(currentNode, current, hub);   // round v4 #24: every round moves the chapter a step
             }
 
             // scroll so the current stop sits a little under the middle, then glide the last part
