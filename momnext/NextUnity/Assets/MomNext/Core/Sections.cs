@@ -350,6 +350,7 @@ namespace MomNext.Core
         static Row All(HazType t) { var r = new Row(); r.Lanes[0] = r.Lanes[1] = r.Lanes[2] = t; return r; }
 
         int _setIdx;   // the next entry of a stage's own set list
+        readonly HashSet<SectionKind> _setsUsed = new HashSet<SectionKind>();
 
         SectionKind ChooseIntense()
         {
@@ -363,11 +364,15 @@ namespace MomNext.Core
                 int id = Level.Def.Id, want = Street.StairsStreets(id) + (Level.Hard && id >= 3 ? 1 : 0);
                 if (StairsPlanned < want && m >= 60 + (QuietFrom - 160) * (StairsPlanned + 0.15) / want && m < QuietFrom - 110) { StairsPlanned++; return SectionKind.Stairs; }
                 if (_intenseCount % 4 == 2)
-                {
-                    var k = Level.Def.Sets[_setIdx++ % Level.Def.Sets.Length];
-                    return Long(k, maxGap) ? SectionKind.Parking : k;
+                {   // the stage's own set pieces, each once (its streets are the stage's look); the rest is the street
+                    while (_setIdx < Level.Def.Sets.Length)
+                    {
+                        var k = Level.Def.Sets[_setIdx++];
+                        if ((k == SectionKind.Straight || k == SectionKind.Bend) || Long(k, maxGap) || _setsUsed.Contains(k)) continue;
+                        _setsUsed.Add(k); return k;
+                    }
                 }
-                if (_intenseCount % 5 == 3 && (id >= 5 || Level.Hard)) { var k = NewSets[1 + (id + _intenseCount / 5) % 2]; return Long(k, maxGap) ? SectionKind.Bend : k; }
+                if (_intenseCount == 3 && (id % 3 == 0 || Level.Hard)) { var k = NewSets[1 + (id / 3) % 2]; return Long(k, maxGap) ? SectionKind.Bend : k; }
                 return _intenseCount % 2 == 0 ? SectionKind.Parking : (id % 2 == 0 ? SectionKind.Bend : SectionKind.Straight);
             }
             if (m >= _nextStairsM && m > 300 && t - _lastStairsT >= 22)
@@ -786,6 +791,7 @@ namespace MomNext.Core
             Balloons(slots, a + shift, b);
             IntroMover(slots, a + shift, b);
             IntroCat(slots, a + shift, b);
+            if (Introducing(Street.Element.Funnel)) Patterns(slots, a + shift + 0.4, Math.Min(b, a + shift + 6), stage, 1);
             Minibuses(slots, Runs.Count == 0 ? a + 2.5 : a + shift, b, stage, s.Index);
             LayRuns(slots, s.Index, Runs.Count == 0 && BusRunsPlanned == 0 ? a : a + shift, b, stage, parking);
             FreeSprings(slots, a + shift, b, stage);
@@ -1109,7 +1115,7 @@ namespace MomNext.Core
             if (Level != null)
             {
                 if (placed >= stageCount || stageCount <= 0) return false;
-                double at = 90 + (QuietFrom - 180) * (placed + 0.3) / stageCount;
+                double at = 70 + (QuietFrom - 170) * (placed + 0.1) / stageCount;
                 return m >= at;
             }
             if (m < nextM) return false;
@@ -1242,7 +1248,7 @@ namespace MomNext.Core
         {
             int tier = Street.Tier(stage);
             // the rate is per 10 s of the run: the street carries the rest block's share too (events bring their own)
-            double want = Street.ThrowsPer10[tier] * (len + 1.8 * Street.RestSeconds[tier]) / 10 + _rng.Value();
+            double want = Street.ThrowsPer10[tier] * (len + 2.2 * Street.RestSeconds[tier]) / 10 + _rng.Value();
             int n = Math.Max(1, (int)Math.Floor(want));
             float lead = LeadAt(a);
             for (int k = 0; k < n; k++)
@@ -1250,7 +1256,7 @@ namespace MomNext.Core
                 double tt = a + (b - a) * (k + 0.2 + 0.6 * _rng.Value()) / n;
                 int lane = (int)(_rng.Value() * 2.999f);
                 float who = _rng.Value(), wv = _rng.Value();
-                for (int tries = 0; tries < 6 && (Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || HurtNear(slots, tt, 0.35) || OpenLanes(tt - 0.5, tt + 0.3).Count < 2); tries++)
+                for (int tries = 0; tries < 10 && (Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || HurtNear(slots, tt, 0.35) || OpenLanes(tt - 0.5, tt + 0.3).Count < 2); tries++)
                     tt = a + (b - a) * _rng.Value();
                 if (tt > b || Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9)) continue;
                 if (OpenLanes(tt - 0.5, tt + 0.3).Count < 2) continue;   // she throws into an open lane and leaves another open
@@ -1258,7 +1264,7 @@ namespace MomNext.Core
                 string tag = "mom";
                 if (AuntAt >= 0 && tt > AuntAt + 3 && who < AuntThrows) tag = "aunt";
                 else if (UncleAt >= 0 && tt > UncleAt + 3 && who >= 1 - UncleThrows) tag = "uncle";
-                string arm = tag == "mom" ? PickWeapon(tt, wv) : null;   // the arsenal she has by now (#25)
+                string arm = tag == "mom" ? PickWeapon(tt, Math.Min(0.999f, wv * 1.6f)) : null;   // the arsenal she has by now (#25)
                 if (arm != null) AddWeapon(slots, tt, lane, arm, false);
                 else slots.Add(Authored(tt, One(lane, HazType.Throw), tag, warn: lead));
                 MomThrows++;

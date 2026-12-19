@@ -135,7 +135,15 @@ namespace MomNext.Core
         /// Every kid followed (the street kid and the ones who came down off a roof) must keep a lane; then all move on.
         bool Accept(Row r, float rowGap, bool force = false)
         {
-            var reach = Survivors(_reach, r, rowGap, Covered);
+            // every lane the street kid could be in is now under a parked run: he walked up its plank (he is followed as a
+            // track when it ends) or was knocked aside onto the street, so the street kid can be in any open lane
+            var from = _reach;
+            if (Covered != null && Any(_reach))
+            {
+                bool allUnder = true; for (int l = 0; l < 3; l++) if (_reach[l] && !Covers(l)) allUnder = false;
+                if (allUnder) { from = new bool[3]; for (int l = 0; l < 3; l++) from[l] = !Covers(l); }
+            }
+            var reach = Survivors(from, r, rowGap, Covered);
             if (!Any(reach))
             {
                 if (!force) return false;

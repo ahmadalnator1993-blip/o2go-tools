@@ -70,7 +70,7 @@ namespace MomNext.Tests
             {
                 var d = Stage(id, hard);
                 new Bot().PlayEndless(d, 400);
-                if (!d.Won) lost.Add(id + " (caught at " + d.DistanceMetres + " m of " + d.Level.Metres + ", " + d.Hits + " hits)");
+                if (!d.Won) lost.Add(id + " (caught at " + d.DistanceMetres + " m of " + d.Level.Metres + ", " + d.Hits + " hits, the last by " + d.LossCause + ")");
                 else
                 {
                     Assert.GreaterOrEqual(d.Distance, d.Level.Metres - 1);
