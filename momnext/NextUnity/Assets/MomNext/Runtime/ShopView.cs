@@ -14,7 +14,7 @@ namespace MomNext
         public const string GemsAdKey = "momnext_gems_ad"; public const int GemsAdCap = 5, GemsPerAd = 5;
         static readonly string[] TabIcons = { "coin", "gem", "arrow_up", "paw", "tv", "shirt" };
         static readonly string[] TabKeys = { "m_tab_coins", "m_tab_gems", "m_tab_upgrades", "m_tab_pets", "m_tab_free", "ev_tab" };   // ev_tab: the season outfits (deep study #19)
-        static readonly string[] UpIcons = { "magnet", "pillow", "scooter", "chat", "food", "dad" };   // Economy.Upgrades order
+        static readonly string[] UpIcons = { "magnet", "pillow", "scooter", "chat", "food", "dad", "shoe", "gift" };   // Economy.Upgrades order (rush5: the sandals, the Eid balloons)
 
         MenuHub _hub; RectTransform _content; Text _coins, _gems; Button[] _tabs; int _tab; bool _dirty;
         Action _refresh;
@@ -186,6 +186,8 @@ namespace MomNext
             {
                 var id = Economy.Upgrades[i]; int lv = Loadout.Level(id);
                 var sub = _hub.F("m_level", lv, Economy.UpgradeMax) + "  " + _hub.T("m_upd_" + id);
+                var tk = UpgradeTimes.LineKey(id, lv, out var tNow, out var tNext);   // rush5: a timed upgrade shows its seconds now and next
+                if (tk != null) sub = _hub.F("m_level", lv, Economy.UpgradeMax) + "  ·  " + (tNext != null ? _hub.F(tk, tNow, tNext) : _hub.F(tk, tNow));
                 var card = MenuRow.Card(_content, id, 1 - h * (i + 1) + .006f, 1 - h * i - .006f, UpIcons[i % UpIcons.Length], _hub.T("m_up_" + id), sub, rtl, .66f);
                 if (lv >= Economy.UpgradeMax) { MenuRow.End(card, "Max", UiKit.Slate, _hub.T("m_max"), null, rtl, .3f).interactable = false; continue; }
                 int price = Economy.UpgradePrice(lv);
