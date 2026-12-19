@@ -13,16 +13,30 @@ namespace MomNext
         public HaraHud Hud;
         public float Length = Core.EndlessDirector.StageMetres;
 
-        struct Look { public Color Plaster, Shutter, Awning, Stone; }
+        struct Look { public uint[] Walls, Shutters; public Color Awning, Stone; }
+        // Round v5 (the street's new look): each quarter paints the houses' plaster (plaster_v0..5) and shutters (shutter_v0..3,
+        // doors too) with its own set of colours, so houses side by side differ and each quarter has its own mood.
         static readonly Look[] Looks =
         {
-            new Look { Plaster = Color.white, Shutter = Color.white, Awning = Color.white, Stone = Color.white },                           // the old lane
-            new Look { Plaster = new Color(.92f, 1f, 1.12f), Shutter = new Color(.45f, .7f, 1.15f), Awning = new Color(.55f, 1f, 1f), Stone = new Color(.95f, .98f, 1.05f) },   // the seaside quarter
-            new Look { Plaster = new Color(1.08f, .86f, .66f), Shutter = new Color(.62f, .95f, .55f), Awning = new Color(1.1f, .7f, .55f), Stone = new Color(1.05f, .92f, .8f) }, // the green market
-            new Look { Plaster = new Color(.78f, .74f, 1f), Shutter = new Color(1.15f, .8f, .35f), Awning = new Color(1.2f, .45f, .4f), Stone = new Color(.85f, .82f, .95f) },     // the lantern bazaar
-            new Look { Plaster = new Color(1.1f, .9f, .95f), Shutter = new Color(.75f, .55f, .95f), Awning = new Color(1.15f, .75f, .95f), Stone = new Color(1.05f, .97f, 1f) },  // jasmine quarter
-            new Look { Plaster = new Color(1.02f, .93f, .78f), Shutter = new Color(.5f, .75f, .7f), Awning = new Color(.85f, 1.05f, .75f), Stone = new Color(.95f, .88f, .75f) },   // the stone steps
+            new Look { Walls = new uint[] { 0xF2E4C6, 0xF2B48E, 0xA9DCC4, 0xA6CDEB, 0xF4DC8C, 0xEBB1B4 }, Shutters = new uint[] { 0x2BA6A0, 0x4F9E5B, 0x3D73BD, 0x2E8FB0 },
+                       Awning = Color.white, Stone = Color.white },                                                                                                    // the old lane: cream, peach, mint, sky, butter, rose
+            new Look { Walls = new uint[] { 0xF5F2EA, 0x9ED0EE, 0x9FE0DA, 0xEED9B4, 0xC9E3F2, 0xB8E6D0 }, Shutters = new uint[] { 0x2F6FC9, 0x1E9DB0, 0x3C5FA8, 0x27A39A },
+                       Awning = new Color(.55f, 1f, 1f), Stone = new Color(.95f, .98f, 1.05f) },                                                                         // the seaside quarter: whitewash and blues
+            new Look { Walls = new uint[] { 0xF4B37E, 0xF3D27A, 0xDCD9A2, 0xA6D7A9, 0xE59B72, 0xF1E0BC }, Shutters = new uint[] { 0x3F8F46, 0x6E8F3A, 0x2BA6A0, 0xA04A32 },
+                       Awning = new Color(1.1f, .7f, .55f), Stone = new Color(1.05f, .92f, .8f) },                                                                       // the green market: apricot, saffron, olive
+            new Look { Walls = new uint[] { 0xE3967A, 0xE7B55E, 0xE7A1A6, 0xC9A2C4, 0xF2C66A, 0xF0DDBB }, Shutters = new uint[] { 0x3B4DA0, 0x2F7F5A, 0x8E3036, 0x2397A0 },
+                       Awning = new Color(1.2f, .45f, .4f), Stone = new Color(1.02f, .93f, .88f) },                                                                      // the lantern bazaar: terracotta, ochre, rose
+            new Look { Walls = new uint[] { 0xF2B6C6, 0xCDB9E6, 0xF6E8D2, 0xBFE5D2, 0xF5C2A0, 0xF7F3EE }, Shutters = new uint[] { 0x7D6BC2, 0x6FA58A, 0x4C8CCF, 0xC25B7E },
+                       Awning = new Color(1.15f, .75f, .95f), Stone = new Color(1.05f, .97f, 1f) },                                                                      // jasmine quarter: pink, lilac, white
+            new Look { Walls = new uint[] { 0xE9D4A9, 0xE3C28E, 0xF1E3C5, 0xF0C9A6, 0xD9CDB8, 0xF2DB98 }, Shutters = new uint[] { 0x2E8C85, 0x4E8F4E, 0x3F6FB0, 0x8A5A34 },
+                       Awning = new Color(.85f, 1.05f, .75f), Stone = new Color(.95f, .88f, .75f) },                                                                     // the stone steps: honey limestone
         };
+        public const int WallVariants = 6, ShutterVariants = 4;
+        static Color Hex(uint h) => new Color32((byte)(h >> 16), (byte)(h >> 8), (byte)h, 255);
+        /// A quarter's colour for wall variant v (plaster_v{v}); quarter 0's are the materials' own colours.
+        public static Color WallColor(int district, int v) { var w = Looks[district % Looks.Length].Walls; return Hex(w[((v % w.Length) + w.Length) % w.Length]); }
+        public static Color ShutterColor(int district, int v) { var w = Looks[district % Looks.Length].Shutters; return Hex(w[((v % w.Length) + w.Length) % w.Length]); }
+
         /// World z where the endless run's metre 0 is (HaraGame sets it), so the looks change where the stages do.
         public float Origin;
 
@@ -58,15 +72,28 @@ namespace MomNext
                 var m = r.sharedMaterial;
                 if (m == null || !r.name.StartsWith("Merged_") || !m.HasProperty("_BaseColor")) continue;
                 var k = m.name;
-                Color tint = k.StartsWith("plaster") || k == "white" ? look.Plaster
-                    : k.StartsWith("shutter") ? look.Shutter
-                    : k.StartsWith("awning") || k.StartsWith("fabric") ? look.Awning
+                int v = Variant(k);
+                if (v >= 0)
+                {   // the house colours: absolute, one per variant
+                    r.GetPropertyBlock(_mpb);
+                    _mpb.SetColor("_BaseColor", k[0] == 'p' ? Hex(look.Walls[v % look.Walls.Length]) : Hex(look.Shutters[v % look.Shutters.Length]));
+                    r.SetPropertyBlock(_mpb);
+                    continue;
+                }
+                Color tint = k.StartsWith("awning") || k.StartsWith("fabric") ? look.Awning
                     : k == "stone" ? look.Stone : Color.white;
                 if (tint == Color.white) { r.SetPropertyBlock(null); continue; }
                 r.GetPropertyBlock(_mpb);
                 _mpb.SetColor("_BaseColor", m.GetColor("_BaseColor") * tint);
                 r.SetPropertyBlock(_mpb);
             }
+        }
+
+        /// The variant number of a district material ("plaster_v3" -> 3, "shutter_v1" -> 1), or -1.
+        static int Variant(string name)
+        {
+            if ((name.StartsWith("plaster_v") || name.StartsWith("shutter_v")) && name.Length > 9 && char.IsDigit(name[9])) return name[9] - '0';
+            return -1;
         }
     }
 }

@@ -54,24 +54,23 @@ namespace MomNext.EditorTools
             pal.Uniform = Mat("Uniform", new Color32(0x3B, 0x5B, 0x9A, 255), .7f);
             pal.Glow = Mat("BlackoutGlow", new Color32(0xFF, 0xF3, 0xB0, 255), .3f, null, new Color(2.2f, 1.9f, .9f));
             var white = Mat("White", new Color32(0xF8, 0xF6, 0xF0, 255), .7f);
-            var shopCols = new[] { new Color32(0xC6, 0x28, 0x28, 255), new Color32(0x2E, 0x7D, 0x32, 255), new Color32(0x1F, 0x5C, 0x6E, 255), new Color32(0xEF, 0x6C, 0x00, 255) }
-                .Select((c, i) => Mat("Shop" + i, c, .6f)).ToArray();
-            var laundry = new[] { new Color32(0xE5, 0x39, 0x35, 255), new Color32(0x1E, 0x88, 0xE5, 255), new Color32(0xFD, 0xD8, 0x35, 255), new Color32(0xF8, 0xF6, 0xF0, 255) }
-                .Select((c, i) => Mat("Laundry" + i, c, .9f)).ToArray();
 
-            // ---- light and sky ----
+            // ---- light and sky: a bright, warm afternoon (round v5, the street's new look) ----
+            // The sun sits a little lower than before, so houses, awnings and balconies throw long soft shadows down the street;
+            // the ambient is warm from the walls and blue from the sky, and a light warm haze gives the street depth.
+            // Weather.cs scales every time of day (morning, sunset, night, rain, blackout) from these values.
             var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional; sun.color = new Color(1f, .93f, .82f); sun.intensity = 1.15f; sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(48, -32, 0);
+            sun.type = LightType.Directional; sun.color = new Color(1f, .9f, .76f); sun.intensity = 1.2f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45, -22, 0);   // from behind the runner, a little to the right: shadows run long down the street and only the kerb side of the lane is in shade
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.72f, .82f, .95f); RenderSettings.ambientEquatorColor = new Color(.86f, .8f, .7f); RenderSettings.ambientGroundColor = new Color(.45f, .4f, .34f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.86f, .87f, .86f); RenderSettings.fogStartDistance = 55; RenderSettings.fogEndDistance = 170;
+            RenderSettings.ambientSkyColor = new Color(.78f, .85f, .98f); RenderSettings.ambientEquatorColor = new Color(.96f, .87f, .74f); RenderSettings.ambientGroundColor = new Color(.64f, .54f, .43f);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.95f, .9f, .82f); RenderSettings.fogStartDistance = 55; RenderSettings.fogEndDistance = 175;
             var sky = Mat("SkyProcedural", Color.white, 0); sky.shader = Shader.Find("Skybox/Procedural");
-            sky.SetFloat("_SunSize", .045f); sky.SetFloat("_SunSizeConvergence", 6f); sky.SetFloat("_AtmosphereThickness", .75f);
-            sky.SetColor("_SkyTint", new Color(.48f, .62f, .86f)); sky.SetColor("_GroundColor", new Color(.66f, .6f, .53f)); sky.SetFloat("_Exposure", 1.25f);
+            sky.SetFloat("_SunSize", .04f); sky.SetFloat("_SunSizeConvergence", 6f); sky.SetFloat("_AtmosphereThickness", .9f);
+            sky.SetColor("_SkyTint", new Color(.42f, .62f, .95f)); sky.SetColor("_GroundColor", new Color(.74f, .66f, .56f)); sky.SetFloat("_Exposure", 1.3f);
             RenderSettings.skybox = sky; RenderSettings.sun = sun;
-            sun.shadowStrength = .78f; sun.shadowBias = .04f; sun.shadowNormalBias = .3f;
-            var fill = new GameObject("Fill").AddComponent<Light>(); fill.type = LightType.Directional; fill.color = new Color(.62f, .74f, 1f); fill.intensity = .25f; fill.shadows = LightShadows.None;
+            sun.shadowStrength = .72f; sun.shadowBias = .04f; sun.shadowNormalBias = .3f;
+            var fill = new GameObject("Fill").AddComponent<Light>(); fill.type = LightType.Directional; fill.color = new Color(.66f, .77f, 1f); fill.intensity = .22f; fill.shadows = LightShadows.None;
             fill.transform.rotation = Quaternion.Euler(25, 150, 0);
             var post = PostFx();
 
@@ -85,76 +84,31 @@ namespace MomNext.EditorTools
             camGo.transform.position = new Vector3(0, 6.2f, -9.5f);
 
             // ---- street: 8 chunks of 30 m that leapfrog ----
+            // Round v5 (Ahmad 19 Dec, "their street is much nicer"): the kit's houses repainted in district pastels, mixed with
+            // our own Levantine houses (Runtime/StreetDecor.cs), shops with awnings and fruit, carts, flowers, lanterns, lane
+            // paint, bunting and string lights. Everything beside the road or high over it: the lanes are untouched.
             var street = new GameObject("Street").AddComponent<StreetLoop>();
             var rnd = new System.Random(7);
             var font = Resources.Load<Font>("MomNextArabic");
-            string[] shopNames = { "مخبز", "فلافل", "خضار وفواكه", "بقالة", "حلويات", "عصير طازج", "حلّاق", "صيدلية" };
-            var roadMat = kit ? KitBuilder.RoadMaterial() : null;
-            var kerbMat = Mat("Kerb", new Color32(0xC9, 0xB5, 0x93, 255), .8f);
+            string[] shopNames = { "مخبز", "فلافل", "خضار وفواكه", "بقالة", "حلويات", "عصير طازج", "حلّاق", "صيدلية", "كعك", "عطارة" };
+            StreetStyle(pal);
+            var roadMat = kit ? Variant("RoadWarm", KitBuilder.RoadMaterial(), new Color(.84f, .75f, .62f)) : pal.Limestone;
+            var walkMat = Mat("Pavement", new Color32(0xF1, 0xE4, 0xCE, 255), .8f, Tex("pavement", PavementTiles)); walkMat.SetTextureScale("_BaseMap", Vector2.one * .5f);
+            var kerbMat = Mat("Kerb", new Color32(0xE2, 0xD2, 0xB4, 255), .75f);
             for (int i = 0; i < 8; i++)
             {
                 var chunk = new GameObject("Chunk" + i).transform; chunk.SetParent(street.transform); chunk.position = new Vector3(0, 0, i * 30f - 30f);   // one chunk behind the start, so the menu camera sees street behind the kid
-                if (kit)
-                {
-                    KitBuilder.Slab(chunk, "Road", new Vector3(0, -.05f, 15), new Vector3(6.4f, .1f, 30), roadMat);
-                    foreach (int side in new[] { -1, 1 })
-                    {
-                        KitBuilder.Slab(chunk, "Walk", new Vector3(side * 4.35f, .08f, 15), new Vector3(2.3f, .16f, 30), roadMat);
-                        KitBuilder.Slab(chunk, "Kerb", new Vector3(side * 3.28f, .09f, 15), new Vector3(.22f, .18f, 30), kerbMat);
-                    }
-                    if (i == 0) KitBuilder.StreetEnd(chunk.position.z);
-                    KitBuilder.FillChunk(chunk, rnd, i, font, shopNames, pal.Fade, pal.Limestone);
-                    continue;
-                }
-                Box(chunk, "Road", new Vector3(0, -.05f, 15), new Vector3(6.4f, .1f, 30), pal.Limestone);
-                Box(chunk, "Gutter", new Vector3(0, -.04f, 15), new Vector3(.25f, .1f, 30), pal.Asphalt);
+                KitBuilder.Slab(chunk, "Road", new Vector3(0, -.05f, 15), new Vector3(6.4f, .1f, 30), roadMat);
                 foreach (int side in new[] { -1, 1 })
                 {
-                    Box(chunk, "Walk", new Vector3(side * 4.3f, .08f, 15), new Vector3(2.2f, .16f, 30), pal.Limestone);
-                    float z = 0;
-                    while (z < 30)
-                    {
-                        float w = 6 + (float)rnd.NextDouble() * 5, h = 7 + (float)rnd.NextDouble() * 9;
-                        var b = Box(chunk, "Block", new Vector3(side * 8.6f, h / 2, z + w / 2), new Vector3(6, h, w - .3f), pal.Limestone).transform;
-                        for (float fy = 3.4f; fy < h - 1; fy += 3)
-                            for (float fz = -w / 2 + 1.2f; fz < w / 2 - .8f; fz += 2.2f)
-                            {
-                                Box(b, "Window", new Vector3(-side * .5f + 0, 0, 0), Vector3.one, pal.Glass).transform.localPosition = new Vector3(-side * .505f, (fy - h / 2) / h, fz / w);
-                                var win = b.GetChild(b.childCount - 1); win.localScale = new Vector3(.02f, 1.3f / h, 1f / w);
-                            }
-                        // ground floor shop with petrol awning and Arabic sign
-                        var shop = new GameObject("Shop").transform; shop.SetParent(chunk); shop.localPosition = new Vector3(side * 5.55f, 0, z + w / 2);
-                        Box(shop, "Shutter", new Vector3(0, 1.4f, 0), new Vector3(.08f, 2.4f, w * .7f), shopCols[rnd.Next(shopCols.Length)]);
-                        var aw = Box(shop, "Awning", new Vector3(-side * .55f, 2.9f, 0), new Vector3(1.2f, .08f, w * .75f), pal.Awning); aw.transform.localRotation = Quaternion.Euler(0, 0, side * 14);
-                        var sign = Box(shop, "SignBoard", new Vector3(0, 3.45f, 0), new Vector3(.1f, .6f, w * .6f), white);
-                        if (font != null)
-                        {
-                            var tg = new GameObject("SignText"); tg.transform.SetParent(shop, false);
-                            tg.transform.localPosition = new Vector3(-side * .07f, 3.45f, 0); tg.transform.localRotation = Quaternion.Euler(0, side > 0 ? -90 : 90, 0);
-                            var tm = tg.AddComponent<TextMesh>(); tm.font = font; tm.text = ArabicText.Visual(shopNames[rnd.Next(shopNames.Length)]);
-                            tm.characterSize = .09f; tm.fontSize = 64; tm.anchor = TextAnchor.MiddleCenter; tm.color = new Color(.12f, .15f, .2f);
-                            tg.GetComponent<MeshRenderer>().sharedMaterial = font.material;
-                        }
-                        // balcony with rail, decorative: fades when it blocks the view
-                        if (h > 9 && rnd.NextDouble() < .6)
-                        {
-                            var bal = new GameObject("Balcony").transform; bal.SetParent(chunk); bal.localPosition = new Vector3(side * 5.35f, 6.4f, z + w / 2);
-                            Box(bal, "Slab", Vector3.zero, new Vector3(1.1f, .14f, 2.6f), pal.Limestone);
-                            Box(bal, "Rail", new Vector3(-side * .5f, .45f, 0), new Vector3(.05f, .8f, 2.6f), pal.Asphalt);
-                            bal.gameObject.AddComponent<DecorFade>().Faded = pal.Fade;
-                        }
-                        z += w;
-                    }
+                    KitBuilder.Slab(chunk, "Walk", new Vector3(side * 4.5f, .08f, 15), new Vector3(2.22f, .16f, 30), walkMat);
+                    KitBuilder.Slab(chunk, "Kerb", new Vector3(side * 3.28f, .09f, 15), new Vector3(.22f, .18f, 30), kerbMat);
                 }
-                // laundry line across the street, decorative only (interactive rugs are separate hazards)
-                if (i % 2 == 1)
-                {
-                    var line = new GameObject("Laundry").transform; line.SetParent(chunk); line.localPosition = new Vector3(0, 7.2f, 12);
-                    Box(line, "Rope", Vector3.zero, new Vector3(11, .03f, .03f), pal.Asphalt);
-                    for (int k = -4; k <= 4; k++) Box(line, "Cloth", new Vector3(k * 1.15f, -.45f, 0), new Vector3(.8f, .8f, .03f), laundry[(k + 8 + i) % laundry.Length]);
-                    line.gameObject.AddComponent<DecorFade>().Faded = pal.Fade;
-                }
+                if (kit && i == 0) KitBuilder.StreetEnd(chunk.position.z);
+                FillStyledChunk(chunk, rnd, i, font, shopNames, pal.Fade, kit);
             }
+            var kitGlass = AssetDatabase.LoadAssetAtPath<Material>(Mats + "/Kit/glass.mat");
+            if (kitGlass != null) { kitGlass.SetColor("_BaseColor", new Color(.33f, .45f, .55f)); EditorUtility.SetDirty(kitGlass); }   // the kit's windows were near black: now they catch the sky
 
             // ---- characters ----
             var kid = Character("Kid", "boy", new Color(.9f, .22f, .21f));
@@ -207,6 +161,266 @@ namespace MomNext.EditorTools
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             AssetDatabase.SaveAssets();
             Debug.Log("[MomNext] Hara scene built at " + ScenePath + (font == null ? " (no Arabic font asset: signs skipped, UI uses the phone's Arabic font)" : ""));
+        }
+
+        // ---------- the street's look (round v5): materials, one chunk, signs ----------
+        static readonly string[] KitHouses = { "house_a", "house_b", "house_c", "house_d", "house_e", "house_f" };
+        /// Where each kit house's wall ends (floors plus parapet, from Blender/build_environment.py), for vines over the top.
+        static readonly System.Collections.Generic.Dictionary<string, float> KitTop = new System.Collections.Generic.Dictionary<string, float>
+            { { "house_a", 10.2f }, { "house_b", 12.8f }, { "house_c", 7.5f }, { "house_d", 10.5f }, { "house_e", 10.5f }, { "house_f", 13.5f } };
+        static readonly string[] KitProps = { "plant_pot_big", "crate_stack", "bike", "cat_sitting", "bench", "plant_pot_big" };
+
+        /// The shared materials of the street's decor: the palette, lamp glass, window glass, district walls and shutters.
+        static StreetDecor.Kit StreetStyle(HaraPalette pal)
+        {
+            StreetDecor.Reset();
+            var plaster = Tex("plaster_fine", PlasterNoise); var slats = Tex("shutter_slats", Slats);
+            var k = new StreetDecor.Kit
+            {
+                Atlas = Mat("StreetAtlas", Color.white, .78f, AtlasTex()),
+                Glow = Mat("LampGlow", new Color32(0xFF, 0xE0, 0x9A, 255), .3f, null, new Color(1.6f, 1.2f, .5f)),
+                Glass = pal.Glass,
+                Plaster = new Material[Districts.WallVariants],
+                Shutter = new Material[Districts.ShutterVariants],
+            };
+            for (int i = 0; i < k.Plaster.Length; i++) { k.Plaster[i] = Mat("plaster_v" + i, Districts.WallColor(0, i), .88f, plaster); k.Plaster[i].SetTextureScale("_BaseMap", Vector2.one * .3f); }
+            for (int i = 0; i < k.Shutter.Length; i++) { k.Shutter[i] = Mat("shutter_v" + i, Districts.ShutterColor(0, i), .55f, slats); k.Shutter[i].SetTextureScale("_BaseMap", Vector2.one * 2f); }
+            StreetDecor.Use = k;
+            return k;
+        }
+
+        /// A copy of a material under its own name with another colour (textures and settings kept).
+        static Material Variant(string name, Material src, Color c)
+        {
+            var path = $"{Mats}/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(src) { name = name }; AssetDatabase.CreateAsset(m, path); }
+            else m.CopyPropertiesFromMaterial(src);
+            m.SetColor("_BaseColor", c); m.enableInstancing = true;
+            EditorUtility.SetDirty(m); return m;
+        }
+
+        /// One 30 m chunk: houses on both sides (kit houses repainted, and our own), what stands on the pavement, what hangs
+        /// over the street, the lane paint; then merged into a few meshes. Facades at x = +-5.45 facing the lane.
+        static void FillStyledChunk(Transform chunk, System.Random rnd, int index, Font font, string[] shopNames, Material fade, bool kit)
+        {
+            var detail = new GameObject("Detail").transform; detail.SetParent(chunk, false); detail.gameObject.AddComponent<StreetDecorDetail>();
+            foreach (int side in new[] { -1, 1 })
+            {
+                var face = new Vector3(-side, 0, 0);
+                var seams = new System.Collections.Generic.List<Vector2>();   // (z, wall top) where two houses meet
+                var busy = new System.Collections.Generic.List<float>();      // pavement already used by a shop's crates
+                float z = 0, lastTop = 0;
+                while (30f - z > 3.4f)
+                {
+                    float top;
+                    if (kit && rnd.NextDouble() < .66)
+                    {
+                        var name = KitHouses[rnd.Next(KitHouses.Length)];
+                        var h = KitBuilder.Spawn(name, face, chunk);
+                        if (h != null)
+                        {
+                            float w = KitBuilder.BoundsOf(h).size.z;
+                            if (z + w <= 30.01f)
+                            {
+                                h.transform.localPosition = new Vector3(side * StreetDecor.Facade, 0, 0);
+                                var b2 = KitBuilder.BoundsOf(h);
+                                h.transform.localPosition += new Vector3(0, 0, z - (b2.min.z - chunk.position.z));
+                                Repaint(h, rnd);
+                                KitSigns(h.transform, side, rnd, font, shopNames);
+                                top = KitTop.TryGetValue(name, out var t) ? t : b2.size.y - 1.5f;
+                                if (z > 0) seams.Add(new Vector2(z, Mathf.Min(top, lastTop)));
+                                z += w; lastTop = top;
+                                continue;
+                            }
+                            Object.DestroyImmediate(h);
+                        }
+                    }
+                    // one of our own houses
+                    float rest = 30f - z, wt = Mathf.Min(rest, 4.4f + (float)rnd.NextDouble() * 3.2f);
+                    if (rest - wt < 3.4f) wt = rest <= 9.5f ? rest : rest - 3.6f;
+                    top = 7.2f + (float)rnd.NextDouble() * 4.6f;
+                    bool shop = wt >= 3.8f && rnd.NextDouble() < .55;
+                    var sign = StreetDecor.Townhouse(chunk, detail, rnd, side, z, wt, top, shop, busy);
+                    if (sign.HasValue) SignText(chunk, sign.Value, side, font, shopNames[rnd.Next(shopNames.Length)]);
+                    if (z > 0) seams.Add(new Vector2(z, Mathf.Min(top + .8f, lastTop)));
+                    z += wt; lastTop = top + .8f;
+                }
+                float gap = 30f - z;
+                if (gap > .05f)
+                {   // a garden wall and a palm fill the end, so chunks join without overlap
+                    StreetDecor.GardenWall(chunk, detail, rnd, side, z, gap);
+                    var tree = kit ? KitBuilder.Spawn(gap > 3f ? "palm_tree" : "plant_pot_big", face, chunk) : null;
+                    if (tree != null) tree.transform.localPosition = new Vector3(side * 6.6f, gap > 3f ? 0 : 2.4f, z + gap / 2f);
+                }
+                foreach (var sm in seams)
+                {   // where two houses meet: bougainvillea down from the roof, a lantern on an arm
+                    if (rnd.NextDouble() < .5) StreetDecor.Spill(detail, rnd, side, sm.x, sm.y + .3f, 2.5f + (float)rnd.NextDouble() * 3f);
+                    if (rnd.NextDouble() < .6) StreetDecor.Lantern(rnd.NextDouble() < .5 ? chunk : detail, side, sm.x, 3.2f);
+                }
+                // the pavement: crates of fruit, pots of flowers, now and then a ka'ek or a sweets cart, and the kit's benches and bikes
+                for (float pz = 2f + (float)rnd.NextDouble() * 3f; pz < 28.5f; pz += 4.5f + (float)rnd.NextDouble() * 5f)
+                {
+                    bool near = false; foreach (var bz in busy) if (Mathf.Abs(bz - pz) < 2.4f) near = true;
+                    if (near) continue;
+                    double r = rnd.NextDouble();
+                    if (r < .26) StreetDecor.Stall(chunk, rnd, side, pz, .62f);
+                    else if (r < .5) StreetDecor.PotGroup(detail, rnd, side, pz);
+                    else if (r < .58) StreetDecor.KaekCart(chunk, rnd, side, pz);
+                    else if (r < .65) StreetDecor.SweetsCart(chunk, rnd, side, pz);
+                    else if (kit)
+                    {
+                        var p = KitBuilder.Spawn(KitProps[rnd.Next(KitProps.Length)], face, chunk);
+                        if (p != null) p.transform.localPosition = new Vector3(side * 4.85f, .16f, pz);
+                    }
+                    else StreetDecor.PotGroup(detail, rnd, side, pz);
+                }
+                if (kit && (index + (side > 0 ? 1 : 0)) % 2 == 0)
+                {
+                    var lamp = KitBuilder.Spawn("lamp_post", face, chunk);
+                    if (lamp != null) lamp.transform.localPosition = new Vector3(side * 3.65f, .16f, 15f);
+                }
+            }
+            // over the street (decorative only, they fade when they come between the camera and the runner): string lights,
+            // and bunting or a washing line
+            var lights = StreetDecor.StringLights(chunk, 6f + (index % 3) * 3f, 7.7f, .7f);
+            StreetDecor.Merge(lights.transform);
+            lights.AddComponent<DecorFade>().Faded = fade; lights.AddComponent<StreetDecorDetail>();
+            GameObject over = null;
+            if (kit && index % 2 == 1)
+            {
+                over = KitBuilder.Spawn("laundry_line", Vector3.back, chunk);
+                if (over != null)
+                {
+                    var ob = KitBuilder.BoundsOf(over);
+                    over.transform.localScale = new Vector3(10.9f / Mathf.Max(1f, ob.size.x), 1, 1);
+                    over.transform.localPosition = new Vector3(0, 7.2f, 20f + (index % 3) * 2.5f);
+                }
+            }
+            if (over == null) over = StreetDecor.Bunting(chunk, 20f + (index % 3) * 2.5f, 7.3f, .55f);
+            StreetDecor.Merge(over.transform);
+            over.AddComponent<DecorFade>().Faded = fade;
+            StreetDecor.LaneMarks(chunk);
+            StreetDecor.Merge(detail);
+            StreetDecor.Merge(chunk);
+        }
+
+        /// Gives a kit house one of the district wall colours and one of the shutter colours.
+        static void Repaint(GameObject house, System.Random rnd)
+        {
+            var k = StreetDecor.Use; if (k == null) return;
+            var wall = k.Plaster[rnd.Next(k.Plaster.Length)]; var shut = k.Shutter[rnd.Next(k.Shutter.Length)];
+            foreach (var r in house.GetComponentsInChildren<Renderer>(true))
+            {
+                var ms = r.sharedMaterials; bool changed = false;
+                for (int i = 0; i < ms.Length; i++)
+                {
+                    if (ms[i] == null) continue;
+                    var n = ms[i].name;
+                    if (n.StartsWith("plaster")) { ms[i] = wall; changed = true; }
+                    else if (n.StartsWith("shutter")) { ms[i] = shut; changed = true; }
+                }
+                if (changed) r.sharedMaterials = ms;
+            }
+        }
+
+        /// Shop names on a kit house's sign boards (as KitBuilder.FillChunk does).
+        static void KitSigns(Transform house, int side, System.Random rnd, Font font, string[] names)
+        {
+            if (font == null) return;
+            foreach (var t in house.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name != "sign_face") continue;
+                var r = t.GetComponent<Renderer>(); if (r == null) continue;
+                var b = r.bounds;
+                var tg = new GameObject("SignText"); tg.transform.SetParent(house, true);
+                tg.transform.position = new Vector3(b.center.x - side * (b.extents.x + .03f), b.center.y, b.center.z);
+                tg.transform.rotation = Quaternion.Euler(0, side > 0 ? 90 : -90, 0);   // TextMesh reads from its -Z side, which must face the lane
+                var tm = tg.AddComponent<TextMesh>(); tm.font = font; tm.text = ArabicText.Visual(names[rnd.Next(names.Length)]);
+                tm.fontSize = 64; tm.characterSize = Mathf.Clamp(b.size.y * .14f, .05f, .12f); tm.anchor = TextAnchor.MiddleCenter;
+                tm.color = new Color(.1f, .13f, .2f);
+                tg.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
+        }
+
+        /// A shop name on one of our own houses' sign boards (StreetDecor.Townhouse gives the place).
+        static void SignText(Transform parent, Vector3 localPos, int side, Font font, string name)
+        {
+            if (font == null) return;
+            var tg = new GameObject("SignText"); tg.transform.SetParent(parent, false);
+            tg.transform.localPosition = localPos; tg.transform.localRotation = Quaternion.Euler(0, side > 0 ? 90 : -90, 0);
+            var tm = tg.AddComponent<TextMesh>(); tm.font = font; tm.text = ArabicText.Visual(name);
+            tm.fontSize = 64; tm.characterSize = .075f; tm.anchor = TextAnchor.MiddleCenter; tm.color = new Color(.12f, .14f, .2f);
+            tg.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+        }
+
+        /// The palette texture: no mipmaps and no compression, so every piece keeps its exact colour at any distance.
+        static Texture2D AtlasTex()
+        {
+            var px = StreetDecor.AtlasPixels();
+            int n = StreetDecor.AtlasSize;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false); t.SetPixels32(px); t.Apply();
+            var path = $"{Gen}/street_atlas.png"; File.WriteAllBytes(path, t.EncodeToPNG()); Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(path);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            imp.mipmapEnabled = false; imp.filterMode = FilterMode.Point; imp.wrapMode = TextureWrapMode.Clamp;
+            imp.textureCompression = TextureImporterCompression.Uncompressed; imp.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        // procedural detail textures for the street (grey-ish, about 1.0 bright, so they multiply the material colour)
+        static float Hash2(int x, int y, int seed) { unchecked { uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041); h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) & 0xFFFF) / 65535f; } }
+        static float Smooth(float x, float y, int cells, int size, int seed)
+        {   // tileable value noise
+            float fx = x * cells / size, fy = y * cells / size; int x0 = Mathf.FloorToInt(fx), y0 = Mathf.FloorToInt(fy);
+            float tx = fx - x0, ty = fy - y0; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+            float V(int a, int b) => Hash2(((a % cells) + cells) % cells, ((b % cells) + cells) % cells, seed);
+            return Mathf.Lerp(Mathf.Lerp(V(x0, y0), V(x0 + 1, y0), tx), Mathf.Lerp(V(x0, y0 + 1), V(x0 + 1, y0 + 1), tx), ty);
+        }
+        /// Hand-trowelled plaster: soft blotches and a fine grain.
+        static Color32[] PlasterNoise
+        {
+            get
+            {
+                const int N = 128; var p = new Color32[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float v = .9f + Smooth(x, y, 4, N, 11) * .07f + Smooth(x, y, 16, N, 12) * .04f - Hash2(x, y, 13) * .035f;
+                    byte b = (byte)Mathf.Clamp(v * 255f, 0, 255); p[y * N + x] = new Color32(b, b, b, 255);
+                }
+                return p;
+            }
+        }
+        /// Louvred shutter slats: lighter boards with a thin shadow under each.
+        static Color32[] Slats
+        {
+            get
+            {
+                const int N = 64; var p = new Color32[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    int s = y % 8; float v = s == 0 ? .62f : s == 1 ? .8f : .95f + (s - 4) * .01f;
+                    v -= Hash2(x / 4, y, 21) * .04f;
+                    byte b = (byte)Mathf.Clamp(v * 255f, 0, 255); p[y * N + x] = new Color32(b, b, b, 255);
+                }
+                return p;
+            }
+        }
+        /// Pavement: 50 cm square slabs, every few a warmer one, with mortar joints.
+        static Color32[] PavementTiles
+        {
+            get
+            {
+                const int N = 128, T = 32; var p = new Color32[N * N];
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    int tx = x / T, ty = y / T; bool joint = x % T < 2 || y % T < 2;
+                    float tone = Hash2(tx, ty, 31), v = joint ? .62f : .9f + tone * .1f - Smooth(x, y, 8, N, 32) * .06f;
+                    bool warm = tone > .72f;
+                    p[y * N + x] = new Color32((byte)Mathf.Clamp(v * 255f, 0, 255), (byte)Mathf.Clamp(v * (warm ? 232f : 250f), 0, 255), (byte)Mathf.Clamp(v * (warm ? 205f : 240f), 0, 255), 255);
+                }
+                return p;
+            }
         }
 
         // ---------- endless section set pieces ----------
@@ -265,6 +479,16 @@ namespace MomNext.EditorTools
             }
             P(yard, "WallFountain", PrimitiveType.Cube, new Vector3(-5.3f, 1f, 15f), new Vector3(.3f, 2f, 1.6f), white);
             P(yard, "Basin", PrimitiveType.Cylinder, new Vector3(-4.9f, .25f, 15f), new Vector3(1.1f, .25f, 1.1f), pal.Glass);
+            // round v5: pots of flowers round the square, merged into one mesh saved with the prefab
+            if (StreetDecor.Use != null)
+            {
+                var flowers = new GameObject("Flowers").transform; flowers.SetParent(yard, false);
+                var frnd = new System.Random(19);
+                foreach (int side in new[] { -1, 1 }) foreach (float z in new[] { 11f, 19f }) StreetDecor.PotGroup(flowers, frnd, side, z);
+                StreetDecor.Merge(flowers);
+                int fm = 0;
+                foreach (var mf in flowers.GetComponentsInChildren<MeshFilter>(true)) AssetDatabase.CreateAsset(mf.sharedMesh, $"{Gen}/courtyard_flowers_{fm++}.asset");
+            }
             st.Courtyard = SavePrefab(yard.gameObject);
 
             // rooftops: stairs up (1 m long, scaled to the ramp), a 1 m roof deck with parapets and the house wall under it
@@ -501,9 +725,9 @@ namespace MomNext.EditorTools
             T Add<T>() where T : VolumeComponent { var c = prof.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, prof); return c; }
             var tone = Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
             var bloom = Add<Bloom>(); bloom.threshold.Override(1.15f); bloom.intensity.Override(.45f); bloom.scatter.Override(.6f); bloom.tint.Override(new Color(1f, .92f, .8f));
-            var col = Add<ColorAdjustments>(); col.postExposure.Override(-.05f); col.contrast.Override(14f); col.saturation.Override(16f);
-            var wb = Add<WhiteBalance>(); wb.temperature.Override(8f); wb.tint.Override(2f);
-            var vig = Add<Vignette>(); vig.intensity.Override(.2f); vig.smoothness.Override(.45f);
+            var col = Add<ColorAdjustments>(); col.postExposure.Override(0f); col.contrast.Override(10f); col.saturation.Override(20f);   // round v5: a brighter, warmer, more colourful street
+            var wb = Add<WhiteBalance>(); wb.temperature.Override(10f); wb.tint.Override(2f);
+            var vig = Add<Vignette>(); vig.intensity.Override(.16f); vig.smoothness.Override(.45f);
             var sm = Add<ShadowsMidtonesHighlights>(); sm.shadows.Override(new Vector4(.95f, .97f, 1.08f, 0f)); sm.highlights.Override(new Vector4(1.04f, 1.01f, .95f, 0f));
             EditorUtility.SetDirty(prof); AssetDatabase.SaveAssets();
             var go = new GameObject("PostFx"); var vol = go.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 0; vol.sharedProfile = prof;

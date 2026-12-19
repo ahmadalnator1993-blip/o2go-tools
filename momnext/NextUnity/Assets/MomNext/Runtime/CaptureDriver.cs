@@ -172,6 +172,7 @@ namespace MomNext
             if (_game.Endless != null) _game.Endless.Invulnerable = true;
             for (int f = 0; f < 50; f++) yield return null;
             yield return Shot("sc-00-run");
+            yield return EnvShotForCapture();   // round v5: clean daylight pictures of the street's new look
             foreach (var m in new[] { "double", "line", "wire", "wall", "trampoline", "grind", "flip", "perfect", "chain" })
             {
                 bool ok = _game.MovesForCapture(m); Debug.Log("[capture] moves " + m + " " + ok);
@@ -222,6 +223,40 @@ namespace MomNext
             _game.DailyChanceForCapture(); for (int f = 0; f < 16; f++) yield return null;
             yield return Shot("sc-feel-daily-chance");
             Debug.Log("[capture] showcase done"); Application.Quit(0);
+        }
+
+        /// Round v5 (the street's look, Ahmad 19 Dec): clean pictures of the street for the before and after, in daylight with
+        /// every screen overlay hidden: the run from the game's own camera, a market stretch seen from the kerb, the roofs from
+        /// above as on a roof run, and the whole street wide. The camera is posed after the game has moved it each frame.
+        System.Collections.IEnumerator EnvShotForCapture()
+        {
+            if (_game.Weather) _game.Weather.SetTimeOfDay(0);
+            var hidden = new System.Collections.Generic.List<Canvas>();
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled) { c.enabled = false; hidden.Add(c); }
+            for (int f = 0; f < 8; f++) yield return null;
+            yield return Shot("sc-env-day");
+            var cam = Camera.main;
+            if (cam != null && _game.Kid != null)
+            {
+                float fov = cam.fieldOfView;
+                string[] names = { "sc-env-market", "sc-env-roofs", "sc-env-wide" };
+                Vector3[] from = { new Vector3(-2.7f, 1.8f, -3f), new Vector3(1.5f, 11.5f, -8f), new Vector3(0f, 7.5f, -14f) };
+                Vector3[] to = { new Vector3(-5.2f, 2.8f, 22f), new Vector3(0f, 7.5f, 34f), new Vector3(0f, 3.2f, 34f) };
+                float[] fovs = { 58f, 60f, 64f };
+                for (int i = 0; i < names.Length; i++)
+                {
+                    for (int f = 0; f <= 6; f++)
+                    {
+                        var k = _game.Kid.position; var at = new Vector3(0, 0, k.z);
+                        cam.transform.position = at + from[i]; cam.transform.rotation = Quaternion.LookRotation(to[i] - from[i]); cam.fieldOfView = fovs[i];
+                        if (f < 6) yield return null;
+                    }
+                    yield return Shot(names[i]);
+                }
+                cam.fieldOfView = fov;
+            }
+            foreach (var c in hidden) if (c) c.enabled = true;
+            for (int f = 0; f < 4; f++) yield return null;
         }
 
         System.Collections.IEnumerator Shot(string name)

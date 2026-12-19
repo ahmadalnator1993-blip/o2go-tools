@@ -80,6 +80,7 @@ namespace MomNext
             if (Cam) { var d = Cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = Tier > 0; d.antialiasing = Tier == 2 ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None; }
             if (Post) Post.weight = Tier == 0 ? 0 : Tier == 1 ? .7f : 1;
             if (Fx) Fx.Quality = Tier;
+            StreetDecorDetail.SetTier(Tier);   // the street's flowers, pots and string lights: off on the lowest tier
             Application.targetFrameRate = 60;
         }
     }
