@@ -174,7 +174,7 @@ namespace MomNext.Core
         public static readonly float[] Combo = { .05f, .15f, .25f, .32f, .38f, .45f };
         public static readonly float[] Moving = { 0f, .10f, .15f, .18f, .20f, .22f };
         /// Mom's throws per 10 s and how long each is marked before it lands; never under LeadFloor at any speed.
-        public static readonly float[] ThrowsPer10 = { .6f, .8f, 1.0f, 1.2f, 1.4f, 1.6f };
+        public static readonly float[] ThrowsPer10 = { 1.6f, 2.0f, 2.4f, 2.8f, 3.2f, 3.6f };   // round v4 (Ahmad: «خلي رمي الحفايات كثيف اكثر بكثير»): about 2.5x the study's .6-1.6
         public static readonly float[] ThrowLead = { 1.4f, 1.2f, 1.0f, .9f, .8f, .7f };
         public const float LeadFloor = .6f;
         public static float Lead(double stage, float less = 0) => Math.Max(LeadFloor, At(ThrowLead, stage) - less);

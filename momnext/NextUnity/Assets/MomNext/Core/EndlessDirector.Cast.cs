@@ -134,7 +134,7 @@ namespace MomNext.Core
             var rage = CastLines.RageLines(AngerBand);
             if (rage.Length > 0 && r > 0.55f) { Fire("line:" + rage[pick % rage.Length]); return; }
             int[] calm = { 1, 2, 3, 4, 5, 9 };
-            Fire("line:" + calm[pick % calm.Length]);
+            if (!ChaseCalmLine()) Fire("line:" + calm[pick % calm.Length]);   // round v4: dozens of new lines (EndlessDirector.Chase.cs)
         }
 
         /// The gap's regain and every running pull on it, once per tick (replaces the flat 0.6/s regain).

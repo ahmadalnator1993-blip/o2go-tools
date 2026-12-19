@@ -14,8 +14,8 @@ namespace MomNext.Core
         // ---------- #1: the slipper rate follows the gap ----------
         /// Under LiveNear metres Mom throws extra slippers at the kid's lane, more often the closer she is; at LiveFar and
         /// more every other one of her planned street throws falls short.
-        public const float LiveNear = 42f, LiveFar = 85f, LiveWarn = 1.3f;
-        public const double LiveFrom = 14, LiveClear = 1.0, LiveEvery = 4.0, LiveEveryNear = 1.6;
+        public const float LiveNear = 60f, LiveFar = 85f, LiveWarn = 1.3f;   // round v4 (Ahmad: far more slippers at him): 42 -> 60 m
+        public const double LiveFrom = 10, LiveClear = 1.0, LiveEvery = 2.4, LiveEveryNear = 1.1;   // round v4: was 14 s, every 4.0 s down to 2.4
         public bool LiveThrowsOn = true;
         public int LiveThrows, ShortThrows;
         double _liveAt = LiveFrom; bool _farSkip;
@@ -175,6 +175,7 @@ namespace MomNext.Core
             if (!LiveThrowsOn || Finished || now < _liveAt || Gap >= LiveNear) return;
             if (!_firstThrow) return;   // her first slipper is always a planned warning shot (the street is busy now: she is close sooner)
             if (ActiveEvent != null || MomDown > 0 || MomStop > 0 || TetaStop > 0 || ExcuseLeft > 0 || Hiding || DadLeft > 0 || Stun > 0) return;
+            if (ChaseBusy) return;   // in the alley, or he is up in Dad's pickup (EndlessDirector.Chase.cs)
             if (Current == null || (Current.Kind != SectionKind.Straight && Current.Kind != SectionKind.Bend && Current.Kind != SectionKind.Courtyard && Current.Kind != SectionKind.Parking)) return;
             if (Level != null && Distance > Plan.QuietFrom - 80) return;
             double t = now + ShoutLead + LiveWarn + Mods.WarnLead + 0.05, m = Plan.Kin.Dist(t);
