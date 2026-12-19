@@ -37,7 +37,8 @@ namespace MomNext
             _feelSamples.Clear(); _rainTold = _nightTold = false; _wasNight = Weather && Weather.Night;
             if (_e.Recording == null) _e.Recording = new GhostRecord { Seed = _runSeed };   // stages too: their swipes rebuild the slow-motion replay
             if (Weather) Weather.Extras = QualityTiers.Extras;
-            if (PlayerPrefs.GetInt(Coach.Key, 0) == 0 && !_e.AfterStory) { _coach = new Coach(); _cLanes = r.LaneChanges; }
+            // the autopilot of the CI captures gets no lesson (CoachHintForCapture shows the hand on purpose)
+            if (PlayerPrefs.GetInt(Coach.Key, 0) == 0 && !_e.AfterStory && Pilot == null) { _coach = new Coach(); _cLanes = r.LaneChanges; }
         }
 
         /// UpdateEndless, after the director's step and before its events.
@@ -160,6 +161,7 @@ namespace MomNext
         bool FeelHitReplay()
         {
             if (_hitReplayDone || _e == null || _chase != null || _replaying || !_e.Caught || _e.Won || _e.Recording == null) return false;
+            if (Pilot != null) return false;   // the CI captures' autopilot keeps its old timing (HitReplayForCapture shows it on purpose)
             if (!HitReplay.Window(_lastHitTick, _e.Ticks, out var from, out var to)) return false;
             return StartHitReplay(from, to, false);
         }
@@ -274,7 +276,7 @@ namespace MomNext
 
         /// Today's free chance can undo this catch (normal runs and stages; never daily routes or challenge codes).
         bool FeelDailyChanceOpen()
-            => _e != null && _e.Caught && !_e.Won && !_daily && !_seededRun && _chase == null && !_replaying
+            => _e != null && _e.Caught && !_e.Won && !_daily && !_seededRun && _chase == null && !_replaying && Pilot == null
                && DailyChance.Available(PlayerPrefs.GetString(DailyChance.Key, ""), System.DateTime.Now);
 
         /// After ReviveView.Show: the free button on the card (and the paid ones hidden when the run's own revive is spent).
