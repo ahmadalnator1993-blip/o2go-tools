@@ -370,11 +370,11 @@ namespace MomNext
                     Arcade(set, detail, rnd, side, lot.x, lot.y, 7.2f + R(rnd) * 1.4f, sign);
                 }
                 // the pavement: stalls, sacks and heaps of melons all along
-                for (float pz = 1.6f + R(rnd) * 1.5f; pz < 28.6f; pz += 3.2f + R(rnd) * 2.2f)
+                for (float pz = 1.6f + R(rnd) * 1.5f; pz < 28.6f; pz += 3.6f + R(rnd) * 2.4f)
                 {
                     double r = rnd.NextDouble();
-                    if (r < .55) Stall(set, rnd, side, pz, .9f);
-                    else if (r < .8) Sacks(set, side, pz, rnd);
+                    if (r < .4) Stall(set, rnd, side, pz, .9f);
+                    else if (r < .75) Sacks(set, side, pz, rnd);
                     else MelonHeap(set, side, pz, rnd);
                 }
             }
@@ -413,21 +413,23 @@ namespace MomNext
                 Window(set, detail, rnd, side, bz, ceil + .6f, shut, false);
                 var at = ShopFront(set, rnd, side, bz, bw - .8f, deep);
                 if (b == 0 || rnd.NextDouble() < .4) sign(set, at, side, null);
-                if (bw > 2.4f && rnd.NextDouble() < .75) Stall(set, rnd, side, bz, -1.0f);
+                if (bw > 2.4f && rnd.NextDouble() < .45) Stall(set, rnd, side, bz, -1.0f);
+                else if (rnd.NextDouble() < .6) Sacks(set, side, bz, rnd, -1.0f);   // sacks of beans under the arcade
             }
             Roof(set, rnd, side, z0, w, h);
             if (rnd.NextDouble() < .45) Spill(detail, rnd, side, z0 + .5f, h + .7f, 2f + R(rnd) * 2f);
         }
 
-        static void Sacks(Transform p, int side, float z, System.Random rnd)
+        /// Three open sacks of beans and grain, `o` metres out from the house front (negative: under an arcade).
+        static void Sacks(Transform p, int side, float z, System.Random rnd, float o = .75f)
         {
             int[] beans = { Saffron, Paprika, Olive, Cream, Earth, Orange };
             for (int i = 0; i < 3; i++)
             {
                 float sz = z - .5f + i * .5f;
-                Bl(p, Rope, At(side, .75f, .16f + .26f, sz), new Vector3(.4f, .52f, .4f));
-                Tu(p, Earth, At(side, .75f, .16f + .5f, sz), new Vector3(.3f, .02f, .3f));
-                Bl(p, beans[rnd.Next(beans.Length)], At(side, .75f, .16f + .51f, sz), new Vector3(.28f, .09f, .28f));
+                Bl(p, Rope, At(side, o, .16f + .26f, sz), new Vector3(.4f, .52f, .4f));
+                Tu(p, Earth, At(side, o, .16f + .5f, sz), new Vector3(.3f, .02f, .3f));
+                Bl(p, beans[rnd.Next(beans.Length)], At(side, o, .16f + .51f, sz), new Vector3(.28f, .09f, .28f));
             }
         }
 

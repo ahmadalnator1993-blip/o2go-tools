@@ -260,7 +260,7 @@ namespace MomNext
                     P(PrimitiveType.Cube, 0, .42f, 0, 1.5f, .08f, .9f, metal);
                     foreach (var x in new[] { -.5f, .5f }) P(PrimitiveType.Cylinder, x, .25f, .5f, .5f, .05f, .5f, dark, 90, 0, 0);
                     P(PrimitiveType.Cube, -.1f, .78f, 0, 1.3f, .6f, 1.0f, c[1]);
-                    P(PrimitiveType.Cube, .55f, .78f, 0, .7f, .6f, .7f, c[1], 0, 45, 0);
+                    P(PrimitiveType.Cube, .5f, .78f, 0, .62f, .6f, .62f, c[1], 0, 45, 0);
                     P(PrimitiveType.Cube, 0, 1.1f, 0, 1.55f, .06f, 1.02f, white);
                     P(PrimitiveType.Cube, -.2f, 1.45f, 0, .7f, .62f, .7f, white);
                     P(PrimitiveType.Cube, -.2f, 1.79f, 0, .8f, .06f, .8f, c[0]);
@@ -374,7 +374,7 @@ namespace MomNext
                         P(PrimitiveType.Cylinder, x, .55f, 0, 1.0f, .05f, 1.0f, Color.Lerp(wood, dark, .35f), 0, 0, 90);
                         P(PrimitiveType.Cube, x, .55f, 0, .06f, .9f, .08f, wood); P(PrimitiveType.Cube, x, .55f, 0, .06f, .08f, .9f, wood);
                     }
-                    foreach (var x in new[] { -.3f, .3f }) P(PrimitiveType.Cube, x, .9f, -1.0f, .07f, .07f, .9f, wood, 8, 0, 0);
+                    foreach (var x in new[] { -.3f, .3f }) P(PrimitiveType.Cube, x, .88f, -.85f, .07f, .07f, .55f, wood, 8, 0, 0);
                     for (int i = 0; i < 3; i++) P(PrimitiveType.Sphere, -.45f + i * .45f, 1.32f, .2f, .42f, .55f, .4f, jute);
                     for (int i = 0; i < 2; i++) { P(PrimitiveType.Sphere, -.25f + i * .5f, 1.4f, -.3f, .36f, .5f, .36f, clay); P(PrimitiveType.Cylinder, -.25f + i * .5f, 1.7f, -.3f, .14f, .06f, .14f, clay); }
                     P(PrimitiveType.Sphere, 0, 1.72f, .2f, .4f, .32f, .38f, Color.Lerp(jute, c[0], .3f));
