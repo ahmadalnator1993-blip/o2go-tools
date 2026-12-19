@@ -128,7 +128,12 @@ namespace MomNext.Tests
                 foreach (var x in spans)
                 {
                     float max = Street.MaxGap(p.StageAt(cur));
-                    if (x[0] - cur > GapSlack * max + 1e-6 && x[0] < 280) bad.Add($"endless seed {seed}: {x[0] - cur:0.0} s from {cur:0.0} s (max {max})");
+                    if (x[0] - cur > GapSlack * max + 1e-6 && x[0] < 280)
+                    {
+                        double c0 = cur, c1 = x[0];
+                        bad.Add($"endless seed {seed}: {x[0] - cur:0.0} s from {cur:0.0} s (max {max}) in "
+                            + string.Join(" ", p.Sections.Where(z => z.T1 > c0 && z.T0 < c1).Select(z => z.Kind.ToString().Substring(0, 3) + (z.Intensity == Intensity.Intense ? "!" : "") + "@" + z.T0.ToString("0.0") + "-" + z.T1.ToString("0.0") + (z.Event != EventKind.None ? ":" + z.Event : "") + "(" + p.Runs.Count(r => r.Section == z.Index) + "r)")));
+                    }
                     cur = Math.Max(cur, x[1]);
                 }
             }

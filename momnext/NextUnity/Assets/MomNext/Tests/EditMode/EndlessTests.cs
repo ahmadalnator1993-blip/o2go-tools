@@ -364,7 +364,9 @@ namespace MomNext.Tests
                     }
                     var with = Run(true); var without = Run(false);
                     Assert.AreEqual(0, without.PowersTaken);
-                    if (with.Caught) Assert.IsTrue(without.Caught && with.Clock >= without.Clock - 1e-9, $"seed {seed}: caught sooner with powers"
+                    // a power that saves a knock moves when the next one lands on the busy street (runner study v3), so the two
+                    // catches can fall a few ticks apart either way: "sooner" means by more than a quarter of a second
+                    if (with.Caught) Assert.IsTrue(without.Caught && with.Clock >= without.Clock - 0.25, $"seed {seed}: caught sooner with powers"
                         + $" (lazy {lazy}; with: caught at {with.Clock:0.0} s, hits {with.Hits}, {with.LossCause}, powers {with.PowersTaken}, ride knocks {with.RideCrashes}, lane {with.Runner.Lane};"
                         + $" without: {(without.Caught ? "caught at " + without.Clock.ToString("0.0") : "not caught")}, hits {without.Hits}, lane {without.Runner.Lane})");
                     if (!with.Caught && !without.Caught)
