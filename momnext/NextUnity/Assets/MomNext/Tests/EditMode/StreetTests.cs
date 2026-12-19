@@ -512,6 +512,19 @@ namespace MomNext.Tests
             Assert.Less(p.LeadAt(tFar), p.LeadAt(0), "her mark shortens with the tier");
         }
 
+        [Test] public void Report_What_The_Street_Plans()
+        {
+            foreach (int id in new[] { 1, 5, 10, 15, 20, 25, 30 })
+            {
+                var p = Stage(id);
+                TestContext.WriteLine($"stage {id}: runs {p.Runs.Count} (bus {BusRuns(p).Count()}), beats {p.Beats}, minibuses {p.MinibusRows.Count}, lines {p.LinesPlanned}, balloons {p.BalloonsPlanned}, patterns {p.PatternsPlanned}, dropped {p.DroppedRows}: "
+                    + string.Join(", ", p.DropsByTag.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)));
+            }
+            var e = new EndlessPlanner(1, 0, 1); e.PlanUntil(300);
+            TestContext.WriteLine($"endless seed 1: runs {e.Runs.Count}, beats {e.Beats}, dropped {e.DroppedRows}: " + string.Join(", ", e.DropsByTag.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)));
+            TestContext.WriteLine("sections: " + string.Join(" ", e.Sections.Take(30).Select(x => x.Kind.ToString().Substring(0, 3) + "@" + x.T0.ToString("0"))));
+        }
+
         // ---------------------------------------------------------------- the promises kept
 
         [Test] public void The_Plain_Kid_Still_Clears_Stages_1_10_20_And_30()

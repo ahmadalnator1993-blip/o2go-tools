@@ -216,6 +216,7 @@ namespace MomNext.Core
                 bool passable = !h.HasValue || harmless || ((Moves.Jump(h.Value) || Moves.Slide(h.Value)) && canAct);
                 if (!passable) continue;
                 if (covered != null && covered[to]) continue;   // the street kid is never in a run's lane (a kid on top is a track)
+                if (from[to] && (!h.HasValue || harmless)) { o[to] = true; continue; }   // already there and nothing in the way: no move needed
                 for (int f = 0; f < 3; f++)
                 {
                     if (!from[f]) continue;
