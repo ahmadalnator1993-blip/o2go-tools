@@ -81,6 +81,20 @@ namespace MomNext.Tests
             Assert.IsTrue(on.Hazards.All(h => h.Tag != EndlessDirector.ShardTag || h.Type == HazType.Pickup), "only coins become shards");
         }
 
+        [Test] public void A_Shard_In_The_Kids_Lane_Is_Taken_And_Still_Counts_As_A_Coin()
+        {
+            var d = new EndlessDirector(77) { Invulnerable = true, PowersOn = false, ShardsOn = true };
+            for (int i = 0; i < 240; i++) d.Step();
+            int coins = d.Coins;
+            var h = d.LayShardNow(1.0);
+            bool fired = false;
+            for (int i = 0; i < 400 && !h.Resolved; i++) { d.Step(); if (d.Events.Contains("shard")) fired = true; d.Events.Clear(); }
+            Assert.IsTrue(h.Resolved);
+            Assert.AreEqual(1, d.ShardsTaken, "running straight through it picks it up");
+            Assert.IsTrue(fired, "the runtime hears it");
+            Assert.GreaterOrEqual(d.Coins, coins + 1);
+        }
+
         [Test] public void Stages_Never_Lay_Shards()
         {
             var level = CampaignBook.Get(1);

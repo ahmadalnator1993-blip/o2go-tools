@@ -134,6 +134,8 @@ namespace MomNext
                 yield return Shot("missions-" + tag); hub.CloseAll();
                 hub.OpenShop(5); for (int f = 0; f < 20; f++) yield return null;
                 yield return Shot("shop-events-" + tag); hub.CloseAll();
+                hub.OpenShop(6); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("shop-floors-" + tag); hub.CloseAll();   // «أرضيات الشارع» (ShopView.Floors)
                 SweetStore.Jar.Add(2); hub.Push(MoodWheelView.Open(hub)); for (int f = 0; f < 20; f++) yield return null;
                 yield return Shot("moodwheel-" + tag); hub.CloseAll();
                 hub.OpenSettings(); for (int f = 0; f < 20; f++) yield return null;
@@ -221,7 +223,30 @@ namespace MomNext
             for (int f = 0; f < 40; f++) yield return null;
             _game.DailyChanceForCapture(); for (int f = 0; f < 16; f++) yield return null;
             yield return Shot("sc-feel-daily-chance");
+            yield return TetaShowcase();   // «تيتا بتنقذك!», «شقف الحبقة» and «أرضيات الشارع» (HaraGame.Shards.cs)
             Debug.Log("[capture] showcase done"); Application.Quit(0);
+        }
+
+        /// Teta's second-chance card (short of the record, then past it), a basil-pot shard on the street with its count in
+        /// the HUD, Teta's glued-pot popup and the shop's street floors.
+        System.Collections.IEnumerator TetaShowcase()
+        {
+            _game.TetaCardForCapture(false); for (int f = 0; f < 12; f++) yield return null;
+            yield return Shot("sc-teta-card");
+            _game.TetaCardForCapture(true); for (int f = 0; f < 30; f++) yield return null;
+            yield return Shot("sc-teta-card-record");
+            _game.HideTetaForCapture(); for (int f = 0; f < 4; f++) yield return null;
+            bool shard = _game.ShardForCapture(); Debug.Log("[capture] shard " + shard);
+            for (int f = 0; f < 10; f++) yield return null;
+            yield return Shot("sc-teta-shard");
+            var hub = _game.MenuForCapture;
+            if (hub != null)
+            {
+                _game.ShardPotForCapture(); for (int f = 0; f < 70; f++) yield return null;
+                yield return Shot("sc-teta-pot"); hub.CloseAll(); for (int f = 0; f < 6; f++) yield return null;
+                hub.OpenShop(6); for (int f = 0; f < 24; f++) yield return null;
+                yield return Shot("sc-teta-floors"); hub.CloseAll();
+            }
         }
 
         System.Collections.IEnumerator Shot(string name)

@@ -33,6 +33,15 @@ namespace MomNext.Core
             Log.Add(string.Format(CultureInfo.InvariantCulture, "shard {0} at {1:0.0}m lane {2}", ShardsLaid, h.At, h.Lane));
         }
 
+        /// A shard on the street in the kid's lane, seconds ahead of him (the capture's still, and tests). Not part of the plan.
+        public Hazard LayShardNow(double seconds = 1.6)
+        {
+            double t = Math.Max(0, Clock) + Math.Max(0.5, seconds), m = Plan.Kin.Dist(t);
+            var h = new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = Runner.Lane, T = t, At = m, Dist = (float)(m - Distance), Lit = Blackout, Tag = ShardTag };
+            Hazards.Add(h); ShardsLaid++; ShardMetres.Add(m);
+            return h;
+        }
+
         /// A shard reaches the kid: taken like a coin on the street (in his lane, with the magnet, the hero's reach or a
         /// ride), else it is left behind. True when it was a shard.
         bool ShardResolve(Hazard h, bool inLane, bool magnet)

@@ -12,8 +12,8 @@ namespace MomNext
     {
         public const string ChestKey = "momnext_chest";
         public const string GemsAdKey = "momnext_gems_ad"; public const int GemsAdCap = 5, GemsPerAd = 5;
-        static readonly string[] TabIcons = { "coin", "gem", "arrow_up", "paw", "tv", "shirt" };
-        static readonly string[] TabKeys = { "m_tab_coins", "m_tab_gems", "m_tab_upgrades", "m_tab_pets", "m_tab_free", "ev_tab" };   // ev_tab: the season outfits (deep study #19)
+        static readonly string[] TabIcons = { "coin", "gem", "arrow_up", "paw", "tv", "shirt", "sparkle" };
+        static readonly string[] TabKeys = { "m_tab_coins", "m_tab_gems", "m_tab_upgrades", "m_tab_pets", "m_tab_free", "ev_tab", "fl_tab" };   // ev_tab: the season outfits (deep study #19); fl_tab: the street floors (ShopView.Floors)
         static readonly string[] UpIcons = { "magnet", "pillow", "scooter", "chat", "food", "dad" };   // Economy.Upgrades order
 
         MenuHub _hub; RectTransform _content; Text _coins, _gems; Button[] _tabs; int _tab; bool _dirty;
@@ -82,10 +82,60 @@ namespace MomNext
                 case 2: Upgrades(); break;
                 case 3: Pets(); break;
                 case 5: Events(); break;
+                case 6: Floors(); break;
                 default: Free(); break;
             }
             if (!animate) return;
             int k = 0; foreach (Transform c in _content) UiTween.Pop(c, .02f + .035f * k++, .7f);
+        }
+
+        // ---------- the street floors («أرضيات الشارع», Core/StreetFloors.cs) ----------
+        /// Six looks for the endless road: the old stone free, the others for run coins or free when Teta glues the basil pot
+        /// (every ten shards, Core/Shards.cs). The one laid is painted on the street at once (FloorPaint).
+        void Floors()
+        {
+            bool rtl = _hub.Rtl;
+            var closet = ShardStore.Floors; var jar = ShardStore.Jar;
+            var list = StreetFloors.All; float h = .88f / list.Length;
+            var note = UiKit.Dark(_content, "Note", new Vector2(0, .895f), new Vector2(1, .995f), 26);
+            note.font = ArabicLabel.Font;
+            ArabicLabel.Set(note, _hub.F("fl_note", jar.Pieces, ShardRules.PerPot));
+            string next = closet.NextLocked();
+            for (int i = 0; i < list.Length; i++)
+            {
+                var f = list[i]; string id = f.Id;
+                bool owned = closet.Owns(id), on = closet.On == id;
+                string sub = _hub.T(f.DescKey);
+                if (!owned) sub += "\n" + (id == next ? _hub.T("fl_next_pot") : _hub.T("fl_or_pot"));
+                else if (f.Price == 0) sub += "\n" + _hub.T("fl_free");
+                var card = MenuRow.Card(_content, "Fl" + id, .88f - h * (i + 1) + .006f, .88f - h * i - .006f, null, _hub.T(f.NameKey), sub, rtl, .62f);
+                // a little piece of the road: its colour, its marks and the kerb
+                var sw = UiKit.Img(card, "Swatch", Vector2.zero, Vector2.one, ShardStore.Hex(f.Road));
+                UiKit.At(sw.rectTransform, new Vector2(.02f, .12f), new Vector2(.13f, .88f), rtl);
+                UiKit.Img(sw.transform, "Kerb", new Vector2(0, 0), new Vector2(1, .22f), ShardStore.Hex(f.Kerb));
+                if (f.Pattern != FloorPattern.Stone)
+                    for (int k = 0; k < 3; k++) UiKit.Img(sw.transform, "Mark" + k, new Vector2(.2f + k * .25f, .45f), new Vector2(.32f + k * .25f, .62f), ShardStore.Hex(f.Mark));
+                var t = card.Find("Title"); if (t) { var tr = (RectTransform)t; UiKit.At(tr, new Vector2(.16f, tr.anchorMin.y), new Vector2(.62f, tr.anchorMax.y), rtl); }
+                var st = card.Find("Sub"); if (st) { var sr = (RectTransform)st; UiKit.At(sr, new Vector2(.16f, sr.anchorMin.y), new Vector2(.62f, sr.anchorMax.y), rtl); }
+                if (on) { MenuRow.End(card, "On", UiKit.Slate, _hub.T("fl_on"), "check", rtl, .34f, 28).interactable = false; continue; }
+                if (owned)
+                {
+                    MenuRow.End(card, "Lay", UiKit.Sky, _hub.T("fl_lay"), "sparkle", rtl, .34f, 30).onClick.AddListener(() =>
+                    {
+                        if (!ShardStore.Lay(id)) return;
+                        _hub.Sfx("pick", .6f); _hub.Toast(_hub.F("fl_laid", _hub.T(f.NameKey))); _dirty = true;
+                    });
+                    continue;
+                }
+                int price = f.Price;
+                MenuRow.End(card, "Buy", Wallet.Coins >= price ? UiKit.Leaf : UiKit.Slate, UiKit.Num(price), "coin", rtl, .34f, 32).onClick.AddListener(() =>
+                {
+                    if (!ShardStore.Buy(id)) { _hub.Toast(_hub.T("m_need_coins")); return; }
+                    _hub.Sfx("yay", .7f); Haptics.Buzz();
+                    _hub.Toast(_hub.F("fl_laid", _hub.T(f.NameKey)));
+                    _dirty = true;
+                });
+            }
         }
 
         // ---------- season outfits (deep study #19) ----------
