@@ -329,7 +329,11 @@ namespace MomNext.Core
             {
                 var h = Hazards[i];
                 h.Dist = (float)(h.At - Distance);
-                if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn + Mods.WarnLead && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
+                if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn + Mods.WarnLead && !_warned.Contains(h.Id))
+                {   // her first slipper is a warning shot: if he has come into its lane since she aimed, it goes wide again
+                    if (h == FirstSlipper && h.Lane == Runner.Lane) FirstThrowAgain(h);
+                    if (!h.Resolved && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
+                }
                 if (h.Move.Length > 0 && !h.Resolved && h.T - now <= EndlessPlanner.MoveTell + .3 && _warned.Add(h.Id)) Fire("move_warning:" + h.Move);
                 if (!h.Resolved && now >= h.T - 1e-9) Resolve(h);
                 if (h.Dist + h.Length < -12) { Hazards.RemoveAt(i); _warned.Remove(h.Id); }
@@ -445,21 +449,22 @@ namespace MomNext.Core
         /// leaves one), so he never runs on inside the car.
         void Bump(Hazard car)
         {
-            // the lane he is knocked into depends on the parked vehicles only (never on her slippers, so powers, which change
-            // how close she is and so which slippers come, never change his path)
-            var r = Runner; int best = -1;
+            // the lane he is knocked into depends on the parked vehicles only, never on her slippers (powers change how close
+            // she is and so which slippers come: they must never change his path); her very first slipper is the one
+            // exception, a warning shot that never comes at him, which every run has the same
+            var r = Runner; int best = -1, warned = -1;
             foreach (int to in new[] { car.Lane - 1, car.Lane + 1, car.Lane - 2, car.Lane + 2 })
             {
                 if (to < 0 || to > 2) continue;
                 bool busy = false;
                 foreach (var h in Hazards)
                     if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Lane == to && Distance - h.At > -h.RampLen - 3 && Distance - h.At < h.Length) { busy = true; break; }
-                if (!busy) { best = to; break; }
+                if (busy) continue;
+                if (FirstSlipperIn(to)) { if (warned < 0) warned = to; continue; }
+                best = to; break;
             }
+            if (best < 0) best = warned;
             if (best < 0) return;
-            // a slipper coming down in that lane sails over him as he is knocked aside (it never lands on a knock)
-            foreach (var h in Hazards)
-                if (h.Type == HazType.Throw && !h.Resolved && h.Lane == best && h.T - Clock < 2.0 && h.T > Clock + Tick) { h.Resolved = true; h.Cleared = true; Uncount(h); ResolvedHazards++; Fire("throw_short"); }
             r.FromLane = r.Lane; r.SinceLane = 0; r.Lane = best;
             Fire("car_bump");
         }

@@ -113,7 +113,7 @@ namespace MomNext.Core
                 bool mom = Cast.Thrower(h.Tag) == "mom";
                 if (mom && !_firstThrow && left <= lead + 2 * Tick)
                 {
-                    _firstThrow = true; FirstThrow(h);
+                    _firstThrow = true; FirstSlipper = h; FirstThrow(h);
                     if (h.Resolved) continue;
                 }
                 if (mom && left <= lead + ShoutLead && _shouted.Add(h.Id) && now - _lastShout >= ShoutEvery && !ThrowStopped(h))
@@ -128,6 +128,11 @@ namespace MomNext.Core
 
         /// Her first slipper of the run is a warning shot: when it is marked in the kid's lane it moves to a lane next to him
         /// with nothing else round it; if there is none she throws it short.
+        /// Mom's first slipper of the run (the warning shot), once she has aimed it.
+        public Hazard FirstSlipper;
+        bool FirstSlipperIn(int lane) => FirstSlipper != null && !FirstSlipper.Resolved && FirstSlipper.Lane == lane && FirstSlipper.T - Clock < 2.0;
+        void FirstThrowAgain(Hazard h) => FirstThrow(h);
+
         void FirstThrow(Hazard h)
         {
             if (h.AllLanes || h.Lane != Runner.Lane) return;
