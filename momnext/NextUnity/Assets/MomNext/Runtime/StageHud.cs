@@ -14,7 +14,7 @@ namespace MomNext
         public bool Shown => _root && _root.gameObject.activeSelf;
 
         RectTransform _root, _road, _kid, _rideBox;
-        Image _fill, _rideRing, _coinBg; Text _left, _coins; Button _ride; Image _rideIcon, _check;
+        Image _fill, _rideRing, _coinBg; Text _left, _coins; Button _ride; Image _rideIcon, _check, _adBadge;
         int _goal; bool _goalMet, _stage; Lang _lang; RideKind _rideKind;
 
         public static StageHud Create(RectTransform safe)
@@ -59,6 +59,9 @@ namespace MomNext
             ring.color = new Color(1, 1, 1, .75f); ring.raycastTarget = false; ring.preserveAspect = true; ring.fillAmount = 0;
             ring.transform.SetAsFirstSibling();
             _rideRing = ring;
+            // round v4: the skateboard after its free first ride needs a rewarded ad; a little TV on the button says so
+            _adBadge = UiKit.Icon(_ride.transform, "AdBadge", "tv", new Vector2(.58f, .58f), new Vector2(1.04f, 1.04f));
+            _adBadge.raycastTarget = false; _adBadge.enabled = false;
             _rideBox.gameObject.AddComponent<UiPulse>().Amount = .05f;
         }
 
@@ -84,6 +87,7 @@ namespace MomNext
                 _rideIcon.sprite = UiKit.IconSprite(ride == RideKind.Cart ? "cart" : ride == RideKind.Roller ? "shoe" : "scooter");
                 var cap = UiKit.Caption(_ride); if (cap) ArabicLabel.Set(cap, UiText.Get("ride_" + ride, lang));
                 _ride.interactable = true; _rideRing.fillAmount = 0;
+                _adBadge.enabled = HaraGame.SkateNeedsAd(ride);
             }
             Tick(e, 0, true);
         }

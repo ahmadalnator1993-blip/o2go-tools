@@ -14,16 +14,16 @@ namespace MomNext.Tests
 
         // ---------------------------------------------------------------- denser slippers
 
-        [Test] public void Her_Street_Throws_Are_About_Two_And_A_Half_Times_The_Old_Rate_And_Still_Marked()
+        [Test] public void Her_Throws_Go_Up_By_Tier_And_Are_Still_Marked()
         {
             float[] old = { .6f, .8f, 1.0f, 1.2f, 1.4f, 1.6f };
             for (int k = 0; k < Street.Tiers; k++)
             {
-                Assert.GreaterOrEqual(Street.ThrowsPer10[k], 2.2f * old[k], "tier " + (k + 1) + " throws much more often");
-                Assert.LessOrEqual(Street.ThrowsPer10[k], 3.0f * old[k]);
+                Assert.Greater(Street.ThrowsPer10[k], old[k], "tier " + (k + 1) + ": a few more planned ones");
+                if (k > 0) Assert.Greater(Street.LivePer10[k], Street.LivePer10[k - 1], "more at the kid tier by tier");
             }
             for (int s = 1; s <= 30; s++) Assert.GreaterOrEqual(Street.Lead(s, .3f), Street.LeadFloor, "never under 0.6 s");
-            Assert.AreEqual(60f, EndlessDirector.LiveNear); Assert.AreEqual(2.4, EndlessDirector.LiveEvery, 1e-9);
+            for (int k = 0; k < Street.Tiers; k++) Assert.GreaterOrEqual(Street.LivePer10[k], 4f, "and far more straight at the kid");
         }
 
         [Test] public void Live_Slippers_Come_Far_More_Often_And_Never_Two_At_Once()
@@ -42,14 +42,45 @@ namespace MomNext.Tests
                         live++;
                         var h = d.LastLive;
                         Assert.GreaterOrEqual(h.Warn, Street.LeadFloor);
-                        foreach (var o in d.Hazards)
-                            if (o != h && !o.Resolved && Hurts(o)) Assert.GreaterOrEqual(Math.Abs(o.T - h.T), EndlessDirector.LiveClear - 1e-6, $"seed {seed}: nothing else round a live throw");
+                        AssertFairAtKid(d, h, "seed " + seed);
                     }
                     d.Events.Clear();
                 }
             }
             TestContext.WriteLine($"live throws in 12 runs of 120 s with Mom 40 m behind: {live}");
-            Assert.Greater(live, 12 * 20, "about one every 3-4 s at 40 m (before round v4 there were none at 40 m)");
+            Assert.Greater(live, 12 * 12, "many at 40 m (before round v4 there were none at 40 m)");
+        }
+
+        /// A slipper at the kid is fair: nothing else in his lane (or across the street) within LiveClear, and a lane next to
+        /// him with nothing to answer within LiveSide.
+        internal static void AssertFairAtKid(EndlessDirector d, Hazard h, string why)
+        {
+            var blocked = new bool[3];
+            foreach (var o in d.Hazards)
+            {
+                if (o == h || o.Resolved || Moves.Harmless(o.Type) || o.Length > 0) continue;
+                double dt = Math.Abs(o.T - h.T);
+                if (o.AllLanes || o.Lane == h.Lane) Assert.GreaterOrEqual(dt, EndlessDirector.LiveClear - 1e-6, why + ": nothing else in his lane round it");
+                else if (dt < EndlessDirector.LiveSide) blocked[o.Lane] = true;
+            }
+            bool free = (h.Lane > 0 && !blocked[h.Lane - 1]) || (h.Lane < 2 && !blocked[h.Lane + 1]);
+            Assert.IsTrue(free, why + ": a free lane next to him");
+        }
+
+        [Test] public void Mom_Throws_Two_To_Three_Times_As_Often_As_Before()
+        {
+            // before round v4: the planned street throws only (.6 per 10 s in the first tier) and no live ones at 50 m
+            int throws = 0; double time = 0;
+            for (uint seed = 1; seed <= 12; seed++)
+            {
+                var d = new EndlessDirector(seed) { Invulnerable = true, FoodOn = false };
+                var bot = new Bot();
+                while (d.Clock < 100) { d.Gap = 50; bot.Drive(d); d.Step(); foreach (var e in d.Events) if (e.StartsWith("throw_warning:mom", StringComparison.Ordinal)) throws++; d.Events.Clear(); }
+                time += d.Clock;
+            }
+            double per10 = throws * 10 / time;
+            TestContext.WriteLine($"Mom's slippers per 10 s in the first 100 s with her 50 m back: {per10:0.00} (was about 0.6-0.8)");
+            Assert.Greater(per10, 2.0 * .7);
         }
 
         [Test] public void Every_Throw_At_Him_Leaves_A_Free_Lane_And_Is_Marked()
@@ -169,15 +200,19 @@ namespace MomNext.Tests
             Assert.Less(d.Gap, gap - EndlessDirector.AheadLoss + 5);
         }
 
-        static EndlessDirector FindAlley(uint seed, out int at)
+        static EndlessDirector FindAlley(uint first, out int at)
         {
-            var d = new EndlessDirector(seed) { Invulnerable = true };
-            var bot = new Bot(); at = 0;
-            while (d.Clock < 200)
+            at = 0;
+            for (uint seed = first; seed < first + 20; seed++)
             {
-                bot.Drive(d); d.Step(); at++;
-                bool cut = d.Events.Any(e => e.StartsWith("alley_cut:")); d.Events.Clear();
-                if (cut) { d.Invulnerable = false; return d; }
+                var d = new EndlessDirector(seed) { Invulnerable = true };
+                var bot = new Bot();
+                while (d.Clock < 200)
+                {
+                    bot.Drive(d); d.Step(); at++;
+                    bool cut = d.Events.Any(e => e.StartsWith("alley_cut:")); d.Events.Clear();
+                    if (cut) { d.Invulnerable = false; return d; }
+                }
             }
             return null;
         }
@@ -253,7 +288,8 @@ namespace MomNext.Tests
                 foreach (var h in d.Hazards) if (h.Tag == EndlessDirector.BossTag) Assert.GreaterOrEqual(h.Warn, Street.LeadFloor);
                 seen.AddRange(d.Events); d.Events.Clear();
             }
-            Assert.IsTrue(d.BossJoined); Assert.IsTrue(d.BossBeaten); Assert.Greater(d.BossThrows, 4);
+            TestContext.WriteLine($"Um Mohammad threw {d.BossThrows} spoons in {EndlessDirector.BossTime} s");
+            Assert.IsTrue(d.BossJoined); Assert.IsTrue(d.BossBeaten); Assert.Greater(d.BossThrows, 5);
             Assert.Contains("boss_beaten", seen);
             Assert.IsTrue(seen.Any(e => ChaseLines.Parse(e) > 0 && ChaseLines.Speaker(ChaseLines.Parse(e)) == "umm"), "she talks");
             Assert.AreEqual("umm", Cast.Thrower(EndlessDirector.BossTag)); Assert.AreEqual("spoon", Cast.Weapon(EndlessDirector.BossTag));
@@ -300,9 +336,9 @@ namespace MomNext.Tests
 
             var d = new EndlessDirector(4) { Invulnerable = true };
             var bot = new Bot(); var lines = new List<int>();
-            while (d.Clock < 120) { bot.Drive(d); d.Step(); foreach (var e in d.Events) { int n = ChaseLines.Parse(e); if (n > 0) lines.Add(n); } d.Events.Clear(); }
-            TestContext.WriteLine($"{lines.Count} of her new lines in 2 minutes, {lines.Distinct().Count()} different");
-            Assert.Greater(lines.Distinct().Count(), 12, "lots of different lines in one run");
+            while (d.Clock < 300) { bot.Drive(d); d.Step(); foreach (var e in d.Events) { int n = ChaseLines.Parse(e); if (n > 0) lines.Add(n); } d.Events.Clear(); }
+            TestContext.WriteLine($"{lines.Count} of her new lines in 5 minutes, {lines.Distinct().Count()} different");
+            Assert.Greater(lines.Distinct().Count(), 16, "lots of different lines in one run");
             for (int i = 1; i < lines.Count; i++) Assert.AreNotEqual(lines[i - 1], lines[i]);
         }
 

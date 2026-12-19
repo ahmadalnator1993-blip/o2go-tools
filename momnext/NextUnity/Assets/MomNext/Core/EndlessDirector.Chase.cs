@@ -66,6 +66,7 @@ namespace MomNext.Core
         public int AlleyCuts, AheadDodges, AheadGrabs;
         public Hazard Ahead;
         double _alleyAt = AlleyFrom;
+        readonly List<double> _cancelT = new List<double>();
 
         // ---------- #22: Dad's pickup ----------
         /// Dad honks and drives up beside the kid in another lane (PickupTell), then holds alongside for PickupWindow
@@ -110,6 +111,7 @@ namespace MomNext.Core
         // ---------- per tick (after the cast) ----------
         void ChaseTick(double now)
         {
+            for (int i = _cancelT.Count - 1; i >= 0; i--) if (now >= _cancelT[i] - 1e-9) { ResolvedHazards++; _cancelT.RemoveAt(i); }
             if (GarageRide && Ride == RideKind.Skate)
             {   // the board: she can't keep up with it
                 float g = Math.Max(0, Math.Min(RunRules.MaxGap - Gap, SkateRate * Tick));
@@ -190,7 +192,8 @@ namespace MomNext.Core
                 if (h.Type != HazType.Throw || h.Resolved || Cast.Thrower(h.Tag) != "mom") continue;
                 if (h.T - now > h.Warn + Mods.WarnLead + 2 * Tick) continue;
                 if (_warned.Contains(h.Id)) continue;   // already in the air: it lands as marked
-                h.Resolved = true; Uncount(h); ResolvedHazards++; h.Cleared = true; ThrowsCancelled++;
+                h.Resolved = true; h.Cleared = true; ThrowsCancelled++;
+                if (!_extra.Remove(h.Id)) _cancelT.Add(h.T);   // a planned one counts as done with when it would have landed
                 Fire("throw_cancel:" + h.Tag);
             }
         }
@@ -325,18 +328,64 @@ namespace MomNext.Core
             }
         }
 
-        bool BossClearAt(double t, double m)
+        bool BossClearAt(double t, double m) => FairAtKid(t, m, Runner.Lane);
+
+        // ---------- the slippers at the kid (live throws, EndlessDirector.Play.cs, and the boss's spoons) ----------
+        /// Seconds round a slipper at the kid in which the lane he steps into must be clear.
+        public const double LiveSide = 0.6;
+
+        /// Seconds to her next live slipper: Street.LivePer10 of the tier with her on his heels, down to LiveFloor of it when
+        /// she is far back (LiveFar).
+        double LiveInterval(double now)
         {
+            int tier = Street.Tier(Plan.StageAt(now));
+            float close = Math.Max(0f, Math.Min(1f, (LiveFar - Gap) / LiveFar));
+            double per10 = Street.LivePer10[tier] * (Street.LiveFloor + (1 - Street.LiveFloor) * close);
+            return 10.0 / Math.Max(.5, per10);
+        }
+
+        /// Fair to throw at the kid's lane landing at t (m metres along): the same plain street all the way, no event round
+        /// it, nothing else in his lane (or across the street) within LiveClear, no parked run in his lane and no minibus,
+        /// and a lane next to him with nothing to answer within LiveSide and no parked run, to step into.
+        bool FairAtKid(double t, double m, int lane)
+        {
+            if (Plan.SectionAtTime(t) != Current) return false;
+            var blocked = new bool[3];
             foreach (var o in Hazards)
             {
                 if (o.Resolved) continue;
-                if (o.Length > 0 && (o.Lane == Runner.Lane || o.AllLanes || o.Type == HazType.Minibus) && m > o.At - o.RampLen - 8 && m < o.At + o.Length + 6) return false;
-                if (!Moves.Harmless(o.Type) && Math.Abs(o.T - t) < LiveClear) return false;
+                if (o.Length > 0 && m > o.At - o.RampLen - 8 && m < o.At + o.Length + 6)
+                {
+                    if (o.AllLanes || o.Type == HazType.Minibus || o.Lane == lane) return false;
+                    blocked[o.Lane] = true; continue;
+                }
+                if (Moves.Harmless(o.Type)) continue;
+                double dt = Math.Abs(o.T - t);
+                if (dt < LiveClear && (o.AllLanes || o.Lane == lane)) return false;
+                if (dt < LiveSide && !o.AllLanes) blocked[o.Lane] = true;
             }
             for (int i = _rowCur; i < Plan.Rows.Count && Plan.Rows[i].T < t + LiveClear; i++)
-                if (Math.Abs(Plan.Rows[i].T - t) < LiveClear) return false;
+            {
+                var r = Plan.Rows[i];
+                double dt = Math.Abs(r.T - t);
+                if (r.Length > 0 && m > r.M - 18 && m < r.M + r.Length + 6)
+                {
+                    if (r.AllLanes) return false;
+                    for (int l = 0; l < 3; l++) if (r.Row.Lanes[l].HasValue) { if (l == lane || r.Row.Lanes[l] == HazType.Minibus) return false; blocked[l] = true; }
+                    continue;
+                }
+                if (dt >= LiveClear) continue;
+                if (r.AllLanes) return false;
+                for (int l = 0; l < 3; l++)
+                {
+                    var c = r.Row.Lanes[l];
+                    if (!c.HasValue || Moves.Harmless(c.Value)) continue;
+                    if (l == lane) return false;
+                    if (dt < LiveSide) blocked[l] = true;
+                }
+            }
             foreach (var e in Plan.Events) if (t > e.T0 - 1.5 && t < e.T1 + 1.5) return false;
-            return true;
+            return (lane > 0 && !blocked[lane - 1]) || (lane < 2 && !blocked[lane + 1]);
         }
 
         // ---------- hazards (EndlessDirector.ResolveCore) ----------

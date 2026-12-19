@@ -387,6 +387,7 @@ namespace MomNext
             CastBegin();
             MarkersBegin();   // the best-distance and rival lines on the road (HaraGame.Feel.cs)
             PlayRunStart();   // the first stage run's boost, Teta and the shoes put away (HaraGame.Play.cs)
+            ChaseRunStart();  // round v4: the weekly boss, the camera and the pickup reset (HaraGame.Chase.cs)
         }
 
         void Update()
@@ -509,6 +510,7 @@ namespace MomNext
             if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
             StageTick(dt);
+            if (_chase == null) ChaseUpdate(dt);   // round v4: Mom ahead, Dad's pickup, the close chase's camera (HaraGame.Chase.cs)
             CamRig.BaseY = baseY; BlobShadow.Ground = baseY;
             CamRig.Follow(v, _e.Gap, dt, false);
 
@@ -713,6 +715,7 @@ namespace MomNext
         {
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             if (StageOnEvent(k, arg)) return;
+            if (ChaseOnEvent(e, k, arg)) return;   // round v4: Mom and the chase (HaraGame.Chase.cs)
             if (PlayOnEvent(e, k, arg)) return;   // the play study's shouts, chains, Teta, aunties and worlds (HaraGame.Play.cs)
             if (CastOnEvent(e, k, arg)) return;
             switch (k)

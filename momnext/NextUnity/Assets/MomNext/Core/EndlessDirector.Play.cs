@@ -14,8 +14,8 @@ namespace MomNext.Core
         // ---------- #1: the slipper rate follows the gap ----------
         /// Under LiveNear metres Mom throws extra slippers at the kid's lane, more often the closer she is; at LiveFar and
         /// more every other one of her planned street throws falls short.
-        public const float LiveNear = 60f, LiveFar = 85f, LiveWarn = 1.3f;   // round v4 (Ahmad: far more slippers at him): 42 -> 60 m
-        public const double LiveFrom = 10, LiveClear = 1.0, LiveEvery = 2.4, LiveEveryNear = 1.1;   // round v4: was 14 s, every 4.0 s down to 2.4
+        public const float LiveNear = 42f, LiveFar = 85f, LiveWarn = 1.3f;
+        public const double LiveFrom = 10, LiveClear = 1.0, LiveEvery = 4.0, LiveEveryNear = 1.6;   // round v4: from 10 s (was 14); the rate is now Street.LivePer10 (EndlessDirector.Chase.cs)
         public bool LiveThrowsOn = true;
         public int LiveThrows, ShortThrows;
         double _liveAt = LiveFrom; bool _farSkip;
@@ -172,7 +172,7 @@ namespace MomNext.Core
         /// of it in any lane: he always has the 1.3 s mark and two open lanes.
         void LiveThrow(double now)
         {
-            if (!LiveThrowsOn || Finished || now < _liveAt || Gap >= LiveNear) return;
+            if (!LiveThrowsOn || Finished || now < _liveAt || Gap >= LiveFar) return;   // round v4: at the kid at any gap short of far ahead (was under LiveNear)
             if (!_firstThrow) return;   // her first slipper is always a planned warning shot (the street is busy now: she is close sooner)
             if (ActiveEvent != null || MomDown > 0 || MomStop > 0 || TetaStop > 0 || ExcuseLeft > 0 || Hiding || DadLeft > 0 || Stun > 0) return;
             if (ChaseBusy) return;   // in the alley, or he is up in Dad's pickup (EndlessDirector.Chase.cs)
@@ -183,26 +183,12 @@ namespace MomNext.Core
             var live = new Hazard { Id = _nextId++, Type = HazType.Throw, Lane = Runner.Lane, T = t, At = m, Dist = (float)(m - Distance), Warn = LiveWarn, Lit = Blackout, Tag = "mom" };
             Hazards.Add(live); _extra.Add(live.Id); LastLive = live;
             LiveThrows++; Fire("live_throw");
-            float close = Math.Max(0f, Math.Min(1f, (LiveNear - Gap) / LiveNear));
-            _liveAt = now + LiveEvery - LiveEveryNear * close;
+            _liveAt = now + LiveInterval(now);   // round v4: by the tier and the gap (EndlessDirector.Chase.cs)
         }
 
-        bool LiveClearAt(double t, double m)
-        {
-            var sec = Plan.SectionAtTime(t);
-            if (sec != Current) return false;   // the same plain street all the way
-            foreach (var o in Hazards)
-            {
-                if (o.Resolved) continue;
-                // a parked run in the kid's own lane keeps the slipper off it (the street is full of them now: only his lane counts)
-                if (o.Length > 0 && (o.Lane == Runner.Lane || o.AllLanes || o.Type == HazType.Minibus) && m > o.At - o.RampLen - 8 && m < o.At + o.Length + 6) return false;
-                if (!Moves.Harmless(o.Type) && Math.Abs(o.T - t) < LiveClear) return false;
-            }
-            for (int i = _rowCur; i < Plan.Rows.Count && Plan.Rows[i].T < t + LiveClear; i++)
-                if (Math.Abs(Plan.Rows[i].T - t) < LiveClear) return false;
-            foreach (var e in Plan.Events) if (t > e.T0 - 1.5 && t < e.T1 + 1.5) return false;
-            return true;
-        }
+        /// Round v4: a free lane next to him round the slipper, nothing else in his own lane round it (FairAtKid,
+        /// EndlessDirector.Chase.cs); before round v4 it wanted nothing at all within a second in any lane.
+        bool LiveClearAt(double t, double m) => FairAtKid(t, m, Runner.Lane);
 
         /// Far ahead of her: every other one of her plain street throws falls short (it never comes).
         bool SkipThrow(PlannedRow r)
