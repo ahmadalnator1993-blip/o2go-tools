@@ -356,7 +356,9 @@ namespace MomNext.Tests
                     // and the run with powers is never caught sooner
                     EndlessDirector Run(bool on)
                     {
-                        var d = new EndlessDirector(seed) { PowersOn = on, HitLossMul = .5f };   // long enough lazy runs to meet the powers
+                        // her live throws come when she is close, and powers keep her further back: they are off here so that
+                        // both runs see the same street (with the busier street of runner study v3 she is close often)
+                        var d = new EndlessDirector(seed) { PowersOn = on, HitLossMul = .5f, LiveThrowsOn = false };   // long enough lazy runs to meet the powers
                         if (lazy) { while (!d.Finished && d.Clock < 240) { d.Update(1f / 60f); d.Events.Clear(); } return d; }
                         return new Bot { NeverJumpOrSlide = true }.PlayEndless(d, 240);
                     }

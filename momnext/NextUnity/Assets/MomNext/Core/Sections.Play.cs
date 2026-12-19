@@ -121,7 +121,7 @@ namespace MomNext.Core
         void Cats(List<Slot> slots, double t0, double len, float D)
         {
             float roll = Play.Value(); double u = Play.Value(); int lane = Play.Range(0, 3);
-            if (t0 < 15 || roll > 0.85f + 0.15f * D) return;
+            if (t0 < 15 || roll > 0.95f + 0.05f * D) return;
             if (!Street.Has(ElemStage(t0), Street.Element.CrossingCat)) return;   // runner study v3: the crossing cat is stage 5's new thing
             double t = t0 + 1.5 + u * Math.Max(0.5, len - 3.5);
             for (int k = 0; k < 4 && (NearThrow(slots, t - 1.2, t + 1.2) || Quiet(t, 0.3) || OpenLane(t - 0.5, t + 0.5, roll) < 0); k++)
