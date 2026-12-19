@@ -60,8 +60,10 @@ namespace MomNext.Tests
                 foreach (bool hard in new[] { false, true })
                 {
                     var p = Stage(id, hard);
-                    var ramp = p.Runs.First(r => r.Ramp);
-                    var bus = p.Runs.First(r => r.Bus);
+                    var ramp = p.Runs.FirstOrDefault(r => r.Ramp);
+                    var bus = p.Runs.FirstOrDefault(r => r.Bus);
+                    Assert.IsNotNull(ramp, $"stage {id}{(hard ? " hard" : "")}: no plank at all");
+                    Assert.IsNotNull(bus, $"stage {id}{(hard ? " hard" : "")}: no bus at all ({string.Join(", ", p.RunTries.Select(k => k.Key + " " + k.Value))})");
                     Assert.LessOrEqual(ramp.WayT, Street.FirstRampBy, $"stage {id}{(hard ? " hard" : "")}: first plank at {ramp.WayT:0.0} s");
                     Assert.LessOrEqual(bus.WayT, Street.FirstBusBy, $"stage {id}{(hard ? " hard" : "")}: first bus at {bus.WayT:0.0} s");
                     if (!hard && (id == 1 || id == 30)) info.Add($"stage {id}: plank at {ramp.WayM:0} m ({ramp.WayT:0.0} s), bus at {bus.WayM:0} m ({bus.WayT:0.0} s)");
@@ -520,6 +522,9 @@ namespace MomNext.Tests
                 var p = Stage(id);
                 TestContext.WriteLine($"stage {id}: runs {p.Runs.Count} (bus {BusRuns(p).Count()}), beats {p.Beats}, minibuses {p.MinibusRows.Count}, lines {p.LinesPlanned}, balloons {p.BalloonsPlanned}, patterns {p.PatternsPlanned}, dropped {p.DroppedRows}: "
                     + string.Join(", ", p.DropsByTag.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)));
+                TestContext.WriteLine($"  tries: " + string.Join(", ", p.RunTries.OrderBy(k => k.Key).Select(k => k.Key + " " + k.Value)));
+                TestContext.WriteLine($"  sections: " + string.Join(" ", p.Sections.Where(x => x.M0 < p.QuietFrom).Select(x => x.Kind.ToString().Substring(0, 3) + (x.Intensity == Intensity.Intense ? "!" : "") + "@" + x.T0.ToString("0") + "-" + x.T1.ToString("0")
+                    + "(" + p.Runs.Count(r => r.Section == x.Index) + "r" + BusRuns(p).Count(r => r.Section == x.Index) + "b)")));
             }
             var ten = Stage(10); TestContext.WriteLine("stage 10 trace: " + string.Join("; ", ten.Trace) + $" (finish line {ten.QuietFrom:0} m); line rows {ten.Rows.Count(r => r.Tag == "line")}");
             var e = new EndlessPlanner(1, 0, 1); e.PlanUntil(300);
