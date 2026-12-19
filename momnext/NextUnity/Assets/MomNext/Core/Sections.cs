@@ -548,6 +548,7 @@ namespace MomNext.Core
                 slots.Add(new Slot { T = t, Base = true });
             }
 
+            if (idx > 0 && (pe == null || AlleyFits(pe.Kind))) Alley(slots, t0, s.T1, idx);   // the narrow alley (EndlessDirector.Live.cs): one lane at the rest's end
             if (idx > 0) Bridge(slots, s, t0, s.T1, idx);   // parked cars at its edges when nothing to climb would last too long
             // a rest that got no parked run (its event keeps the lanes): the next stretch is the street, not a set piece with
             // nothing to climb (runner study v3 a: never too long without a vehicle)
@@ -556,7 +557,6 @@ namespace MomNext.Core
                 _pendingIntense = SectionKind.Parking;
             if (idx > 0 && pe == null && Level != null) Lines(slots, t0 + 0.4, s.T1 - 0.2, StageAt(t0));   // a washing line over a quiet rest
             if (idx > 0 && pe == null && s.T1 - t0 >= 4) Cats(slots, t0, s.T1 - t0, Difficulty(t0));   // a stray cat crossing a quiet rest
-            if (idx > 0 && (pe == null || AlleyFits(pe.Kind))) Alley(slots, t0, s.T1, idx);   // the narrow alley (EndlessDirector.Live.cs): one lane for a few seconds, round the parked cars
             int first = Rows.Count;
             Process(slots, idx, sparse: true);
 
@@ -1266,6 +1266,7 @@ namespace MomNext.Core
                 var open = OpenLanes(t - 0.4, t + 3.2);
                 int l = (int)(_rng.Value() * 2.999f), o = (l + 1 + (_rng.Value() < 0.5f ? 0 : 1)) % 3;
                 bool done = false;
+                if (pat != Street.Pattern.Funnel && LiveChunk(slots, t, b, tier)) { LiveChunks++; continue; }   // round v4: a live chunk instead (EndlessDirector.Live.cs)
                 switch (pat)
                 {
                     case Street.Pattern.Zigzag:

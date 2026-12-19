@@ -287,6 +287,35 @@ namespace MomNext.Core
         bool LiveOn(double t) => _showcase || (Level != null ? (Level.Def.Id >= 2 || Level.Hard) && !StageIntroPending : !Hold && Kin.Dist(t) >= LiveFromMetres);
         /// A stage shows its own new thing first (the Mario rule): the live street keeps out of the way until it has.
         bool StageIntroPending { get { var e = Street.NewAt(Level.Def.Id); return (int)e != 0 && Introducing(e); } }
+        /// Share of a street's challenge chunks that are a live chunk (two live things, or a rhythm chain) in place of a named
+        /// pattern; each keeps the second after it quiet, so Mom's throws and the beats that come later keep clear of it.
+        public const float LiveChunkShare = 0.5f;
+        public int LiveChunks;
+
+        bool LiveChunk(List<Slot> slots, double t, double b, int tier)
+        {
+            if (!LiveOn(t) || (!_showcase && LiveRng.Value() >= LiveChunkShare)) return false;
+            if (NearTag(slots, t, 2.5, "new_") || HurtNear(slots, t + 0.2, Street.MinInputGap[tier])) return false;
+            if (tier >= 1 && !_showcase && LiveRng.Value() < 0.3f && RhythmChain(slots, t + 0.2, tier))
+            {
+                double beat = RhythmBeat(tier);
+                _quiet.Add(new[] { t + 0.2 + 2 * beat, t + 0.2 + 2 * beat + 0.9 });
+                Count(Street.Pattern.Rhythm); PatternsPlanned++; LiveWhy("live:rhythm");
+                return true;
+            }
+            double step = Math.Max(1.5, Street.MinInputGap[tier] + 0.6);
+            int placed = 0;
+            for (int k = 0; k < 2; k++)
+            {
+                double at = t + 0.2 + k * step;
+                if (at > b - 0.8 || (k > 0 && HurtNear(slots, at, Street.MinInputGap[tier]))) break;
+                float roll = LiveRng.Value(), r2 = LiveRng.Value(), r3 = LiveRng.Value(), r4 = LiveRng.Value();
+                string kind = _showcase ? LiveKinds.All[_showcaseNext++ % LiveKinds.All.Length] : LiveDistricts.Pick(DistrictAt(at), roll, ElemStage(at));
+                if (kind != null && LiveRow(slots, kind, at, r2, r3, r4)) { placed++; _quiet.Add(new[] { at + 0.05, at + 0.9 }); LiveWhy("live:chunk"); }
+            }
+            return placed > 0;
+        }
+
         /// The alley's rows come this far apart (breathing rows stay a second apart).
         public const double AlleyStep = 1.05;
 
@@ -392,9 +421,10 @@ namespace MomNext.Core
         string LorryRoll(double t, int k) => k % 4 == 0 && Street.Combines(ElemStage(t), Street.Element.RollingCylinder) ? MoveKinds.Roll : null;
 
         /// The rhythm chain (fifty list #7): jump, slide, jump across the open lanes on the beat. In place of a zigzag now and then.
+        static double RhythmBeat(int tier) => Math.Max(Math.Max(RunRules.JumpTime, RunRules.SlideTime) + 0.08, Math.Max(Street.MinInputGap[tier], 0.95 - 0.02 * tier));   // a jump or a duck ends before the next
         bool RhythmChain(List<Slot> slots, double t, int tier)
         {
-            double beat = Math.Max(Math.Max(RunRules.JumpTime, RunRules.SlideTime) + 0.08, Math.Max(Street.MinInputGap[tier], 0.95 - 0.02 * tier));   // a jump or a duck ends before the next
+            double beat = RhythmBeat(tier);
             double end = t + 2 * beat;
             var open = OpenLanes(t - 0.6, end + 0.4);
             if (open.Count < 2 || HurtNear(slots, end, Street.MinInputGap[tier]) || Busy(slots, t - 0.9, end + 0.9) || NearThrow(slots, t - 1.3, end + 1.3) || Quiet(end, 0.8)) return false;
@@ -417,8 +447,8 @@ namespace MomNext.Core
             if (t0 < _nextAlleyT && !_showcase) return;
             var rng = LiveRng;
             double len = 2.6 + 0.2 * Street.Tier(StageAt(t0)) + 0.4 * rng.Value();
-            double a = t0 + 0.7, b = a + len;
-            if (b > t1 - 0.4) { b = t1 - 0.4; if (b - a < 2.0) return; }
+            double b = t1 - 0.4, a = b - len;   // at the rest's end: its parked cars come first, in the alley's lanes
+            if (a < t0 + 1.6) { a = t0 + 1.6; if (b - a < 2.0) return; }
             if (Level != null && Kin.Dist(b) > QuietFrom - 60) return;
             if (Quiet(a, 1.0) || Busy(slots, a - 1.0, b + 0.6)) return;
             foreach (var sl in slots) if (!sl.Base && sl.Row != null && sl.T > a - 1.06 && sl.T < b + 1.06) return;   // rest rows stay a second apart
@@ -493,7 +523,7 @@ namespace MomNext.Core
                     for (int c = 0; c < n; c++)
                     {
                         double tc = r.T + (c - (n - 1) / 2.0) * 0.1;
-                        into.Add(new PlannedPickup { T = tc, M = Kin.Dist(tc), Lane = l, Section = idx });
+                        into.Add(new PlannedPickup { T = tc, M = Kin.Dist(tc), Lane = l, Section = idx, Y = UnderY });
                     }
                     if (r.Move == LiveKinds.TwoWay && r.MoveLane == l)
                         for (int c = 0; c < 3; c++)
@@ -506,6 +536,10 @@ namespace MomNext.Core
             }
         }
         public const float TwoWayCoinY = 1.25f;
+        /// The coins under a slide-under sit just off the street: only a kid who slides under them (head down) picks them up;
+        /// one who runs into the thing upright knocks them flying.
+        public const float UnderY = 0.02f;
+        public static bool IsUnder(float height) => Math.Abs(height - UnderY) < 1e-4f;
 
         /// Nothing else in this lane within r seconds of row i (the coins under it would sit on another thing).
         bool LaneClearAround(int lane, int i, double r)
@@ -537,7 +571,7 @@ namespace MomNext.Core
     public sealed partial class EndlessDirector
     {
         /// Live things passed cleanly, knocks by them, soapy slips, the stall's table jumped onto, secret alleys taken.
-        public int LiveCleared, LiveHits, SoapSlips, StallTops, SecretsTaken, SecretsMissed;
+        public int LiveCleared, LiveHits, SoapSlips, StallTops, SecretsTaken, SecretsMissed, UnderMissed;
         /// The secret alley: Mom has to go round, so the gap grows; it pays too.
         public const float SecretGap = 10f; public const int SecretScore = 150, SecretCoins = 12;
         /// Feet at least this high at the gap: he jumped through it.
@@ -594,6 +628,9 @@ namespace MomNext.Core
         /// ground and his legs are heavy for a second; jumping it, being up high or the dry hero passes.
         bool LiveStreetResolve(Hazard h, bool inLane)
         {
+            if (h.Type == HazType.Pickup && EndlessPlanner.IsUnder(h.Height) && inLane && Runner.HeadY > RunRules.RugClear
+                && Power != PowerKind.Shawarma && Power != PowerKind.Carpet)
+            { UnderMissed++; return true; }   // coins under a rug are for the kid who slides under it
             if (h.Type != HazType.Puddle || LiveKinds.Base(h.Move) != LiveKinds.Wash) return false;
             ResolvedHazards++;
             if (!inLane || Runner.FeetY > .05f || Runner.Hanging || Runner.Floating || Ride != RideKind.None || Grace > 0 || !PuddlesOn)

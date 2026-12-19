@@ -108,7 +108,8 @@ namespace MomNext.Tests
                     if (k != LiveKinds.Bus) Assert.AreEqual(LiveKinds.Type(k), r.Row.Lanes[r.MoveLane].Value, k);
                     Assert.IsFalse(r.Covered[r.MoveLane], $"seed {seed}: {k} at {r.T:0.0} s into a parked lane");
                     if (LiveKinds.Side(k)) Assert.AreNotEqual(1, r.MoveLane, k + " belongs to the houses: outside lanes only");
-                    if (k != LiveKinds.Bus) Assert.IsTrue(Enumerable.Range(0, 3).Any(l => !r.Covered[l] && !r.Row.Lanes[l].HasValue), $"seed {seed}: {k} at {r.T:0.0} s leaves no lane");
+                    if (k != LiveKinds.Bus && !Enumerable.Range(0, 3).Any(l => !r.Covered[l] && !r.Row.Lanes[l].HasValue))
+                        Assert.AreNotEqual(HazType.Wall, r.Row.Lanes[r.MoveLane], $"seed {seed}: {k} at {r.T:0.0} s: the only street lane is jumped or ducked, never closed");
                     if (k == LiveKinds.Seller)
                     {   // he starts in a lane the row leaves free, next to his own
                         int from = r.MoveLane + dir;
@@ -166,7 +167,7 @@ namespace MomNext.Tests
                 // the coins sit right under it, in its lane
                 foreach (var r in p.Rows.Where(r => r.Height <= 0 && !r.AllLanes))
                     for (int l = 0; l < 3; l++)
-                        if (r.Row.Lanes[l] == HazType.Rug && p.Pickups.Any(c => c.Lane == l && Math.Abs(c.T - r.T) < 1e-9))
+                        if (r.Row.Lanes[l] == HazType.Rug && p.Pickups.Any(c => c.Lane == l && Math.Abs(c.T - r.T) < 1e-9 && EndlessPlanner.IsUnder(c.Y)))
                             Assert.IsFalse(r.Covered[l], name + ": coins under a rug in a parked lane");
             }
             for (uint seed = 1; seed <= 10; seed++) Look(Endless(seed, 200), "endless " + seed);
@@ -175,6 +176,21 @@ namespace MomNext.Tests
             Assert.GreaterOrEqual(under, 0.6 * lanes, "most slide-unders carry a coin line, so sliding is tempting");
             var e = Endless(3, 200);
             Assert.IsTrue(e.Pickups.Any(c => c.Y == EndlessPlanner.TwoWayCoinY), "the two-way stall has coins up on its table");
+        }
+
+        [Test] public void Only_The_Kid_Who_Slides_Under_Gets_Its_Coins()
+        {
+            int slider = 0, upright = 0, missed = 0;
+            for (uint seed = 1; seed <= 6; seed++)
+                foreach (bool slide in new[] { true, false })
+                {
+                    var d = new EndlessDirector(seed) { Invulnerable = true, PowersOn = false, RidesOn = false, MischiefOn = false };
+                    var bot = new Bot { NeverJumpOrSlide = !slide };
+                    bot.PlayEndless(d, 90);
+                    if (slide) slider += d.Coins; else { upright += d.Coins; missed += d.UnderMissed; }
+                }
+            TestContext.WriteLine($"coins in 6 x 90 s: sliding {slider}, never sliding {upright} ({missed} under-coins knocked away)");
+            Assert.Greater(missed, 0); Assert.Greater(slider, upright);
         }
 
         [Test] public void The_Two_Way_Stall_Lets_Him_Slide_Under_Or_Jump_Onto_It()
