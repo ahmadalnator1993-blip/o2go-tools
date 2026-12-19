@@ -394,7 +394,7 @@ namespace MomNext.Core
         Hazard Add(HazType t, int lane, PlannedRow r)
         {
             var h = new Hazard { Id = _nextId++, Type = t, Lane = lane, T = r.T, At = r.M, Dist = (float)(r.M - Distance), Warn = r.Warn, Lit = Blackout };
-            if (t == HazType.Minibus) h.Length = r.Length;   // its body, for the picture (never a support)
+            if (t == HazType.Minibus || t == HazType.RoofThing) h.Length = r.Length;   // their size, for the picture (never a support)
             if (r.Height > 0 && !Moves.Span(t)) h.Height = r.Height;   // a thing on a bus roof
             if (Moves.Span(t))
             {
@@ -416,7 +416,7 @@ namespace MomNext.Core
             for (int i = 0; i < Hazards.Count; i++)
             {
                 var h = Hazards[i];
-                if (h.Length <= 0 || h.Type == HazType.Minibus) continue;
+                if (h.Length <= 0 || !Moves.Span(h.Type)) continue;   // the minibus and the roof things carry nobody
                 double rel = Distance - h.At;
                 if (rel < -h.RampLen || rel > h.Length) continue;
                 if (Math.Abs(r.X - RunRules.LaneX(h.Lane)) >= 0.95f) continue;

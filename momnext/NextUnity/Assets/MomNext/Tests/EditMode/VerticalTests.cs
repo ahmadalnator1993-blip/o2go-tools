@@ -49,7 +49,8 @@ namespace MomNext.Tests
             for (uint seed = 1; seed <= 20; seed++)
             {
                 var p = EndlessPlanTests.Planner(seed, false); p.PlanUntil(200);
-                busRows += p.Rows.Count(r => r.Tag == "bus"); springRows += p.Rows.Count(r => r.Tag == "spring"); chunks += p.Rows.Count(r => r.Tag == "chunk");
+                busRows += p.Rows.Count(r => r.Tag == "bus"); springRows += p.Rows.Count(r => r.Tag == "spring");
+                chunks += p.Rows.Count(r => r.Tag == "beat" || r.Tag == "zigzag" || r.Tag == "gate" || r.Tag == "funnel" || r.Tag == "cross" || r.Tag == "bait");   // runner study v3: the street's rhythm and its named patterns
                 var d = new EndlessDirector(seed); var bot = new Bot();
                 while (!d.Finished && d.Clock < 150) { bot.Drive(d); d.Update(1f / 60f); d.Events.Clear(); }
                 if (d.BusRuns > 0) busSeeds++;

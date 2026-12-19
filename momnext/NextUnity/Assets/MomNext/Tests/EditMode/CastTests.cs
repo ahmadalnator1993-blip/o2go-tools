@@ -263,7 +263,7 @@ namespace MomNext.Tests
                 var p = new EndlessPlanner(seed, 0, 1); p.PlanUntil(600);
                 foreach (var r in p.Rows.Where(r => r.Row.Lanes.Any(l => l == HazType.Throw)))
                 {
-                    Assert.Greater(r.Warn, 1.2f, "every throw is marked");
+                    Assert.GreaterOrEqual(r.Warn, Street.LeadFloor - 1e-4f, "every throw is marked (runner study v3: 1.4 s in the first tier down to 0.7 s, never under 0.6 s)");
                     string who = Cast.Thrower(r.Tag), w = Cast.Weapon(r.Tag);
                     if (w != "slipper" && w != "sandal") { weapons++; Assert.GreaterOrEqual(r.T, EndlessPlanner.WeaponsFrom, "no kitchen before 25 s"); Assert.AreEqual("mom", who); }
                     if (who == "aunt") { relatives++; Assert.GreaterOrEqual(r.T, p.AuntAt - 1e-9); }

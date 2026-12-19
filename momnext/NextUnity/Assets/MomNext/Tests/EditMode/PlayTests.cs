@@ -231,7 +231,7 @@ namespace MomNext.Tests
                 foreach (var r in p.Rows.Where(r => r.Row.Lanes.Any(l => l == HazType.Throw)))
                 {
                     string w = Cast.Weapon(r.Tag);
-                    Assert.Greater(r.Warn, 1.2f, "marked");
+                    Assert.GreaterOrEqual(r.Warn, Street.LeadFloor - 1e-4f, "marked (runner study v3: the mark shortens with the tier, never under 0.6 s)");
                     Assert.IsFalse(r.Row.Lanes.All(l => l == HazType.Throw), "a lane is always free");
                     int i = Array.IndexOf(Cast.Arsenal, w);
                     if (i < 0) continue;

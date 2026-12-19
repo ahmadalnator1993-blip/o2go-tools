@@ -125,7 +125,8 @@ namespace MomNext.Core
             double t = t0 + 1.5 + u * Math.Max(0.5, len - 3.5);
             if (NearThrow(slots, t - 1.2, t + 1.2) || Quiet(t, 0.3)) return;
             if (Covered(lane, t - 0.5, t + 0.5)) { lane = OpenLane(t - 0.5, t + 0.5, roll); if (lane < 0) return; }
-            foreach (var sl in slots) if (!sl.Base && Math.Abs(sl.T - t) < 1.05) return;
+            if (!Street.Combines(ElemStage(t0), Street.Element.CrossingCat))   // until it is mixed, a cat comes alone
+                foreach (var sl in slots) if (!sl.Base && Math.Abs(sl.T - t) < 1.05) return;
             slots.Add(Authored(t, One(lane, HazType.Cat), "cat"));
             ShowAlone(Street.Element.CrossingCat, t);
             CatRows++;
@@ -142,6 +143,14 @@ namespace MomNext.Core
         {
             double len = 9 + 2 * D;
             s.RampUp = Kin.Dist(t0 + 1.3); s.RampDown = Kin.Dist(t0 + 2.1);
+            if (Street.PatternOpen(Street.Pattern.StairRhythm, ElemStage(t0)) && Play.Value() < 0.5f)
+            {   // the stair rhythm (runner study v3 c): down the flight, three low walls on the beat, then an arch to duck
+                double beat = Math.Max(0.9, Street.MinInputGap[TierAt(t0)]);
+                for (int k = 0; k < 3; k++) slots.Add(Authored(t0 + 2.8 + k * beat, All(HazType.Box), "stairs", allLanes: false));
+                slots.Add(Authored(t0 + 2.8 + 3 * beat + 0.2, PlayPartial(HazType.Rug), "stairs"));
+                Count(Street.Pattern.StairRhythm); PatternsPlanned++;
+                return Math.Max(len, 2.8 + 3 * beat + 1.4);
+            }
             slots.Add(Authored(t0 + 2.8, All(HazType.Box), "stairs", allLanes: false));
             slots.Add(Authored(t0 + 4.0, PlayPartial(HazType.Rug), "stairs"));
             slots.Add(Authored(t0 + 5.2, All(HazType.Rug), "stairs"));

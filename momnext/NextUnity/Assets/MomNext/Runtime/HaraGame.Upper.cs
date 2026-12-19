@@ -8,6 +8,16 @@ namespace MomNext
     public sealed partial class HaraGame
     {
         GameObject _kidBalloons;
+        static readonly string[] RoofThingNames = { "dish", "tank", "sign" };
+        int _horns;
+
+        /// An oncoming minibus honks before it drives into view (Core EndlessDirector "minibus_horn"): the horn, a buzz, and
+        /// the first two times a word on screen.
+        void MinibusHorn(string lane)
+        {
+            Sfx("warn", .9f); Haptics.Buzz(); CamRig.Shake(.12f);
+            if (++_horns <= 2) Hud.CueKey("street_minibus", 1.6f);
+        }
 
         void UpperView(Hazard h, GameObject g)
         {
@@ -24,8 +34,11 @@ namespace MomNext
                             var c = t.Find("bus" + i);
                             if (c && c.gameObject.activeSelf != (i < nb)) c.gameObject.SetActive(i < nb);
                         }
+                        bool steps = h.Tag == "bus_stairs";   // runner study v3: the stairs street way up instead of the ladder
                         var bp = t.Find("plank");
-                        if (bp && bp.gameObject.activeSelf != (h.Type == HazType.Ramp)) bp.gameObject.SetActive(h.Type == HazType.Ramp);
+                        if (bp && bp.gameObject.activeSelf != (h.Type == HazType.Ramp && !steps)) bp.gameObject.SetActive(h.Type == HazType.Ramp && !steps);
+                        var bs = t.Find("stairs");
+                        if (bs && bs.gameObject.activeSelf != (h.Type == HazType.Ramp && steps)) bs.gameObject.SetActive(h.Type == HazType.Ramp && steps);
                         break;
                     }
                     {
@@ -45,6 +58,29 @@ namespace MomNext
                         var rope = t.Find("rope"); if (rope) rope.localScale = new Vector3(1, 1, h.Length);
                         var pegs = t.Find("pegs");
                         if (pegs) foreach (Transform k in pegs) { bool on = k.localPosition.z < h.Length - .6f; if (k.gameObject.activeSelf != on) k.gameObject.SetActive(on); }
+                        break;
+                    }
+                case HazType.Minibus:
+                    {   // runner study v3: it drives at the kid on top of the street's own speed, wheels turning, lights flashing
+                        float v = _e != null ? Mathf.Max(1f, _e.GroundSpeed) : 15f;
+                        float tta = h.Resolved ? 0f : Mathf.Max(0f, h.Dist / v);
+                        t.position += new Vector3(0, 0, tta * MomNext.Core.Street.MinibusSpeed);   // the field Street is the EndlessStreet view
+                        var wheels = t.Find("wheels");
+                        if (wheels) foreach (Transform w in wheels) w.localRotation = Quaternion.Euler(Time.time * -720f, 0, 0);
+                        var lights = t.Find("lights");
+                        bool on = tta > 2.2f || Mathf.Repeat(Time.time * 5f, 1f) < .65f;
+                        if (lights && lights.gameObject.activeSelf != on) lights.gameObject.SetActive(on);
+                        break;
+                    }
+                case HazType.RoofThing:
+                    {   // up on the bus roof; the tag names which ("roof_dish", "roof_tank", "roof_sign")
+                        t.position += new Vector3(0, h.Height, 0);
+                        string want = h.Tag.StartsWith("roof_") ? h.Tag.Substring(5) : "tank";
+                        foreach (var n in RoofThingNames)
+                        {
+                            var c = t.Find(n);
+                            if (c && c.gameObject.activeSelf != (n == want)) c.gameObject.SetActive(n == want);
+                        }
                         break;
                     }
                 case HazType.Balloon:

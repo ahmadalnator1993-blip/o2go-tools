@@ -85,6 +85,12 @@ namespace MomNext
                 case HazType.Spring:
                     SpringPad(r);
                     return true;
+                case HazType.Minibus:   // runner study v3: the oncoming minibus (HaraPalette.Minibus.cs)
+                    Minibus(r);
+                    return true;
+                case HazType.RoofThing: // a dish, a water tank or a sign on a bus roof (HaraPalette.Minibus.cs)
+                    RoofThing(r);
+                    return true;
                 case HazType.Balloon:
                     Balloons(r, 1f);
                     Ground(r, 1.2f);

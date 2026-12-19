@@ -9,6 +9,7 @@ namespace MomNext.Core
         static readonly Dictionary<string, string[]> ST5 = new Dictionary<string, string[]>
         {
             // the oncoming minibus: its name, and the cue when it honks before it drives into view
+            { "haz_RoofThing", new[] { "إشي على سطح الباص", "Something on the bus roof", "Algo en el techo del bus", "Un truc sur le toit du bus", "Otobüs çatısında bir şey" } },
             { "haz_Minibus", new[] { "ميكروباص جاي بوجهك", "Oncoming minibus", "Microbús de frente", "Minibus en face", "Karşıdan gelen minibüs" } },
             { "street_minibus", new[] { "زامور! ميكروباص جاي، اطلع عالسيارات!", "Honk! A minibus is coming, get up on the cars!", "¡Pita! Viene un microbús, ¡súbete a los coches!", "Tût ! Un minibus arrive, monte sur les voitures !", "Korna! Minibüs geliyor, arabaların üstüne çık!" } },
             // the new movers of the introduction schedule (HaraGame shows "warn_" + the move when it comes)

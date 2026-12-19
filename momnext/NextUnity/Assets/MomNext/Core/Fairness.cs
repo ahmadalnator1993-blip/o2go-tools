@@ -8,15 +8,16 @@ namespace MomNext.Core
     /// from, and a bunch of balloons that lifts the kid over everything for a few seconds.
     /// Auntie: a neighbour leaning out of her window over a side lane (EndlessDirector.Play.cs); Letter: the golden letter token.
     /// Minibus (runner study v3 a): an oncoming minibus driving at the kid in its lane, never climbable (change lane, or be up on
-    /// the parked run the plan always puts beside it).
-    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food, Car, Ramp, Line, Balloon, Spring, Auntie, Letter, Minibus }
+    /// the parked run the plan always puts beside it). RoofThing: a satellite dish, a water tank or a roof sign standing on a
+    /// bus roof (its Height): the kid up there jumps it.
+    public enum HazType { Box, Rug, Wall, Throw, Melon, Pickup, Bell, RoofGap, Laundry, Cat, Stall, Crowd, Power, Puddle, Ride, Dabke, Hide, Dad, Ball, Food, Car, Ramp, Line, Balloon, Spring, Auntie, Letter, Minibus, RoofThing }
 
     /// What each hazard asks of the runner. New endless types map onto the same three answers as the Hara ones,
     /// so the fairness model and the bot read them the same way.
     public static class Moves
     {
         /// Cleared by having the feet above RunRules.BoxClear: amber box, gap between roofs.
-        public static bool Jump(HazType t) => t == HazType.Box || t == HazType.RoofGap || t == HazType.Puddle || t == HazType.Car;
+        public static bool Jump(HazType t) => t == HazType.Box || t == HazType.RoofGap || t == HazType.Puddle || t == HazType.Car || t == HazType.RoofThing;
         /// Cleared by having the head below RunRules.RugClear: plum rug, low laundry.
         public static bool Slide(HazType t) => t == HazType.Rug || t == HazType.Laundry;
         /// Harmless markers (pickups, the optional doorbell) and the cast's optional spots: a hiding place, Dad, the football,
@@ -227,5 +228,25 @@ namespace MomNext.Core
             }
             return o;
         }
+    }
+
+    /// The street's own fairness rules (runner study v3).
+    public static class StreetFairness
+    {
+        /// An oncoming minibus in this lane at these metres is fair only with a parked run that has a ramp in a lane right
+        /// beside it: its plank starts at least MinibusRampLead metres before the minibus gets to the kid, and the run is
+        /// still there when it passes. The escape is up.
+        public const double MinibusRampLead = 2;
+        public static bool MinibusHasRampBeside(int lane, double metres, IEnumerable<PlannedRun> runs)
+        {
+            if (lane < 0) return false;
+            foreach (var r in runs)
+                if (r.Ramp && Math.Abs(r.Lane - lane) == 1 && r.WayM <= metres - MinibusRampLead && r.EndM >= metres - 1) return true;
+            return false;
+        }
+
+        /// A bus roof gap is fair at this speed when a jump from the roof edge still lands on the next roof with a quarter of
+        /// a second to spare (Street.RoofHopReach is how long the jump stays within the step-up height of the roof).
+        public static bool RoofGapInReach(double gapMetres, double speed) => gapMetres / Math.Max(1, speed) + 0.2 <= Street.RoofHopReach;
     }
 }

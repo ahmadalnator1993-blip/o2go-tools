@@ -336,6 +336,7 @@ namespace MomNext.Core
             public string Move; public int MoveLane;   // a set piece's own surprise (the souk's shoppers): MoveKinds
             public int Own;              // lane + 1 of the parked run (or bonus prop) this row belongs to: not covered for it; 0 none
             public PlannedRun Run;       // the run whose front this row is
+            public PlannedRun Need;      // a run that must be in the plan for this row to be fair (the minibus's ramp beside it)
             public bool Beat, Filler;    // made when processed: a row that needs an answer, or one thing in one lane
             public float Height;         // a roof thing's height
         }
@@ -364,7 +365,7 @@ namespace MomNext.Core
                     var k = Level.Def.Sets[_setIdx++ % Level.Def.Sets.Length];
                     return Long(k, maxGap) ? SectionKind.Parking : k;
                 }
-                if (_intenseCount % 4 == 3 && (id >= 5 || Level.Hard)) { var k = NewSets[1 + (id + _intenseCount / 4) % 2]; return Long(k, maxGap) ? SectionKind.Bend : k; }
+                if (_intenseCount % 3 == 1 && (id >= 5 || Level.Hard)) { var k = NewSets[1 + (id + _intenseCount / 3) % 2]; return Long(k, maxGap) ? SectionKind.Bend : k; }
                 return _intenseCount % 2 == 0 ? SectionKind.Parking : (id % 2 == 0 ? SectionKind.Bend : SectionKind.Straight);
             }
             if (m >= _nextStairsM && m > 300)
@@ -930,7 +931,7 @@ namespace MomNext.Core
                     double rt = f + 0.45 * dur;
                     if (Street.Has(es, Street.Element.RoofHazards)) ShowAlone(Street.Element.RoofHazards, rt);
                     string what = RoofThings[(int)(_rng.Value() * 2.999f)];
-                    slots.Add(new Slot { T = rt, Row = One(lane, HazType.Box), Tag = "roof_" + what, TagLane = -1, Height = Upper.BusTop });
+                    slots.Add(new Slot { T = rt, Row = One(lane, HazType.RoofThing), Tag = "roof_" + what, TagLane = -1, Height = Upper.BusTop, Length = RoofThingLength });
                     run.RoofHazard = true;
                 }
                 f = run.EndT + Street.RoofGap(Kin.Speed(run.EndT)) / Kin.Speed(run.EndT);
@@ -941,6 +942,7 @@ namespace MomNext.Core
         }
 
         static readonly string[] RoofThings = { "dish", "tank", "sign" };
+        public const float RoofThingLength = 1.2f;
 
         /// Oncoming minibuses as owed (from stage 7): each in an open lane right beside a run that has a ramp, so the way out is
         /// up; it honks and flashes its lights 1.5 s before it drives into view (EndlessDirector).
@@ -954,7 +956,7 @@ namespace MomNext.Core
                 foreach (var run in cands)
                 {
                     if (run == null || !run.Ramp || run.T < a || run.T > b - 0.4 || run.Beside >= 0) continue;
-                    double tm = run.WayT + 0.55 + 0.4 * _rng.Value();
+                    double tm = Math.Max(run.WayT + 0.55, run.T + 0.1) + 0.4 * _rng.Value();
                     if (tm > run.EndT - 0.2 || tm > b) continue;
                     int side = _rng.Value() < 0.5f ? -1 : 1;
                     for (int k = 0; k < 2 && !placed; k++, side = -side)
@@ -962,7 +964,7 @@ namespace MomNext.Core
                         int ml = run.Lane + side;
                         if (ml < 0 || ml > 2 || Covered(ml, tm - 2.2, tm + 0.6) || Quiet(tm, 1.0)) continue;
                         if (!CanCover(ml, tm - 2.2, tm + 0.6)) continue;
-                        slots.Add(new Slot { T = tm, Row = One(ml, HazType.Minibus), Tag = "minibus", TagLane = -1, Length = MinibusLength });
+                        slots.Add(new Slot { T = tm, Row = One(ml, HazType.Minibus), Tag = "minibus", TagLane = -1, Length = MinibusLength, Need = run });
                         AddCover(ml, tm - 2.2, tm - 0.25, true);   // nothing else in its lane while it drives in
                         ShowAlone(Street.Element.Minibus, tm);
                         run.Beside = ml; placed = true; MinibusesPlanned++; _minibusDebt -= 1;
@@ -1191,7 +1193,8 @@ namespace MomNext.Core
         void StreetThrows(List<Slot> slots, double a, double b, double stage, double len)
         {
             int tier = Street.Tier(stage);
-            double want = Street.ThrowsPer10[tier] * len / 10 + _rng.Value() - 0.35;
+            // the rate is per 10 s of the run: the street carries the rest block's share too (events bring their own)
+            double want = Street.ThrowsPer10[tier] * (len + Street.RestSeconds[tier] + 0.35) / 10 + _rng.Value();
             int n = Math.Max(1, (int)Math.Floor(want));
             float lead = LeadAt(a);
             for (int k = 0; k < n; k++)
@@ -1521,6 +1524,7 @@ namespace MomNext.Core
                         break;
                     }
                 }
+                else if (sl.Need != null && !StreetFairness.MinibusHasRampBeside(MinibusLane(sl.Row), Kin.Dist(sl.T), Runs)) DroppedRows++;
                 else if (Gen.TryAccept(sl.Row, gap))
                 {
                     _lastRowT = sl.T;
@@ -1534,6 +1538,8 @@ namespace MomNext.Core
             }
             Gen.Covered = null;
         }
+
+        static int MinibusLane(Row r) { for (int l = 0; l < 3; l++) if (r.Lanes[l] == HazType.Minibus) return l; return -1; }
 
         /// Covers that ended by t: a kid who was up there comes down in its lane, and the generator follows him from now on.
         void LandDue(double t)

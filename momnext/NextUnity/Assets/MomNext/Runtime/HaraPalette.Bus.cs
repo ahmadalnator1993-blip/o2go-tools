@@ -32,6 +32,10 @@ namespace MomNext
             for (int k = 0; k < 2; k++)   // the cue: chevrons pointing up the ramp
                 Prim(PrimitiveType.Cube, plank, new Vector3(k == 0 ? -.24f : .24f, .06f, -run - .6f), new Vector3(.6f, .04f, .14f), Pickup, new Vector3(0, k == 0 ? -35 : 35, 0));
             plank.gameObject.SetActive(t == HazType.Ramp);
+            // runner study v3: a stairs street up onto the bus instead of the ladder (HaraGame.Upper.cs shows one or the other)
+            var stairs = new GameObject("stairs").transform; stairs.SetParent(r, false);
+            BusStairs(stairs);
+            stairs.gameObject.SetActive(false);
             for (int i = 0; i < MaxBuses; i++)
             {
                 var bus = new GameObject("bus" + i).transform; bus.SetParent(r, false);

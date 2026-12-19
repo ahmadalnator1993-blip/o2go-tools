@@ -730,6 +730,7 @@ namespace MomNext
                 case "rage_end": break;
                 case "roof": Sfx("yay", .45f); if (Fx) Fx.Land(Kid.position, Kid.position.y); break;
                 case "bus_roof": Sfx("yay", .6f); Haptics.Buzz(); if (Fx) Fx.Land(Kid.position, Kid.position.y); if (++_busRoofs <= 2) Hud.CueKey("bus_roof", 1.2f); break;
+                case "minibus_horn": MinibusHorn(arg); break;   // runner study v3: an oncoming minibus (HaraGame.Upper.cs)
                 case "spring": Sfx("swipe", .9f); Sfx("yay", .5f); Haptics.Buzz(); CamRig.Kick(new Vector3(0, .25f, -.2f)); if (Fx) Fx.Land(Kid.position, 0); if (++_springs <= 2) Hud.CueKey("spring_cue", 1.1f); break;
                 case "near_miss": Hud.CueKey("near_miss", 1f); Sfx("near", .6f); break;
                 case "grace_pass": Hud.SetCue(EndingText.Get("close_call", _lang, Girl), .8f); Sfx("near", .5f); break;   // a hazard passed through during the revive's grace
