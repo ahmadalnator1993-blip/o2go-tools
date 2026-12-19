@@ -24,7 +24,7 @@ namespace MomNext.Core
         public const int UpgradeMax = 5;
 
         /// Upgrade ids; PlayerPrefs "momnext_up_" + id holds the level 0..5 (the gameplay applies the effect).
-        public static readonly string[] Upgrades = { "magnet", "pillow", "ride", "excuse", "food", "dad" };
+        public static readonly string[] Upgrades = { "magnet", "pillow", "ride", "excuse", "food", "dad", "spring", "balloon" };   // the last two: rush5's powers
         static readonly int[] UpgradePrices = { 500, 1200, 2500, 4500, 8000 };
 
         /// Coins to go from this level to the next; 0 at the top level.

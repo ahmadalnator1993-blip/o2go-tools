@@ -77,7 +77,7 @@ namespace MomNext.Tests
             while (Economy.BuyUpgrade(ref lv, ref coins)) { }
             Assert.AreEqual(Economy.UpgradeMax, lv);
             Assert.AreEqual(100000 - (500 + 1200 + 2500 + 4500 + 8000), coins);
-            Assert.AreEqual(6, Economy.Upgrades.Length);
+            Assert.AreEqual(8, Economy.Upgrades.Length);   // rush5: the spring sandals and the Eid balloons
         }
 
         [Test] public void Gems_Turn_Into_Coins_Five_For_Six_Hundred()

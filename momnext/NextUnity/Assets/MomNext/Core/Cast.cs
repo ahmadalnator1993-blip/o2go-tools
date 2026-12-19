@@ -73,17 +73,19 @@ namespace MomNext.Core
     public struct Upgrades
     {
         public int Magnet, Pillow, Ride, Excuse, Food, Dad;
-        public static readonly string[] Ids = { "magnet", "pillow", "ride", "excuse", "food", "dad" };
+        /// The spring sandals' and the Eid balloon's time (Core/PowersRush.cs UpgradeTimes), levels 0..5 like the rest.
+        public int Spring, Balloon;
+        public static readonly string[] Ids = { "magnet", "pillow", "ride", "excuse", "food", "dad", "spring", "balloon" };
         public const string KeyPrefix = "momnext_up_";
         public const int Max = 5;
 
         public int this[int i]
         {
-            get { switch (i) { case 0: return Magnet; case 1: return Pillow; case 2: return Ride; case 3: return Excuse; case 4: return Food; default: return Dad; } }
+            get { switch (i) { case 0: return Magnet; case 1: return Pillow; case 2: return Ride; case 3: return Excuse; case 4: return Food; case 6: return Spring; case 7: return Balloon; default: return Dad; } }
             set
             {
                 int v = Math.Max(0, Math.Min(Max, value));
-                switch (i) { case 0: Magnet = v; break; case 1: Pillow = v; break; case 2: Ride = v; break; case 3: Excuse = v; break; case 4: Food = v; break; default: Dad = v; break; }
+                switch (i) { case 0: Magnet = v; break; case 1: Pillow = v; break; case 2: Ride = v; break; case 3: Excuse = v; break; case 4: Food = v; break; case 6: Spring = v; break; case 7: Balloon = v; break; default: Dad = v; break; }
             }
         }
 
@@ -101,6 +103,7 @@ namespace MomNext.Core
         public float DadSeconds => Dad;                   // added to Dad's 6 s
 
         public override string ToString()
-            => string.Format(CultureInfo.InvariantCulture, "mag{0} pil{1} ride{2} exc{3} food{4} dad{5}", Magnet, Pillow, Ride, Excuse, Food, Dad);
+            => string.Format(CultureInfo.InvariantCulture, "mag{0} pil{1} ride{2} exc{3} food{4} dad{5}", Magnet, Pillow, Ride, Excuse, Food, Dad)
+               + (Spring > 0 || Balloon > 0 ? string.Format(CultureInfo.InvariantCulture, " spr{0} bal{1}", Spring, Balloon) : "");
     }
 }

@@ -84,13 +84,13 @@ namespace MomNext.Tests
                 var d = new EndlessDirector(seed);
                 RunUntilCaught(d);
                 d.Revive();
-                int hits = d.Hits; float gap = d.Gap;
+                int hits = d.Hits; float gap = d.Gap; int flights = d.EidFlights;
                 for (int i = 0; i < (int)(ReviveRules.Grace * 120) - 1; i++) { d.Step(); d.Events.Clear(); }
                 Assert.AreEqual(hits, d.Hits, $"seed {seed}: hit while invulnerable");
                 Assert.IsFalse(d.Caught);
                 Assert.GreaterOrEqual(d.Gap, gap, $"seed {seed}: gap only grows during the grace");
                 for (int i = 0; i < 240; i++) { d.Step(); d.Events.Clear(); }
-                Assert.AreEqual(0, d.Grace, "the grace runs out");
+                if (d.EidFlights == flights && d.SkyPhase == 0) Assert.AreEqual(0, d.Grace, "the grace runs out");   // rush5: an Eid balloon flight has its own short grace (PowersRushTests)
             }
         }
 

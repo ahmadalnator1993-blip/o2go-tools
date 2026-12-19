@@ -813,6 +813,7 @@ namespace MomNext
                 case "Soap": return new Color(.6f, .95f, 1f);
                 case "Cat": return new Color(1f, .85f, .3f);
                 case "Spring": return new Color(.4f, 1f, .45f);
+                case "EidBalloon": return new Color(1f, .45f, .75f);   // rush5: the Eid balloons' pink box
             }
             return Color.white;
         }

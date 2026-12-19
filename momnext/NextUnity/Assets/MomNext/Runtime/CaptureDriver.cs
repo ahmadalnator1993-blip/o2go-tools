@@ -169,6 +169,7 @@ namespace MomNext
         /// moment, hero power and feel effect is called up in turn and photographed from the game's own camera.
         System.Collections.IEnumerator Showcase()
         {
+            yield return PowersShopShot();   // rush5: the shop's upgrade times, from the menu before the run
             _game.Pilot = new Autopilot(); _game.BeginEndlessForCapture();
             for (int f = 0; f < 10; f++) yield return null;
             if (_game.Endless != null) _game.Endless.Invulnerable = true;
@@ -243,6 +244,7 @@ namespace MomNext
             for (int f = 0; f < 90 && _game.KaakFlight >= 0; f++) yield return null;
             for (int f = 0; f < 10; f++) yield return null;
             yield return Shot("sc-bribe-eat");
+            yield return Powers2Shots();   // rush5: the sandals mid-jump, the balloons' flight, the pass line, the festive street
             if (_game.Endless != null) _game.Endless.Invulnerable = false;
             for (int f = 0; f < 200; f++) yield return null;
             bool replay = _game.HitReplayForCapture(); Debug.Log("[capture] hit replay " + replay);
@@ -309,6 +311,40 @@ namespace MomNext
                 hub.OpenShop(6); for (int f = 0; f < 24; f++) yield return null;
                 yield return Shot("sc-teta-floors"); hub.CloseAll();
             }
+        }
+
+        /// rush5: the upgrades tab of the shop, with each timed upgrade's seconds now and next.
+        System.Collections.IEnumerator PowersShopShot()
+        {
+            var hub = _game.MenuForCapture; if (hub == null) yield break;
+            hub.OpenShop(2); for (int f = 0; f < 20; f++) yield return null;
+            yield return Shot("sc-pow-shop-times");
+            hub.CloseAll(); for (int f = 0; f < 6; f++) yield return null;
+        }
+
+        /// rush5: the spring sandals in the air and on landing, the Eid balloons' flight, the line to the next neighbour on the
+        /// weekly board, and the festive street with the lantern cart.
+        System.Collections.IEnumerator Powers2Shots()
+        {
+            bool ok = _game.SandalsForCapture(); Debug.Log("[capture] sandals " + ok);
+            for (int f = 0; f < 8; f++) yield return null;
+            yield return Shot("sc-pow-sandals-jump");
+            for (int f = 0; f < 24; f++) yield return null;
+            ok = _game.SandalJumpForCapture(); for (int f = 0; f < 15; f++) yield return null;
+            yield return Shot("sc-pow-sandals-land");
+            for (int f = 0; f < 10; f++) yield return null;
+            ok = _game.BalloonForCapture(); Debug.Log("[capture] balloon " + ok);
+            for (int f = 0; f < 30; f++) yield return null;
+            yield return Shot("sc-pow-balloon");
+            for (int f = 0; f < 150; f++) yield return null;
+            yield return Shot("sc-pow-balloon-landed");
+            ok = _game.PassLineForCapture(); Debug.Log("[capture] pass line " + ok);
+            for (int f = 0; f < 12; f++) yield return null;
+            yield return Shot("sc-pow-pass-line");
+            ok = _game.FestiveForCapture(true); Debug.Log("[capture] festive " + ok);
+            for (int f = 0; f < 40; f++) yield return null;
+            yield return Shot("sc-pow-festive");
+            FestiveStreet.Force = false;
         }
 
         System.Collections.IEnumerator Shot(string name)

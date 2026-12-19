@@ -186,7 +186,7 @@ namespace MomNext.Core
             { "power_Backpack", new[] { "الشنتة بتحميك من ضربة", "Backpack blocks one hit" } },
             { "power_Soap", new[] { "زحلقة صابون!", "Soap slide!" } },
             { "power_Cat", new[] { "البسّة رح تلهي الشبشب", "The cat will distract the slipper" } },
-            { "power_Spring", new[] { "حذاء النط! نطّاتك أعلى", "Jumping shoes! Higher jumps" } },
+            { "power_Spring", new[] { "صندل النوابض! نطّاتك للسما", "Spring sandals! Sky-high jumps" } },
             { "bus_roof", new[] { "فوق الباص!", "On the bus!" } },
             { "spring_cue", new[] { "طيران!", "Boing!" } },
             { "power_block", new[] { "انحميت!", "Blocked!" } },
@@ -305,13 +305,14 @@ namespace MomNext.Core
             if (ME5.TryGetValue(key, out var me5)) return me5[(int)lang];   // UiTextMeta.cs: box, key, chest, daily shop, pass, event, streak, friends, league, stats
             if (RU5.TryGetValue(key, out var ru5)) return ru5[(int)lang];   // UiTextRush.cs: close call, slipper smash, the two chains
             if (TE5.TryGetValue(key, out var te5)) return te5[(int)lang];   // UiTextTeta.cs: Teta's second chance, the basil-pot shards, the street floors
+            if (PW5.TryGetValue(key, out var pw5)) return pw5[(int)lang];   // UiTextPowers.cs: rush5's sandals, Eid balloons, upgrade times, pass line, festive street
             if (lang >= Lang.Es && X.TryGetValue(key, out var x)) return x[lang - Lang.Es];
             if (!T.TryGetValue(key, out var v)) return key;
             return v[lang == Lang.Ar ? 0 : 1];
         }
 
         /// True when the key has its own text in that language (Arabic and English always do for UiText keys).
-        public static bool Has(string key, Lang lang) => M5.ContainsKey(key) || C5.ContainsKey(key) || S5.ContainsKey(key) || G5.ContainsKey(key) || ST5.ContainsKey(key) || MO5.ContainsKey(key) || P5.ContainsKey(key) || A5.ContainsKey(key) || R5.ContainsKey(key) || FE5.ContainsKey(key) || MV5.ContainsKey(key) || LV5.ContainsKey(key) || CH5.ContainsKey(key) || HR5.ContainsKey(key) || ME5.ContainsKey(key) || RU5.ContainsKey(key) || BR5.ContainsKey(key) || TE5.ContainsKey(key) || (lang >= Lang.Es ? X.ContainsKey(key) : T.ContainsKey(key));
+        public static bool Has(string key, Lang lang) => M5.ContainsKey(key) || C5.ContainsKey(key) || S5.ContainsKey(key) || G5.ContainsKey(key) || ST5.ContainsKey(key) || MO5.ContainsKey(key) || P5.ContainsKey(key) || A5.ContainsKey(key) || R5.ContainsKey(key) || FE5.ContainsKey(key) || MV5.ContainsKey(key) || LV5.ContainsKey(key) || CH5.ContainsKey(key) || HR5.ContainsKey(key) || ME5.ContainsKey(key) || RU5.ContainsKey(key) || BR5.ContainsKey(key) || TE5.ContainsKey(key) || PW5.ContainsKey(key) || (lang >= Lang.Es ? X.ContainsKey(key) : T.ContainsKey(key));
 
         public static readonly Lang[] AllLangs = { Lang.Ar, Lang.En, Lang.Es, Lang.Fr, Lang.Tr };
 

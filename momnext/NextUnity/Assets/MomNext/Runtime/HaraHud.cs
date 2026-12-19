@@ -32,6 +32,7 @@ namespace MomNext
         /// the plain caption with the name is only for a speaker who isn't on screen.
         public void Say(string who, string s, Transform speaker)
         {
+            VoiceLines.Say(s, Lang);   // rush5: the line's own recording, if Ahmad has dropped one in (Runtime/VoiceLines.cs)
             if (speaker != null && Speech() is SpeechBubble b && b.Show(s, speaker)) { _bubbleT = 0; if (Bubble) Bubble.enabled = false; return; }
             if (_speech) _speech.Hide();
             ArabicLabel.Set(Bubble, who + ": " + s); _bubbleT = 2.8f; if (Bubble) Bubble.enabled = true;

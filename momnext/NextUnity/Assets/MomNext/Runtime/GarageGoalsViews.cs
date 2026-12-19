@@ -91,7 +91,7 @@ namespace MomNext
             }
         }
 
-        static readonly string[] UpIcons = { "magnet", "pillow", "scooter", "chat", "food", "dad" };
+        static readonly string[] UpIcons = { "magnet", "pillow", "scooter", "chat", "food", "dad", "shoe", "gift" };   // rush5: + the sandals, the Eid balloons
 
         static void Rides(MenuHub hub, RectTransform body, Garage garage)
         {

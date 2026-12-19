@@ -45,21 +45,15 @@ namespace MomNext
         }
 
         // ---------- the best-distance and rival markers on the road ----------
-        Transform _bestMark; int _bestMarkAt = -1, _rivalAt = -1; string _rivalName; bool _bestTold, _rivalTold, _bestNear, _rivalNear;
+        Transform _bestMark; int _bestMarkAt = -1; bool _bestTold, _bestNear, _rivalNear;
 
         /// Called at the start of each endless run: a glowing line across the street at the run's best distance, and the
         /// week's next neighbour to beat, both announced as he closes in and when he passes them.
         void MarkersBegin()
         {
-            _bestTold = _rivalTold = _bestNear = _rivalNear = false; _rivalAt = -1;
+            _bestTold = _bestNear = _rivalNear = false;
             _bestMarkAt = _chase == null && !InStage && _progress.BestDistance >= 80 ? _progress.BestDistance : -1;
-            if (_chase == null && !InStage && _heroRun)
-            {
-                var lad = WeeklyLadder.Parse(PlayerPrefs.GetString(WeeklyLadder.Key, "")); lad.Roll(WeeklyLadder.ThisWeek());
-                var rs = lad.Rivals;
-                if (lad.Beaten < rs.Length) { _rivalAt = rs[lad.Beaten].Metres; _rivalName = UiText.Get(rs[lad.Beaten].NameKey, _lang); }
-                if (_rivalAt <= _bestMarkAt) _rivalAt = -1;   // one line at a time: the nearer one
-            }
+            Powers2Begin();   // rush5 (HaraGame.Powers2.cs): the weekly board's next neighbour to pass, the sandals, the balloons, the festive street
             if (_bestMark == null)
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "BestMark";
@@ -76,9 +70,12 @@ namespace MomNext
 
         void MarkersTick()
         {
+            Powers2Tick();   // rush5: the sandals' coils, the Eid balloons, the power ring, the pass line, the festive street
             if (_bestMark == null || _e == null || _replaying) return;
             int m = _e.DistanceMetres;
-            int target = _bestMarkAt > m ? _bestMarkAt : _rivalAt > m ? _rivalAt : -1;
+            int rivalAt = PassTargetMetres;   // the next one on the weekly board still ahead (HaraGame.Powers2.cs moves it on)
+            int target = _bestMarkAt > m ? _bestMarkAt : -1;
+            if (rivalAt > m && (target < 0 || rivalAt < target)) target = rivalAt;   // one line at a time: the nearer one
             bool show = target > 0 && target - m < 120;
             _bestMark.gameObject.SetActive(show);
             if (show)
@@ -93,11 +90,8 @@ namespace MomNext
                 if (!_bestNear && _bestMarkAt - m <= 100 && _bestMarkAt > m) { _bestNear = true; Hud.SetCue(UiText.Format("best_ahead", _lang, _bestMarkAt - m), 1.6f); }
                 if (!_bestTold && m >= _bestMarkAt) { _bestTold = true; Hud.CueKey("best_passed", 2f); Sfx("yay", 1f); Haptics.Buzz(); if (Fx) { Fx.Coin(Kid.position); Fx.Coin(Kid.position + Vector3.up * .5f); } if (CamRig) CamRig.Shake(.12f); }
             }
-            if (_rivalAt > 0)
-            {
-                if (!_rivalNear && _rivalAt - m <= 100 && _rivalAt > m && (_bestMarkAt < 0 || _bestTold)) { _rivalNear = true; Hud.SetCue(UiText.Format("rival_ahead", _lang, _rivalName, _rivalAt - m), 1.6f); }
-                if (!_rivalTold && m >= _rivalAt) { _rivalTold = true; Hud.SetCue(UiText.Format("rival_passed", _lang, _rivalName), 2f); Sfx("yay", .9f); if (Fx) Fx.Coin(Kid.position); }
-            }
+            // passing them is «سبقت فلان!» from PassTick, which then moves the line on to the next one
+            if (rivalAt > m && !_rivalNear && rivalAt - m <= 100 && (_bestMarkAt < 0 || _bestTold || _bestMarkAt > rivalAt)) { _rivalNear = true; Hud.SetCue(UiText.Format("rival_ahead", _lang, PassTargetName, rivalAt - m), 1.6f); }
         }
 
         // ---------- pause: back in with a three-two-one ----------
@@ -105,6 +99,7 @@ namespace MomNext
         System.Collections.IEnumerator ResumeCount()
         {
             _resuming = true;
+            VoiceLines.Play("countdown");   // rush5: the count's own recording, if there is one
             for (int n = 3; n > 0; n--)
             {
                 Hud.SetCue(n.ToString(), .7f); Sfx("pick", .45f);
