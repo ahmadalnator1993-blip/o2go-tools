@@ -162,8 +162,8 @@ namespace MomNext
         {
             var car = Part("car", r);
             var paint = LiveCarPaint[Random.Range(0, LiveCarPaint.Length)];
-            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, .58f, 0), new Vector3(4.0f, .72f, 1.75f), Paint), paint);
-            Coat(Prim(PrimitiveType.Cube, car, new Vector3(.2f, 1.2f, 0), new Vector3(2.1f, .58f, 1.6f), Paint), paint * .85f);
+            Coat(Named(Prim(PrimitiveType.Cube, car, new Vector3(0, .58f, 0), new Vector3(4.0f, .72f, 1.75f), Paint), "paint"), paint);
+            Coat(Named(Prim(PrimitiveType.Cube, car, new Vector3(.2f, 1.2f, 0), new Vector3(2.1f, .58f, 1.6f), Paint), "paint"), paint * .85f);
             foreach (var z in new[] { -.81f, .81f }) Prim(PrimitiveType.Cube, car, new Vector3(.2f, 1.22f, z), new Vector3(1.8f, .42f, .02f), Or(Glass, Wall));
             Prim(PrimitiveType.Cube, car, new Vector3(-.88f, 1.2f, 0), new Vector3(.02f, .45f, 1.45f), Or(Glass, Wall), new Vector3(0, 0, -25));
             foreach (var x in new[] { -1.35f, 1.35f })
@@ -179,8 +179,8 @@ namespace MomNext
         {
             var car = Part("car", r);
             var paint = LiveCarPaint[Random.Range(0, LiveCarPaint.Length)];
-            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, .58f, 0), new Vector3(1.75f, .72f, 4.0f), Paint), paint);
-            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, 1.2f, .2f), new Vector3(1.6f, .58f, 2.1f), Paint), paint * .85f);
+            Coat(Named(Prim(PrimitiveType.Cube, car, new Vector3(0, .58f, 0), new Vector3(1.75f, .72f, 4.0f), Paint), "paint"), paint);
+            Coat(Named(Prim(PrimitiveType.Cube, car, new Vector3(0, 1.2f, .2f), new Vector3(1.6f, .58f, 2.1f), Paint), "paint"), paint * .85f);
             Prim(PrimitiveType.Cube, car, new Vector3(0, 1.2f, -.88f), new Vector3(1.45f, .45f, .02f), Or(Glass, Wall), new Vector3(25, 0, 0));
             foreach (var x in new[] { -.82f, .82f })
                 foreach (var z in new[] { -1.35f, 1.35f })
@@ -214,15 +214,15 @@ namespace MomNext
         void LiveTaxi(Transform r)
         {
             var side = Part("side", r);
-            Coat(Prim(PrimitiveType.Cube, side, new Vector3(0, .58f, 0), new Vector3(1.7f, .72f, 4.2f), Paint), new Color(.98f, .8f, .12f));
-            Coat(Prim(PrimitiveType.Cube, side, new Vector3(0, 1.2f, .1f), new Vector3(1.55f, .55f, 2.1f), Paint), new Color(.95f, .76f, .1f));
+            Coat(Named(Prim(PrimitiveType.Cube, side, new Vector3(0, .58f, 0), new Vector3(1.7f, .72f, 4.2f), Paint), "paint"), new Color(.98f, .8f, .12f));
+            Coat(Named(Prim(PrimitiveType.Cube, side, new Vector3(0, 1.2f, .1f), new Vector3(1.55f, .55f, 2.1f), Paint), "paint"), new Color(.95f, .76f, .1f));
             Prim(PrimitiveType.Cube, side, new Vector3(0, 1.22f, -.97f), new Vector3(1.4f, .42f, .02f), Or(Glass, Wall), new Vector3(25, 0, 0));
             Prim(PrimitiveType.Cube, side, new Vector3(0, 1.56f, .1f), new Vector3(.6f, .16f, .3f), Or(Limestone, Glass));   // the roof sign
             foreach (var x in new[] { -.82f, .82f })
                 foreach (var z in new[] { -1.35f, 1.35f })
                     Prim(PrimitiveType.Cylinder, side, new Vector3(x, .32f, z), new Vector3(.62f, .12f, .62f), Or(Asphalt, Wall), new Vector3(0, 0, 90));
             var hinge = Part("door", side, new Vector3(.86f, 0, -.35f));
-            Coat(Prim(PrimitiveType.Cube, hinge, new Vector3(0, .85f, .55f), new Vector3(.06f, .9f, 1.1f), Paint), new Color(.98f, .8f, .12f));
+            Coat(Named(Prim(PrimitiveType.Cube, hinge, new Vector3(0, .85f, .55f), new Vector3(.06f, .9f, 1.1f), Paint), "paint"), new Color(.98f, .8f, .12f));
             var blink = Part("blink", side);
             foreach (var x in new[] { -.75f, .75f })
                 foreach (var z in new[] { -2.11f, 2.11f }) Prim(PrimitiveType.Cube, blink, new Vector3(x, .72f, z), new Vector3(.22f, .12f, .04f), AmberBox);
@@ -234,7 +234,7 @@ namespace MomNext
         {
             Prim(PrimitiveType.Cube, r, new Vector3(0, .6f, 0), new Vector3(1.4f, .12f, 1.7f), Or(Wall, Awning));
             for (int i = 0; i < 2; i++)
-                Tint(Prim(PrimitiveType.Cube, r, new Vector3(i == 0 ? -.3f : .32f, 1.0f + .1f * i, -.2f + .4f * i), new Vector3(.6f, .7f + .2f * i, .6f), Or(AmberBox, Wall)), new Color(.75f, .55f, .3f));
+                Tint(Named(Prim(PrimitiveType.Cube, r, new Vector3(i == 0 ? -.3f : .32f, 1.0f + .1f * i, -.2f + .4f * i), new Vector3(.6f, .7f + .2f * i, .6f), Or(AmberBox, Wall)), "cargo"), new Color(.75f, .55f, .3f));
             foreach (var x in new[] { -.72f, .72f })
             {
                 var wheel = Prim(PrimitiveType.Cylinder, r, new Vector3(x, .35f, .2f), new Vector3(.7f, .05f, .7f), Or(Asphalt, Wall), new Vector3(0, 0, 90));

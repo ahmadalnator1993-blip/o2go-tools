@@ -122,9 +122,9 @@ namespace MomNext
         {
             var paint = CarPaint[(i * 7 + 3) % CarPaint.Length];
             float L = Upper.CarLength, B = Upper.Bonnet, T = Upper.CarTop, K = Upper.Boot;
-            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + .18f) / 2, L / 2), new Vector3(1.7f, B - .18f, L), Paint), paint);           // body
-            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + K) / 2, (3.6f + L) / 2), new Vector3(1.66f, K - B + .01f, L - 3.6f), Paint), paint);   // boot
-            Coat(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + T) / 2, 2.4f), new Vector3(1.5f, T - B, 1.7f), Paint), paint);             // cabin
+            Coat(Named(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + .18f) / 2, L / 2), new Vector3(1.7f, B - .18f, L), Paint), "paint"), paint);           // body
+            Coat(Named(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + K) / 2, (3.6f + L) / 2), new Vector3(1.66f, K - B + .01f, L - 3.6f), Paint), "paint"), paint);   // boot
+            Coat(Named(Prim(PrimitiveType.Cube, car, new Vector3(0, (B + T) / 2, 2.4f), new Vector3(1.5f, T - B, 1.7f), Paint), "paint"), paint);             // cabin
             Slope(car, 1.05f, B, 1.55f, T, Or(Glass, Wall));     // windscreen
             Slope(car, 3.25f, T, 3.6f, K, Or(Glass, Wall));      // rear window
             foreach (var x in new[] { -.76f, .76f }) Prim(PrimitiveType.Cube, car, new Vector3(x, (B + T) / 2 + .02f, 2.4f), new Vector3(.02f, (T - B) * .7f, 1.55f), Or(Glass, Wall));

@@ -51,8 +51,8 @@ namespace MomNext
         {
             var paint = BusPaint[(i * 3 + 1) % BusPaint.Length];
             float L = Upper.BusLength, T = Upper.BusTop, W = 1.9f;
-            Coat(Prim(PrimitiveType.Cube, bus, new Vector3(0, (T + .32f) / 2, L / 2), new Vector3(W, T - .32f, L), Paint), paint);           // body
-            Coat(Prim(PrimitiveType.Cube, bus, new Vector3(0, .9f, L / 2), new Vector3(W + .02f, .14f, L), Paint), paint * .7f);          // stripe
+            Coat(Named(Prim(PrimitiveType.Cube, bus, new Vector3(0, (T + .32f) / 2, L / 2), new Vector3(W, T - .32f, L), Paint), "paint"), paint);           // body
+            Coat(Named(Prim(PrimitiveType.Cube, bus, new Vector3(0, .9f, L / 2), new Vector3(W + .02f, .14f, L), Paint), "stripe"), paint * .7f);          // stripe
             Prim(PrimitiveType.Cube, bus, new Vector3(0, T - .01f, L / 2), new Vector3(W - .1f, .04f, L - .2f), Or(Wall, Asphalt));     // roof
             for (int k = 0; k < 7; k++)   // the painted walkway arrows on the roof
                 Prim(PrimitiveType.Cube, bus, new Vector3(0, T + .02f, .9f + k * 1.5f), new Vector3(.5f, .02f, .12f), Pickup, new Vector3(0, 0, 0));

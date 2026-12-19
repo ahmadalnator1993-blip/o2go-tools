@@ -3,7 +3,9 @@ using UnityEngine;
 namespace MomNext
 {
     /// Made-up quarters along the run, so a long run does not look the same all the way: every 500 m (Core LiveDistricts) the walls,
-    /// shutters and awnings of the street chunks take another colour set. Only the look changes, never the street plan,
+    /// shutters and awnings of the street chunks take another colour set, and (round v5, rush6) each chunk switches on its
+    /// quarter's own buildings, pavement things and decor (DistrictLookSet), and the light blends into the quarter's own
+    /// (DistrictLook.Tone, Weather.cs). A campaign stage keeps its world's quarter (DistrictLook.Fixed). Only the look changes, never the street plan,
     /// and none of the quarters is a real place. A quarter's name shows once when the kid runs into it, with its own live
     /// things on the street (Core/EndlessDirector.Live.cs: doors and balls in the old lane, cars at the seaside, carts in the
     /// market...) and a tip under the name (HaraGame.Live.cs).
@@ -41,33 +43,68 @@ namespace MomNext
         public float Origin;
 
         float[] _painted; MaterialPropertyBlock _mpb;
+        DistrictLookSet[][] _sets;
+        float _originSeen = float.NaN; int _fixedSeen = -2;
 
         public static int Index(float z, float length) => z < 0 ? 0 : (int)(z / length) % Looks.Length;
         public static int Count => Looks.Length;
+
+        /// The quarter a chunk starting near this z (metres into the run) shows: the stage world's when one is fixed.
+        int QuarterOf(float metres) => DistrictLook.Fixed >= 0 ? DistrictLook.Fixed % Looks.Length : Index(metres, Length);
 
         void Start()
         {
             _mpb = new MaterialPropertyBlock();
             _painted = new float[transform.childCount];
-            for (int i = 0; i < _painted.Length; i++) _painted[i] = float.NaN;
+            _sets = new DistrictLookSet[_painted.Length][];
+            for (int i = 0; i < _painted.Length; i++)
+            {
+                _painted[i] = float.NaN;
+                _sets[i] = transform.GetChild(i).GetComponentsInChildren<DistrictLookSet>(true);
+            }
         }
 
         void LateUpdate()
         {
             if (_painted == null) return;
+            if (Origin != _originSeen || DistrictLook.Fixed != _fixedSeen)
+            {   // a new run (or a stage world): every chunk shows its quarter again, even where it has not moved
+                _originSeen = Origin; _fixedSeen = DistrictLook.Fixed;
+                for (int i = 0; i < _painted.Length; i++) _painted[i] = float.NaN;
+            }
             for (int i = 0; i < _painted.Length && i < transform.childCount; i++)
             {
                 var c = transform.GetChild(i);
                 if (c.position.z == _painted[i]) continue;
                 _painted[i] = c.position.z;
-                Paint(c, Looks[Index(c.position.z + 15f - Origin, Length)]);
+                int q = QuarterOf(c.position.z + 15f - Origin);
+                Show(i, q);
+                Paint(c, Looks[q]);
             }
+            // the quarter's light where the runner is, blended across each border (Weather.cs applies it)
+            if (Runner) DistrictLook.Tone = Core.DistrictLooks.ToneAt(Runner.position.z - Origin, DistrictLook.Fixed);
             // the banner comes from the director's "stage:N" (HaraGame), with the stage's reward
+        }
+
+        /// Switches a chunk to its quarter's own dressing (the old lane's when it has none for this quarter).
+        void Show(int i, int q)
+        {
+            var sets = _sets[i];
+            if (sets == null || sets.Length == 0) return;
+            bool has = false;
+            foreach (var s in sets) if (s != null && s.Quarter == q) has = true;
+            int want = has ? q : 0;
+            foreach (var s in sets)
+            {
+                if (s == null) continue;
+                bool on = s.Quarter == want;
+                if (s.gameObject.activeSelf != on) s.gameObject.SetActive(on);
+            }
         }
 
         void Paint(Transform chunk, Look look)
         {
-            foreach (var r in chunk.GetComponentsInChildren<MeshRenderer>(true))
+            foreach (var r in chunk.GetComponentsInChildren<MeshRenderer>(false))   // the base and the quarter's own dressing (the others are off)
             {
                 var m = r.sharedMaterial;
                 if (m == null || !r.name.StartsWith("Merged_") || !m.HasProperty("_BaseColor")) continue;

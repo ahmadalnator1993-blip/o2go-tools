@@ -176,6 +176,7 @@ namespace MomNext
             for (int f = 0; f < 50; f++) yield return null;
             yield return Shot("sc-00-run");
             yield return EnvShotForCapture();   // round v5: clean daylight pictures of the street's new look
+            yield return DistrictShots();       // rush6: every quarter's own street, light, obstacles and vehicles
             foreach (var m in new[] { "double", "line", "wire", "wall", "trampoline", "grind", "flip", "perfect", "chain" })
             {
                 bool ok = _game.MovesForCapture(m); Debug.Log("[capture] moves " + m + " " + ok);
@@ -289,6 +290,67 @@ namespace MomNext
             }
             foreach (var c in hidden) if (c) c.enabled = true;
             for (int f = 0; f < 4; f++) yield return null;
+        }
+
+        /// Round v5 (rush6), Ahmad 19 Dec: every quarter its own buildings, obstacles, vehicles and light. With the overlays hidden
+        /// as in EnvShotForCapture, the run is put in each quarter in turn (DistrictLook.Fixed, as a campaign stage's world is):
+        /// sc-district-N is the street wide from behind the runner, sc-district-N-obstacles a close look at the quarter's own jump,
+        /// duck and dodge looks with its crossing car behind them.
+        System.Collections.IEnumerator DistrictShots()
+        {
+            if (_game.Weather) _game.Weather.SetTimeOfDay(0);
+            var hidden = new System.Collections.Generic.List<Canvas>();
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None)) if (c.enabled) { c.enabled = false; hidden.Add(c); }
+            var cam = Camera.main;
+            float fov = cam != null ? cam.fieldOfView : 60f;
+            int was = DistrictLook.Fixed;
+            var views = new System.Collections.Generic.List<GameObject>();
+            for (int q = 0; q < Districts.Count; q++)
+            {
+                DistrictLook.Fixed = q;
+                for (int f = 0; f < 10; f++) yield return null;   // the chunks switch to the quarter and its light comes in
+                if (cam != null && _game.Kid != null)
+                {
+                    for (int f = 0; f <= 6; f++)
+                    {
+                        var at = new Vector3(0, 0, _game.Kid.position.z);
+                        cam.transform.position = at + new Vector3(0f, 7.5f, -14f); cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 3.2f, 34f) - new Vector3(0f, 7.5f, -14f)); cam.fieldOfView = 64f;
+                        if (f < 6) yield return null;
+                    }
+                    yield return Shot("sc-district-" + q);
+                    if (_game.Art != null)
+                    {
+                        float z0 = _game.Kid.position.z + 12f;
+                        HazType[] moves = { HazType.Box, HazType.Rug, HazType.Wall };
+                        for (int lane = 0; lane < 3; lane++)
+                        {
+                            var own = DistrictLooks.Own(moves[lane], q);
+                            string look = own != null && own.Length > 0 ? own[0] : DistrictLooks.General(moves[lane])[q % DistrictLooks.General(moves[lane]).Length];
+                            var g = _game.Art.Get(moves[lane], "v_" + look + "_0");
+                            if (g == null) continue;
+                            g.transform.position = new Vector3(RunRules.LaneX(lane), 0, z0); g.transform.rotation = Quaternion.identity; g.transform.localScale = Vector3.one;
+                            views.Add(g);
+                        }
+                        var car = _game.Art.Get(HazType.Wall, "live_car");
+                        if (car != null) { _game.Art.Skin(car, q, q); car.transform.position = new Vector3(0, 0, z0 + 8f); car.transform.rotation = Quaternion.identity; car.transform.localScale = Vector3.one; views.Add(car); }
+                        for (int f = 0; f <= 4; f++)
+                        {
+                            float kz = _game.Kid.position.z;
+                            foreach (var v in views) if (v) v.transform.position = new Vector3(v.transform.position.x, 0, kz + (v.name.EndsWith("live_car") ? 20f : 12f));
+                            cam.transform.position = new Vector3(0f, 2.6f, kz + 3f); cam.transform.rotation = Quaternion.LookRotation(new Vector3(0f, 1.1f, kz + 14f) - cam.transform.position); cam.fieldOfView = 58f;
+                            if (f < 4) yield return null;
+                        }
+                        yield return Shot("sc-district-" + q + "-obstacles");
+                        foreach (var v in views) if (v) _game.Art.Release(v.name, v);
+                        views.Clear();
+                    }
+                }
+                Debug.Log("[capture] district " + q);
+            }
+            DistrictLook.Fixed = was;
+            if (cam != null) cam.fieldOfView = fov;
+            foreach (var c in hidden) if (c) c.enabled = true;
+            for (int f = 0; f < 10; f++) yield return null;
         }
 
         /// Teta's second-chance card (short of the record, then past it), a basil-pot shard on the street with its count in

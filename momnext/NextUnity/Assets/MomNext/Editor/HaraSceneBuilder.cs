@@ -105,8 +105,14 @@ namespace MomNext.EditorTools
                     KitBuilder.Slab(chunk, "Kerb", new Vector3(side * 3.28f, .09f, 15), new Vector3(.22f, .18f, 30), kerbMat);
                 }
                 if (kit && i == 0) KitBuilder.StreetEnd(chunk.position.z);
-                FillStyledChunk(chunk, rnd, i, font, shopNames, pal.Fade, kit);
+                // round v5 (rush6): the old lane's dressing is the chunk's first quarter set; the road, pavement, kerb and
+                // lane paint stay on the chunk itself, shared by every quarter (and by the player's street floor)
+                var oldLane = QuarterSet(chunk, 0);
+                FillStyledChunk(oldLane, rnd, i, font, shopNames, pal.Fade, kit);
+                StreetDecor.LaneMarks(chunk);
+                StreetDecor.Merge(chunk);
             }
+            QuarterSets(street.transform, font, pal.Fade);
             var kitGlass = AssetDatabase.LoadAssetAtPath<Material>(Mats + "/Kit/glass.mat");
             if (kitGlass != null) { kitGlass.SetColor("_BaseColor", new Color(.33f, .45f, .55f)); EditorUtility.SetDirty(kitGlass); }   // the kit's windows were near black: now they catch the sky
 
@@ -300,9 +306,51 @@ namespace MomNext.EditorTools
             if (over == null) over = StreetDecor.Bunting(chunk, 20f + (index % 3) * 2.5f, 7.3f, .55f);
             StreetDecor.Merge(over.transform);
             over.AddComponent<DecorFade>().Faded = fade;
-            StreetDecor.LaneMarks(chunk);
             StreetDecor.Merge(detail);
-            StreetDecor.Merge(chunk);
+            StreetDecor.Merge(chunk);   // here the old lane's quarter set (the lane paint is the chunk's own)
+        }
+
+        /// One quarter's dressing root under a chunk (Runtime/DistrictLookSet.cs): Districts.cs shows the one of the chunk's quarter.
+        static Transform QuarterSet(Transform chunk, int quarter)
+        {
+            var t = new GameObject("Q" + quarter).transform; t.SetParent(chunk, false);
+            t.gameObject.AddComponent<DistrictLookSet>().Quarter = quarter;
+            return t;
+        }
+
+        /// Round v5 (rush6), Ahmad 19 Dec: every quarter its own buildings, shops, pavement things and decor. Each of the five
+        /// quarters after the old lane is built twice (Runtime/DistrictLookBuild.cs) and the two layouts are shared by the eight
+        /// chunks in turn, every other pair turned round where the quarter allows it, so neighbours never repeat. The copies share
+        /// the merged meshes, so a quarter costs its two layouts' meshes once; the sets of other quarters are switched off.
+        static void QuarterSets(Transform street, Font font, Material fade)
+        {
+            var tmp = new GameObject("QuarterTemplates").transform;
+            int chunks = street.childCount;
+            for (int q = 1; q < Districts.Count; q++)
+                for (int layout = 0; layout < 2; layout++)
+                {
+                    var set = QuarterSet(tmp, q); set.name = "Q" + q + "_" + layout;
+                    DistrictLookBuild.Fill(set, new System.Random(1000 + q * 10 + layout), q, layout, fade, (p, at, side, name) => SignText(p, at, side, font, name));
+                    int verts = 0, parts = 0;
+                    foreach (var mf in set.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null) { verts += mf.sharedMesh.vertexCount; parts++; }
+                    Debug.Log("[MomNext] quarter " + q + " layout " + layout + ": " + verts + " vertices in " + parts + " meshes, " + set.GetComponentsInChildren<Transform>(true).Length + " objects");
+                    for (int i = 0; i < chunks; i++)
+                    {
+                        if (i % 2 != layout) continue;
+                        var chunk = street.GetChild(i);
+                        var copy = Object.Instantiate(set.gameObject, chunk, false);
+                        copy.name = "Q" + q;
+                        bool turn = DistrictLookBuild.CanTurn(q) && (i / 2) % 2 == 1;
+                        copy.transform.localPosition = turn ? new Vector3(0, 0, 30f) : Vector3.zero;
+                        copy.transform.localRotation = turn ? Quaternion.Euler(0, 180, 0) : Quaternion.identity;
+                        copy.SetActive(false);
+                    }
+                }
+            Object.DestroyImmediate(tmp.gameObject);
+            int oldVerts = 0;
+            var q0 = chunks > 0 ? street.GetChild(0).Find("Q0") : null;
+            if (q0 != null) foreach (var mf in q0.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh != null) oldVerts += mf.sharedMesh.vertexCount;
+            Debug.Log("[MomNext] the old lane's set in chunk 0: " + oldVerts + " vertices");
         }
 
         /// Gives a kit house one of the district wall colours and one of the shutter colours.

@@ -39,7 +39,11 @@ namespace MomNext
             Geranium = 9, Jasmine = 10, Terracotta = 11, Brass = 12, Orange = 13, Tomato = 14, Lemon = 15, Apple = 16, Aubergine = 17,
             AwnRed = 18, AwnCream = 19, AwnTeal = 20, AwnYellow = 21, Kaek = 22, TankBlack = 23, TankWhite = 24, Grey = 25,
             ClothBlue = 26, ClothYellow = 27, ClothPink = 28, Paint = 29, Gutter = 30, Interior = 31, CartBlue = 32, SweetPink = 33,
-            Pistachio = 34, Grape = 35, Melon = 36, Mint = 37, Sky = 38, Lilac = 39, Knafeh = 40;
+            Pistachio = 34, Grape = 35, Melon = 36, Mint = 37, Sky = 38, Lilac = 39, Knafeh = 40,
+            // round v5 (rush6): the quarters' own colours (DistrictLookBuild.cs)
+            Sea = 41, SeaDeep = 42, Sand = 43, Whitewash = 44, PalmTrunk = 45, PalmLeaf = 46, Copper = 47, CarpetRed = 48, CarpetBlue = 49,
+            Saffron = 50, Paprika = 51, Olive = 52, OliveLeaf = 53, Tin = 54, Clay = 55, Net = 56, BoatRed = 57, Hedge = 58, Gold = 59,
+            StoneWarm = 60, Earth = 61, Rope = 62, TileRoof = 63;
         public const int Grid = 8, Cell = 4, AtlasSize = Grid * Cell;
         static readonly uint[] Hex =
         {
@@ -48,6 +52,9 @@ namespace MomNext
             0xD9473B, 0xF4EAD3, 0x1FA89B, 0xF2B43A, 0xC88A44, 0x2B2B2F, 0xEAE8E0, 0xC7CACD,
             0x3F80D8, 0xF6D24A, 0xF28EB6, 0xF3F1EA, 0x9C8F7C, 0x3A2A22, 0x2E6EB8, 0xE96C8C,
             0xA9C76A, 0x6E2F5E, 0x3C8F3A, 0x9ED8C2, 0x9CCBEA, 0xC2A7E0, 0xE9822A,
+            0x2F8FC4, 0x1F6E9E, 0xEBD7A8, 0xFAFAF5, 0x8A6A45, 0x3E8E3A, 0xC26A33, 0x9E2A2B, 0x2B3F7A,
+            0xE8A317, 0xB8361E, 0x6B7A3A, 0x8C9C6A, 0xC9CED2, 0xC98A5A, 0x4E8C7A, 0xC8402E, 0x3B7A34, 0xE3B44A,
+            0xD8C29A, 0xA88B66, 0xD9C79E, 0xB24E2E,
         };
         static readonly int[] Fruits = { Orange, Tomato, Lemon, Apple, Aubergine, Grape, Orange, Tomato };
         static readonly int[] Awnings = { AwnRed, AwnTeal, AwnYellow, CartBlue, Bougain };
@@ -210,13 +217,13 @@ namespace MomNext
         public static Vector3 At(int side, float o, float y, float z) => new Vector3(side * (Facade - o), y, z);
 
         /// A round disc set flat on the wall (the head of an arch, a window's round top).
-        static void Disc(Transform p, Material m, int cell, Vector3 at, float radius, float depth)
+        internal static void Disc(Transform p, Material m, int cell, Vector3 at, float radius, float depth)
         {
             var scale = new Vector3(radius * 2, depth * .5f, radius * 2); var euler = new Vector3(0, 0, 90);
             if (m != null) Lit(p, m, Shape.Tube, at, scale, euler); else Piece(p, Shape.Tube, cell, at, scale, euler);
         }
 
-        static float R(System.Random r) => (float)r.NextDouble();
+        internal static float R(System.Random r) => (float)r.NextDouble();
 
         // ---------- a house of our own ----------
         /// One Levantine house, z0..z0+w along the street, h metres to the roof. With a shop the ground floor is an open
@@ -276,7 +283,7 @@ namespace MomNext
             return sign;
         }
 
-        static void Window(Transform root, Transform detail, System.Random rnd, int side, float z, float yb, Material shut, bool ground)
+        internal static void Window(Transform root, Transform detail, System.Random rnd, int side, float z, float yb, Material shut, bool ground)
         {
             var k = Use; const float hw = .45f, hr = 1.15f;
             // limestone surround with a round head, the glass, a mullion and a transom, the sill
@@ -306,7 +313,7 @@ namespace MomNext
             if (rnd.NextDouble() < .5) FlowerBox(detail, rnd, side, z, yb - .14f, hw * 2 + .15f);
         }
 
-        static void Door(Transform root, Transform detail, System.Random rnd, int side, float z, Material paint)
+        internal static void Door(Transform root, Transform detail, System.Random rnd, int side, float z, Material paint)
         {
             const float hw = .6f, hr = 2.1f, y0 = .16f;
             Piece(root, Shape.Box, Lime, At(side, .03f, y0 + hr * .5f, z), new Vector3(.06f, hr, hw * 2 + .36f));
@@ -321,34 +328,35 @@ namespace MomNext
             if (rnd.NextDouble() < .7) Pot(detail, rnd, side, .32f, y0, z - hw - .45f, .2f);
         }
 
-        static Vector3 ShopFront(Transform root, System.Random rnd, int side, float zc, float ow)
+        /// `back` metres deeper than the house front (an arcade's shop sits behind its columns).
+        internal static Vector3 ShopFront(Transform root, System.Random rnd, int side, float zc, float ow, float back = 0)
         {
             const float top = 2.75f, y0 = .16f;
-            Piece(root, Shape.Box, Interior, At(side, .03f, y0 + (top - y0) * .5f, zc), new Vector3(.04f, top - y0, ow));   // the dark shop inside
+            Piece(root, Shape.Box, Interior, At(side, .03f - back, y0 + (top - y0) * .5f, zc), new Vector3(.04f, top - y0, ow));   // the dark shop inside
             for (int r = 0; r < 3; r++)
             {   // shelves of goods
                 float y = .75f + r * .6f;
-                Piece(root, Shape.Box, Wood, At(side, .06f, y, zc), new Vector3(.05f, .04f, ow - .2f));
+                Piece(root, Shape.Box, Wood, At(side, .06f - back, y, zc), new Vector3(.05f, .04f, ow - .2f));
                 for (int i = 0; i < (int)((ow - .3f) / .3f); i++)
-                    Piece(root, Shape.Box, Goods[rnd.Next(Goods.Length)], At(side, .08f, y + .13f, zc - ow * .5f + .3f + i * .3f), new Vector3(.07f, .22f, .2f));
+                    Piece(root, Shape.Box, Goods[rnd.Next(Goods.Length)], At(side, .08f - back, y + .13f, zc - ow * .5f + .3f + i * .3f), new Vector3(.07f, .22f, .2f));
             }
-            for (int s = -1; s <= 1; s += 2) Piece(root, Shape.Box, Lime, At(side, .06f, 1.55f, zc + s * (ow * .5f + .12f)), new Vector3(.12f, 3.0f, .24f));
-            Piece(root, Shape.Box, Grey, At(side, .07f, top - .22f, zc), new Vector3(.05f, .45f, ow));                       // rolling shutter, half up
-            Piece(root, Shape.Tube, Grey, At(side, .14f, top + .06f, zc), new Vector3(.22f, ow * .5f, .22f), new Vector3(90, 0, 0));
+            for (int s = -1; s <= 1; s += 2) Piece(root, Shape.Box, Lime, At(side, .06f - back, 1.55f, zc + s * (ow * .5f + .12f)), new Vector3(.12f, 3.0f, .24f));
+            Piece(root, Shape.Box, Grey, At(side, .07f - back, top - .22f, zc), new Vector3(.05f, .45f, ow));                       // rolling shutter, half up
+            Piece(root, Shape.Tube, Grey, At(side, .14f - back, top + .06f, zc), new Vector3(.22f, ow * .5f, .22f), new Vector3(90, 0, 0));
             int a = Awnings[rnd.Next(Awnings.Length)];
             int stripes = Mathf.Max(6, (int)(ow / .3f)); float aw = ow + .3f, sw = aw / stripes;
             for (int i = 0; i < stripes; i++)
             {   // striped awning, sloping down toward the street, with a valance
                 float z = zc - aw * .5f + (i + .5f) * sw; int c = i % 2 == 0 ? a : AwnCream;
-                Piece(root, Shape.Box, c, At(side, .7f, top + .3f, z), new Vector3(1.4f, .04f, sw), new Vector3(0, 0, side * 18f));
-                Piece(root, Shape.Box, c, At(side, 1.37f, top + .0f, z), new Vector3(.03f, .26f, sw));
+                Piece(root, Shape.Box, c, At(side, .7f - back, top + .3f, z), new Vector3(1.4f, .04f, sw), new Vector3(0, 0, side * 18f));
+                Piece(root, Shape.Box, c, At(side, 1.37f - back, top + .0f, z), new Vector3(.03f, .26f, sw));
             }
-            Piece(root, Shape.Box, a, At(side, .05f, top + .85f, zc), new Vector3(.05f, .66f, ow * .8f + .12f));            // the sign board
-            Piece(root, Shape.Box, Cream, At(side, .07f, top + .85f, zc), new Vector3(.05f, .54f, ow * .8f));
-            return At(side, .11f, top + .85f, zc);
+            Piece(root, Shape.Box, a, At(side, .05f - back, top + .85f, zc), new Vector3(.05f, .66f, ow * .8f + .12f));            // the sign board
+            Piece(root, Shape.Box, Cream, At(side, .07f - back, top + .85f, zc), new Vector3(.05f, .54f, ow * .8f));
+            return At(side, .11f - back, top + .85f, zc);
         }
 
-        static void Mashrabiya(Transform root, int side, float z, float yb)
+        internal static void Mashrabiya(Transform root, int side, float z, float yb)
         {   // a wooden lattice bay window
             const float bw = 1.8f, bh = 2.1f, d = .65f;
             Piece(root, Shape.Box, WoodDark, At(side, d * .5f, yb + bh * .5f, z), new Vector3(d, bh, bw));
@@ -364,7 +372,7 @@ namespace MomNext
             for (int s = -1; s <= 1; s += 2) Piece(root, Shape.Box, WoodDark, At(side, d * .35f, yb - .22f, z + s * (bw * .5f - .25f)), new Vector3(d * .7f, .44f, .14f));
         }
 
-        static void Balcony(Transform root, Transform detail, System.Random rnd, int side, float z, float fy, float bw)
+        internal static void Balcony(Transform root, Transform detail, System.Random rnd, int side, float z, float fy, float bw)
         {   // a limestone slab on brackets, an iron railing, pots behind it and sometimes a vine over it
             const float d = .85f;
             Piece(root, Shape.Box, Lime, At(side, d * .5f, fy, z), new Vector3(d, .14f, bw));
@@ -380,7 +388,7 @@ namespace MomNext
             if (rnd.NextDouble() < .5) Spill(detail, rnd, side, z + (rnd.NextDouble() < .5 ? -1 : 1) * bw * .32f, fy + 1.05f, 1.2f + R(rnd), d + .08f);
         }
 
-        static void Roof(Transform root, System.Random rnd, int side, float z0, float w, float h)
+        internal static void Roof(Transform root, System.Random rnd, int side, float z0, float w, float h)
         {   // water tanks on iron stands, a dish, an aerial: seen from the roof runs and far down the street
             int tanks = 1 + rnd.Next(2);
             for (int t = 0; t < tanks; t++)
@@ -535,7 +543,7 @@ namespace MomNext
             Umbrella(p, side, o, z, rnd.NextDouble() < .5 ? ClothPink : AwnTeal);
         }
 
-        static void Umbrella(Transform p, int side, float o, float z, int c)
+        internal static void Umbrella(Transform p, int side, float o, float z, int c)
         {
             Piece(p, Shape.Box, Iron, At(side, o, .16f + 1.65f, z), new Vector3(.035f, 1.1f, .035f));
             Piece(p, Shape.Ball, c, At(side, o, .16f + 2.25f, z), new Vector3(1.5f, .36f, 1.5f));
@@ -573,15 +581,16 @@ namespace MomNext
             return root.gameObject;
         }
 
-        /// Bunting across the street: little triangular flags in many colours.
-        public static GameObject Bunting(Transform chunk, float z, float y, float sag)
+        /// Bunting across the street: little triangular flags in many colours (or in a quarter's own colours).
+        public static GameObject Bunting(Transform chunk, float z, float y, float sag, int[] colours = null)
         {
+            var flags = colours != null && colours.Length > 0 ? colours : Flags;
             var root = new GameObject("Bunting").transform; root.SetParent(chunk, false); root.localPosition = new Vector3(0, 0, z);
-            Catenary(root, y, sag, 18, (j, x, yy) => Piece(root, Shape.Pennant, Flags[j % Flags.Length], new Vector3(x, yy - .22f, 0), new Vector3(.36f, .44f, 1f)));
+            Catenary(root, y, sag, 18, (j, x, yy) => Piece(root, Shape.Pennant, flags[j % flags.Length], new Vector3(x, yy - .22f, 0), new Vector3(.36f, .44f, 1f)));
             return root.gameObject;
         }
 
-        static void Catenary(Transform root, float y, float sag, int n, System.Action<int, float, float> hang)
+        internal static void Catenary(Transform root, float y, float sag, int n, System.Action<int, float, float> hang)
         {
             const float x0 = -5.35f, x1 = 5.35f;
             float Y(float x) { float t = x / x1; return y - sag * (1f - t * t); }
@@ -646,7 +655,7 @@ namespace MomNext
         static bool Owned(Transform t, Transform root)
         {
             for (var p = t; p != null && p != root; p = p.parent)
-                if (p.GetComponent<DecorFade>() != null || p.GetComponent<StreetDecorDetail>() != null) return true;
+                if (p.GetComponent<DecorFade>() != null || p.GetComponent<StreetDecorDetail>() != null || p.GetComponent<DistrictLookSet>() != null) return true;
             return false;
         }
     }

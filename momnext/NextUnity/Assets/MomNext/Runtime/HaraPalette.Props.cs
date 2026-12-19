@@ -32,7 +32,7 @@ namespace MomNext
         /// so the quarter's things read as new without the player losing the shapes they already know.
         public static string Variant(HazType t, double metres, int id)
         {
-            int q = (int)(System.Math.Max(0, metres) / EndlessDirector.StageMetres);
+            int q = DistrictLook.QuarterAt(metres);   // a campaign stage keeps its world's quarter (DistrictLook.Fixed)
             uint hash = (uint)id * 2654435761u;
             var p = PropFor(t, q);
             // the quarter's Meshy prop a third of the time, else one of its six built looks (HaraPalette.Variety.cs)

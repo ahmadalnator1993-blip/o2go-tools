@@ -379,6 +379,7 @@ namespace MomNext
             _zBase = _z;
             if (_districts == null) _districts = FindFirstObjectByType<Districts>();
             if (_districts) _districts.Origin = _zBase;
+            DistrictLook.Fixed = _e != null && _e.Level != null ? LiveDistricts.ForStage(_e.Level.Def.Id) : -1;   // rush6: a stage keeps its world's whole look
             ReleaseAllViews();
             if (Street) Street.Clear();
             KidRig.Play("Run"); MomRig.Play("Run");
@@ -599,7 +600,7 @@ namespace MomNext
             foreach (var h in list)
             {
                 live.Add(h.Id);
-                if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type, HazardProp(h)); _views[h.Id] = g; g.transform.rotation = Quaternion.identity; }
+                if (!_views.TryGetValue(h.Id, out var g)) { g = Art.Get(h.Type, HazardProp(h)); _views[h.Id] = g; g.transform.rotation = Quaternion.identity; Art.Skin(g, DistrictLook.QuarterAt(_e != null ? _e.Distance + h.Dist : 0), h.Id); }
                 float x = h.AllLanes ? 0 : RunRules.LaneX(h.Lane);
                 float y = baseY == null ? 0 : baseY(h);
                 if (h.Type == HazType.Pickup || h.Type == HazType.Food) y += h.Height;   // coins up on the car roofs, along a washing line, in the sky

@@ -27,9 +27,9 @@ namespace MomNext
         {
             float L = EndlessPlanner.MinibusLength, W = 1.78f, H = 2.25f;
             var body = new GameObject("body").transform; body.SetParent(r, false);
-            Coat(Prim(PrimitiveType.Cube, body, new Vector3(0, H / 2 + .2f, L / 2 + .35f), new Vector3(W, H - .4f, L - .7f), Paint), MinibusWhite);   // the box
-            Coat(Prim(PrimitiveType.Cube, body, new Vector3(0, .95f, .45f), new Vector3(W, 1.1f, .9f), Paint), MinibusWhite);                       // the short bonnet
-            Coat(Prim(PrimitiveType.Cube, body, new Vector3(0, 1.05f, L / 2), new Vector3(W + .02f, .22f, L), Paint), MinibusBand);                  // the orange band
+            Coat(Named(Prim(PrimitiveType.Cube, body, new Vector3(0, H / 2 + .2f, L / 2 + .35f), new Vector3(W, H - .4f, L - .7f), Paint), "paint"), MinibusWhite);   // the box
+            Coat(Named(Prim(PrimitiveType.Cube, body, new Vector3(0, .95f, .45f), new Vector3(W, 1.1f, .9f), Paint), "paint"), MinibusWhite);                       // the short bonnet
+            Coat(Named(Prim(PrimitiveType.Cube, body, new Vector3(0, 1.05f, L / 2), new Vector3(W + .02f, .22f, L), Paint), "band"), MinibusBand);                  // the orange band
             Prim(PrimitiveType.Cube, body, new Vector3(0, 1.75f, .92f), new Vector3(W - .14f, .75f, .04f), Or(Glass, Wall), new Vector3(-18, 0, 0)); // sloped windscreen
             foreach (var x in new[] { -W / 2 - .01f, W / 2 + .01f })
                 for (int w = 0; w < 3; w++)   // side windows

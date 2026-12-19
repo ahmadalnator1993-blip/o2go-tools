@@ -10,12 +10,9 @@ namespace MomNext
     /// Each quarter of the run (EndlessDirector.StageMetres) takes its own six looks per move.
     public sealed partial class HaraPalette
     {
-        static readonly string[] JumpLooks = { "crates", "sandbags", "melons", "gas_lying", "tyres", "bread", "pots", "bricks", "cones", "jerrycans", "pipes", "bike", "teatray", "bags" };
-        static readonly string[] SlideLooks = { "bunting", "banner", "lanterns", "ladder", "awning", "carpet", "branch", "sign", "shade", "scaffold" };
-        static readonly string[] BlockLooks = { "vegcart", "falafel", "tank", "bin", "scooters", "sofa", "wardrobe", "freezer", "gascage", "mattress", "barrels", "clothes", "dish", "pallet" };
-        public static int LookCount => (JumpLooks.Length + SlideLooks.Length + BlockLooks.Length) * 3;
-
-        static string[] Looks(HazType t) => t == HazType.Box ? JumpLooks : t == HazType.Rug ? SlideLooks : t == HazType.Wall ? BlockLooks : null;
+        // the look names live in Core (DistrictLooks), with each quarter's own; their builders are here and in
+        // HaraPalette.DistrictLooks.cs (DistrictLookTests checks every name has its case)
+        public static int LookCount => DistrictLooks.LookCount;
 
         // three colourings per look: warm, cool, bright
         static readonly Color[][] Coats =
@@ -25,16 +22,10 @@ namespace MomNext
             new[] { new Color(.98f, .75f, .1f), new Color(.9f, .3f, .55f), new Color(.3f, .75f, .95f), new Color(.5f, .85f, .3f) },
         };
 
-        /// The look for a jump, duck or dodge obstacle at this many metres into the run (empty: the street kit's own).
-        static string Look(HazType t, int quarter, uint hash)
-        {
-            var looks = Looks(t); if (looks == null) return "";
-            // every obstacle gets a real look from the first metre, drawn from the whole list (Ahmad 18 Dec: «مش شايف إشي
-            // جديد»); the quarter only shifts which looks lead, so a new stretch still feels new
-            int idx = (int)(((hash >> 18) + (uint)(quarter * 5)) % (uint)looks.Length);
-            int coat = (int)((hash >> 9) % 3);
-            return "v_" + looks[idx] + "_" + coat;
-        }
+        /// The look for a jump, duck or dodge obstacle in this quarter (empty: the street kit's own). The old lane draws every
+        /// general look, the quarter only shifting which lead (Ahmad 18 Dec: «مش شايف إشي جديد»); the other quarters mostly wear
+        /// their own (Ahmad 19 Dec: each stage its own obstacles), Core/DistrictLooks.Pick.
+        static string Look(HazType t, int quarter, uint hash) => DistrictLooks.Pick(t, quarter, hash);
 
         GameObject BuildLook(HazType t, string name)
         {
@@ -91,7 +82,9 @@ namespace MomNext
                 case "clothes": foreach (var x in new[] { -.8f, .8f }) P(PrimitiveType.Cube, x, .9f, 0, .05f, 1.8f, .05f, metal); P(PrimitiveType.Cube, 0, 1.78f, 0, 1.65f, .04f, .04f, metal); for (int i = 0; i < 6; i++) P(PrimitiveType.Cube, -.62f + i * .25f, 1.15f, 0, .22f, 1.1f, .3f, c[i % 4]); P(PrimitiveType.Cube, 0, .05f, 0, 1.7f, .1f, .5f, dark); break;
                 case "dish": P(PrimitiveType.Cube, 0, .4f, 0, 1.4f, .8f, .8f, Color.Lerp(wood, c[0], .3f)); P(PrimitiveType.Cylinder, 0, 1.0f, 0, .06f, .4f, .06f, metal); P(PrimitiveType.Sphere, 0, 1.55f, 0, 1.3f, 1.3f, .25f, white, 20); P(PrimitiveType.Cylinder, 0, 1.55f, -.35f, .05f, .3f, .05f, metal, 70); P(PrimitiveType.Cube, .5f, .95f, -.2f, .4f, .3f, .3f, c[2]); break;
                 case "pallet": P(PrimitiveType.Cube, 0, .07f, 0, 1.5f, .14f, 1.1f, wood); for (int k = 0; k < 5; k++) for (int i = 0; i < 2; i++) P(PrimitiveType.Cube, -.36f + i * .72f, .3f + k * .32f, 0, .68f, .3f, 1.0f, Color.Lerp(new Color(.85f, .82f, .75f), c[0], .2f)); P(PrimitiveType.Cube, 0, 1.0f, -.51f, 1.5f, .08f, .01f, c[1]); break;
-                default: Object.Destroy(root); return null;
+                default:
+                    if (OwnLook(look, r, c, coat)) break;   // the quarters' own looks (HaraPalette.DistrictLooks.cs)
+                    Object.Destroy(root); return null;
             }
             // the same cue for every look of a move, so a new look never hides what to do
             if (t == HazType.Box) P(PrimitiveType.Cube, 0, .02f, -.62f, 1.5f, .04f, .14f, new Color(1f, .75f, .1f));

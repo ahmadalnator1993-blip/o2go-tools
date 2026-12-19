@@ -42,6 +42,8 @@ namespace MomNext
         Color _amb0, _equ0, _gnd0, _fog0;
         Transform[] _drops;
         bool _init; float _cycleAcc;
+        // round v5 (rush6): each quarter's own light (DistrictLook.Tone, Core DistrictLooks.Tone) on top of the time of day
+        Color _sunCol0 = Color.white, _tint0 = Color.white; float _lampFloor, _lampShown = -1;
 
         void Init()
         {
@@ -52,11 +54,11 @@ namespace MomNext
             _daySun = _sun0; _dayAmb = _amb0; _dayEqu = _equ0; _dayGnd = _gnd0; _dayFog = _fog0;
             _fogLinear = RenderSettings.fog && RenderSettings.fogMode == FogMode.Linear;
             if (_fogLinear) { _fogS0 = RenderSettings.fogStartDistance; _fogE0 = RenderSettings.fogEndDistance; }
-            if (Sun) { _daySunCol = Sun.color; _daySunRot = Sun.transform.rotation; }
+            if (Sun) { _daySunCol = Sun.color; _daySunRot = Sun.transform.rotation; _sunCol0 = _daySunCol; }
             if (RenderSettings.skybox && RenderSettings.skybox.HasProperty("_SkyTint"))
             {
                 _sky = new Material(RenderSettings.skybox) { name = "SkyRuntime" }; RenderSettings.skybox = _sky;
-                _dayTint = _sky.GetColor("_SkyTint"); _dayExp = _sky.GetFloat("_Exposure"); _dayAtmo = _sky.GetFloat("_AtmosphereThickness");
+                _dayTint = _sky.GetColor("_SkyTint"); _tint0 = _dayTint; _dayExp = _sky.GetFloat("_Exposure"); _dayAtmo = _sky.GetFloat("_AtmosphereThickness");
             }
             _drops = new Transform[Drops];
             var root = new GameObject("Rain").transform; root.SetParent(transform, false);
@@ -115,10 +117,12 @@ namespace MomNext
             Clock = Mathf.Repeat(c, 5f);
             int i = Mathf.FloorToInt(Clock) % 5; var a = _keys[i]; var b = _keys[(i + 1) % 5];
             float k = Mathf.SmoothStep(0, 1, Clock - Mathf.Floor(Clock));
-            if (Sun) { Sun.color = Color.Lerp(a.Col, b.Col, k); Sun.transform.rotation = Quaternion.Slerp(a.Rot, b.Rot, k); }
+            _sunCol0 = Color.Lerp(a.Col, b.Col, k);
+            if (Sun) { Sun.color = _sunCol0; Sun.transform.rotation = Quaternion.Slerp(a.Rot, b.Rot, k); }
             _sun0 = _daySun * Mathf.Lerp(a.Pow, b.Pow, k);
             _amb0 = _dayAmb * Color.Lerp(a.Sky, b.Sky, k); _equ0 = _dayEqu * Color.Lerp(a.Eq, b.Eq, k); _gnd0 = _dayGnd * Color.Lerp(a.Gnd, b.Gnd, k); _fog0 = Color.Lerp(a.Fog, b.Fog, k);
-            if (_sky) { _sky.SetColor("_SkyTint", Color.Lerp(a.Tint, b.Tint, k)); _sky.SetFloat("_Exposure", Mathf.Lerp(a.Exp, b.Exp, k)); _sky.SetFloat("_AtmosphereThickness", Mathf.Lerp(a.Atmo, b.Atmo, k)); }
+            _tint0 = Color.Lerp(a.Tint, b.Tint, k);
+            if (_sky) { _sky.SetColor("_SkyTint", _tint0); _sky.SetFloat("_Exposure", Mathf.Lerp(a.Exp, b.Exp, k)); _sky.SetFloat("_AtmosphereThickness", Mathf.Lerp(a.Atmo, b.Atmo, k)); }
             _head0 = Mathf.Lerp(a.Head, b.Head, k);
             Glow = Mathf.Lerp(a.Glow, b.Glow, k);
             ShowGlow();
@@ -128,8 +132,9 @@ namespace MomNext
 
         void ShowGlow()
         {
-            if (Mathf.Abs(Glow - _glowShown) < .02f) return;
-            _glowShown = Glow;
+            if (Mathf.Abs(Glow - _glowShown) < .02f && Mathf.Abs(_lampFloor - _lampShown) < .02f) return;
+            _glowShown = Glow; _lampShown = _lampFloor;
+            float lampGlow = Mathf.Max(Glow, _lampFloor);
             for (int i = 0; i < _windows.Count; i++)
             {
                 var m = _windows[i]; if (!m || !m.HasProperty("_EmissionColor")) continue;
@@ -141,7 +146,7 @@ namespace MomNext
             {
                 var m = _lamps[i]; if (!m || !m.HasProperty("_EmissionColor")) continue;
                 m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", _lamp0[i].maxColorComponent > .01f ? _lamp0[i] * Mathf.Lerp(.35f, 2.2f, Glow) : new Color(2.4f, 1.9f, 1.1f) * Glow);
+                m.SetColor("_EmissionColor", _lamp0[i].maxColorComponent > .01f ? _lamp0[i] * Mathf.Lerp(.35f, 2.2f, lampGlow) : new Color(2.4f, 1.9f, 1.1f) * lampGlow);
             }
         }
 
@@ -152,10 +157,19 @@ namespace MomNext
             _rain = _rain < 0 ? 0 : Mathf.MoveTowards(_rain, rain ? 1 : 0, dt * 1.5f);
             _dark = Mathf.MoveTowards(_dark, blackout ? 1 : 0, dt * 2.5f);
 
-            if (Sun) Sun.intensity = _sun0 * Mathf.Lerp(1f, .45f, _rain) * Mathf.Lerp(1f, .06f, _dark);
+            var tone = DistrictLook.Tone;   // the quarter's own light, blended at each border (Districts.cs)
+            if (Sun)
+            {
+                Sun.intensity = _sun0 * tone.SunPow * Mathf.Lerp(1f, .45f, _rain) * Mathf.Lerp(1f, .06f, _dark);
+                Sun.color = DistrictLook.Mul(_sunCol0, tone.SunR, tone.SunG, tone.SunB);
+            }
             float amb = Mathf.Lerp(1f, .75f, _rain) * Mathf.Lerp(1f, .18f, _dark);
-            RenderSettings.ambientSkyColor = _amb0 * amb; RenderSettings.ambientEquatorColor = _equ0 * amb; RenderSettings.ambientGroundColor = _gnd0 * amb;
-            RenderSettings.fogColor = Color.Lerp(Color.Lerp(_fog0, new Color(.55f, .58f, .62f), _rain), new Color(.05f, .06f, .09f), _dark);
+            RenderSettings.ambientSkyColor = DistrictLook.Mul(_amb0, tone.SkyR, tone.SkyG, tone.SkyB) * amb;
+            RenderSettings.ambientEquatorColor = DistrictLook.Mul(_equ0, tone.EqR, tone.EqG, tone.EqB) * amb;
+            RenderSettings.ambientGroundColor = DistrictLook.Mul(_gnd0, tone.EqR, tone.EqG, tone.EqB) * amb;
+            RenderSettings.fogColor = Color.Lerp(Color.Lerp(DistrictLook.Mul(_fog0, tone.FogR, tone.FogG, tone.FogB), new Color(.55f, .58f, .62f), _rain), new Color(.05f, .06f, .09f), _dark);
+            if (_sky) _sky.SetColor("_SkyTint", DistrictLook.Mul(_tint0, tone.TintR, tone.TintG, tone.TintB));
+            if (Mathf.Abs(tone.Lamp - _lampFloor) > .02f) { _lampFloor = tone.Lamp; ShowGlow(); }   // the bazaar's lanterns glow even by day
             if (_fogLinear)
             {   // the night closes the view in, never nearer than NightView's fair radius for this speed
                 NightView.Fog(Glow, _dark > .5f, RunSpeed, _fogS0, _fogE0, out var fs, out var fe);
@@ -267,7 +281,8 @@ namespace MomNext
             _amb0 = _dayAmb; _equ0 = _dayEqu; _gnd0 = _dayGnd; _fog0 = _dayFog;
             RenderSettings.ambientSkyColor = _amb0; RenderSettings.ambientEquatorColor = _equ0; RenderSettings.ambientGroundColor = _gnd0; RenderSettings.fogColor = _fog0;
             if (_fogLinear) { RenderSettings.fogStartDistance = _fogS0; RenderSettings.fogEndDistance = _fogE0; _fogS = _fogE = -1; }
-            Glow = 0; _glowShown = -1; ShowGlow();
+            Glow = 0; _glowShown = -1; _lampFloor = 0; _lampShown = -1; ShowGlow();
+            if (_sky) _sky.SetColor("_SkyTint", _dayTint);
         }
     }
 }
