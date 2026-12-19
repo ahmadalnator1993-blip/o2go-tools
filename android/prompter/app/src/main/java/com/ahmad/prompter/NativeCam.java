@@ -311,7 +311,7 @@ final class NativeCam {
         + " if(uUnder>0.&&uFace>0.){vec2 rt=vec2(-uDown.y,uDown.x);\n"
         + "  for(int e=0;e<2;e++){vec4 E=e==0?uEyeL:uEyeR;float z=E.z;float m=soft(O,E.xy+uDown*z*.6,vec2(z*.74,z*.36),uDown)*uUnder*uFace;\n"
         + "   if(m>.004){vec2 ck=E.xy+uDown*z*1.35;vec3 rf=(S(o2t(ck))+S(o2t(ck+rt*z*.28))+S(o2t(ck-rt*z*.28))+S(o2t(ck+uDown*z*.2))+S(o2t(ck-uDown*z*.14)))*.2;\n"
-        + "    float Y=L(c),Yr=L(rf);float lift=clamp((Yr-Y)/max(Y,.06),0.,.4);vec3 k=c*(1.+lift);k=mix(k,rf*(L(k)/max(Yr,.05)),.3);c=mix(c,k,m);}}}\n"
+        + "    float Y=L(c),Yr=L(rf);float lift=clamp((Yr-Y)/max(Y,.06),0.,.32)*smoothstep(.38,.6,Y/max(Yr,.04));vec3 k=c*(1.+lift);k=mix(k,rf*(L(k)/max(Yr,.05)),.3);c=mix(c,k,m);}}}\n"
         + " if(uTeeth>0.&&uFace>0.){float mm=ell(O,uMouth.xy,uMouth.zw,uDown);float Y=L(c);float st=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));\n"
         + "  float tm=mm*smoothstep(.28,.5,Y)*(1.-smoothstep(.16,.36,st));c=mix(c,vec3(Y)*1.12+vec3(.02,.03,.05),uTeeth*tm*uFace);}\n"
         + " if(uMkOn>0.&&uFace>0.){vec2 mu=(O-uMkMap.xy)/uMkMap.zw;if(mu.x>0.&&mu.y>0.&&mu.x<1.&&mu.y<1.){float my=clamp(mu.y,.002,.998)/3.;\n"
@@ -444,6 +444,7 @@ final class NativeCam {
     // the screen only, so the look can still be changed after recording. 4K records with one heavy pass instead of two.
     private boolean es3 = false;
     private final int[] pbo = new int[2]; private int pboIdx = 0; private boolean pboPrimed = false;
+    private final long[] pboT = new long[2]; private long faceFrameT = 0;
     private int fbo = 0, fboTex = 0, fboW = 0, fboH = 0, copyProg = 0;
     private LookGL look2d;
     static final String COPY_FS = "precision mediump float;varying vec2 uv;uniform sampler2D I;void main(){gl_FragColor=texture2D(I,vec2(uv.x,1.-uv.y));}";
@@ -500,7 +501,7 @@ final class NativeCam {
         GLES20.glUniform1f(u("uVig"), 0); GLES20.glUniform1f(u("uGrain"), 0);
         GLES20.glUniform1f(u("uTime"), 0);
         GLES20.glUniform1f(u("uSm"), (float) p.optDouble("sm", 0)); GLES20.glUniform1f(u("uGlow"), 0);
-        float[] F = faceF; float fa = neutral ? 0 : faceAmt;
+        float[] F = faceDraw != null ? faceDraw : faceF; float fa = neutral ? 0 : faceAmt;
         if (F != null && fa > 0 && p.optBoolean("face", false)) {
             // The landmarks are in the detector frame (FW x FH, cover-fitted around the picture centre). The output can have
             // another aspect (a tall preview vs. the 9:16 detector frame), so map through the centre with the ratio of the two
@@ -539,7 +540,7 @@ final class NativeCam {
         if (surfTex == null) return;
         try {
             surfTex.updateTexImage(); surfTex.getTransformMatrix(stm);
-            loadLut(); uploadMk();
+            loadLut(); uploadMk(); stepFace();
             boolean rec = recording && encSurf != EGL14.EGL_NO_SURFACE;
             int bw = rec ? outW : prevW, bh = rec ? outH : prevH;
             if (bw > 0 && bh > 0) {
@@ -608,7 +609,8 @@ final class NativeCam {
                 // read this frame into one buffer, use the one read last time (already finished on the GPU, so no wait)
                 GLES30.glBindBuffer(GLES30.GL_PIXEL_PACK_BUFFER, pbo[pboIdx]);
                 GLES30.glReadPixels(0, 0, FW, FH, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, 0);
-                int prev = 1 - pboIdx; boolean got = false;
+                pboT[pboIdx] = System.nanoTime();
+                int prev = 1 - pboIdx; boolean got = false; faceFrameT = pboT[prev];
                 if (pboPrimed) {
                     GLES30.glBindBuffer(GLES30.GL_PIXEL_PACK_BUFFER, pbo[prev]);
                     java.nio.Buffer mb = GLES30.glMapBufferRange(GLES30.GL_PIXEL_PACK_BUFFER, 0, FW * FH * 4, GLES30.GL_MAP_READ_BIT);
@@ -620,7 +622,7 @@ final class NativeCam {
                 EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
                 if (!got) return;
             } else {
-                pboPrimed = false;
+                pboPrimed = false; faceFrameT = System.nanoTime();
                 GLES20.glReadPixels(0, 0, FW, FH, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, facePx);
                 EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
             }
@@ -628,8 +630,9 @@ final class NativeCam {
             android.graphics.Matrix m = new android.graphics.Matrix(); m.preScale(1, faceNoFlip ? 1 : -1);
             Bitmap up = Bitmap.createBitmap(b, 0, 0, FW, FH, m, false); b.recycle();
             faceBusy = true;
+            final long ft = faceFrameT;
             faceDet.process(InputImage.fromBitmap(up, 0))
-                .addOnSuccessListener(fs -> onFaces(fs))
+                .addOnSuccessListener(fs -> onFaces(fs, ft))
                 .addOnFailureListener(e -> { faceMiss(); })
                 .addOnCompleteListener(t -> { faceBusy = false; up.recycle(); });
         } catch (Throwable e) {
@@ -643,7 +646,20 @@ final class NativeCam {
     private static float[] mean(List<PointF> ps) { float x = 0, y = 0; for (PointF p : ps) { x += p.x; y += p.y; } return new float[]{x / ps.size(), y / ps.size()}; }
     private static float dist(PointF a, PointF b) { return (float) Math.hypot(a.x - b.x, a.y - b.y); }
 
-    private void onFaces(List<Face> fs) {
+    // face shape per detection (raw), its speed, and the position actually drawn (moved every frame toward the predicted place)
+    private volatile float[] faceVel = null; private volatile long faceT = 0; private float[] faceRawPrev = null; private long faceRawPrevT = 0;
+    private float[] faceDraw = null;
+    private void stepFace() {
+        float[] F = faceF;
+        if (F == null) { faceDraw = null; return; }
+        float[] v = faceVel; float h = Math.max(0f, Math.min(.15f, (System.nanoTime() - faceT) / 1e9f));
+        float[] d = faceDraw;
+        if (d == null || d.length != F.length) { faceDraw = F.clone(); return; }
+        for (int i = 0; i < F.length; i++) { float tgt = F[i] + (v != null ? v[i] * h : 0); d[i] += (tgt - d[i]) * .5f; }
+        float l = (float) Math.hypot(d[2], d[3]); if (l > 0) { d[2] /= l; d[3] /= l; }
+    }
+
+    private void onFaces(List<Face> fs, long ft) {
         Face f = null; float best = 0;
         for (Face x : fs) { float a = x.getBoundingBox().width() * x.getBoundingBox().height(); if (a > best) { best = a; f = x; } }
         if (f == null) { faceMiss(); return; }
@@ -669,14 +685,20 @@ final class NativeCam {
         float mry = Math.max((float) Math.hypot(ml[0] - mu[0], ml[1] - mu[1]) / 2 * 1.2f, mrx * .18f);
         float[] nf = { fcx, fcy, dnx, dny, jaw0, jaw1, fh * .11f, el[0], el[1], elr, er[0], er[1], err, mx, my, mrx, mry,
             (top.x + chin.x) / 2, (top.y + chin.y) / 2, dist(lc, rc) / 2 * .98f, fh / 2 * 1.02f };
+        // light smoothing of the raw landmarks (they jitter), then speed from the last detection so the drawn face keeps up between detections
         float[] cur = faceF;
-        if (cur == null) faceF = nf;
-        else {
-            float k = .6f; float[] mix = new float[nf.length];
-            for (int i = 0; i < nf.length; i++) mix[i] = cur[i] + (nf[i] - cur[i]) * k;
-            float l = (float) Math.hypot(mix[2], mix[3]); if (l > 0) { mix[2] /= l; mix[3] /= l; }
-            faceF = mix;
-        }
+        float[] sm = nf;
+        if (cur != null && cur.length == nf.length) { sm = new float[nf.length]; for (int i = 0; i < nf.length; i++) sm[i] = cur[i] + (nf[i] - cur[i]) * .75f;
+            float l = (float) Math.hypot(sm[2], sm[3]); if (l > 0) { sm[2] /= l; sm[3] /= l; } }
+        float[] pv = faceRawPrev; long dtN = ft - faceRawPrevT;
+        if (pv != null && pv.length == sm.length && dtN > 30_000_000L && dtN < 400_000_000L) {
+            float dt = dtN / 1e9f; float[] ov = faceVel; float[] nv = new float[sm.length];
+            for (int i = 0; i < sm.length; i++) { float vi = (sm[i] - pv[i]) / dt; nv[i] = ov != null && ov.length == sm.length ? ov[i] * .4f + vi * .6f : vi; }
+            nv[2] = nv[3] = 0;   // the face direction is not extrapolated
+            faceVel = nv;
+        } else faceVel = null;
+        faceRawPrev = sm; faceRawPrevT = ft; faceT = ft;
+        faceF = sm;
         faceAmt = Math.min(1, faceAmt + .25f); faceState(1);
         if (P.optJSONArray("mk") != null) { try { drawMakeup(f, new float[]{fcx, fcy}, dnx, dny, dist(lc, rc), fh, chin); } catch (Throwable ignored) { } }
     }
@@ -832,7 +854,7 @@ final class NativeCam {
         try { if (facePb != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(dpy, facePb); } catch (Throwable ignored) { }
         facePb = EGL14.EGL_NO_SURFACE;
         try { if (faceDet != null) faceDet.close(); } catch (Throwable ignored) { }
-        faceDet = null; faceF = null; faceAmt = 0; faceState = 0; faceFailed = false;
+        faceDet = null; faceF = null; faceDraw = null; faceVel = null; faceRawPrev = null; faceAmt = 0; faceState = 0; faceFailed = false;
         try { if (surfTex != null) surfTex.release(); } catch (Exception ignored) { }
         try { if (camSurface != null) camSurface.release(); } catch (Exception ignored) { }
         surfTex = null;
