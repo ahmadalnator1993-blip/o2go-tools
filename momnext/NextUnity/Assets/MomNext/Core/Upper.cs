@@ -174,7 +174,7 @@ namespace MomNext.Core
         public static readonly float[] Combo = { .05f, .15f, .25f, .32f, .38f, .45f };
         public static readonly float[] Moving = { 0f, .10f, .15f, .18f, .20f, .22f };
         /// Mom's throws per 10 s and how long each is marked before it lands; never under LeadFloor at any speed.
-        public static readonly float[] ThrowsPer10 = { .7f, .9f, 1.1f, 1.3f, 1.5f, 1.7f };   // round v4: was .6-1.6 (more would crowd out the street's own things)
+        public static readonly float[] ThrowsPer10 = { .6f, .8f, 1.0f, 1.2f, 1.4f, 1.6f };   // planned; round v4 adds LivePer10 at the kid (more planned ones crowd out the street's cats and minibuses)
         /// Round v4 (Ahmad: «خلي رمي الحفايات كثيف اكثر بكثير على الولد»): her live slippers straight at the kid's lane per 10 s
         /// with Mom on his heels, by tier; LiveFloor of it when she is far back (EndlessDirector.Chase.cs LiveInterval).
         public static readonly float[] LivePer10 = { 4.0f, 4.6f, 5.2f, 5.8f, 6.4f, 7.0f };

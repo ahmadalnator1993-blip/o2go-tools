@@ -83,7 +83,7 @@ namespace MomNext.Core
 
         // ---------- #21: the weekly boss ----------
         public const double BossFrom = 28;
-        public const float BossTime = 40f, BossPush = .35f, BossWarn = 1.3f, BossEvery = 3.4f, BossLineEvery = 8f;
+        public const float BossTime = 40f, BossPush = .35f, BossWarn = 1.3f, BossEvery = 2.4f, BossLineEvery = 8f;
         public const int BossScore = 1000, BossCoins = 120;
         public bool BossOn, BossJoined, BossBeaten; public float BossLeft; public int BossThrows;
         public const string BossTag = "umm:spoon";
@@ -105,6 +105,9 @@ namespace MomNext.Core
             if (Recording != null) Recording.Boss = true;
         }
 
+        /// Off for Play as Mom (MomChase): her run keeps the street of before round v4, with none of this file's moments.
+        public bool ChaseOn = true;
+
         /// Busy with a set piece of this file: no live throws from her (EndlessDirector.Play.cs).
         bool ChaseBusy => AlleyPhase > 0 || PickupPhase == 3;
 
@@ -112,6 +115,7 @@ namespace MomNext.Core
         void ChaseTick(double now)
         {
             for (int i = _cancelT.Count - 1; i >= 0; i--) if (now >= _cancelT[i] - 1e-9) { ResolvedHazards++; _cancelT.RemoveAt(i); }
+            if (!ChaseOn) return;
             if (GarageRide && Ride == RideKind.Skate)
             {   // the board: she can't keep up with it
                 float g = Math.Max(0, Math.Min(RunRules.MaxGap - Gap, SkateRate * Tick));
@@ -330,6 +334,22 @@ namespace MomNext.Core
 
         bool BossClearAt(double t, double m) => FairAtKid(t, m, Runner.Lane);
 
+        /// The rule before round v4 (Play as Mom keeps it): nothing that hurts within LiveClear in any lane.
+        bool FairAllLanes(double t, double m)
+        {
+            if (Plan.SectionAtTime(t) != Current) return false;
+            foreach (var o in Hazards)
+            {
+                if (o.Resolved) continue;
+                if (o.Length > 0 && (o.Lane == Runner.Lane || o.AllLanes || o.Type == HazType.Minibus) && m > o.At - o.RampLen - 8 && m < o.At + o.Length + 6) return false;
+                if (!Moves.Harmless(o.Type) && Math.Abs(o.T - t) < LiveClear) return false;
+            }
+            for (int i = _rowCur; i < Plan.Rows.Count && Plan.Rows[i].T < t + LiveClear; i++)
+                if (Math.Abs(Plan.Rows[i].T - t) < LiveClear) return false;
+            foreach (var e in Plan.Events) if (t > e.T0 - 1.5 && t < e.T1 + 1.5) return false;
+            return true;
+        }
+
         // ---------- the slippers at the kid (live throws, EndlessDirector.Play.cs, and the boss's spoons) ----------
         /// Seconds round a slipper at the kid in which the lane he steps into must be clear.
         public const double LiveSide = 0.6;
@@ -446,8 +466,9 @@ namespace MomNext.Core
         /// The calm quip (EndlessDirector.Cast.cs Quip): her new lines by the moment: on his heels, far behind, or any day.
         bool ChaseCalmLine()
         {
-            if (!QuipsOn) return false;
-            Say(CloseLeft > 0 ? "near" : Gap > 80 ? "far" : "calm");
+            if (!QuipsOn || !ChaseOn) return false;
+            float r = ChRng.Value();   // her moment's lines now and then, the everyday ones the rest of the time
+            Say(CloseLeft > 0 && r < .6f ? "near" : Gap > 80 && r < .35f ? "far" : "calm");
             return true;
         }
 

@@ -172,7 +172,7 @@ namespace MomNext.Core
         /// of it in any lane: he always has the 1.3 s mark and two open lanes.
         void LiveThrow(double now)
         {
-            if (!LiveThrowsOn || Finished || now < _liveAt || Gap >= LiveFar) return;   // round v4: at the kid at any gap short of far ahead (was under LiveNear)
+            if (!LiveThrowsOn || Finished || now < _liveAt || Gap >= (ChaseOn ? LiveFar : LiveNear)) return;   // round v4: at the kid at any gap short of far ahead (was under LiveNear; Play as Mom keeps that)
             if (!_firstThrow) return;   // her first slipper is always a planned warning shot (the street is busy now: she is close sooner)
             if (ActiveEvent != null || MomDown > 0 || MomStop > 0 || TetaStop > 0 || ExcuseLeft > 0 || Hiding || DadLeft > 0 || Stun > 0) return;
             if (ChaseBusy) return;   // in the alley, or he is up in Dad's pickup (EndlessDirector.Chase.cs)
@@ -183,12 +183,12 @@ namespace MomNext.Core
             var live = new Hazard { Id = _nextId++, Type = HazType.Throw, Lane = Runner.Lane, T = t, At = m, Dist = (float)(m - Distance), Warn = LiveWarn, Lit = Blackout, Tag = "mom" };
             Hazards.Add(live); _extra.Add(live.Id); LastLive = live;
             LiveThrows++; Fire("live_throw");
-            _liveAt = now + LiveInterval(now);   // round v4: by the tier and the gap (EndlessDirector.Chase.cs)
+            _liveAt = now + (ChaseOn ? LiveInterval(now) : LiveEvery - LiveEveryNear * Math.Max(0f, Math.Min(1f, (LiveNear - Gap) / LiveNear)));   // round v4: by the tier and the gap (EndlessDirector.Chase.cs)
         }
 
         /// Round v4: a free lane next to him round the slipper, nothing else in his own lane round it (FairAtKid,
         /// EndlessDirector.Chase.cs); before round v4 it wanted nothing at all within a second in any lane.
-        bool LiveClearAt(double t, double m) => FairAtKid(t, m, Runner.Lane);
+        bool LiveClearAt(double t, double m) => ChaseOn ? FairAtKid(t, m, Runner.Lane) : FairAllLanes(t, m);
 
         /// Far ahead of her: every other one of her plain street throws falls short (it never comes).
         bool SkipThrow(PlannedRow r)

@@ -19,7 +19,7 @@ namespace MomNext.Tests
             float[] old = { .6f, .8f, 1.0f, 1.2f, 1.4f, 1.6f };
             for (int k = 0; k < Street.Tiers; k++)
             {
-                Assert.Greater(Street.ThrowsPer10[k], old[k], "tier " + (k + 1) + ": a few more planned ones");
+                Assert.AreEqual(old[k], Street.ThrowsPer10[k], 1e-6, "tier " + (k + 1) + ": the planned ones as before");
                 if (k > 0) Assert.Greater(Street.LivePer10[k], Street.LivePer10[k - 1], "more at the kid tier by tier");
             }
             for (int s = 1; s <= 30; s++) Assert.GreaterOrEqual(Street.Lead(s, .3f), Street.LeadFloor, "never under 0.6 s");
