@@ -114,12 +114,16 @@ namespace MomNext.Core
             (AlbumKeys.Stickers, SaveKind.Text), (AlbumKeys.Trophies, SaveKind.Text), (AlbumKeys.Word, SaveKind.Text), (AlbumKeys.Hara, SaveKind.Text),
             ("momnext_sweets_v1", SaveKind.Text), ("momnext_challenge_v1", SaveKind.Text), ("momnext_play_stage_boost", SaveKind.Int),
             (AlbumKeys.Ghost, SaveKind.Text), (AlbumKeys.MusicVolume, SaveKind.Float), (AlbumKeys.SfxVolume, SaveKind.Float), (AlbumKeys.Theme, SaveKind.Int),
+            // the meta features (Meta.cs, MetaDaily.cs, MetaSeason.cs)
+            (MetaBag.Key, SaveKind.Text), (MetaStats.Key, SaveKind.Text), (DailyShop.Key, SaveKind.Text), (BigDaily.Key, SaveKind.Text), (PlayStreak.Key, SaveKind.Text),
+            (Fridge.Key, SaveKind.Text), (StorySteps.Key, SaveKind.Text), (HaraPass.Key, SaveKind.Text), (EventProgress.Key, SaveKind.Text), (League.Key, SaveKind.Text),
+            (FriendBoard.Key, SaveKind.Text),
         };
 
         /// Keys that are never in a code (nor taken from one), even if a code names them: what the store and the ad pacing own.
         public static readonly string[] Never = { "momnext_no_ads", "momnext_season_pass", "momnext_store_grants", "momnext.adpacer", "momnext_test_services", "momnext_heroes_bak", "momnext_heroes_tmp" };
 
-        static readonly string[] UnlockDoors = { "Goals", "Super", "Wheel", "Garage", "Legends", "Album", "Hara" };
+        static readonly string[] UnlockDoors = { "Goals", "Super", "Wheel", "Garage", "Legends", "Album", "Hara", "MetaHub" };
 
         /// The fixed keys plus the families with known suffixes (upgrades, pets, seasons of this year and last, the menu's doors).
         public static List<(string Key, SaveKind Kind)> All(DateTime now)
