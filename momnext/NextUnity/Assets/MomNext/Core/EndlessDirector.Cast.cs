@@ -140,7 +140,7 @@ namespace MomNext.Core
         /// The gap's regain and every running pull on it, once per tick (replaces the flat 0.6/s regain).
         void CastGap()
         {
-            float up = BaseRegain - ChaserSlow * (ChasersUp - 1);
+            float up = BaseRegain * Mods.RegainMul - ChaserSlow * (ChasersUp - 1);   // round v4: the hero's speed bar
             if (MomDown > 0) up += MomDownRate;
             if (MomStop > 0 || TetaStop > 0) up += NeighbourRate;   // Um Mohammad's chat, or Teta at her door
             else up -= AngerSlow * AngerBand + Pressure;   // the angrier she is (and the longer the chase), the harder she pushes

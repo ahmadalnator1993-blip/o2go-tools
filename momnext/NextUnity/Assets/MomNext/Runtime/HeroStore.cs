@@ -51,11 +51,41 @@ namespace MomNext
         public static HeroDef Playing => Book.EquippedDef(PlayGirl);
 
         /// Credits an eligible run (call again with the same id as the run grows: only new metres count). Saves, returns unlocks.
-        public static List<string> Credit(string runId, int metres)
+        /// heroId (round v4): the hero who ran gets one card per HeroKit.CardStep metres of it.
+        public static List<string> Credit(string runId, int metres, string heroId = null)
         {
+            int before = Book.RunCredited(runId ?? "");
             var got = Book.CreditRun(runId, metres, true);
+            int cards = HeroKit.CardsBetween(before, Book.RunCredited(runId ?? ""));
+            if (cards > 0 && !string.IsNullOrEmpty(heroId) && Book.AddCards(heroId, cards))
+            {
+                if (LastCardsRun != runId) { LastCardsRun = runId; LastCards = 0; }
+                LastCards += cards; LastCardsHero = HeroKit.IdOf(heroId);
+            }
             Save();
             return got;
+        }
+
+        /// The cards the latest credited run earned so far, and for whom (the run's cue and result read them).
+        public static int LastCards { get; private set; }
+        public static string LastCardsHero { get; private set; } = "";
+        public static string LastCardsRun { get; private set; } = "";
+
+        /// The level the hero runs at (1 for null).
+        public static int Level(HeroDef h) => h == null ? 1 : Book.Level(h.Id);
+
+        // ---------- round v4 looks: Mom's slipper skin and the kid's trail ----------
+        public const string LooksKey = "momnext_looks_v1";
+        static HeroLooks _looks;
+        public static HeroLooks Looks => _looks ??= HeroLooks.Parse(PlayerPrefs.GetString(LooksKey, ""));
+        public static void SaveLooks() { PlayerPrefs.SetString(LooksKey, Looks.Serialize()); if (!Batch) PlayerPrefs.Save(); }
+
+        /// Saves the looks and the coin wallet in one write (a bought look never keeps the coins, or the coins the look).
+        public static void SaveLooksWith(Action other)
+        {
+            Batch = true;
+            try { other?.Invoke(); SaveLooks(); }
+            finally { Batch = false; PlayerPrefs.Save(); }
         }
 
         public static void AddGems(int n) { if (n <= 0) return; Book.Gems += n; Save(); }

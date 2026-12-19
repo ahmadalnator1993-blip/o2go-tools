@@ -16,6 +16,7 @@ namespace MomNext
         RectTransform _root, _road, _kid, _rideBox;
         Image _fill, _rideRing, _coinBg; Text _left, _coins; Button _ride; Image _rideIcon, _check, _adBadge;
         int _goal; bool _goalMet, _stage; Lang _lang; RideKind _rideKind;
+        Text _rideTag; CanvasGroup _rideTagFade; float _rideTagFrom;
 
         public static StageHud Create(RectTransform safe)
         {
@@ -49,20 +50,24 @@ namespace MomNext
             _coins = UiKit.Txt(cg, "N", new Vector2(.24f, .05f), new Vector2(.8f, .95f), 32, TextAnchor.MiddleCenter, Color.white); _coins.font = UiKit.Heavy;
             _check = UiKit.Icon(cg, "Check", "check", new Vector2(.76f, .08f), new Vector2(1f, .92f));
 
-            // the ride button: round, yellow, with the vehicle on it and a ring that empties while riding
-            _rideBox = UiKit.Rect("RideBox", _root, new Vector2(.78f, .2f), new Vector2(.97f, .31f));
-            _ride = UiKit.IconBtn(_rideBox, "Ride", "scooter", Vector2.zero, Vector2.one, UiKit.Sun, " ", 28);
+            // the ride button: in the hero dock's second slot on the right edge (round v4: small, one style with the others),
+            // the vehicle on it, a ring that empties while riding and its name beside it for a moment
+            _rideBox = UiKit.Rect("RideBox", _root, HeroRunHud.DockMin(HeroRunHud.SlotRide), HeroRunHud.DockMax(HeroRunHud.SlotRide));
+            _ride = UiKit.IconBtn(_rideBox, "Ride", "scooter", Vector2.zero, Vector2.one, HeroRunHud.Face);
             _ride.onClick.AddListener(() => OnRide?.Invoke());
-            _rideIcon = _ride.transform.Find("Icon").GetComponent<Image>();
+            _rideIcon = _ride.transform.Find("Icon").GetComponent<Image>(); _rideIcon.color = UiKit.Sun;
+            var tagRoot = UiKit.Rect("TagRoot", _rideBox, new Vector2(-2.3f, .2f), new Vector2(-.04f, .8f));
+            _rideTagFade = tagRoot.gameObject.AddComponent<CanvasGroup>(); _rideTagFade.blocksRaycasts = false; _rideTagFade.interactable = false;
+            _rideTag = UiKit.Txt(tagRoot, "Tag", Vector2.zero, Vector2.one, 28, TextAnchor.MiddleRight, Color.white); _rideTag.font = UiKit.Heavy; UiKit.Outlined(_rideTag, 2.5f);
             var ring = UiKit.Rect("Ring", _ride.transform, new Vector2(-.06f, -.06f), new Vector2(1.06f, 1.06f)).gameObject.AddComponent<Image>();
             ring.sprite = UiKit.Spr("ui_circle"); ring.type = Image.Type.Filled; ring.fillMethod = Image.FillMethod.Radial360; ring.fillOrigin = 2;
-            ring.color = new Color(1, 1, 1, .75f); ring.raycastTarget = false; ring.preserveAspect = true; ring.fillAmount = 0;
+            ring.color = new Color(UiKit.Sun.r, UiKit.Sun.g, UiKit.Sun.b, .85f); ring.raycastTarget = false; ring.preserveAspect = true; ring.fillAmount = 0;
             ring.transform.SetAsFirstSibling();
             _rideRing = ring;
             // round v4: the skateboard after its free first ride needs a rewarded ad; a little TV on the button says so
             _adBadge = UiKit.Icon(_ride.transform, "AdBadge", "tv", new Vector2(.58f, .58f), new Vector2(1.04f, 1.04f));
             _adBadge.raycastTarget = false; _adBadge.enabled = false;
-            _rideBox.gameObject.AddComponent<UiPulse>().Amount = .05f;
+            _rideBox.gameObject.AddComponent<UiPulse>().Amount = .03f;
         }
 
         public void Begin(EndlessDirector e, StageDef def, bool hard, Lang lang, RideKind ride)
@@ -86,6 +91,8 @@ namespace MomNext
             {
                 _rideIcon.sprite = UiKit.IconSprite(ride == RideKind.Cart ? "cart" : ride == RideKind.Roller ? "shoe" : "scooter");
                 var cap = UiKit.Caption(_ride); if (cap) ArabicLabel.Set(cap, UiText.Get("ride_" + ride, lang));
+                if (_rideTag) ArabicLabel.Set(_rideTag, UiText.Get("ride_" + ride, lang));
+                _rideTagFrom = Time.unscaledTime; _rideBox.localScale = Vector3.one;
                 _ride.interactable = true; _rideRing.fillAmount = 0;
                 _adBadge.enabled = HaraGame.SkateNeedsAd(ride);
             }
@@ -112,6 +119,7 @@ namespace MomNext
             }
             if (_rideBox.gameObject.activeSelf)
             {
+                if (_rideTagFade) { float t = Time.unscaledTime - _rideTagFrom; _rideTagFade.alpha = t < HeroRunHud.TagSeconds ? 1f : Mathf.Clamp01(1f - (t - HeroRunHud.TagSeconds) / .6f); }
                 bool riding = e.GarageRide && e.Ride != RideKind.None;
                 _rideRing.fillAmount = riding ? e.RideFraction : 0;
                 if (e.GarageRideUsed && !riding)

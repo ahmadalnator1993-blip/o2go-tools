@@ -260,8 +260,11 @@ namespace MomNext.Tests
                 Assert.Fail("no seed with a lone hit"); return 0;
             }
             float classic = Loss(HeroCatalog.ClassicBoy), salma = Loss("salma");
-            Assert.AreEqual(RunRules.HitGapLoss - EndlessDirector.BaseRegain * 0.5f, classic, 0.15f, "most at once and 5 while stumbling");
-            Assert.AreEqual(RunRules.HitGapLoss - EndlessDirector.StunDrain * EndlessDirector.StunBase * 0.3f - EndlessDirector.BaseRegain * 0.5f, salma, 0.15f);
+            // round v4: the strength bar scales the knock and the speed bar the regain (the starter's knock costs a little more)
+            var cm = With(HeroCatalog.ClassicBoy).Mods; var sm = With("salma").Mods;
+            Assert.Greater(cm.KnockMul, 1f);
+            Assert.AreEqual(RunRules.HitGapLoss * cm.KnockMul - EndlessDirector.BaseRegain * cm.RegainMul * 0.5f, classic, 0.15f, "most at once and 5 while stumbling");
+            Assert.AreEqual(RunRules.HitGapLoss * sm.KnockMul - EndlessDirector.StunDrain * EndlessDirector.StunBase * 0.3f - EndlessDirector.BaseRegain * sm.RegainMul * 0.5f, salma, 0.15f);
         }
 
         [Test] public void Rain_Brings_Puddles_That_Dana_Never_Slips_On()

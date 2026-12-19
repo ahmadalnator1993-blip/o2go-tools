@@ -157,6 +157,7 @@ namespace MomNext
             _heroesBtn.onClick.AddListener(() => { Hud.StartPanel.SetActive(false); _heroes.Show(true, _lang); });
             UiKit.Label(_heroesBtn, UiText.Get("heroes", _lang));
             ApplyHeroModel();
+            SetupHeroesV4();   // round v4: the hero's button power, levels, looks and trail (HaraGame.Heroes.cs)
             // the family cast (when it is in the build) replaces the scene's mom stand-in for grandma
             if (Grandma && HeroModels.Has("grandma")) HeroModels.Swap(Grandma, Grandma.GetComponent<CharacterRig>(), "grandma");
         }
@@ -189,7 +190,7 @@ namespace MomNext
             int m = _e.DistanceMetres;
             if (!final && m < _creditedAt + CreditStep) return;
             _creditedAt = m;
-            var got = HeroStore.Credit(_runId, m);
+            var got = HeroStore.Credit(_runId, m, _e.HeroId);   // round v4: the hero who ran earns his cards
             if (got.Count > 0) { _unlocked.AddRange(got); if (!final) { Hud.CueKey("unlocked_title", 2.2f); Sfx("yay", .9f); } }
         }
 
@@ -294,7 +295,7 @@ namespace MomNext
                     _trialModel = false; Girl = _e.Girl = HeroStore.PlayGirl;
                     if (!(h != null && HeroModels.Swap(Kid, KidRig, h.Id))) HeroModels.Restore(Kid, KidRig);
                 }
-                _e.ApplyHero(h); _e.Recording.Hero = h != null && !h.Free ? h.Id : "";
+                ApplyRunHero(h);   // round v4: the hero at his level, his button power, the key his ghost records (HaraGame.Heroes.cs)
             }
             if (_heroRun) CastSetup();   // the shop's upgrades and pet (HaraGame.Cast.cs)
             if (_heroRun && Bedroom && Bedroom.Book != null) _e.LevelBonus = MissionBook.BonusFor(Bedroom.Book.Level);   // the mischief level adds to the score
@@ -491,6 +492,7 @@ namespace MomNext
             if (_chase == null) { CastUpdate(dt, baseY); MarkersTick(); PlayUpdate(dt); LiveUpdate(dt); }
             else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
             if (_heroHud) { if (_chase != null) _heroHud.Hide(); else _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying); }   // Play as Mom: nothing near her throw button
+            HeroesFrame(dt);   // round v4: the trail, the cards earned, the button's first lesson (HaraGame.Heroes.cs)
             ComboTick();
             MovesFrame(r, baseY, dt);   // the double jump, the two-handed hang, walls, wires, rails, the chain (HaraGame.Moves.cs)
             if (_cast && _chase == null) _cast.Tick(_z, _e.DistanceMetres, baseY);
@@ -725,6 +727,7 @@ namespace MomNext
             if (StageOnEvent(k, arg)) return;
             if (MovesOnEvent(k, arg)) return;   // the kid's new verbs (HaraGame.Moves.cs)
             if (ChaseOnEvent(e, k, arg)) return;   // round v4: Mom and the chase (HaraGame.Chase.cs)
+            if (HeroOnEvent(k, arg)) return;   // round v4: the hero's button power and the pet's warnings (HaraGame.Heroes.cs)
             if (PlayOnEvent(e, k, arg)) return;   // the play study's shouts, chains, Teta, aunties and worlds (HaraGame.Play.cs)
             if (LiveOnEvent(e, k, arg)) return;   // the live street's warnings, districts and alleys (HaraGame.Live.cs)
             if (CastOnEvent(e, k, arg)) return;

@@ -101,7 +101,7 @@ namespace MomNext.Core
                 {
                     if (e.Length < 2) return null;
                     int a = e[e.Length - 1] - 'a';
-                    if (a < 1 || a > (int)Act.Chat || !int.TryParse(e.Substring(0, e.Length - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int t)) return null;
+                    if (a < 1 || a > (int)Act.Hero || !int.TryParse(e.Substring(0, e.Length - 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int t)) return null;
                     g.Add(t, (Act)a);
                 }
             if (p.Length > 6 && HeroCatalog.Find(p[6]) != null) g.Hero = p[6];
@@ -135,7 +135,7 @@ namespace MomNext.Core
         public GhostRunner(GhostRecord g)
         {
             _g = g; Director = new EndlessDirector(g.Seed) { PowersOn = g.Powers };
-            if (g.Hero.Length > 0) Director.ApplyHero(HeroCatalog.Find(g.Hero));
+            if (g.Hero.Length > 0) Director.ApplyHeroKey(g.Hero);   // "tala@3": the hero and the level the run used
             if (!g.Upg.Equals(default(Upgrades))) Director.ApplyUpgrades(g.Upg);
             if (g.Pet != PetKind.None) Director.SetPet(g.Pet);
             Director.MaxRevives = Math.Max(Director.MaxRevives, g.ReviveAt.Count);   // today's free chance is a revive on top (Feel.cs)
