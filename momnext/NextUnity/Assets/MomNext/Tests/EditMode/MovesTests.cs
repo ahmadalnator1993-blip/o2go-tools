@@ -94,13 +94,13 @@ namespace MomNext.Tests
             return null;
         }
 
-        static bool RowsClear(EndlessDirector d, int lane, double t0, double t1, double skipM)
+        static bool RowsClear(EndlessDirector d, int lane, double t0, double t1, double skipM, bool along = false)
         {
             foreach (var row in d.Plan.Rows)
             {
                 if (row.T < t0 || row.T > t1 || Math.Abs(row.M - skipM) < .01) continue;
                 var x = row.Row.Lanes[lane];
-                if (row.AllLanes || (x.HasValue && !Moves.Harmless(x.Value))) return false;
+                if (row.AllLanes || (x.HasValue && !(along ? MovesRules.WallPasses(x.Value) : Moves.Harmless(x.Value)))) return false;
             }
             return true;
         }
@@ -124,7 +124,9 @@ namespace MomNext.Tests
                     switch (p.Kind)
                     {
                         case MoveKind.Wall:
-                            Assert.IsTrue(RowsClear(d, p.Lane, p.T - .3, p.T + p.Length / v + .5, p.At + MovesRules.WallBefore), "wall " + p.At + " seed " + seed);
+                            double end = p.T + p.Length / v;
+                            Assert.IsTrue(RowsClear(d, p.Lane, p.T - .1, end - .05, p.At + MovesRules.WallBefore, true), "along the wall " + p.At + " seed " + seed);
+                            Assert.IsTrue(RowsClear(d, p.Lane, end + .05, end + .8, double.NaN), "where he drops off it " + p.At + " seed " + seed);
                             Assert.AreEqual(p.Lane == 0 ? -1 : 1, p.Side);
                             break;
                         case MoveKind.Wire:
@@ -165,7 +167,7 @@ namespace MomNext.Tests
             var d = Running(21);
             Assert.IsTrue(d.MovesDemo("wire")); var r = d.Runner;
             Assert.IsTrue(r.Hanging); Assert.IsNotNull(d.OnWire);
-            float y0 = r.Y, gap0 = d.Gap; bool ended = false;
+            float y0 = r.HangY, gap0 = d.Gap; bool ended = false;
             for (int i = 0; i < 600 && !ended; i++) { d.Step(); foreach (var e in d.Events) if (e == "wire_end") ended = true; d.Events.Clear(); if (r.Hanging) Assert.LessOrEqual(r.Y, y0 + 1e-3); }
             Assert.IsTrue(ended, "comes off at the end of the wire"); Assert.IsFalse(r.Hanging); Assert.IsNull(d.OnWire);
             Assert.Less(r.Y, y0, "lower than where he grabbed it");
@@ -212,8 +214,13 @@ namespace MomNext.Tests
                 int hits = 0;
                 while (d.Clock < 120 && !d.Finished)
                 {
-                    bot.Drive(d); d.Update(1f / 60f); d.Events.Clear();
-                    if (d.Hits > hits) { hits = d.Hits; Assert.LessOrEqual(d.Chain, 3, "a knock breaks the chain"); breaks++; }
+                    if (d.Ticks % 2 == 0) bot.Drive(d);
+                    d.Step(); d.Events.Clear();
+                    if (d.Hits > hits)
+                    {   // the chain breaks on the next tick (the knock comes after the moves in a tick)
+                        hits = d.Hits; d.Step(); d.Events.Clear();
+                        if (!d.Finished) { Assert.AreEqual(0, d.Chain, "a knock breaks the chain"); breaks++; }
+                    }
                 }
                 perfect += d.PerfectLandings;
             }
@@ -227,7 +234,7 @@ namespace MomNext.Tests
             foreach (float f in new[] { 1f / 30f, 1f / 60f, 1f / 120f })
             {
                 var d = new EndlessDirector(41) { Invulnerable = true };
-                new Bot().PlayEndless(d, 80, f, 6);
+                new Bot().PlayEndless(d, 80, f, 4);
                 digests.Add(d.Digest() + " props " + d.WireRides + "/" + d.TrampolineJumps + "/" + d.PerfectLandings + " chain " + d.BestChain);
             }
             Assert.AreEqual(1, digests.Count, string.Join("\n", digests));

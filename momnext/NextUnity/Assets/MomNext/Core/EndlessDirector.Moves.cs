@@ -59,6 +59,8 @@ namespace MomNext.Core
 
         /// Type of obstacle a wall can stand beside: one that only a lane change answers and stays where it is.
         public static bool WallObstacle(HazType t) => t == HazType.Wall || t == HazType.Stall || t == HazType.Crowd;
+        /// What a kid running along a wall (feet at RunRules.WallY) goes over: low boxes, puddles, carts and stalls.
+        public static bool WallPasses(HazType t) => Moves.Harmless(t) || t == HazType.Box || t == HazType.Puddle || WallObstacle(t);
     }
 
     public sealed partial class EndlessDirector
@@ -111,8 +113,9 @@ namespace MomNext.Core
             _mvSeen = top;
         }
 
-        /// Nothing in this lane between t0 and t1 that could hurt (rows planned there, a wide row), except the row at skipM.
-        bool LaneClean(int lane, double t0, double t1, double skipM = double.NaN)
+        /// Nothing in this lane between t0 and t1 that could hurt (rows planned there, a wide row), except the row at skipM;
+        /// with along, only what would hurt a kid running along a wall (MovesRules.WallPasses).
+        bool LaneClean(int lane, double t0, double t1, double skipM = double.NaN, bool along = false)
         {
             for (int i = Math.Max(0, _rowCur - 40); i < Plan.Rows.Count; i++)
             {
@@ -121,7 +124,7 @@ namespace MomNext.Core
                 if (row.T < t0) continue;
                 if (!double.IsNaN(skipM) && Math.Abs(row.M - skipM) < 0.01) continue;
                 var x = row.Row.Lanes[lane];
-                if (row.AllLanes || (x.HasValue && !Moves.Harmless(x.Value))) return false;
+                if (row.AllLanes || (x.HasValue && !(along ? MovesRules.WallPasses(x.Value) : Moves.Harmless(x.Value)))) return false;
             }
             return true;
         }
@@ -139,6 +142,7 @@ namespace MomNext.Core
             {
                 var row = Plan.Rows[i];
                 if (row.M > m1) break;
+                if (except != null && Math.Abs(row.M - except.At) < 0.01 && except.Lane == lane) continue;   // the run itself
                 if (row.Length > 0 && row.Row.Lanes[lane].HasValue && Moves.Span(row.Row.Lanes[lane].Value) && row.M + row.Length > m0) return false;
             }
             foreach (var p in MoveProps) if (p.Lane == lane && p.At < m1 + 8 && p.At + p.Length > m0 - 8) return false;
@@ -190,8 +194,9 @@ namespace MomNext.Core
             float roll = _mvRng.Value();
             if (roll >= MovesRules.WallShare || h.At - _lastWallM < MovesRules.WallSpacing) return;
             double m0 = h.At - MovesRules.WallBefore, len = MovesRules.WallBefore + MovesRules.WallAfter;
-            double v = Math.Max(1, Plan.Kin.Speed(h.T));
-            if (!LaneClean(h.Lane, h.T - MovesRules.WallBefore / v - 0.4, h.T + MovesRules.WallAfter / v + 0.9, h.At)) return;
+            double v = Math.Max(1, Plan.Kin.Speed(h.T)), t0 = h.T - MovesRules.WallBefore / v, t1 = h.T + MovesRules.WallAfter / v;
+            // up on the wall only a hanging rug or a slipper could reach him; where he drops off at its end, nothing at all
+            if (!LaneClean(h.Lane, t0 - 0.2, t1, h.At, true) || !LaneClean(h.Lane, t1, t1 + 0.9)) return;
             if (!LaneFree(h.Lane, m0 - 2, m0 + len + 6)) return;
             var p = AddProp(MoveKind.Wall, h.Lane, m0, TimeAt(h, m0), (float)len);
             p.Side = h.Lane == 0 ? -1 : 1; _lastWallM = h.At;
