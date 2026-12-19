@@ -632,7 +632,7 @@ namespace MomNext.Core
                 if (Ride != RideKind.None)
                 {   // the ride takes the knock: off the bike, a short stumble, a small loss
                     RideCrashes++; EndRide(true); Stun = .25f * Mods.StunMul;
-                    Gap -= RideCrashLoss; if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }
+                    Gap -= RideCrashLoss * HitLossMul; if (Gap <= 0) { Gap = 0; Caught = true; Fire("caught"); }   // scaled like any knock
                     return;
                 }
                 if (Shields > 0) { Shields--; ShieldBlocks++; Hits--; Fire("hero_shield"); return; }

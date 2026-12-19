@@ -434,7 +434,9 @@ namespace MomNext.Tests
                         info.Add($"{id} {e} at {seen[e]:0.0} s");
                         // shown alone: nothing else to hit within 1.5 s (the parked runs that are the street aside)
                         double t = seen[e];
-                        var other = p.Rows.FirstOrDefault(r => Math.Abs(r.T - t) < 1.0 && Hurts(r) && !Own(r, e));
+                        // a roof hop shown first is up on the buses: only its own lane's street matters
+                        var hop = e == Street.Element.BalloonAndRoofHop ? p.Runs.FirstOrDefault(r => r.Hop && Math.Abs(r.T - t) < 1e-9) : null;
+                        var other = p.Rows.FirstOrDefault(r => Math.Abs(r.T - t) < 1.0 && Hurts(r) && !Own(r, e) && (hop == null || r.Row.Lanes[hop.Lane].HasValue));
                         if (other != null && e != Street.Element.BusFromCars && e != Street.Element.StairsStreet && e != Street.Element.SpringAndLine)
                             bad.Add($"stage {id}: its new {e} at {t:0.0} s is not alone ({other.Row} {other.Tag} at {other.T:0.00} s)");
                     }
