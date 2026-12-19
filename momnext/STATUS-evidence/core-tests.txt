@@ -1,5 +1,5 @@
   Determining projects to restore...
-  Restored /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj (in 832 ms).
+  Restored /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj (in 1.06 sec).
 /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Core/SiblingRace.cs(96,29): warning CS0675: Bitwise-or operator used on a sign-extended operand; consider casting to a smaller unsigned type first [/home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj]
 /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Core/Sections.cs(342,31): warning CS0649: Field 'EndlessPlanner.Slot.Filler' is never assigned to, and will always have its default value false [/home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/CoreTests.csproj]
   CoreTests -> /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/bin/Debug/net8.0/CoreTests.dll
@@ -9,206 +9,199 @@ A total of 1 test files matched the specified pattern.
 NUnit Adapter 4.6.0.0: Test execution started
 Running all tests in /home/runner/work/o2go-tools/o2go-tools/momnext/Tools/coretests/bin/Debug/net8.0/CoreTests.dll
    NUnit3TestExecutor discovered 252 of 252 NUnit test cases using Current Discovery mode, Non-Explicit run
-  Passed A_Rewarded_Ad_Starts_The_Count_Again [2 ms]
+  Passed A_Rewarded_Ad_Starts_The_Count_Again [4 ms]
   Passed App_Open_Needs_Time_Away_A_Gap_And_No_Run [< 1 ms]
-  Passed Bonus_Offer_Comes_On_The_Run_After_A_Forced_Ad_And_Never_With_It [4 ms]
+  Passed Bonus_Offer_Comes_On_The_Run_After_A_Forced_Ad_And_Never_With_It [11 ms]
   Passed First_Day_Is_Until_A_Run_Of_A_Later_Day [< 1 ms]
   Passed Never_With_No_Ads [< 1 ms]
   Passed No_Forced_Ad_On_The_First_Day [< 1 ms]
-  Passed One_Forced_Ad_Every_Three_Runs_After_The_First_Day [< 1 ms]
-  Passed Roundtrip_And_Bad_Text [< 1 ms]
-  Passed Album_After_A_Run_Pays_Its_Duplicates_Pages_And_Trophies [6 ms]
-  Passed Album_Pays_Duplicates_And_A_Full_Page_Once_And_Survives_A_Save [< 1 ms]
-  Passed Album_Strings_Exist_In_All_Five_Languages_With_The_Same_Placeholders [104 ms]
-  Passed Backup_Code_Brings_The_Progress_Back_And_Refuses_Edits_And_Purchases [8 ms]
-  Passed Better_Runs_Drop_More_Stickers_And_The_Last_Ones_Come_In_Reasonable_Time [5 ms]
-  Passed Failure_Trophies_Pay_Once_Count_Across_Runs_And_Survive_A_Save [3 ms]
-  Passed Ghost_Code_Packs_A_Run_That_Still_Replays_And_Refuses_A_Broken_Code [101 ms]
-  Passed Hara_Fixes_Cost_Coins_Open_The_Next_Street_And_Pay_Each_Street_Once [4 ms]
-  Passed Ladder_Takes_Real_Runs_And_Refuses_Impossible_Distances [86 ms]
-  Passed Music_Themes_Pick_A_Track_Steadily_And_Keep_Volumes_In_Range [< 1 ms]
-  Passed Run_Facts_Read_Hits_Bus_Falls_Falafel_And_The_First_Catch_From_The_Log [4 ms]
+  Passed One_Forced_Ad_Every_Three_Runs_After_The_First_Day [1 ms]
+  Passed Roundtrip_And_Bad_Text [1 ms]
+  Passed Album_After_A_Run_Pays_Its_Duplicates_Pages_And_Trophies [14 ms]
+  Passed Album_Pays_Duplicates_And_A_Full_Page_Once_And_Survives_A_Save [1 ms]
+  Passed Album_Strings_Exist_In_All_Five_Languages_With_The_Same_Placeholders [92 ms]
+  Passed Backup_Code_Brings_The_Progress_Back_And_Refuses_Edits_And_Purchases [15 ms]
+  Passed Better_Runs_Drop_More_Stickers_And_The_Last_Ones_Come_In_Reasonable_Time [12 ms]
+  Passed Failure_Trophies_Pay_Once_Count_Across_Runs_And_Survive_A_Save [8 ms]
+  Passed Ghost_Code_Packs_A_Run_That_Still_Replays_And_Refuses_A_Broken_Code [187 ms]
+  Passed Hara_Fixes_Cost_Coins_Open_The_Next_Street_And_Pay_Each_Street_Once [6 ms]
+  Passed Ladder_Takes_Real_Runs_And_Refuses_Impossible_Distances [251 ms]
+  Passed Music_Themes_Pick_A_Track_Steadily_And_Keep_Volumes_In_Range [1 ms]
+  Passed Run_Facts_Read_Hits_Bus_Falls_Falafel_And_The_First_Catch_From_The_Log [6 ms]
   Passed Sibling_Race_Takes_Two_Turns_And_Names_The_Winner [1 ms]
-  Passed Sticker_Book_Has_Four_Full_Pages_With_Text_In_Every_Language [< 1 ms]
-  Passed Word_Hunt_Fills_Letters_Pays_Once_A_Day_And_The_Streak_Grows_Then_Resets [1 ms]
-  Passed Word_Hunt_Words_Are_Plain_Arabic_And_Change_Every_Day [3 ms]
+  Passed Sticker_Book_Has_Four_Full_Pages_With_Text_In_Every_Language [1 ms]
+  Passed Word_Hunt_Fills_Letters_Pays_Once_A_Day_And_The_Streak_Grows_Then_Resets [2 ms]
+  Passed Word_Hunt_Words_Are_Plain_Arabic_And_Change_Every_Day [5 ms]
   Passed LamAlef_And_Joining [< 1 ms]
   Passed Visual_Order_Keeps_Numbers [< 1 ms]
-  Passed EveryStageCanBeWonByThePlainKid(False) [131 ms]
-  Passed EveryStageCanBeWonByThePlainKid(True) [153 ms]
-  Passed HardModeOpensAfterStageThirtyAndKeepsItsOwnStars [< 1 ms]
+  Passed EveryStageCanBeWonByThePlainKid(False) [259 ms]
+  Passed EveryStageCanBeWonByThePlainKid(True) [240 ms]
+  Passed HardModeOpensAfterStageThirtyAndKeepsItsOwnStars [1 ms]
   Passed LaterStagesAreLongerFasterAndHarder [< 1 ms]
-  Passed OneReviveWithThreeSecondsOfProtection [2 ms]
+  Passed OneReviveWithThreeSecondsOfProtection [4 ms]
   Passed OnlyStageOneIsOpenAtFirstAndWinsOpenTheNext [< 1 ms]
-  Passed SaveRoundTripsAndBrokenSavesAreFresh [1 ms]
-  Passed StageEventsAreTheStagesOwnInOrder [9 ms]
+  Passed SaveRoundTripsAndBrokenSavesAreFresh [2 ms]
+  Passed StageEventsAreTheStagesOwnInOrder [13 ms]
   Passed StarsAreKeptIndependentlyAndNeverLost [< 1 ms]
   Passed StartBoosts [< 1 ms]
-  Passed TheCoinStarIsWithinReach(False) [36 ms]
-coins in 20 x 90 s: 3297 alone, 4371 with the cat (888 grabs)
+  Passed TheCoinStarIsWithinReach(False) [55 ms]
+coins in 20 x 90 s: 2898 alone, 4040 with the cat (958 grabs)
 
-  Passed TheCoinStarIsWithinReach(True) [51 ms]
-  Passed TheGarageRideRunsOncePerRunWithItsTraits [1 ms]
-  Passed TheRunInToTheFinishLineIsClear [34 ms]
-  Passed TheSameStageIsTheSameStreetEveryPlay [3 ms]
-  Passed ThirtyStagesInFiveWorldsWithTheirNames [< 1 ms]
+  Passed TheCoinStarIsWithinReach(True) [68 ms]
+  Passed TheGarageRideRunsOncePerRunWithItsTraits [2 ms]
+  Passed TheRunInToTheFinishLineIsClear [55 ms]
+  Passed TheSameStageIsTheSameStreetEveryPlay [7 ms]
+  Passed ThirtyStagesInFiveWorldsWithTheirNames [1 ms]
   Passed WorldEndChestAndPrizeArePaidOnce [< 1 ms]
-  Passed EveryCampaignRowHasFiveLanguages [< 1 ms]
-  Passed A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run [353 ms]
+  Passed EveryCampaignRowHasFiveLanguages [1 ms]
+  Passed A_Pet_Brings_Extra_Coins_From_The_Next_Lane_And_Never_Changes_The_Run [662 ms]
   Standard Output Messages:
- coins in 20 x 90 s: 3297 alone, 4371 with the cat (888 grabs)
+ coins in 20 x 90 s: 2898 alone, 4040 with the cat (958 grabs)
 
 
-  Passed Abu_Samirs_Chips_Are_Noisy [10 ms]
-t18000 s7208 c409 hits0 gap100.000 d3440.000 lane1 log0fc1c4c1 hides 0 grabs 0 food 14 pet 76
+  Passed Abu_Samirs_Chips_Are_Noisy [44 ms]
+  Passed Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each [2 s]
+t18000 s9048 c442 hits2 gap85.317 d3421.508 lane1 log2f303a6d hides 0 grabs 0 food 16 pet 70
 
-  Passed Aunt_Joins_From_26_Seconds_And_Uncle_From_42_Once_Each [1 s]
-  Passed Cast_Effects_Are_The_Same_At_30_60_120_Hz [27 ms]
+  Passed Cast_Effects_Are_The_Same_At_30_60_120_Hz [73 ms]
   Standard Output Messages:
- t18000 s7208 c409 hits0 gap100.000 d3440.000 lane1 log0fc1c4c1 hides 0 grabs 0 food 14 pet 76
+ t18000 s9048 c442 hits2 gap85.317 d3421.508 lane1 log2f303a6d hides 0 grabs 0 food 16 pet 70
 
 
-  Passed Cast_Text_Covers_Every_Language [2 ms]
-Mom's first throw at 15.9 s on average, 3.0 of hers in 90 s, 19 of 200 runs wait past 30 s
+  Passed Cast_Text_Covers_Every_Language [3 ms]
+Mom's first throw at 14.1 s on average, 5.8 of hers in 90 s, 11 of 200 runs wait past 30 s
 
-  Passed Dad_Runs_With_You_And_Sometimes_Hands_You_Over [1 s]
-  Passed Every_Extra_Chaser_Slows_The_Regain [< 1 ms]
-  Passed Food_Feeds_The_Score_The_Coins_And_The_Gap [163 ms]
-  Passed Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past [18 ms]
-  Passed Mom_Throws_Early_And_Often [92 ms]
+  Passed Dad_Runs_With_You_And_Sometimes_Hands_You_Over [2 s]
+  Passed Every_Extra_Chaser_Slows_The_Regain [1 ms]
+  Passed Food_Feeds_The_Score_The_Coins_And_The_Gap [375 ms]
+  Passed Hiding_Keeps_The_Kid_Still_While_Mom_Walks_Past [39 ms]
+  Passed Mom_Throws_Early_And_Often [178 ms]
   Standard Output Messages:
- Mom's first throw at 15.9 s on average, 3.0 of hers in 90 s, 19 of 200 runs wait past 30 s
+ Mom's first throw at 14.1 s on average, 5.8 of hers in 90 s, 11 of 200 runs wait past 30 s
 
 
-300 seeds x 600 s: Mom throws 5702 (kitchen 2253), relatives 3466
+300 seeds x 600 s: Mom throws 5409 (kitchen 2201), relatives 3487
 
-  Passed Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds [902 ms]
+  Passed Mom_Throws_In_Busy_Streets_And_Brings_Out_The_Kitchen_After_25_Seconds [1 s]
   Standard Output Messages:
- 300 seeds x 600 s: Mom throws 5702 (kitchen 2253), relatives 3466
+ 300 seeds x 600 s: Mom throws 5409 (kitchen 2201), relatives 3487
 
 
-  Passed Tetas_Sandal_Means_Kisses_Not_A_Stumble [12 ms]
-  Passed The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane [16 ms]
-  Passed The_Football_Knocks_Down_The_Nearest_Chaser [20 ms]
-  Passed The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run [88 ms]
-  Passed The_Sister_Tattles_Until_She_Gets_Food_Or_Tires [17 ms]
-  Passed The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid [894 ms]
-  Passed Um_Mohammad_Stops_Mom_And_Her_Slippers [15 ms]
-  Passed Upgrades_Change_The_Run_As_In_The_Web_Game [4 ms]
-  Passed Challenge_Codes_Round_Trip_And_Reject_Typos [1 ms]
-  Passed Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days [< 1 ms]
-  Passed Ghost_Replays_The_Run_Exactly_And_Survives_A_Save [222 ms]
+  Passed Tetas_Sandal_Means_Kisses_Not_A_Stumble [32 ms]
+  Passed The_Dabke_Pulls_You_In_Unless_You_Take_The_Free_Lane [92 ms]
+  Passed The_Football_Knocks_Down_The_Nearest_Chaser [27 ms]
+  Passed The_Replay_Of_A_Run_With_Upgrades_And_A_Pet_Is_The_Same_Run [222 ms]
+  Passed The_Sister_Tattles_Until_She_Gets_Food_Or_Tires [107 ms]
+  Passed The_Street_Cat_Trips_Mom_And_Never_Blocks_The_Kid [1 s]
+  Passed Um_Mohammad_Stops_Mom_And_Her_Slippers [45 ms]
+  Passed Upgrades_Change_The_Run_As_In_The_Web_Game [7 ms]
+  Passed Challenge_Codes_Round_Trip_And_Reject_Typos [5 ms]
+  Passed Daily_Seed_Is_Stable_Per_Day_And_Differs_Between_Days [1 ms]
+  Passed Ghost_Replays_The_Run_Exactly_And_Survives_A_Save [530 ms]
   Passed HaraJson_Loads_And_IsContiguous [< 1 ms]
   Passed Voices_HaveEightLines_WithArabic [< 1 ms]
-  Passed A_Revived_Run_Replays_Exactly_As_A_Ghost [64 ms]
-hazard cells per second: intense 1.50, breathing 0.53; time share intense 61 %
-
-parking streets 57, seeds with a roof run 20/20, balloons 6, hangs 101, bumps 0, high coins 4494
-
-  Passed Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag [48 ms]
+  Passed A_Revived_Run_Replays_Exactly_As_A_Ghost [157 ms]
+  Passed Bag_Never_Repeats_The_Last_Ending_And_Deals_Every_Ending_Once_Per_Bag [88 ms]
   Passed Bag_Survives_A_Save_And_Shrugs_Off_A_Broken_One [< 1 ms]
-  Passed Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages [5 ms]
+  Passed Ending_Intro_And_Revive_Text_Exists_In_All_Five_Languages [7 ms]
   Passed First_Ending_Ever_Is_The_Classic_Until_One_Is_Seen [< 1 ms]
-  Passed Nothing_Hits_During_The_Grace_After_A_Revive [56 ms]
-  Passed The_Sorry_Revive_Costs_At_Most_Two_Sweets_Once_A_Run [1 ms]
+  Passed Nothing_Hits_During_The_Grace_After_A_Revive [133 ms]
+  Passed The_Sorry_Revive_Costs_At_Most_Two_Sweets_Once_A_Run [8 ms]
+hazard cells per second: intense 1.47, breathing 0.55; time share intense 71 %
+
+parking streets 24, seeds with a roof run 20/20, balloons 14, hangs 123, bumps 5, high coins 5733
+
   Passed Intense_And_Breathing_Sections_Alternate [1 s]
   Standard Output Messages:
- hazard cells per second: intense 1.50, breathing 0.53; time share intense 61 %
+ hazard cells per second: intense 1.47, breathing 0.55; time share intense 71 %
 
 
-  Passed Kinematics_Follow_The_Endless_Speed_Bands [52 ms]
-  Passed Parking_Street_Leaves_A_Free_Lane_And_Takes_The_Kid_Up [266 ms]
+  Passed Kinematics_Follow_The_Endless_Speed_Bands [93 ms]
+  Passed Parking_Street_Leaves_A_Free_Lane_And_Takes_The_Kid_Up [447 ms]
   Standard Output Messages:
- parking streets 57, seeds with a roof run 20/20, balloons 6, hangs 101, bumps 0, high coins 4494
+ parking streets 24, seeds with a roof run 20/20, balloons 14, hangs 123, bumps 5, high coins 5733
 
 
-200 seeds x 600 s: 36 restaurant shortcuts, 274 rooftop runs
+200 seeds x 600 s: 13 restaurant shortcuts, 14 rooftop runs
 
-  Passed Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing [581 ms]
+  Passed Restaurant_Follows_A_Bend_And_Rooftops_Show_Their_Landing [1 s]
   Standard Output Messages:
- 200 seeds x 600 s: 36 restaurant shortcuts, 274 rooftop runs
+ 200 seeds x 600 s: 13 restaurant shortcuts, 14 rooftop runs
 
 
-  Passed Same_Seed_Same_Plan_Different_Seed_Different_Plan [3 ms]
-  Failed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False) [40 ms]
+  Passed Same_Seed_Same_Plan_Different_Seed_Different_Plan [4 ms]
+from menu: 1000 seeds x 600 s, rows 491488, mandatory rows 67475, fallback rows 0, dropped authored/event rows 56576 (worst seed 937: 79)
+events Wedding 735, Cat 694, Aunt 1000, Uncle 1000, Dad 682, School 677, Rain 703, Blackout 679, Fruit 668, Hide 665, Sister 713, Chips 685, Football 706, Neighbour 672, Teta 693, Storm 6000, TetaHouse 3001
+sections Straight 7401, Bend 7531, Courtyard 7322, Rooftop 83, Restaurant 79, Clothesline 77, Parking 1404, Stairs 19468, GasTruck 86, Souk 67
+
+  Passed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(False) [5 s]
+  Standard Output Messages:
+ from menu: 1000 seeds x 600 s, rows 491488, mandatory rows 67475, fallback rows 0, dropped authored/event rows 56576 (worst seed 937: 79)
+ events Wedding 735, Cat 694, Aunt 1000, Uncle 1000, Dad 682, School 677, Rain 703, Blackout 679, Fruit 668, Hide 665, Sister 713, Chips 685, Football 706, Neighbour 672, Teta 693, Storm 6000, TetaHouse 3001
+ sections Straight 7401, Bend 7531, Courtyard 7322, Rooftop 83, Restaurant 79, Clothesline 77, Parking 1404, Stairs 19468, GasTruck 86, Souk 67
+
+
+  Failed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True) [5 s]
   Error Message:
-     seed 5 row 362 at 450.38s Box|-|- is unavoidable
-  Expected: -1
-  But was:  362
+     section never built: Rooftop
+  Expected: greater than 0
+  But was:  0
 
   Stack Trace:
-     at MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 43
-
-1)    at MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 43
-
-
-  Failed Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(True) [18 ms]
-  Error Message:
-     seed 6 row 93 at 132.51s -|-|Car is unavoidable
-  Expected: -1
-  But was:  93
-
-  Stack Trace:
-     at MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 43
+     at MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 57
    at InvokeStub_EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(Object, Span`1)
 
-1)    at MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 43
+1)    at MomNext.Tests.EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(Boolean afterStory) in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 57
    at InvokeStub_EndlessPlanTests.Thousand_Seeds_Ten_Minutes_No_Unavoidable_Row_No_Event_Over_A_Mandatory_Move(Object, Span`1)
 
 
-start difficulty held (11 m/s, density 0): 200/200 seeds survive 180 s (100 %), mean hits 0.04; lost: 
+start difficulty held (11 m/s, density 0): 200/200 seeds survive 180 s (100 %), mean hits 0.07; lost: 
 normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 
-  Passed Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds [5 s]
+  Passed Bot_Survives_Three_Minutes_At_The_Start_Difficulty_On_Most_Seeds [11 s]
   Standard Output Messages:
- start difficulty held (11 m/s, density 0): 200/200 seeds survive 180 s (100 %), mean hits 0.04; lost: 
+ start difficulty held (11 m/s, density 0): 200/200 seeds survive 180 s (100 %), mean hits 0.07; lost: 
  normal ramp from the menu: 200/200 seeds survive 180 s, mean time 180.0 s
 
 
-from menu: 1000 seeds x 600 s in the director, 654124 hazards resolved as planned; closest event to a mandatory move 1.60 s
+from menu: 1000 seeds x 600 s in the director, 713585 hazards resolved as planned; closest event to a mandatory move 1.67 s
 
-  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False) [32 s]
+  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(False) [1 m 17 s]
   Standard Output Messages:
- from menu: 1000 seeds x 600 s in the director, 654124 hazards resolved as planned; closest event to a mandatory move 1.60 s
+ from menu: 1000 seeds x 600 s in the director, 713585 hazards resolved as planned; closest event to a mandatory move 1.67 s
 
 
-after story: 1000 seeds x 600 s in the director, 667991 hazards resolved as planned; closest event to a mandatory move 1.62 s
+after story: 1000 seeds x 600 s in the director, 732878 hazards resolved as planned; closest event to a mandatory move 2.00 s
 
-  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True) [32 s]
+  Passed Director_Follows_The_Plan_Ten_Minutes_1000_Seeds(True) [1 m 15 s]
   Standard Output Messages:
- after story: 1000 seeds x 600 s in the director, 667991 hazards resolved as planned; closest event to a mandatory move 1.62 s
+ after story: 1000 seeds x 600 s in the director, 732878 hazards resolved as planned; closest event to a mandatory move 2.00 s
 
 
-no input: caught after 22.2 s on average
+no input: caught after 24.7 s on average
 
-after story: speed 26.4 m/s, 30 s -> 769 m, score 1321, hits 0, caught False
+after story: speed 26.4 m/s, 30 s -> 769 m, score 1331, hits 0, caught False
 
-events in 600 s (seed 3): event:aunt, event:uncle, event:storm, event:blackout, event:tetahouse, event:chips, event:storm, event:school, event:hide, event:tetahouse, event:storm, event:rain, event:neighbour, event:cat, event:storm, event:wedding, event:tetahouse, event:dad, event:storm, event:sister, event:teta, event:fruit, event:storm, event:football, event:tetahouse, event:hide, event:storm, event:sister
+events in 600 s (seed 3): event:aunt, event:uncle, event:storm, event:football, event:tetahouse, event:storm, event:blackout, event:fruit, event:storm, event:teta, event:tetahouse, event:storm, event:hide, event:school, event:storm, event:dad, event:tetahouse, event:storm, event:chips, event:neighbour
 
-shortcut bonuses 4 of 4 restaurant sections
-
-t14400 s4802 c267 hits0 gap100.000 d2622.500 lane1 logec9ab805 sections 13 events 4
-
-t10800 s5214 c187 hits0 gap100.000 d2443.568 lane2 log540f1be0
-
-  Passed Doing_Nothing_Gets_Caught_And_Hits_Are_Real [215 ms]
+  Passed Doing_Nothing_Gets_Caught_And_Hits_Are_Real [514 ms]
   Standard Output Messages:
- no input: caught after 22.2 s on average
+ no input: caught after 24.7 s on average
 
 
-  Passed Endless_Continues_After_The_Story_With_Its_Own_Clock [4 ms]
+  Passed Endless_Continues_After_The_Story_With_Its_Own_Clock [9 ms]
   Standard Output Messages:
- after story: speed 26.4 m/s, 30 s -> 769 m, score 1321, hits 0, caught False
+ after story: speed 26.4 m/s, 30 s -> 769 m, score 1331, hits 0, caught False
 
 
-  Passed Events_Fire_In_Rotation_And_Effects_Are_Fair [34 ms]
+  Passed Events_Fire_In_Rotation_And_Effects_Are_Fair [81 ms]
   Standard Output Messages:
- events in 600 s (seed 3): event:aunt, event:uncle, event:storm, event:blackout, event:tetahouse, event:chips, event:storm, event:school, event:hide, event:tetahouse, event:storm, event:rain, event:neighbour, event:cat, event:storm, event:wedding, event:tetahouse, event:dad, event:storm, event:sister, event:teta, event:fruit, event:storm, event:football, event:tetahouse, event:hide, event:storm, event:sister
+ events in 600 s (seed 3): event:aunt, event:uncle, event:storm, event:football, event:tetahouse, event:storm, event:blackout, event:fruit, event:storm, event:teta, event:tetahouse, event:storm, event:hide, event:school, event:storm, event:dad, event:tetahouse, event:storm, event:chips, event:neighbour
 
 
-  Failed Powers_Are_Dealt_In_Rotation_And_Only_Help [443 ms]
+  Failed Powers_Are_Dealt_In_Rotation_And_Only_Help [832 ms]
   Error Message:
-     seed 37: caught sooner with powers
+     seed 28: caught sooner with powers
   Expected: True
   But was:  False
 
@@ -218,26 +211,33 @@ t10800 s5214 c187 hits0 gap100.000 d2443.568 lane2 log540f1be0
 1)    at MomNext.Tests.EndlessRunTests.Powers_Are_Dealt_In_Rotation_And_Only_Help() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/EndlessTests.cs:line 360
 
 
-  Passed Restaurant_Shortcut_Pays_Once_When_Taken_Clean [588 ms]
+shortcut bonuses 2 of 2 restaurant sections
+
+t14400 s5447 c219 hits0 gap100.000 d2622.500 lane1 loga9e51898 sections 11 events 3
+
+t10800 s5639 c184 hits0 gap99.600 d2443.568 lane1 logd34936b6
+
+  Passed Restaurant_Shortcut_Pays_Once_When_Taken_Clean [1 s]
   Standard Output Messages:
- shortcut bonuses 4 of 4 restaurant sections
+ shortcut bonuses 2 of 2 restaurant sections
 
 
-  Passed Same_Seed_Same_Run_At_30_60_120_Hz [25 ms]
+  Passed Same_Seed_Same_Run_At_30_60_120_Hz [51 ms]
   Standard Output Messages:
- t14400 s4802 c267 hits0 gap100.000 d2622.500 lane1 logec9ab805 sections 13 events 4
+ t14400 s5447 c219 hits0 gap100.000 d2622.500 lane1 loga9e51898 sections 11 events 3
 
 
-  Passed Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story [17 ms]
+  Passed Same_Seed_Same_Run_At_30_60_120_Hz_After_The_Story [41 ms]
   Standard Output Messages:
- t10800 s5214 c187 hits0 gap100.000 d2443.568 lane2 log540f1be0
+ t10800 s5639 c184 hits0 gap99.600 d2443.568 lane1 logd34936b6
 
 
-  Passed Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones [< 1 ms]
+  Passed Arabic_Keeps_Arab_Hero_Names_And_Every_Other_Language_Uses_The_English_Ones [1 ms]
   Passed Best_Distance_And_Coins_Persist [< 1 ms]
-200 seeds x 600 s: 1392 slipper storms
+  Passed Every_String_Has_Arabic_And_English [2 ms]
+200 seeds x 600 s: 1200 slipper storms
 
-storms planned 1, survived 0, hits 18
+storms planned 1, survived 0, hits 26
 
 difficulty 0: fallback rows 0 in 60000, worst seed 1 (0)
 
@@ -245,95 +245,96 @@ difficulty 0.5: fallback rows 0 in 60000, worst seed 1 (0)
 
 difficulty 1: fallback rows 0 in 60000, worst seed 1 (0)
 
-  Passed Every_String_Has_Arabic_And_English [1 ms]
-  Passed Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane [587 ms]
+  Passed Slipper_Storm_Comes_Back_And_Always_Leaves_A_Lane [1 s]
   Standard Output Messages:
- 200 seeds x 600 s: 1392 slipper storms
+ 200 seeds x 600 s: 1200 slipper storms
 
 
-  Passed Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders [6 ms]
-  Passed The_Storm_Starts_And_Ends_With_A_Verdict [5 ms]
+  Passed Spanish_French_And_Turkish_Cover_Every_String_With_The_Same_Placeholders [11 ms]
+  Passed The_Storm_Starts_And_Ends_With_A_Verdict [14 ms]
   Standard Output Messages:
- storms planned 1, survived 0, hits 18
+ storms planned 1, survived 0, hits 26
 
 
   Passed Same_Seed_Same_Course [< 1 ms]
-  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f) [40 ms]
+  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.0f) [66 ms]
   Standard Output Messages:
  difficulty 0: fallback rows 0 in 60000, worst seed 1 (0)
 
 
-  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.5f) [39 ms]
+  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(0.5f) [70 ms]
   Standard Output Messages:
  difficulty 0.5: fallback rows 0 in 60000, worst seed 1 (0)
 
 
-  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f) [41 ms]
+  Passed Thousand_Seeded_Courses_Have_No_Unavoidable_Rows(1.0f) [72 ms]
   Standard Output Messages:
  difficulty 1: fallback rows 0 in 60000, worst seed 1 (0)
 
 
   Passed AchievementsArePaidOnce [1 ms]
-  Passed ConfigOverridesFromJson [< 1 ms]
+  Passed ConfigOverridesFromJson [1 ms]
   Passed GarageSellsEachVehicleOnce [1 ms]
   Passed LoginWeekFollowsTheSpec [< 1 ms]
-  Passed StashKeepsItemsAndNeverGoesNegative [< 1 ms]
-  Passed TasksArePaidOnceAndRollOver [2 ms]
+  Passed StashKeepsItemsAndNeverGoesNegative [1 ms]
+  Passed TasksArePaidOnceAndRollOver [3 ms]
   Passed TheBonusTaskOpensOnceADay [< 1 ms]
   Passed ThreeDailyTasksAndThreeWeeklyChallengesAreTheSameAllDay [< 1 ms]
-  Passed A_Hero_Run_Replays_Exactly_From_Its_Ghost [9 ms]
-  Passed Ads_Count_Only_Completed_Unique_Rewards [< 1 ms]
-  Passed Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json [2 ms]
-  Passed Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less [2 ms]
+  Passed A_Hero_Run_Replays_Exactly_From_Its_Ghost [20 ms]
+  Passed Ads_Count_Only_Completed_Unique_Rewards [1 ms]
+  Passed Catalog_Has_Nine_Boys_And_Eight_Girls_And_Matches_The_Json [3 ms]
+  Passed Classic_Hit_Still_Costs_The_Full_Gap_And_Salma_Less [8 ms]
   Passed Coins_Need_Confirmation_Enough_Coins_And_Never_Charge_Twice [< 1 ms]
   Passed Equal_Rules_Are_Neutral_And_Stats_Are_Honest [< 1 ms]
 classic_b 0, sami 0, zaid 0, laith 0, karam 0, fahd 0, omar 0, rami 0, yazan 0, classic_g 0, lulu 0, noor 0, salma 0, dana 0, mira 0, jana 0, tala 0
 
-near misses: classic 54, Jana 54
-
-  Passed Every_Hero_Keeps_The_Street_Fair [1 s]
+  Passed Every_Hero_Keeps_The_Street_Fair [3 s]
   Standard Output Messages:
  classic_b 0, sami 0, zaid 0, laith 0, karam 0, fahd 0, omar 0, rami 0, yazan 0, classic_g 0, lulu 0, noor 0, salma 0, dana 0, mira 0, jana 0, tala 0
 
 
+near misses: classic 65, Jana 65
+
   Passed Excuses_Buy_Time_And_Mira_Has_One_More [1 ms]
-  Passed Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only [< 1 ms]
+  Passed Fahd_Starts_15_Percent_Faster_For_Eight_Seconds_Only [1 ms]
   Passed Laith_Jumps_Higher_And_Karam_Switches_Faster [< 1 ms]
-  Passed Legacy_Save_Migrates_Once_Even_When_Run_Twice [2 ms]
+  Passed Legacy_Save_Migrates_Once_Even_When_Run_Twice [3 ms]
   Passed Lulu_Stays_In_The_Air_Longer [< 1 ms]
-  Passed Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once [7 ms]
-  Passed Near_Miss_Pays_And_Jana_Pays_Double [95 ms]
+  Passed Metres_Unlock_At_The_Exact_Threshold_And_Count_Each_Segment_Once [8 ms]
+  Passed Near_Miss_Pays_And_Jana_Pays_Double [228 ms]
   Standard Output Messages:
- near misses: classic 54, Jana 54
+ near misses: classic 65, Jana 65
 
 
-  Passed Omar_Blocks_Only_The_First_Hit [2 ms]
-puddles seen 113006, classic slips 3, Dana dry steps 1108
-
+  Passed Omar_Blocks_Only_The_First_Hit [4 ms]
   Passed Purchases_Must_Be_Verified_Unique_And_Only_For_The_New_Boys [< 1 ms]
-  Passed Rain_Brings_Puddles_That_Dana_Never_Slips_On [1 s]
+puddles seen 110304, classic slips 1, Dana dry steps 1186
+
+  Passed Rain_Brings_Puddles_That_Dana_Never_Slips_On [2 s]
   Standard Output Messages:
- puddles seen 113006, classic slips 3, Dana dry steps 1108
+ puddles seen 110304, classic slips 1, Dana dry steps 1186
 
 
-  Passed Rami_Rides_A_Bike_For_Ten_Seconds_Instead_Of_Eight [1 ms]
+  Passed Rami_Rides_A_Bike_For_Ten_Seconds_Instead_Of_Eight [2 ms]
   Passed Save_Round_Trips_Rejects_Tampering_And_Falls_Back_To_The_Backup [< 1 ms]
   Passed Tala_Double_Jumps_Once_Then_Needs_A_Landing_And_Fifteen_Seconds [< 1 ms]
   Passed Yazan_Earns_115_Coins_For_100_With_The_Fraction_Carried [< 1 ms]
   Passed Each_Neighbour_Pays_Once_A_Week_And_A_New_Week_Starts_Over [< 1 ms]
-  Passed Every_Week_Has_Eight_Rising_Targets_Within_Reach [7 ms]
+  Passed Every_Week_Has_Eight_Rising_Targets_Within_Reach [15 ms]
   Passed The_Weeks_Prizes_Double_Once_And_Every_Ad_Placement_Is_Known [< 1 ms]
   Passed Weeks_Start_On_Monday [< 1 ms]
-  Passed A_Real_Run_Can_Meet_The_First_Goals [165 ms]
-  Passed Missions_Pay_Once_Rotate_And_Persist [1 ms]
-  Passed Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn [< 1 ms]
-  Passed The_Turned_Around_Goals_Want_Exactly_What_They_Say [1 ms]
-  Passed Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still [183 ms]
-  Passed Same_Seed_Same_Chase [5 ms]
+  Passed A_Real_Run_Can_Meet_The_First_Goals [376 ms]
+  Passed Missions_Pay_Once_Rotate_And_Persist [2 ms]
+  Passed Outfits_Cost_Coins_Once_And_Only_Owned_Ones_Are_Worn [1 ms]
+  Passed The_Turned_Around_Goals_Want_Exactly_What_They_Say [2 ms]
+  Passed Mom_Catches_The_Kid_By_Playing_Well_And_Not_By_Standing_Still [395 ms]
+  Passed Same_Seed_Same_Chase [11 ms]
   Passed The_Slipper_Hits_In_His_Lane_And_Waits_For_A_Fresh_One [1 ms]
   Passed A_Failing_Handler_Keeps_The_Grant_Queued [1 ms]
   Passed A_Stuck_Ad_Can_Be_Cancelled_And_A_Late_Answer_Then_Pays_Nothing [< 1 ms]
   Passed Catalog_Matches_The_Play_Products_Of_The_Shipped_App [< 1 ms]
+aunties planned 92, shouts when ignored 75, waves when jumped under 72
+
   Passed Csv_Skips_Empty_Ids [< 1 ms]
   Passed Every_Hero_Product_Id_Is_A_Kept_Product [< 1 ms]
   Passed Grants_Survive_A_Restart_And_Are_Delivered_Once_In_Order [< 1 ms]
@@ -341,26 +342,22 @@ puddles seen 113006, classic slips 3, Dana dry steps 1108
   Passed Prices_Keep_Currency_Text_As_Play_Gives_It [< 1 ms]
   Passed Purchase_Messages_From_Java_Parse [< 1 ms]
   Passed Reward_Messages_From_Java_Parse [< 1 ms]
-aunties planned 84, shouts when ignored 67, waves when jumped under 66
-
-live throws in 30 runs of 120 s with Mom 20 m behind: 118
-
   Passed Rewarded_Placements_Are_Fixed_And_Unknown_Ones_Are_Refused [< 1 ms]
-  Passed A_Jump_Under_The_Auntie_Pays_Otherwise_She_Tells_Mom [498 ms]
+  Passed A_Jump_Under_The_Auntie_Pays_Otherwise_She_Tells_Mom [1 s]
   Standard Output Messages:
- aunties planned 84, shouts when ignored 67, waves when jumped under 66
+ aunties planned 92, shouts when ignored 75, waves when jumped under 72
 
 
-  Passed At_Teta_House_Mom_Stops_No_Slipper_Arrives_And_The_Gap_Grows [6 ms]
-  Passed Chained_Dodges_Multiply_The_Near_Miss_And_A_Hit_Resets_Them [203 ms]
-  Passed Doing_Nothing_Gets_Caught_Quickly_And_Pressure_Grows_With_Distance [35 ms]
-  Passed Every_Play_Text_Is_In_Five_Languages [< 1 ms]
-  Passed Every_Stage_Opens_With_A_Safe_Warm_Up [9 ms]
-  Failed Her_First_Slipper_Never_Comes_At_The_Kids_Lane [105 ms]
+  Passed At_Teta_House_Mom_Stops_No_Slipper_Arrives_And_The_Gap_Grows [27 ms]
+  Passed Chained_Dodges_Multiply_The_Near_Miss_And_A_Hit_Resets_Them [476 ms]
+  Passed Doing_Nothing_Gets_Caught_Quickly_And_Pressure_Grows_With_Distance [86 ms]
+  Passed Every_Play_Text_Is_In_Five_Languages [1 ms]
+  Passed Every_Stage_Opens_With_A_Safe_Warm_Up [16 ms]
+  Failed Her_First_Slipper_Never_Comes_At_The_Kids_Lane [403 ms]
   Error Message:
-     seed 57 endless: her first slipper is a warning shot
-  Expected: not equal to 0
-  But was:  0
+     seed 100 endless: her first slipper is a warning shot
+  Expected: not equal to 1
+  But was:  1
 
   Stack Trace:
      at MomNext.Tests.PlayTests.Her_First_Slipper_Never_Comes_At_The_Kids_Lane() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 163
@@ -368,27 +365,19 @@ live throws in 30 runs of 120 s with Mom 20 m behind: 118
 1)    at MomNext.Tests.PlayTests.Her_First_Slipper_Never_Comes_At_The_Kids_Lane() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 163
 
 
-  Passed Mom_Throws_More_When_Close_And_Each_Live_Throw_Is_Marked_With_Free_Lanes [544 ms]
+live throws in 30 runs of 120 s with Mom 20 m behind: 68
+
+  Passed Mom_Throws_More_When_Close_And_Each_Live_Throw_Is_Marked_With_Free_Lanes [1 s]
   Standard Output Messages:
- live throws in 30 runs of 120 s with Mom 20 m behind: 118
+ live throws in 30 runs of 120 s with Mom 20 m behind: 68
 
 
-  Failed She_Shouts_A_Beat_Before_She_Throws [90 ms]
-  Error Message:
-     Expected: greater than 40
-  But was:  37
-
-  Stack Trace:
-     at MomNext.Tests.PlayTests.She_Shouts_A_Beat_Before_She_Throws() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 90
-
-1)    at MomNext.Tests.PlayTests.She_Shouts_A_Beat_Before_She_Throws() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 90
-
-
-  Failed Stray_Cats_Cross_And_One_That_Smells_Food_Trips_Mom [268 ms]
+  Passed She_Shouts_A_Beat_Before_She_Throws [231 ms]
+  Failed Stray_Cats_Cross_And_One_That_Smells_Food_Trips_Mom [499 ms]
   Error Message:
      the street cats are out
   Expected: greater than 300
-  But was:  66
+  But was:  103
 
   Stack Trace:
      at MomNext.Tests.PlayTests.Stray_Cats_Cross_And_One_That_Smells_Food_Trips_Mom() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 432
@@ -396,51 +385,61 @@ live throws in 30 runs of 120 s with Mom 20 m behind: 118
 1)    at MomNext.Tests.PlayTests.Stray_Cats_Cross_And_One_That_Smells_Food_Trips_Mom() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 432
 
 
-  Passed Teta_House_Comes_Now_And_Then_With_A_Rich_Quiet_Street [631 ms]
-arsenal: double 259, boomerang 496, spoon 512, pillow 230
-
-new set pieces 288, bot knocks in them 0
-
-  Passed The_Arsenal_Grows_With_Distance_Each_New_Weapon_Comes_Alone_And_Keeps_A_Lane [594 ms]
-  Standard Output Messages:
- arsenal: double 259, boomerang 496, spoon 512, pillow 230
-
-
-  Passed The_Bot_Gets_Through_The_New_Set_Pieces [1 s]
-  Standard Output Messages:
- new set pieces 288, bot knocks in them 0
-
-
-  Passed The_Bot_Still_Survives_With_Mom_Close [191 ms]
-  Passed The_First_Run_Gets_A_Magnet_And_Balloons_Early [3 ms]
-  Passed The_Golden_Letter_Comes_About_Once_A_Minute_And_Counts [688 ms]
-  Passed The_Night_Owl_And_The_Rain_Lover_Change_The_World [7 ms]
-  Passed The_Pillow_Is_Soft_And_A_New_Weapon_Is_Announced [20 ms]
-  Failed The_Stairs_The_Gas_Truck_And_The_Souk_Are_Built_And_Fair [20 ms]
+  Failed Teta_House_Comes_Now_And_Then_With_A_Rich_Quiet_Street [1 s]
   Error Message:
-     seed 6
-  Expected: -1
-  But was:  197
+     Expected: greater than 600
+  But was:  600
 
   Stack Trace:
-     at MomNext.Tests.PlayTests.The_Stairs_The_Gas_Truck_And_The_Souk_Are_Built_And_Fair() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 322
+     at MomNext.Tests.PlayTests.Teta_House_Comes_Now_And_Then_With_A_Rich_Quiet_Street() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 192
 
-1)    at MomNext.Tests.PlayTests.The_Stairs_The_Gas_Truck_And_The_Souk_Are_Built_And_Fair() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 322
+1)    at MomNext.Tests.PlayTests.Teta_House_Comes_Now_And_Then_With_A_Rich_Quiet_Street() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 192
 
 
-  Passed A_Kid_Who_Never_Jumps_Runs_The_Whole_Way_Without_A_Jump [2 ms]
-  Passed Family_Goals_Count_In_Campaign_Stages [3 ms]
-  Passed Runs_Never_Cost_Anything_There_Is_No_Energy [4 ms]
-  Passed Season_Outfits_Are_Free_In_Season_And_For_Coins_After [1 ms]
+arsenal: double 233, boomerang 505, spoon 491, pillow 229
+
+  Passed The_Arsenal_Grows_With_Distance_Each_New_Weapon_Comes_Alone_And_Keeps_A_Lane [1 s]
+  Standard Output Messages:
+ arsenal: double 233, boomerang 505, spoon 491, pillow 229
+
+
+new set pieces 267, bot knocks in them 1
+
+  Passed The_Bot_Gets_Through_The_New_Set_Pieces [2 s]
+  Standard Output Messages:
+ new set pieces 267, bot knocks in them 1
+
+
+  Passed The_Bot_Still_Survives_With_Mom_Close [442 ms]
+  Passed The_First_Run_Gets_A_Magnet_And_Balloons_Early [5 ms]
+  Passed The_Golden_Letter_Comes_About_Once_A_Minute_And_Counts [1 s]
+  Passed The_Night_Owl_And_The_Rain_Lover_Change_The_World [17 ms]
+  Passed The_Pillow_Is_Soft_And_A_New_Weapon_Is_Announced [26 ms]
+  Failed The_Stairs_The_Gas_Truck_And_The_Souk_Are_Built_And_Fair [1 s]
+  Error Message:
+     built: GasTruck
+  Expected: greater than 30
+  But was:  15
+
+  Stack Trace:
+     at MomNext.Tests.PlayTests.The_Stairs_The_Gas_Truck_And_The_Souk_Are_Built_And_Fair() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 324
+
+1)    at MomNext.Tests.PlayTests.The_Stairs_The_Gas_Truck_And_The_Souk_Are_Built_And_Fair() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/PlayTests.cs:line 324
+
+
+  Passed A_Kid_Who_Never_Jumps_Runs_The_Whole_Way_Without_A_Jump [3 ms]
+  Passed Family_Goals_Count_In_Campaign_Stages [8 ms]
+  Passed Runs_Never_Cost_Anything_There_Is_No_Energy [6 ms]
+  Passed Season_Outfits_Are_Free_In_Season_And_For_Coins_After [2 ms]
   Passed Showdown_Stages_Are_Harder_And_Pay_More [< 1 ms]
-  Passed Snow_Days_And_Back_To_School_Are_Seasons_Of_Their_Own [4 ms]
-  Passed The_Daily_Challenge_Turns_Each_Day_And_Pays_Once [1 ms]
+  Passed Snow_Days_And_Back_To_School_Are_Seasons_Of_Their_Own [7 ms]
+  Passed The_Daily_Challenge_Turns_Each_Day_And_Pays_Once [2 ms]
   Passed The_Forced_Ad_Comes_Every_Third_Run_And_Never_On_The_First_Day [< 1 ms]
-  Passed The_Mood_Wheel_Lands_On_Every_Prize_And_Pays_It [1 ms]
-  Passed The_No_Jump_Challenge_Can_Be_Done_By_Playing [26 ms]
+  Passed The_Mood_Wheel_Lands_On_Every_Prize_And_Pays_It [3 ms]
+  Passed The_No_Jump_Challenge_Can_Be_Done_By_Playing [57 ms]
   Passed The_Sorry_Revive_Never_Costs_More_Than_Two_Sweets [1 ms]
-  Passed The_Watcher_Counts_Slipper_Hits_Roof_Dodges_And_Clean_Coins [76 ms]
-  Passed Upgrade_Levels_Show_As_Pips_And_A_Name_That_Grows [1 ms]
+  Passed The_Watcher_Counts_Slipper_Hits_Roof_Dodges_And_Clean_Coins [186 ms]
+  Passed Upgrade_Levels_Show_As_Pips_And_A_Name_That_Grows [2 ms]
   Passed Trophies_And_Cat_Follow_Progress [< 1 ms]
   Passed Upgrades_Cost_Coins_Once_And_Persist [< 1 ms]
   Passed Early_Jump_Before_Landing_Happens_On_Landing [< 1 ms]
@@ -448,39 +447,41 @@ new set pieces 288, bot knocks in them 0
   Passed Jump_Lasts_066s_And_FastDrop_Lands_In_013s [< 1 ms]
   Passed Lanes_Speed_Jump_Match_ThePortMap [< 1 ms]
   Passed Combo_Tiers_Climb_In_Order_And_Have_Words [< 1 ms]
-  Passed Every_Season_Has_Its_Words_Goals_And_A_Real_End [< 1 ms]
+  Passed Every_Season_Has_Its_Words_Goals_And_A_Real_End [1 ms]
   Passed Progress_Counts_Goals_Pays_Once_And_Persists [< 1 ms]
   Passed The_Calendar_Picks_The_Right_Season [< 1 ms]
-  Passed Tokens_Turn_Up_On_A_Real_Run [70 ms]
+  Passed Tokens_Turn_Up_On_A_Real_Run [161 ms]
   Passed Daily_Cap_Counts_Per_Day [< 1 ms]
   Passed Daily_Gift_Walks_Seven_Days_And_Starts_Again_After_A_Missed_Day [< 1 ms]
   Passed Gems_Turn_Into_Coins_Five_For_Six_Hundred [< 1 ms]
-  Passed Menu_Strings_Exist_In_All_Five_Languages [3 ms]
+  Passed Menu_Strings_Exist_In_All_Five_Languages [5 ms]
   Passed Upgrades_Cost_More_Each_Level_And_Stop_At_The_Top [< 1 ms]
   Passed Wheel_Gives_One_Free_And_Two_Ad_Spins_A_Day [< 1 ms]
-  Passed Wheel_Picks_By_Weight_And_Every_Prize_Pays [3 ms]
-  Passed Bell_Adds_20_Anger_Once_And_Skills_Calm_Her [1 ms]
+  Passed Wheel_Picks_By_Weight_And_Every_Prize_Pays [6 ms]
+  Passed Bell_Adds_20_Anger_Once_And_Skills_Calm_Her [2 ms]
+  Passed Branch_Left_Middle_Right(0,"stairs") [4 ms]
+  Passed Branch_Left_Middle_Right(1,"market") [3 ms]
+  Passed Branch_Left_Middle_Right(2,"market") [3 ms]
 score 670 coins 3 hits 0 bestCombo 21 real 90.0s
 
-bus runs per 100 m (planned/spec): 1:0.69/0.35 2:0.33/0.38 3:0.15/0.41 4:0.00/0.44 5:0.14/0.47 6:0.09/0.50 7:0.13/0.53 8:0.24/0.56 9:0.23/0.59 10:0.22/0.62 11:0.32/0.65 12:0.24/0.68 13:0.30/0.71 14:0.29/0.74 15:0.28/0.77 16:0.36/0.80 17:0.35/0.83 18:0.27/0.86 19:0.25/0.89 20:0.40/0.92 21:0.08/0.95 22:0.23/0.98 23:0.15/1.01 24:0.30/1.04 25:0.35/1.07 26:0.28/1.10 27:0.47/1.13 28:0.46/1.16 29:0.26/1.19 30:0.21/1.20
+bus runs per 100 m (planned/spec): 1:0.87/0.35 2:0.33/0.38 3:0.15/0.41 4:0.00/0.44 5:0.42/0.47 6:0.47/0.50 7:0.38/0.53 8:0.24/0.56 9:0.23/0.59 10:0.34/0.62 11:0.43/0.65 12:0.55/0.68 13:0.50/0.71 14:0.68/0.74 15:0.56/0.77 16:0.54/0.80 17:0.35/0.83 18:0.61/0.86 19:0.25/0.89 20:0.56/0.92 21:0.08/0.95 22:0.30/0.98 23:0.37/1.01 24:0.24/1.04 25:0.28/1.07 26:0.21/1.10 27:0.67/1.13 28:0.46/1.16 29:0.26/1.19 30:0.26/1.20
 
-tier 1: combo 0 %, moving 0 %, tier 2: combo 0 %, moving 0 %, tier 3: combo 29 %, moving 12 %, tier 4: combo 35 %, moving 6 %, tier 5: combo 24 %, moving 4 %, tier 6: combo 35 %, moving 6 %
+tier 1: combo 7 %, moving 0 %, tier 2: combo 8 %, moving 0 %, tier 3: combo 30 %, moving 0 %, tier 4: combo 25 %, moving 4 %, tier 5: combo 31 %, moving 8 %, tier 6: combo 27 %, moving 7 %
 
-  Passed Branch_Left_Middle_Right(0,"stairs") [2 ms]
-  Passed Branch_Left_Middle_Right(1,"market") [1 ms]
-  Passed Branch_Left_Middle_Right(2,"market") [1 ms]
-  Passed Frame_Rate_Does_Not_Change_The_Outcome [9 ms]
-  Passed Full_Demo_Reaches_Grandma_And_Result [1 ms]
+coverage: 1:40 % 2:29 % 3:29 % 4:22 % 5:19 % 6:25 % 7:20 % 8:16 % 9:11 % 10:15 % 11:18 % 12:22 % 13:24 % 14:26 % 15:24 % 16:22 % 17:15 % 18:26 % 19:11 % 20:30 % 21:8 % 22:21 % 23:15 % 24:12 % 25:19 % 26:13 % 27:34 % 28:19 % 29:14 % 30:16 %; runs beside another run 34/281
+
+  Passed Frame_Rate_Does_Not_Change_The_Outcome [18 ms]
+  Passed Full_Demo_Reaches_Grandma_And_Result [3 ms]
   Standard Output Messages:
  score 670 coins 3 hits 0 bestCombo 21 real 90.0s
 
 
-  Passed Retry_50_Times_Does_Not_Grow [74 ms]
-  Failed Bus_Runs_Per_100_Metres_Follow_The_Tiers [34 ms]
+  Passed Retry_50_Times_Does_Not_Grow [165 ms]
+  Failed Bus_Runs_Per_100_Metres_Follow_The_Tiers [54 ms]
   Error Message:
-     stage 3: 0.15 per 100 m, want 0.41; stage 4: 0.00 per 100 m, want 0.44; stage 5: 0.14 per 100 m, want 0.47; stage 6: 0.09 per 100 m, want 0.50; stage 7: 0.13 per 100 m, want 0.53; stage 8: 0.24 per 100 m, want 0.56; stage 9: 0.23 per 100 m, want 0.59; stage 10: 0.22 per 100 m, want 0.62; stage 11: 0.32 per 100 m, want 0.65; stage 12: 0.24 per 100 m, want 0.68; stage 13: 0.30 per 100 m, want 0.71; stage 14: 0.29 per 100 m, want 0.74; stage 15: 0.28 per 100 m, want 0.77; stage 16: 0.36 per 100 m, want 0.80; stage 17: 0.35 per 100 m, want 0.83; stage 18: 0.27 per 100 m, want 0.86; stage 19: 0.25 per 100 m, want 0.89; stage 20: 0.40 per 100 m, want 0.92; stage 21: 0.08 per 100 m, want 0.95; stage 22: 0.23 per 100 m, want 0.98; stage 23: 0.15 per 100 m, want 1.01; stage 24: 0.30 per 100 m, want 1.04; stage 25: 0.35 per 100 m, want 1.07; stage 26: 0.28 per 100 m, want 1.10; stage 27: 0.47 per 100 m, want 1.13; stage 28: 0.46 per 100 m, want 1.16; stage 29: 0.26 per 100 m, want 1.19; stage 30: 0.21 per 100 m, want 1.20
+     stage 3: 0.15 per 100 m, want 0.41; stage 4: 0.00 per 100 m, want 0.44; stage 7: 0.38 per 100 m, want 0.53; stage 8: 0.24 per 100 m, want 0.56; stage 9: 0.23 per 100 m, want 0.59; stage 10: 0.34 per 100 m, want 0.62; stage 11: 0.43 per 100 m, want 0.65; stage 13: 0.50 per 100 m, want 0.71; stage 15: 0.56 per 100 m, want 0.77; stage 16: 0.54 per 100 m, want 0.80; stage 17: 0.35 per 100 m, want 0.83; stage 18: 0.61 per 100 m, want 0.86; stage 19: 0.25 per 100 m, want 0.89; stage 20: 0.56 per 100 m, want 0.92; stage 21: 0.08 per 100 m, want 0.95; stage 22: 0.30 per 100 m, want 0.98; stage 23: 0.37 per 100 m, want 1.01; stage 24: 0.24 per 100 m, want 1.04; stage 25: 0.28 per 100 m, want 1.07; stage 26: 0.21 per 100 m, want 1.10; stage 27: 0.67 per 100 m, want 1.13; stage 28: 0.46 per 100 m, want 1.16; stage 29: 0.26 per 100 m, want 1.19; stage 30: 0.26 per 100 m, want 1.20
   Expected: <empty>
-  But was:  < "stage 3: 0.15 per 100 m, want 0.41", "stage 4: 0.00 per 100 m, want 0.44", "stage 5: 0.14 per 100 m, want 0.47", "stage 6: 0.09 per 100 m, want 0.50", "stage 7: 0.13 per 100 m, want 0.53", "stage 8: 0.24 per 100 m, want 0.56", "stage 9: 0.23 per 100 m, want 0.59", "stage 10: 0.22 per 100 m, want 0.62", "stage 11: 0.32 per 100 m, want 0.65", "stage 12: 0.24 per 100 m, want 0.68"... >
+  But was:  < "stage 3: 0.15 per 100 m, want 0.41", "stage 4: 0.00 per 100 m, want 0.44", "stage 7: 0.38 per 100 m, want 0.53", "stage 8: 0.24 per 100 m, want 0.56", "stage 9: 0.23 per 100 m, want 0.59", "stage 10: 0.34 per 100 m, want 0.62", "stage 11: 0.43 per 100 m, want 0.65", "stage 13: 0.50 per 100 m, want 0.71", "stage 15: 0.56 per 100 m, want 0.77", "stage 16: 0.54 per 100 m, want 0.80"... >
 
   Stack Trace:
      at MomNext.Tests.StreetTests.Bus_Runs_Per_100_Metres_Follow_The_Tiers() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 31
@@ -489,268 +490,280 @@ tier 1: combo 0 %, moving 0 %, tier 2: combo 0 %, moving 0 %, tier 3: combo 29 %
 
 
   Standard Output Messages:
- bus runs per 100 m (planned/spec): 1:0.69/0.35 2:0.33/0.38 3:0.15/0.41 4:0.00/0.44 5:0.14/0.47 6:0.09/0.50 7:0.13/0.53 8:0.24/0.56 9:0.23/0.59 10:0.22/0.62 11:0.32/0.65 12:0.24/0.68 13:0.30/0.71 14:0.29/0.74 15:0.28/0.77 16:0.36/0.80 17:0.35/0.83 18:0.27/0.86 19:0.25/0.89 20:0.40/0.92 21:0.08/0.95 22:0.23/0.98 23:0.15/1.01 24:0.30/1.04 25:0.35/1.07 26:0.28/1.10 27:0.47/1.13 28:0.46/1.16 29:0.26/1.19 30:0.21/1.20
+ bus runs per 100 m (planned/spec): 1:0.87/0.35 2:0.33/0.38 3:0.15/0.41 4:0.00/0.44 5:0.42/0.47 6:0.47/0.50 7:0.38/0.53 8:0.24/0.56 9:0.23/0.59 10:0.34/0.62 11:0.43/0.65 12:0.55/0.68 13:0.50/0.71 14:0.68/0.74 15:0.56/0.77 16:0.54/0.80 17:0.35/0.83 18:0.61/0.86 19:0.25/0.89 20:0.56/0.92 21:0.08/0.95 22:0.30/0.98 23:0.37/1.01 24:0.24/1.04 25:0.28/1.07 26:0.21/1.10 27:0.67/1.13 28:0.46/1.16 29:0.26/1.19 30:0.26/1.20
 
 
-  Failed Combo_Rows_And_Moving_Hazards_Grow_With_The_Tier [35 ms]
+  Failed Combo_Rows_And_Moving_Hazards_Grow_With_The_Tier [56 ms]
   Error Message:
      Expected: greater than 0.080000000000000002d
-  But was:  0.058823529411764705d
+  But was:  0.066666666666666666d
 
   Stack Trace:
-     at MomNext.Tests.StreetTests.Combo_Rows_And_Moving_Hazards_Grow_With_The_Tier() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 339
+     at MomNext.Tests.StreetTests.Combo_Rows_And_Moving_Hazards_Grow_With_The_Tier() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 341
 
-1)    at MomNext.Tests.StreetTests.Combo_Rows_And_Moving_Hazards_Grow_With_The_Tier() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 339
+1)    at MomNext.Tests.StreetTests.Combo_Rows_And_Moving_Hazards_Grow_With_The_Tier() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 341
 
 
   Standard Output Messages:
- tier 1: combo 0 %, moving 0 %, tier 2: combo 0 %, moving 0 %, tier 3: combo 29 %, moving 12 %, tier 4: combo 35 %, moving 6 %, tier 5: combo 24 %, moving 4 %, tier 6: combo 35 %, moving 6 %
+ tier 1: combo 7 %, moving 0 %, tier 2: combo 8 %, moving 0 %, tier 3: combo 30 %, moving 0 %, tier 4: combo 25 %, moving 4 %, tier 5: combo 31 %, moving 8 %, tier 6: combo 27 %, moving 7 %
 
 
-  Passed Config_Json_Matches_The_Code [< 1 ms]
-coverage: 1:41 % 2:33 % 3:16 % 4:22 % 5:20 % 6:17 % 7:8 % 8:16 % 9:13 % 10:12 % 11:15 % 12:26 % 13:25 % 14:21 % 15:23 % 16:18 % 17:20 % 18:15 % 19:10 % 20:25 % 21:8 % 22:14 % 23:8 % 24:15 % 25:17 % 26:15 % 27:33 % 28:21 % 29:12 % 30:13 %; runs beside another run 35/254
-
-Mom's street throws per 10 s (planned/spec): tier 1: 1.04/0.6, tier 2: 1.51/0.8, tier 3: 1.04/1.0, tier 4: 1.02/1.2, tier 5: 1.66/1.4, tier 6: 1.88/1.6
-
-longest stretch without a vehicle (planned/max): 1: 1.6/14 s, 6: 7.0/12 s, 11: 8.4/11 s, 16: 3.0/10 s, 21: 10.1/9 s, 26: 6.2/8 s, 30: 5.6/8 s
-
-2 BusFromCars at 9.7 s; 3 StairsStreet at 24.5 s; 4 SpringAndLine at 8.9 s; 5 CrossingCat at 9.5 s; 9 RollingCylinder at 9.0 s; 11 Funnel at 7.7 s; 13 RoofHazards at 10.4 s; 17 SlowCart at 9.3 s
-
-  Failed Coverage_By_Tier_And_Two_Lanes_Side_By_Side [32 ms]
+  Passed Config_Json_Matches_The_Code [1 ms]
+  Failed Coverage_By_Tier_And_Two_Lanes_Side_By_Side [54 ms]
   Error Message:
-     stage 3: 16 % of the street, want 35 %; stage 4: 22 % of the street, want 35 %; stage 5: 20 % of the street, want 35 %; stage 6: 17 % of the street, want 42 %; stage 7: 8 % of the street, want 42 %; stage 8: 16 % of the street, want 42 %; stage 9: 13 % of the street, want 42 %; stage 10: 12 % of the street, want 42 %; stage 11: 15 % of the street, want 48 %; stage 12: 26 % of the street, want 48 %; stage 13: 25 % of the street, want 48 %; stage 14: 21 % of the street, want 48 %; stage 15: 23 % of the street, want 48 %; stage 16: 18 % of the street, want 52 %; stage 17: 20 % of the street, want 52 %; stage 18: 15 % of the street, want 52 %; stage 19: 10 % of the street, want 52 %; stage 20: 25 % of the street, want 52 %; stage 21: 8 % of the street, want 56 %; stage 22: 14 % of the street, want 56 %; stage 23: 8 % of the street, want 56 %; stage 24: 15 % of the street, want 56 %; stage 25: 17 % of the street, want 56 %; stage 26: 15 % of the street, want 60 %; stage 27: 33 % of the street, want 60 %; stage 28: 21 % of the street, want 60 %; stage 29: 12 % of the street, want 60 %; stage 30: 13 % of the street, want 60 %
+     stage 4: 22 % of the street, want 35 %; stage 5: 19 % of the street, want 35 %; stage 6: 25 % of the street, want 42 %; stage 7: 20 % of the street, want 42 %; stage 8: 16 % of the street, want 42 %; stage 9: 11 % of the street, want 42 %; stage 10: 15 % of the street, want 42 %; stage 11: 18 % of the street, want 48 %; stage 12: 22 % of the street, want 48 %; stage 13: 24 % of the street, want 48 %; stage 14: 26 % of the street, want 48 %; stage 15: 24 % of the street, want 48 %; stage 16: 22 % of the street, want 52 %; stage 17: 15 % of the street, want 52 %; stage 18: 26 % of the street, want 52 %; stage 19: 11 % of the street, want 52 %; stage 20: 30 % of the street, want 52 %; stage 21: 8 % of the street, want 56 %; stage 22: 21 % of the street, want 56 %; stage 23: 15 % of the street, want 56 %; stage 24: 12 % of the street, want 56 %; stage 25: 19 % of the street, want 56 %; stage 26: 13 % of the street, want 60 %; stage 27: 34 % of the street, want 60 %; stage 28: 19 % of the street, want 60 %; stage 29: 14 % of the street, want 60 %; stage 30: 16 % of the street, want 60 %
   Expected: <empty>
-  But was:  < "stage 3: 16 % of the street, want 35 %", "stage 4: 22 % of the street, want 35 %", "stage 5: 20 % of the street, want 35 %", "stage 6: 17 % of the street, want 42 %", "stage 7: 8 % of the street, want 42 %", "stage 8: 16 % of the street, want 42 %", "stage 9: 13 % of the street, want 42 %", "stage 10: 12 % of the street, want 42 %", "stage 11: 15 % of the street, want 48 %", "stage 12: 26 % of the street, want 48 %"... >
+  But was:  < "stage 4: 22 % of the street, want 35 %", "stage 5: 19 % of the street, want 35 %", "stage 6: 25 % of the street, want 42 %", "stage 7: 20 % of the street, want 42 %", "stage 8: 16 % of the street, want 42 %", "stage 9: 11 % of the street, want 42 %", "stage 10: 15 % of the street, want 42 %", "stage 11: 18 % of the street, want 48 %", "stage 12: 22 % of the street, want 48 %", "stage 13: 24 % of the street, want 48 %"... >
 
   Stack Trace:
-     at MomNext.Tests.StreetTests.Coverage_By_Tier_And_Two_Lanes_Side_By_Side() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 138
+     at MomNext.Tests.StreetTests.Coverage_By_Tier_And_Two_Lanes_Side_By_Side() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 140
 
-1)    at MomNext.Tests.StreetTests.Coverage_By_Tier_And_Two_Lanes_Side_By_Side() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 138
+1)    at MomNext.Tests.StreetTests.Coverage_By_Tier_And_Two_Lanes_Side_By_Side() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 140
 
 
   Standard Output Messages:
- coverage: 1:41 % 2:33 % 3:16 % 4:22 % 5:20 % 6:17 % 7:8 % 8:16 % 9:13 % 10:12 % 11:15 % 12:26 % 13:25 % 14:21 % 15:23 % 16:18 % 17:20 % 18:15 % 19:10 % 20:25 % 21:8 % 22:14 % 23:8 % 24:15 % 25:17 % 26:15 % 27:33 % 28:21 % 29:12 % 30:13 %; runs beside another run 35/254
+ coverage: 1:40 % 2:29 % 3:29 % 4:22 % 5:19 % 6:25 % 7:20 % 8:16 % 9:11 % 10:15 % 11:18 % 12:22 % 13:24 % 14:26 % 15:24 % 16:22 % 17:15 % 18:26 % 19:11 % 20:30 % 21:8 % 22:21 % 23:15 % 24:12 % 25:19 % 26:13 % 27:34 % 28:19 % 29:14 % 30:16 %; runs beside another run 34/281
 
 
   Passed Endless_Speeds_Up_In_Three_Bands_Then_Gets_Harder_By_Distance [< 1 ms]
   Passed Every_Street_Text_Has_Five_Languages [< 1 ms]
-  Failed Minibuses_Come_From_Stage_7_Always_With_A_Ramp_Beside_And_Honk_First [32 ms]
-  Error Message:
-     oncoming minibuses in the stages from 7
-  Expected: greater than 15
-  But was:  15
+Mom's street throws per 10 s (planned/spec): tier 1: 0.76/0.6, tier 2: 1.51/0.8, tier 3: 1.31/1.0, tier 4: 1.14/1.2, tier 5: 1.91/1.4, tier 6: 1.88/1.6
 
-  Stack Trace:
-     at MomNext.Tests.StreetTests.Minibuses_Come_From_Stage_7_Always_With_A_Ramp_Beside_And_Honk_First() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 219
+longest stretch without a vehicle (planned/max): 1: 1.6/14 s, 6: 6.7/12 s, 11: 7.0/11 s, 16: 3.0/10 s, 21: 13.0/9 s, 26: 4.4/8 s, 30: 5.6/8 s
 
-1)    at MomNext.Tests.StreetTests.Minibuses_Come_From_Stage_7_Always_With_A_Ramp_Beside_And_Honk_First() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 219
+2 BusFromCars at 9.7 s; 3 StairsStreet at 24.5 s; 4 SpringAndLine at 8.9 s; 5 CrossingCat at 9.5 s; 8 BalloonAndRoofHop at 38.0 s; 9 RollingCylinder at 9.0 s; 11 Funnel at 7.7 s; 13 RoofHazards at 10.4 s; 17 SlowCart at 9.3 s
 
+stage 1: runs 10 (bus 5), beats 17, minibuses 0, lines 0, balloons 0, patterns 44, dropped 12: zigzag 10, mom 2
+  tries: beat:authored 103, beat:retry 5, beat:unfair 1, bus:long 1, drop:mom:unfair 2, drop:zigzag:unfair 10, run:bus 4, run:cars 1, run:cars-for-bus 1, run:nolane 2
+  sections: Str@0-7(0r0b) Par!@7-18(5r2b) Cou@18-25(3r1b) Str!@25-35(2r2b) Cou@35-42(0r0b)
+stage 5: runs 5 (bus 3), beats 12, minibuses 0, lines 0, balloons 0, patterns 37, dropped 12: mom 6, zigzag 3, gate 2, mom:double 1
+  tries: beat:authored 108, beat:quiet 10, drop:gate:unfair 2, drop:mom:double:gap 1, drop:mom:gap 1, drop:mom:unfair 5, drop:zigzag:unfair 3, run:bus 2, run:cars 1
+  sections: Str@0-7(0r0b) Par!@7-17(3r2b) Str@17-26(2r1b) Sta!@26-36(0r0b) Ben@36-41(0r0b)
+stage 10: runs 6 (bus 3), beats 42, minibuses 0, lines 2, balloons 1, patterns 27, dropped 24: minibus 8, zigzag 6, gate 3, cat 2, mom:boomerang 1, cars 1, mom 1, cross 1, spring 1
+  tries: beat:authored 122, beat:quiet 2, drop:cars:unfair 1, drop:cat:unfair 2, drop:cross:unfair 1, drop:gate:unfair 3, drop:minibus:need 1, drop:minibus:ramp 7, drop:mom:boomerang:unfair 1, drop:mom:unfair 1, drop:spring:unfair 1, drop:zigzag:gap 1, drop:zigzag:unfair 5, run:bus 3, run:cars 1, run:nolane 8
+  sections: Ben@0-7(0r0b) Par!@7-18(4r2b) Cou@18-25(1r0b) Sta!@25-40(1r1b) Ben@40-45(0r0b)
+stage 15: runs 10 (bus 6), beats 87, minibuses 1, lines 2, balloons 1, patterns 18, dropped 20: minibus 14, cars 2, zigzag 2, gate 1, mom:spoon 1
+  tries: beat:authored 133, beat:retry 17, beat:unfair 4, drop:cars:unfair 2, drop:gate:unfair 1, drop:minibus:need 2, drop:minibus:ramp 12, drop:mom:spoon:unfair 1, drop:zigzag:unfair 2, run:bus 3, run:nolane 14
+  sections: Cou@0-7(0r0b) Par!@7-22(6r3b) Cou@22-31(4r3b) Sta!@31-52(0r0b)
+stage 20: runs 12 (bus 7), beats 120, minibuses 0, lines 2, balloons 1, patterns 13, dropped 30: minibus 19, cars 4, zigzag 3, gate 2, mom:boomerang 1, cat 1
+  tries: beat:authored 135, beat:empty 2, beat:retry 20, beat:unfair 5, drop:cars:unfair 4, drop:cat:unfair 1, drop:gate:unfair 2, drop:minibus:need 4, drop:minibus:ramp 14, drop:minibus:unfair 1, drop:mom:boomerang:unfair 1, drop:zigzag:unfair 3, run:bus 5, run:nolane 17
+  sections: Ben@0-7(0r0b) Par!@7-24(6r4b) Str@24-32(4r2b) Sta!@32-54(2r1b)
+stage 25: runs 9 (bus 4), beats 123, minibuses 2, lines 2, balloons 2, patterns 11, dropped 42: minibus 26, zigzag 6, mom 2, gate 2, bus 1, roof_sign 1, under_line 1, mom:pillow 1, cat 1, funnel 1
+  tries: beat:authored 184, beat:retry 56, beat:unfair 11, bus:finish 1, drop:bus:unfair 1, drop:cat:unfair 1, drop:funnel:gap 1, drop:gate:unfair 2, drop:minibus:ramp 26, drop:mom:gap 1, drop:mom:pillow:gap 1, drop:mom:unfair 1, drop:roof_sign:need 1, drop:under_line:unfair 1, drop:zigzag:gap 1, drop:zigzag:unfair 5, run:bus 4, run:cars-for-bus 1, run:nolane 23
+  sections: Cou@0-7(0r0b) Par!@7-24(3r2b) Cou@24-32(2r1b) Sta!@32-53(4r1b)
+stage 30: runs 12 (bus 5), beats 112, minibuses 0, lines 3, balloons 2, patterns 10, dropped 51: minibus 34, zigzag 3, cars 3, under_line 2, bus_stairs 2, spring 2, gate 2, aunt 1, cat 1, mom:spoon 1
+  tries: beat:authored 184, beat:empty 2, beat:retry 98, beat:unfair 23, drop:aunt:gap 1, drop:bus_stairs:need 1, drop:bus_stairs:unfair 1, drop:cars:unfair 3, drop:cat:unfair 1, drop:gate:unfair 2, drop:minibus:need 3, drop:minibus:ramp 29, drop:minibus:unfair 2, drop:mom:spoon:unfair 1, drop:spring:unfair 2, drop:under_line:unfair 2, drop:zigzag:unfair 3, run:bus 4, run:nolane 33
+  sections: Cou@0-7(0r0b) Par!@7-23(7r2b) Cou@23-31(2r1b) Sta!@31-52(1r1b) Cou@52-60(2r1b) Sta!@60-71(0r0b)
+stage 10 trace: line 8.7s 148m lane 0; line 35.5s 692m lane 2 (finish line 893 m); line rows 2
+endless seed 1: runs 51, beats 26, dropped 22: under_line 7, bus 7, cars 2, spring 2, balloon 1, roof_tank 1, mom 1, line 1
+sections: Ben@0 Par@5 Cou@16 Str@23 Str@33 Sta@41 Ben@61 Sta@69 Str@89 Sta@100 Str@121 Sta@128 Cou@149 Sta@157 Cou@178 Sta@189 Ben@210 Sta@217 Ben@238 Sta@247 Ben@268 Sta@278 Ben@299
 
-  Passed Mom_Throws_At_The_Tiers_Rate_And_Her_Mark_Never_Drops_Under_0_6_s [71 ms]
+stages 16-30: 15/95 bus stretches with a roof thing
+stage 20 bot: roof things jumped 0, bus roofs 9
+
+  Passed Minibuses_Come_From_Stage_7_Always_With_A_Ramp_Beside_And_Honk_First [67 ms]
+  Passed Mom_Throws_At_The_Tiers_Rate_And_Her_Mark_Never_Drops_Under_0_6_s [116 ms]
   Standard Output Messages:
- Mom's street throws per 10 s (planned/spec): tier 1: 1.04/0.6, tier 2: 1.51/0.8, tier 3: 1.04/1.0, tier 4: 1.02/1.2, tier 5: 1.66/1.4, tier 6: 1.88/1.6
+ Mom's street throws per 10 s (planned/spec): tier 1: 0.76/0.6, tier 2: 1.51/0.8, tier 3: 1.31/1.0, tier 4: 1.14/1.2, tier 5: 1.91/1.4, tier 6: 1.88/1.6
 
 
-  Passed Never_All_Three_Lanes_Parked [29 ms]
-  Failed Never_Too_Long_Without_Something_To_Climb [74 ms]
+  Passed Never_All_Three_Lanes_Parked [49 ms]
+  Failed Never_Too_Long_Without_Something_To_Climb [136 ms]
   Error Message:
-     stage 19: 10.3 s with nothing to climb from 21.2 s (max 10); stage 21: 10.1 s with nothing to climb from 20.8 s (max 9); stage 23: 9.2 s with nothing to climb from 22.3 s (max 9); endless seed 1: 12.8 s from 95.1 s (max 9); endless seed 1: 15.0 s from 120.0 s (max 8); endless seed 1: 9.7 s from 219.6 s (max 8); endless seed 2: 9.0 s from 118.4 s (max 8); endless seed 2: 9.5 s from 224.8 s (max 8); endless seed 3: 11.9 s from 51.6 s (max 11); endless seed 3: 8.7 s from 114.4 s (max 8); endless seed 3: 13.4 s from 219.3 s (max 8); endless seed 4: 18.4 s from 56.5 s (max 11)
+     stage 21: 13.0 s with nothing to climb from 17.3 s (max 9); stage 23: 9.0 s with nothing to climb from 21.8 s (max 9); endless seed 1: 8.7 s from 148.8 s (max 8); endless seed 2: 8.7 s from 149.1 s (max 8); endless seed 2: 11.2 s from 268.2 s (max 8); endless seed 3: 8.7 s from 148.2 s (max 8); endless seed 4: 8.7 s from 150.2 s (max 8); endless seed 4: 8.7 s from 239.9 s (max 8); endless seed 4: 11.2 s from 268.6 s (max 8); endless seed 5: 8.7 s from 115.7 s (max 8); endless seed 5: 8.7 s from 144.6 s (max 8); endless seed 6: 8.7 s from 148.3 s (max 8)
   Expected: <empty>
-  But was:  < "stage 19: 10.3 s with nothing to climb from 21.2 s (max 10)", "stage 21: 10.1 s with nothing to climb from 20.8 s (max 9)", "stage 23: 9.2 s with nothing to climb from 22.3 s (max 9)", "endless seed 1: 12.8 s from 95.1 s (max 9)", "endless seed 1: 15.0 s from 120.0 s (max 8)", "endless seed 1: 9.7 s from 219.6 s (max 8)", "endless seed 2: 9.0 s from 118.4 s (max 8)", "endless seed 2: 9.5 s from 224.8 s (max 8)", "endless seed 3: 11.9 s from 51.6 s (max 11)", "endless seed 3: 8.7 s from 114.4 s (max 8)"... >
+  But was:  < "stage 21: 13.0 s with nothing to climb from 17.3 s (max 9)", "stage 23: 9.0 s with nothing to climb from 21.8 s (max 9)", "endless seed 1: 8.7 s from 148.8 s (max 8)", "endless seed 2: 8.7 s from 149.1 s (max 8)", "endless seed 2: 11.2 s from 268.2 s (max 8)", "endless seed 3: 8.7 s from 148.2 s (max 8)", "endless seed 4: 8.7 s from 150.2 s (max 8)", "endless seed 4: 8.7 s from 239.9 s (max 8)", "endless seed 4: 11.2 s from 268.6 s (max 8)", "endless seed 5: 8.7 s from 115.7 s (max 8)"... >
 
   Stack Trace:
-     at MomNext.Tests.StreetTests.Never_Too_Long_Without_Something_To_Climb() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 120
+     at MomNext.Tests.StreetTests.Never_Too_Long_Without_Something_To_Climb() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 122
 
-1)    at MomNext.Tests.StreetTests.Never_Too_Long_Without_Something_To_Climb() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 120
+1)    at MomNext.Tests.StreetTests.Never_Too_Long_Without_Something_To_Climb() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 122
 
 
   Standard Output Messages:
- longest stretch without a vehicle (planned/max): 1: 1.6/14 s, 6: 7.0/12 s, 11: 8.4/11 s, 16: 3.0/10 s, 21: 10.1/9 s, 26: 6.2/8 s, 30: 5.6/8 s
+ longest stretch without a vehicle (planned/max): 1: 1.6/14 s, 6: 6.7/12 s, 11: 7.0/11 s, 16: 3.0/10 s, 21: 13.0/9 s, 26: 4.4/8 s, 30: 5.6/8 s
 
 
-  Passed No_Bonus_Prop_Right_Before_A_Hazard_In_Its_Lane [16 ms]
-  Failed One_New_Thing_Per_Stage_Shown_Alone_First_Mixed_Two_Stages_Later [19 ms]
+  Passed No_Bonus_Prop_Right_Before_A_Hazard_In_Its_Lane [26 ms]
+  Failed One_New_Thing_Per_Stage_Shown_Alone_First_Mixed_Two_Stages_Later [32 ms]
   Error Message:
-     stage 7 does not show its new Minibus; stage 8 does not show its new BalloonAndRoofHop; stage 10 does not show its new TaxiDoor
+     stage 7 does not show its new Minibus; stage 8: its new BalloonAndRoofHop at 38.0 s is not alone (Box|-|- under_line at 37.85 s); stage 10 does not show its new TaxiDoor
   Expected: <empty>
-  But was:  < "stage 7 does not show its new Minibus", "stage 8 does not show its new BalloonAndRoofHop", "stage 10 does not show its new TaxiDoor" >
+  But was:  < "stage 7 does not show its new Minibus", "stage 8: its new BalloonAndRoofHop at 38.0 s is not alone (Box|-|- under_line at 37.85 s)", "stage 10 does not show its new TaxiDoor" >
 
   Stack Trace:
-     at MomNext.Tests.StreetTests.One_New_Thing_Per_Stage_Shown_Alone_First_Mixed_Two_Stages_Later() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 419
+     at MomNext.Tests.StreetTests.One_New_Thing_Per_Stage_Shown_Alone_First_Mixed_Two_Stages_Later() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 421
 
-1)    at MomNext.Tests.StreetTests.One_New_Thing_Per_Stage_Shown_Alone_First_Mixed_Two_Stages_Later() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 419
+1)    at MomNext.Tests.StreetTests.One_New_Thing_Per_Stage_Shown_Alone_First_Mixed_Two_Stages_Later() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 421
 
 
   Standard Output Messages:
- 2 BusFromCars at 9.7 s; 3 StairsStreet at 24.5 s; 4 SpringAndLine at 8.9 s; 5 CrossingCat at 9.5 s; 9 RollingCylinder at 9.0 s; 11 Funnel at 7.7 s; 13 RoofHazards at 10.4 s; 17 SlowCart at 9.3 s
+ 2 BusFromCars at 9.7 s; 3 StairsStreet at 24.5 s; 4 SpringAndLine at 8.9 s; 5 CrossingCat at 9.5 s; 8 BalloonAndRoofHop at 38.0 s; 9 RollingCylinder at 9.0 s; 11 Funnel at 7.7 s; 13 RoofHazards at 10.4 s; 17 SlowCart at 9.3 s
 
 
-stage 1: runs 10 (bus 4), beats 13, minibuses 0, lines 0, balloons 0, patterns 44, dropped 14: zigzag 10, mom 4
-stage 5: runs 6 (bus 1), beats 16, minibuses 0, lines 1, balloons 0, patterns 36, dropped 15: zigzag 6, mom:double 4, mom 2, gate 2, school 1
-stage 10: runs 5 (bus 2), beats 41, minibuses 0, lines 2, balloons 1, patterns 23, dropped 18: minibus 8, mom 4, cat 2, zigzag 2, gate 2
-stage 15: runs 10 (bus 3), beats 74, minibuses 1, lines 2, balloons 1, patterns 20, dropped 22: minibus 13, gate 3, funnel 2, cat 1, zigzag 1, mom:double 1, mom 1
-stage 20: runs 13 (bus 5), beats 110, minibuses 1, lines 3, balloons 1, patterns 12, dropped 25: minibus 18, zigzag 4, mom 1, cat 1, cross 1
-stage 25: runs 7 (bus 5), beats 122, minibuses 1, lines 3, balloons 2, patterns 9, dropped 37: minibus 26, zigzag 4, gate 2, school 1, cat 1, mom 1, mom:pillow 1, mom:boomerang 1
-stage 30: runs 11 (bus 4), beats 107, minibuses 1, lines 3, balloons 2, patterns 11, dropped 45: minibus 33, gate 4, mom 2, zigzag 2, cat 1, aunt 1, mom:double 1, mom:spoon 1
-stage 10 trace: line 8.7s 148m lane 0; line 45.9s 922m lane 2 (finish line 893 m); line rows 1
-endless seed 1: runs 50, beats 21, dropped 10: under_line 3, minibus 2, cat 1, bus_stairs 1, school 1, roof_sign 1, mom 1
-sections: Ben@0 Par@5 Ben@16 Ben@21 Cou@31 Sta@39 Str@49 Roo@57 Cou@67 Sta@74 Cou@85 Sou@95 Cou@103 Sta@110 Cou@120 Sou@128 Cou@135 Sta@142 Cou@152 Par@160 Str@176 Sta@186 Ben@197 Par@205 Str@221 Sta@229 Ben@240 Str@247 Str@264 Sta@274
+  Passed Report_What_The_Street_Plans [21 ms]
+  Standard Output Messages:
+ stage 1: runs 10 (bus 5), beats 17, minibuses 0, lines 0, balloons 0, patterns 44, dropped 12: zigzag 10, mom 2
+   tries: beat:authored 103, beat:retry 5, beat:unfair 1, bus:long 1, drop:mom:unfair 2, drop:zigzag:unfair 10, run:bus 4, run:cars 1, run:cars-for-bus 1, run:nolane 2
+   sections: Str@0-7(0r0b) Par!@7-18(5r2b) Cou@18-25(3r1b) Str!@25-35(2r2b) Cou@35-42(0r0b)
+ stage 5: runs 5 (bus 3), beats 12, minibuses 0, lines 0, balloons 0, patterns 37, dropped 12: mom 6, zigzag 3, gate 2, mom:double 1
+   tries: beat:authored 108, beat:quiet 10, drop:gate:unfair 2, drop:mom:double:gap 1, drop:mom:gap 1, drop:mom:unfair 5, drop:zigzag:unfair 3, run:bus 2, run:cars 1
+   sections: Str@0-7(0r0b) Par!@7-17(3r2b) Str@17-26(2r1b) Sta!@26-36(0r0b) Ben@36-41(0r0b)
+ stage 10: runs 6 (bus 3), beats 42, minibuses 0, lines 2, balloons 1, patterns 27, dropped 24: minibus 8, zigzag 6, gate 3, cat 2, mom:boomerang 1, cars 1, mom 1, cross 1, spring 1
+   tries: beat:authored 122, beat:quiet 2, drop:cars:unfair 1, drop:cat:unfair 2, drop:cross:unfair 1, drop:gate:unfair 3, drop:minibus:need 1, drop:minibus:ramp 7, drop:mom:boomerang:unfair 1, drop:mom:unfair 1, drop:spring:unfair 1, drop:zigzag:gap 1, drop:zigzag:unfair 5, run:bus 3, run:cars 1, run:nolane 8
+   sections: Ben@0-7(0r0b) Par!@7-18(4r2b) Cou@18-25(1r0b) Sta!@25-40(1r1b) Ben@40-45(0r0b)
+ stage 15: runs 10 (bus 6), beats 87, minibuses 1, lines 2, balloons 1, patterns 18, dropped 20: minibus 14, cars 2, zigzag 2, gate 1, mom:spoon 1
+   tries: beat:authored 133, beat:retry 17, beat:unfair 4, drop:cars:unfair 2, drop:gate:unfair 1, drop:minibus:need 2, drop:minibus:ramp 12, drop:mom:spoon:unfair 1, drop:zigzag:unfair 2, run:bus 3, run:nolane 14
+   sections: Cou@0-7(0r0b) Par!@7-22(6r3b) Cou@22-31(4r3b) Sta!@31-52(0r0b)
+ stage 20: runs 12 (bus 7), beats 120, minibuses 0, lines 2, balloons 1, patterns 13, dropped 30: minibus 19, cars 4, zigzag 3, gate 2, mom:boomerang 1, cat 1
+   tries: beat:authored 135, beat:empty 2, beat:retry 20, beat:unfair 5, drop:cars:unfair 4, drop:cat:unfair 1, drop:gate:unfair 2, drop:minibus:need 4, drop:minibus:ramp 14, drop:minibus:unfair 1, drop:mom:boomerang:unfair 1, drop:zigzag:unfair 3, run:bus 5, run:nolane 17
+   sections: Ben@0-7(0r0b) Par!@7-24(6r4b) Str@24-32(4r2b) Sta!@32-54(2r1b)
+ stage 25: runs 9 (bus 4), beats 123, minibuses 2, lines 2, balloons 2, patterns 11, dropped 42: minibus 26, zigzag 6, mom 2, gate 2, bus 1, roof_sign 1, under_line 1, mom:pillow 1, cat 1, funnel 1
+   tries: beat:authored 184, beat:retry 56, beat:unfair 11, bus:finish 1, drop:bus:unfair 1, drop:cat:unfair 1, drop:funnel:gap 1, drop:gate:unfair 2, drop:minibus:ramp 26, drop:mom:gap 1, drop:mom:pillow:gap 1, drop:mom:unfair 1, drop:roof_sign:need 1, drop:under_line:unfair 1, drop:zigzag:gap 1, drop:zigzag:unfair 5, run:bus 4, run:cars-for-bus 1, run:nolane 23
+   sections: Cou@0-7(0r0b) Par!@7-24(3r2b) Cou@24-32(2r1b) Sta!@32-53(4r1b)
+ stage 30: runs 12 (bus 5), beats 112, minibuses 0, lines 3, balloons 2, patterns 10, dropped 51: minibus 34, zigzag 3, cars 3, under_line 2, bus_stairs 2, spring 2, gate 2, aunt 1, cat 1, mom:spoon 1
+   tries: beat:authored 184, beat:empty 2, beat:retry 98, beat:unfair 23, drop:aunt:gap 1, drop:bus_stairs:need 1, drop:bus_stairs:unfair 1, drop:cars:unfair 3, drop:cat:unfair 1, drop:gate:unfair 2, drop:minibus:need 3, drop:minibus:ramp 29, drop:minibus:unfair 2, drop:mom:spoon:unfair 1, drop:spring:unfair 2, drop:under_line:unfair 2, drop:zigzag:unfair 3, run:bus 4, run:nolane 33
+   sections: Cou@0-7(0r0b) Par!@7-23(7r2b) Cou@23-31(2r1b) Sta!@31-52(1r1b) Cou@52-60(2r1b) Sta!@60-71(0r0b)
+ stage 10 trace: line 8.7s 148m lane 0; line 35.5s 692m lane 2 (finish line 893 m); line rows 2
+ endless seed 1: runs 51, beats 26, dropped 22: under_line 7, bus 7, cars 2, spring 2, balloon 1, roof_tank 1, mom 1, line 1
+ sections: Ben@0 Par@5 Cou@16 Str@23 Str@33 Sta@41 Ben@61 Sta@69 Str@89 Sta@100 Str@121 Sta@128 Cou@149 Sta@157 Cou@178 Sta@189 Ben@210 Sta@217 Ben@238 Sta@247 Ben@268 Sta@278 Ben@299
 
-stages 16-30: 17/79 bus stretches with a roof thing
-stage 20 bot: roof things jumped 0, bus roofs 3
 
-stage 1: 0.37 coins per bus-roof metre, 0.07 per street metre
-stage 10: 0.30 coins per bus-roof metre, 0.06 per street metre
-stage 20: 0.14 coins per bus-roof metre, 0.04 per street metre
+  Passed Roof_Gaps_Grow_With_The_Speed_And_Stay_In_Reach [46 ms]
+  Passed Roof_Things_Come_At_Stage_13_And_On_One_Bus_Run_In_Four_From_16 [56 ms]
+  Standard Output Messages:
+ stages 16-30: 15/95 bus stretches with a roof thing
+ stage 20 bot: roof things jumped 0, bus roofs 9
 
-1: 4.2/5.0 per 10 s, gap 1.73/1.20; 5: 3.8/6.0 per 10 s, gap 2.34/1.20; 6: 3.8/6.5 per 10 s, gap 1.38/1.00; 10: 3.7/7.5 per 10 s, gap 2.22/1.00; 11: 3.9/8.0 per 10 s, gap 1.40/0.85; 15: 3.3/9.0 per 10 s, gap 2.12/0.85; 16: 3.9/9.0 per 10 s, gap 1.06/0.75; 20: 3.0/10.0 per 10 s, gap 1.12/0.75; 21: 4.5/10.5 per 10 s, gap 1.02/0.70; 25: 5.4/11.5 per 10 s, gap 0.91/0.70; 26: 3.2/12.0 per 10 s, gap 0.86/0.68; 30: 4.3/13.0 per 10 s, gap 0.77/0.68
+
+stage 1: 0.31 coins per bus-roof metre, 0.08 per street metre
+stage 10: 0.40 coins per bus-roof metre, 0.06 per street metre
+stage 20: 0.24 coins per bus-roof metre, 0.04 per street metre
+
+1: 3.3/5.0 per 10 s, gap 2.14/1.20; 5: 4.8/6.0 per 10 s, gap 1.20/1.20; 6: 1.9/6.5 per 10 s, gap 4.79/1.00; 10: 3.7/7.5 per 10 s, gap 2.22/1.00; 11: 3.9/8.0 per 10 s, gap 1.40/0.85; 15: 3.3/9.0 per 10 s, gap 2.12/0.85; 16: 3.9/9.0 per 10 s, gap 1.06/0.75; 20: 2.4/10.0 per 10 s, gap 2.14/0.75; 21: 5.1/10.5 per 10 s, gap 0.78/0.70; 25: 6.0/11.5 per 10 s, gap 0.84/0.70; 26: 3.8/12.0 per 10 s, gap 0.86/0.68; 30: 3.1/13.0 per 10 s, gap 0.87/0.68
 
 stage 1 takes 38.4 s, stage 30 takes 64.1 s
 
-  Passed Report_What_The_Street_Plans [13 ms]
+patterns: Zigzag 311, Gate 107, Funnel 34, RoofHop 888, CrossTraffic 38, Bait 79, Squeeze 87, StairRhythm 561
+
+stage 1: won True, hits 0, bus roofs 3, roofs 16, horns 0
+stage 10: won True, hits 0, bus roofs 1, roofs 8, horns 0
+stage 20: won True, hits 0, bus roofs 9, roofs 14, horns 0
+stage 30: won True, hits 0, bus roofs 11, roofs 16, horns 0
+
+tier 1 ways up: Ramp 10, CarStep 1
+tier 2 ways up: Ramp 9, CarStep 5, Spring 1
+tier 3 ways up: Ramp 19, CarStep 4, Spring 5, Stairs 1
+tier 4 ways up: Ramp 14, CarStep 7, Spring 4, Stairs 4
+tier 5 ways up: Ramp 11, CarStep 3, Spring 2, Stairs 2
+tier 6 ways up: Ramp 12, CarStep 8, Spring 4, Stairs 5
+
+  Passed Roofs_Carry_Twice_The_Coins [6 ms]
   Standard Output Messages:
- stage 1: runs 10 (bus 4), beats 13, minibuses 0, lines 0, balloons 0, patterns 44, dropped 14: zigzag 10, mom 4
- stage 5: runs 6 (bus 1), beats 16, minibuses 0, lines 1, balloons 0, patterns 36, dropped 15: zigzag 6, mom:double 4, mom 2, gate 2, school 1
- stage 10: runs 5 (bus 2), beats 41, minibuses 0, lines 2, balloons 1, patterns 23, dropped 18: minibus 8, mom 4, cat 2, zigzag 2, gate 2
- stage 15: runs 10 (bus 3), beats 74, minibuses 1, lines 2, balloons 1, patterns 20, dropped 22: minibus 13, gate 3, funnel 2, cat 1, zigzag 1, mom:double 1, mom 1
- stage 20: runs 13 (bus 5), beats 110, minibuses 1, lines 3, balloons 1, patterns 12, dropped 25: minibus 18, zigzag 4, mom 1, cat 1, cross 1
- stage 25: runs 7 (bus 5), beats 122, minibuses 1, lines 3, balloons 2, patterns 9, dropped 37: minibus 26, zigzag 4, gate 2, school 1, cat 1, mom 1, mom:pillow 1, mom:boomerang 1
- stage 30: runs 11 (bus 4), beats 107, minibuses 1, lines 3, balloons 2, patterns 11, dropped 45: minibus 33, gate 4, mom 2, zigzag 2, cat 1, aunt 1, mom:double 1, mom:spoon 1
- stage 10 trace: line 8.7s 148m lane 0; line 45.9s 922m lane 2 (finish line 893 m); line rows 1
- endless seed 1: runs 50, beats 21, dropped 10: under_line 3, minibus 2, cat 1, bus_stairs 1, school 1, roof_sign 1, mom 1
- sections: Ben@0 Par@5 Ben@16 Ben@21 Cou@31 Sta@39 Str@49 Roo@57 Cou@67 Sta@74 Cou@85 Sou@95 Cou@103 Sta@110 Cou@120 Sou@128 Cou@135 Sta@142 Cou@152 Par@160 Str@176 Sta@186 Ben@197 Par@205 Str@221 Sta@229 Ben@240 Str@247 Str@264 Sta@274
+ stage 1: 0.31 coins per bus-roof metre, 0.08 per street metre
+ stage 10: 0.40 coins per bus-roof metre, 0.06 per street metre
+ stage 20: 0.24 coins per bus-roof metre, 0.04 per street metre
 
 
-  Passed Roof_Gaps_Grow_With_The_Speed_And_Stay_In_Reach [28 ms]
-  Passed Roof_Things_Come_At_Stage_13_And_On_One_Bus_Run_In_Four_From_16 [31 ms]
-  Standard Output Messages:
- stages 16-30: 17/79 bus stretches with a roof thing
- stage 20 bot: roof things jumped 0, bus roofs 3
-
-
-  Passed Roofs_Carry_Twice_The_Coins [4 ms]
-  Standard Output Messages:
- stage 1: 0.37 coins per bus-roof metre, 0.07 per street metre
- stage 10: 0.30 coins per bus-roof metre, 0.06 per street metre
- stage 20: 0.14 coins per bus-roof metre, 0.04 per street metre
-
-
-  Failed Rows_That_Need_An_Answer_Per_10_Seconds_And_Their_Gap_Follow_The_Tier [33 ms]
+  Failed Rows_That_Need_An_Answer_Per_10_Seconds_And_Their_Gap_Follow_The_Tier [52 ms]
   Error Message:
-     stage 2: 2.4 answers per 10 s, want 5.3; stage 3: 2.9 answers per 10 s, want 5.5; stage 4: 2.8 answers per 10 s, want 5.8; stage 5: 3.8 answers per 10 s, want 6.0; stage 6: 3.8 answers per 10 s, want 6.5; stage 7: 2.9 answers per 10 s, want 6.8; stage 8: 2.9 answers per 10 s, want 7.0; stage 9: 2.7 answers per 10 s, want 7.3; stage 10: 3.7 answers per 10 s, want 7.5; stage 11: 3.9 answers per 10 s, want 8.0; stage 12: 4.0 answers per 10 s, want 8.3; stage 13: 3.0 answers per 10 s, want 8.5; stage 14: 2.6 answers per 10 s, want 8.8; stage 15: 3.3 answers per 10 s, want 9.0; stage 16: 3.9 answers per 10 s, want 9.0; stage 17: 2.5 answers per 10 s, want 9.3; stage 18: 5.2 answers per 10 s, want 9.5; stage 19: 2.5 answers per 10 s, want 9.8; stage 20: 3.0 answers per 10 s, want 10.0; stage 21: 4.5 answers per 10 s, want 10.5; stage 22: 3.2 answers per 10 s, want 10.8; stage 23: 5.0 answers per 10 s, want 11.0; stage 24: 4.0 answers per 10 s, want 11.3; stage 25: 5.4 answers per 10 s, want 11.5; stage 26: 3.2 answers per 10 s, want 12.0; stage 27: 2.5 answers per 10 s, want 12.3; stage 28: 3.6 answers per 10 s, want 12.5; stage 29: 5.9 answers per 10 s, want 12.8; stage 30: 4.3 answers per 10 s, want 13.0
+     stage 1: 3.3 answers per 10 s, want 5.0; stage 2: 1.9 answers per 10 s, want 5.3; stage 3: 2.9 answers per 10 s, want 5.5; stage 4: 2.8 answers per 10 s, want 5.8; stage 6: 1.9 answers per 10 s, want 6.5; stage 7: 2.9 answers per 10 s, want 6.8; stage 8: 2.9 answers per 10 s, want 7.0; stage 9: 2.7 answers per 10 s, want 7.3; stage 10: 3.7 answers per 10 s, want 7.5; stage 11: 3.9 answers per 10 s, want 8.0; stage 12: 4.0 answers per 10 s, want 8.3; stage 13: 4.3 answers per 10 s, want 8.5; stage 14: 2.6 answers per 10 s, want 8.8; stage 15: 3.3 answers per 10 s, want 9.0; stage 16: 3.9 answers per 10 s, want 9.0; stage 17: 1.9 answers per 10 s, want 9.3; stage 18: 5.2 answers per 10 s, want 9.5; stage 19: 2.5 answers per 10 s, want 9.8; stage 20: 2.4 answers per 10 s, want 10.0; stage 21: 5.1 answers per 10 s, want 10.5; stage 22: 3.2 answers per 10 s, want 10.8; stage 23: 3.7 answers per 10 s, want 11.0; stage 24: 4.0 answers per 10 s, want 11.3; stage 25: 6.0 answers per 10 s, want 11.5; stage 26: 3.8 answers per 10 s, want 12.0; stage 27: 2.5 answers per 10 s, want 12.3; stage 28: 3.6 answers per 10 s, want 12.5; stage 29: 5.2 answers per 10 s, want 12.8; stage 30: 3.1 answers per 10 s, want 13.0
   Expected: <empty>
-  But was:  < "stage 2: 2.4 answers per 10 s, want 5.3", "stage 3: 2.9 answers per 10 s, want 5.5", "stage 4: 2.8 answers per 10 s, want 5.8", "stage 5: 3.8 answers per 10 s, want 6.0", "stage 6: 3.8 answers per 10 s, want 6.5", "stage 7: 2.9 answers per 10 s, want 6.8", "stage 8: 2.9 answers per 10 s, want 7.0", "stage 9: 2.7 answers per 10 s, want 7.3", "stage 10: 3.7 answers per 10 s, want 7.5", "stage 11: 3.9 answers per 10 s, want 8.0"... >
+  But was:  < "stage 1: 3.3 answers per 10 s, want 5.0", "stage 2: 1.9 answers per 10 s, want 5.3", "stage 3: 2.9 answers per 10 s, want 5.5", "stage 4: 2.8 answers per 10 s, want 5.8", "stage 6: 1.9 answers per 10 s, want 6.5", "stage 7: 2.9 answers per 10 s, want 6.8", "stage 8: 2.9 answers per 10 s, want 7.0", "stage 9: 2.7 answers per 10 s, want 7.3", "stage 10: 3.7 answers per 10 s, want 7.5", "stage 11: 3.9 answers per 10 s, want 8.0"... >
 
   Stack Trace:
-     at MomNext.Tests.StreetTests.Rows_That_Need_An_Answer_Per_10_Seconds_And_Their_Gap_Follow_The_Tier() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 319
+     at MomNext.Tests.StreetTests.Rows_That_Need_An_Answer_Per_10_Seconds_And_Their_Gap_Follow_The_Tier() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 321
 
-1)    at MomNext.Tests.StreetTests.Rows_That_Need_An_Answer_Per_10_Seconds_And_Their_Gap_Follow_The_Tier() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 319
+1)    at MomNext.Tests.StreetTests.Rows_That_Need_An_Answer_Per_10_Seconds_And_Their_Gap_Follow_The_Tier() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 321
 
 
   Standard Output Messages:
- 1: 4.2/5.0 per 10 s, gap 1.73/1.20; 5: 3.8/6.0 per 10 s, gap 2.34/1.20; 6: 3.8/6.5 per 10 s, gap 1.38/1.00; 10: 3.7/7.5 per 10 s, gap 2.22/1.00; 11: 3.9/8.0 per 10 s, gap 1.40/0.85; 15: 3.3/9.0 per 10 s, gap 2.12/0.85; 16: 3.9/9.0 per 10 s, gap 1.06/0.75; 20: 3.0/10.0 per 10 s, gap 1.12/0.75; 21: 4.5/10.5 per 10 s, gap 1.02/0.70; 25: 5.4/11.5 per 10 s, gap 0.91/0.70; 26: 3.2/12.0 per 10 s, gap 0.86/0.68; 30: 4.3/13.0 per 10 s, gap 0.77/0.68
+ 1: 3.3/5.0 per 10 s, gap 2.14/1.20; 5: 4.8/6.0 per 10 s, gap 1.20/1.20; 6: 1.9/6.5 per 10 s, gap 4.79/1.00; 10: 3.7/7.5 per 10 s, gap 2.22/1.00; 11: 3.9/8.0 per 10 s, gap 1.40/0.85; 15: 3.3/9.0 per 10 s, gap 2.12/0.85; 16: 3.9/9.0 per 10 s, gap 1.06/0.75; 20: 2.4/10.0 per 10 s, gap 2.14/0.75; 21: 5.1/10.5 per 10 s, gap 0.78/0.70; 25: 6.0/11.5 per 10 s, gap 0.84/0.70; 26: 3.8/12.0 per 10 s, gap 0.86/0.68; 30: 3.1/13.0 per 10 s, gap 0.87/0.68
 
 
-  Passed Same_Stage_Same_Street_Every_Time [7 ms]
-  Failed Stage_One_Shows_Three_Bus_Runs_And_Every_Run_Starts_With_A_Plank_And_A_Bus_Early [7 ms]
+  Passed Same_Stage_Same_Street_Every_Time [11 ms]
+  Failed Stage_One_Shows_Three_Bus_Runs_And_Every_Run_Starts_With_A_Plank_And_A_Bus_Early [10 ms]
   Error Message:
-   System.InvalidOperationException : Sequence contains no matching element
-  Stack Trace:
-     at System.Linq.ThrowHelper.ThrowNoMatchException()
-   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)
-   at MomNext.Tests.StreetTests.Stage_One_Shows_Three_Bus_Runs_And_Every_Run_Starts_With_A_Plank_And_A_Bus_Early() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 64
-   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
-   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+     stage 4: no bus at all (run:cars 3, run:bus 1, run:nolane 2, beat:quiet 11, beat:authored 94, drop:bus:unfair 1, beat:retry 3, beat:unfair 1, drop:zigzag:unfair 6, drop:mom:double:gap 5, drop:mom:unfair 4)
+  Expected: not null
+  But was:  null
 
-  Passed Stage_Speed_Curve_And_Lengths_Follow_The_Spec [< 1 ms]
+  Stack Trace:
+     at MomNext.Tests.StreetTests.Stage_One_Shows_Three_Bus_Runs_And_Every_Run_Starts_With_A_Plank_And_A_Bus_Early() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 66
+
+1)    at MomNext.Tests.StreetTests.Stage_One_Shows_Three_Bus_Runs_And_Every_Run_Starts_With_A_Plank_And_A_Bus_Early() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 66
+
+
+  Passed Stage_Speed_Curve_And_Lengths_Follow_The_Spec [1 ms]
   Standard Output Messages:
  stage 1 takes 38.4 s, stage 30 takes 64.1 s
 
 
-  Failed The_Eight_Named_Patterns_Come_Up_And_Every_Street_Stays_Fair [9 ms]
-  Error Message:
-     seed 6
-  Expected: -1
-  But was:  197
-
-  Stack Trace:
-     at MomNext.Tests.StreetTests.The_Eight_Named_Patterns_Come_Up_And_Every_Street_Stays_Fair() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 446
-
-1)    at MomNext.Tests.StreetTests.The_Eight_Named_Patterns_Come_Up_And_Every_Street_Stays_Fair() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 446
-
-
-stage 1: won True, hits 0, bus roofs 1, roofs 13, horns 0
-stage 10: won True, hits 0, bus roofs 1, roofs 8, horns 0
-stage 20: won True, hits 1, bus roofs 3, roofs 19, horns 1
-stage 30: won True, hits 0, bus roofs 6, roofs 11, horns 1
-
-tier 1 ways up: Ramp 7, CarStep 1
-tier 2 ways up: Ramp 6, CarStep 1, Spring 1
-tier 3 ways up: Ramp 8, CarStep 3, Spring 3, Stairs 1
-tier 4 ways up: Ramp 8, CarStep 7, Spring 3, Stairs 2
-tier 5 ways up: Ramp 10, CarStep 2, Spring 4
-tier 6 ways up: Ramp 12, CarStep 6, Spring 6, Stairs 2
-
-  Passed The_Plain_Kid_Still_Clears_Stages_1_10_20_And_30 [15 ms]
+  Passed The_Eight_Named_Patterns_Come_Up_And_Every_Street_Stays_Fair [356 ms]
   Standard Output Messages:
- stage 1: won True, hits 0, bus roofs 1, roofs 13, horns 0
+ patterns: Zigzag 311, Gate 107, Funnel 34, RoofHop 888, CrossTraffic 38, Bait 79, Squeeze 87, StairRhythm 561
+
+
+  Passed The_Plain_Kid_Still_Clears_Stages_1_10_20_And_30 [30 ms]
+  Standard Output Messages:
+ stage 1: won True, hits 0, bus roofs 3, roofs 16, horns 0
  stage 10: won True, hits 0, bus roofs 1, roofs 8, horns 0
- stage 20: won True, hits 1, bus roofs 3, roofs 19, horns 1
- stage 30: won True, hits 0, bus roofs 6, roofs 11, horns 1
+ stage 20: won True, hits 0, bus roofs 9, roofs 14, horns 0
+ stage 30: won True, hits 0, bus roofs 11, roofs 16, horns 0
 
 
-  Failed Ways_Up_Mix_Stairs_Lines_Balloons_And_Springs_Per_Stage [36 ms]
+  Failed Ways_Up_Mix_Stairs_Lines_Balloons_And_Springs_Per_Stage [61 ms]
   Error Message:
-     stage 4: 0 washing lines of 1; stage 5: 0 washing lines of 1; stage 6: 0 washing lines of 2; stage 7: 1 washing lines of 2; stage 8: 1 washing lines of 2; stage 8: 0 balloons of 1; stage 9: 1 washing lines of 2; stage 9: 0 balloons of 1; stage 10: 1 washing lines of 2; stage 10: 0 balloons of 1; stage 11: 1 stairs streets of 2; stage 11: 1 washing lines of 2; stage 11: 0 balloons of 1; stage 12: 1 washing lines of 2; stage 13: 1 washing lines of 2; stage 13: 0 balloons of 1; stage 14: 1 washing lines of 2; stage 14: 0 balloons of 1; stage 15: 1 stairs streets of 2; stage 15: 1 washing lines of 2; stage 15: 0 balloons of 1; stage 16: 1 washing lines of 3; stage 16: 0 balloons of 1; stage 17: 1 washing lines of 3; stage 17: 0 balloons of 1; stage 18: 1 washing lines of 3; stage 19: 1 washing lines of 3; stage 19: 0 balloons of 1; stage 20: 1 washing lines of 3; stage 20: 0 balloons of 1; stage 21: 2 stairs streets of 3; stage 21: 1 washing lines of 3; stage 21: 1 balloons of 2; stage 22: 1 washing lines of 3; stage 22: 0 balloons of 1; stage 23: 2 stairs streets of 3; stage 23: 1 washing lines of 3; stage 23: 1 balloons of 2; stage 24: 1 washing lines of 3; stage 24: 0 balloons of 1; stage 25: 2 stairs streets of 3; stage 25: 1 washing lines of 3; stage 25: 1 balloons of 2; stage 26: 2 stairs streets of 3; stage 26: 1 washing lines of 3; stage 26: 1 balloons of 2; stage 27: 2 stairs streets of 3; stage 27: 1 washing lines of 3; stage 27: 1 balloons of 2; stage 28: 2 stairs streets of 3; stage 28: 1 washing lines of 3; stage 28: 1 balloons of 2; stage 29: 2 stairs streets of 3; stage 29: 1 washing lines of 3; stage 29: 1 balloons of 2; stage 30: 2 stairs streets of 3; stage 30: 1 washing lines of 3; stage 30: 1 balloons of 2
+     stage 4: 0 washing lines of 1; stage 5: 0 washing lines of 1; stage 6: 1 washing lines of 2; stage 11: 1 stairs streets of 2; stage 13: 1 stairs streets of 2; stage 13: 1 washing lines of 2; stage 13: 0 balloons of 1; stage 14: 1 stairs streets of 2; stage 15: 1 stairs streets of 2; stage 16: 1 stairs streets of 2; stage 16: 2 washing lines of 3; stage 17: 1 stairs streets of 2; stage 17: 2 washing lines of 3; stage 19: 1 stairs streets of 2; stage 19: 2 washing lines of 3; stage 20: 1 stairs streets of 2; stage 20: 2 washing lines of 3; stage 21: 1 stairs streets of 3; stage 21: 2 washing lines of 3; stage 22: 1 stairs streets of 2; stage 22: 2 washing lines of 3; stage 23: 1 stairs streets of 3; stage 23: 2 washing lines of 3; stage 25: 1 stairs streets of 3; stage 25: 2 washing lines of 3; stage 26: 1 stairs streets of 3; stage 27: 1 stairs streets of 3; stage 27: 2 washing lines of 3; stage 28: 1 stairs streets of 3; stage 29: 2 stairs streets of 3; stage 29: 2 washing lines of 3; stage 30: 2 stairs streets of 3
   Expected: <empty>
-  But was:  < "stage 4: 0 washing lines of 1", "stage 5: 0 washing lines of 1", "stage 6: 0 washing lines of 2", "stage 7: 1 washing lines of 2", "stage 8: 1 washing lines of 2", "stage 8: 0 balloons of 1", "stage 9: 1 washing lines of 2", "stage 9: 0 balloons of 1", "stage 10: 1 washing lines of 2", "stage 10: 0 balloons of 1"... >
+  But was:  < "stage 4: 0 washing lines of 1", "stage 5: 0 washing lines of 1", "stage 6: 1 washing lines of 2", "stage 11: 1 stairs streets of 2", "stage 13: 1 stairs streets of 2", "stage 13: 1 washing lines of 2", "stage 13: 0 balloons of 1", "stage 14: 1 stairs streets of 2", "stage 15: 1 stairs streets of 2", "stage 16: 1 stairs streets of 2"... >
 
   Stack Trace:
-     at MomNext.Tests.StreetTests.Ways_Up_Mix_Stairs_Lines_Balloons_And_Springs_Per_Stage() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 265
+     at MomNext.Tests.StreetTests.Ways_Up_Mix_Stairs_Lines_Balloons_And_Springs_Per_Stage() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 267
 
-1)    at MomNext.Tests.StreetTests.Ways_Up_Mix_Stairs_Lines_Balloons_And_Springs_Per_Stage() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 265
+1)    at MomNext.Tests.StreetTests.Ways_Up_Mix_Stairs_Lines_Balloons_And_Springs_Per_Stage() in /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Assets/MomNext/Tests/EditMode/StreetTests.cs:line 267
 
 
   Standard Output Messages:
- tier 1 ways up: Ramp 7, CarStep 1
- tier 2 ways up: Ramp 6, CarStep 1, Spring 1
- tier 3 ways up: Ramp 8, CarStep 3, Spring 3, Stairs 1
- tier 4 ways up: Ramp 8, CarStep 7, Spring 3, Stairs 2
- tier 5 ways up: Ramp 10, CarStep 2, Spring 4
- tier 6 ways up: Ramp 12, CarStep 6, Spring 6, Stairs 2
+ tier 1 ways up: Ramp 10, CarStep 1
+ tier 2 ways up: Ramp 9, CarStep 5, Spring 1
+ tier 3 ways up: Ramp 19, CarStep 4, Spring 5, Stairs 1
+ tier 4 ways up: Ramp 14, CarStep 7, Spring 4, Stairs 4
+ tier 5 ways up: Ramp 11, CarStep 3, Spring 2, Stairs 2
+ tier 6 ways up: Ramp 12, CarStep 8, Spring 4, Stairs 5
 
 
-  Passed Coin_Meter_Fills_Then_Um_Mohammad_Stops_Mom [< 1 ms]
+  Passed Coin_Meter_Fills_Then_Um_Mohammad_Stops_Mom [1 ms]
   Passed Every_New_Study_Text_Has_Five_Languages [< 1 ms]
   Passed Menu_Doors_Open_With_Play [< 1 ms]
-  Passed Mischief_Level_Rises_Every_Three_Missions_And_Pays_Once [< 1 ms]
-  Passed Mom_In_A_Rage_Closes_In_Faster_Then_Cools_Off [< 1 ms]
+  Passed Mischief_Level_Rises_Every_Three_Missions_And_Pays_Once [2 ms]
+  Passed Mom_In_A_Rage_Closes_In_Faster_Then_Cools_Off [2 ms]
   Passed New_Mission_Kinds_Count_Roofs_Lines_Balloons_Dodges [< 1 ms]
-  Passed Safe_Warm_Up_Nothing_To_Hit_For_Three_Seconds_And_A_Coin_Trail [18 ms]
-bus rows 297, spring rows 134, chunk rows 271, seeds on a bus 19/20, seeds with a spring jump 13/20
-
+  Passed Safe_Warm_Up_Nothing_To_Hit_For_Three_Seconds_And_A_Coin_Trail [32 ms]
   Passed Shop_Magnet_Makes_The_Shawarma_Pull_Last_Longer [< 1 ms]
   Passed The_Chat_Is_Recorded_So_A_Ghost_Replays_It [< 1 ms]
   Passed The_Story_Run_In_And_Stages_Keep_Their_Own_Start [< 1 ms]
-  Passed Timed_Gift_Every_Six_Hours [< 1 ms]
-  Passed NoInput_60s_IsSafe_And_Holds_The_First_Step [1 ms]
+bus rows 338, spring rows 202, chunk rows 325, seeds on a bus 20/20, seeds with a spring jump 17/20
+
+  Passed Timed_Gift_Every_Six_Hours [1 ms]
+  Passed NoInput_60s_IsSafe_And_Holds_The_First_Step [2 ms]
   Passed Training_Completes_After_Four_Successes_And_20s [< 1 ms]
   Passed Wrong_Jump_Retries_The_Same_Step_And_Correct_Action_Resumes [< 1 ms]
   Passed Bus_Is_Taller_Than_A_Street_Jump_But_Not_A_Roof_Jump [< 1 ms]
-  Passed Buses_And_Springs_Come_Up_And_The_Bot_Rides_Them [219 ms]
+  Passed Buses_And_Springs_Come_Up_And_The_Bot_Rides_Them [502 ms]
   Standard Output Messages:
- bus rows 297, spring rows 134, chunk rows 271, seeds on a bus 19/20, seeds with a spring jump 13/20
+ bus rows 338, spring rows 202, chunk rows 325, seeds on a bus 20/20, seeds with a spring jump 17/20
 
 
-NUnit Adapter 4.6.0.0: Test execution complete
-  Passed Every_Stage_Has_A_Parking_Street [31 ms]
-  Passed Spring_Coins_Follow_The_Flight [1 ms]
+  Passed Every_Stage_Has_A_Parking_Street [52 ms]
+  Passed Spring_Coins_Follow_The_Flight [2 ms]
   Passed Spring_Throws_The_Kid_High_And_Shoes_Raise_Every_Jump [< 1 ms]
+NUnit Adapter 4.6.0.0: Test execution complete
   Passed The_First_Street_Is_Not_Empty_And_The_Curve_Climbs [< 1 ms]
 
 Test Run Failed.
 Total tests: 252
-     Passed: 235
-     Failed: 17
- Total time: 1.5582 Minutes
+     Passed: 238
+     Failed: 14
+ Total time: 3.6726 Minutes
 Results File: /home/runner/work/o2go-tools/o2go-tools/momnext/STATUS-evidence/core.trx
