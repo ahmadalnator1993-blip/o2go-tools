@@ -115,7 +115,12 @@ namespace MomNext.Tests
                 for (int i = 0; i < p.Sections.Count; i++)
                 {
                     var s = p.Sections[i];
-                    Assert.AreEqual(i % 2 == 0 ? Intensity.Breathing : Intensity.Intense, s.Intensity, $"seed {seed} section {s}");
+                    // runner study v3 a: the street goes straight on after the stairs and the souk (no rest in between), so an
+                    // intense street may follow one of those two; otherwise the two kinds take turns
+                    bool after = i > 0 && s.Intensity == Intensity.Intense && s.Kind == SectionKind.Straight && p.Sections[i - 1].Intensity == Intensity.Intense
+                                 && (p.Sections[i - 1].Kind == SectionKind.Stairs || p.Sections[i - 1].Kind == SectionKind.Souk);
+                    if (i == 0) Assert.AreEqual(Intensity.Breathing, s.Intensity, $"seed {seed} section {s}");
+                    else if (!after) Assert.AreNotEqual(p.Sections[i - 1].Intensity, s.Intensity, $"seed {seed} section {s}");
                     if (i > 0) Assert.AreEqual(p.Sections[i - 1].T1, s.T0, 1e-9, "sections are contiguous");
                     var rows = p.Rows.Where(r => r.Section == i).ToList();
                     int cells = rows.Sum(r => r.Row.Lanes.Count(l => l.HasValue));

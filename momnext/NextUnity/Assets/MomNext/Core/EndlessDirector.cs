@@ -459,7 +459,7 @@ namespace MomNext.Core
             if (best < 0) return;
             // a slipper coming down in that lane sails over him as he is knocked aside (it never lands on a knock)
             foreach (var h in Hazards)
-                if (h.Type == HazType.Throw && !h.Resolved && h.Lane == best && h.T - Clock < 2.0) { h.Resolved = true; h.Cleared = true; Uncount(h); ResolvedHazards++; Fire("throw_short"); }
+                if (h.Type == HazType.Throw && !h.Resolved && h.Lane == best && h.T - Clock < 2.0 && h.T > Clock + Tick) { h.Resolved = true; h.Cleared = true; Uncount(h); ResolvedHazards++; Fire("throw_short"); }
             r.FromLane = r.Lane; r.SinceLane = 0; r.Lane = best;
             Fire("car_bump");
         }

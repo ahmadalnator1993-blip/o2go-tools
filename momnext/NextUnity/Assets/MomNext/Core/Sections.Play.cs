@@ -120,7 +120,7 @@ namespace MomNext.Core
         void Cats(List<Slot> slots, double t0, double len, float D)
         {
             float roll = Play.Value(); double u = Play.Value(); int lane = Play.Range(0, 3);
-            if (t0 < 15 || roll > 0.55f + 0.3f * D) return;
+            if (t0 < 15 || roll > 0.75f + 0.25f * D) return;
             if (!Street.Has(ElemStage(t0), Street.Element.CrossingCat)) return;   // runner study v3: the crossing cat is stage 5's new thing
             double t = t0 + 1.5 + u * Math.Max(0.5, len - 3.5);
             for (int k = 0; k < 4 && (NearThrow(slots, t - 1.2, t + 1.2) || Quiet(t, 0.3) || OpenLane(t - 0.5, t + 0.5, roll) < 0); k++)
@@ -151,15 +151,19 @@ namespace MomNext.Core
                 for (int k = 0; k < 3; k++) slots.Add(Authored(t0 + 2.8 + k * beat, All(HazType.Box), "stairs", allLanes: false));
                 slots.Add(Authored(t0 + 2.8 + 3 * beat + 0.2, PlayPartial(HazType.Rug), "stairs"));
                 Count(Street.Pattern.StairRhythm); PatternsPlanned++;
-                return Math.Max(len, 2.8 + 3 * beat + 1.4);
+                return Math.Max(2.8 + 3 * beat + 1.4, Math.Min(len, StairsMax(t0)));
             }
             slots.Add(Authored(t0 + 2.8, All(HazType.Box), "stairs", allLanes: false));
             slots.Add(Authored(t0 + 4.0, PlayPartial(HazType.Rug), "stairs"));
             slots.Add(Authored(t0 + 5.2, All(HazType.Rug), "stairs"));
             slots.Add(Authored(t0 + 6.4, PlayPartial(HazType.Box), "stairs"));
             if (D > 0.4f) slots.Add(Authored(t0 + 7.6, All(HazType.Box), "stairs"));
-            return len;
+            return Math.Max(D > 0.4f ? 8.8 : 7.6, Math.Min(len, StairsMax(t0)));
         }
+
+        /// The flight is never longer than the tier's longest stretch with nothing to climb (runner study v3 a) allows: the
+        /// street with its parked runs comes straight after it.
+        double StairsMax(double t0) => Street.MaxGap(StageAt(t0)) + 0.9;
 
         /// A gas-cylinder lorry parked on one side: up its tail ramp and along the top of the cylinders (the bus profile),
         /// while the cylinders it dropped and the crates beside it make the street a jump-and-zigzag. The middle lane and

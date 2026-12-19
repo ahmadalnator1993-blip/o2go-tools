@@ -94,6 +94,8 @@ namespace MomNext.Tests
             return best;
         }
 
+        static IEnumerable<double[]> Lulls(EndlessPlanner p) => p.Events.Where(e => e.Kind == EventKind.TetaHouse || e.Kind == EventKind.Wedding).Select(e => new[] { e.T0 - 1.5, e.T1 + 1.5 });
+
         [Test] public void Never_Too_Long_Without_Something_To_Climb()
         {
             var bad = new List<string>(); var info = new List<string>();
@@ -101,7 +103,7 @@ namespace MomNext.Tests
             {
                 var p = Stage(id);
                 double from = p.UpSpans.Min(x => x[0]), end = p.Sections.Last(s => s.M0 < p.QuietFrom - 60).T0;
-                double gap = LongestGap(p.UpSpans, from, Math.Min(end, p.PlannedUntil), out double at);
+                double gap = LongestGap(p.UpSpans.Concat(Lulls(p)).ToList(), from, Math.Min(end, p.PlannedUntil), out double at);
                 float max = Street.MaxGap(id);
                 if (id % 5 == 1 || id == 30) info.Add($"{id}: {gap:0.0}/{max:0} s");
                 if (gap > max + 1e-6) bad.Add($"stage {id}: {gap:0.0} s with nothing to climb from {at:0.0} s (max {max})");
@@ -110,7 +112,8 @@ namespace MomNext.Tests
             {
                 var p = new EndlessPlanner(seed, 0, 1); p.PlanUntil(300);
                 double from = p.UpSpans.Min(x => x[0]);
-                var spans = p.UpSpans.OrderBy(x => x[0]).ToList(); double cur = from;
+                // Teta's street and the wedding keep their lanes for their coins and dancers, and Mom stops there: a lull
+                var spans = p.UpSpans.Concat(Lulls(p)).OrderBy(x => x[0]).ToList(); double cur = from;
                 foreach (var x in spans)
                 {
                     float max = Street.MaxGap(p.StageAt(cur));
@@ -218,11 +221,14 @@ namespace MomNext.Tests
                     n++;
                 }
             }
-            Assert.Greater(n, 15, "oncoming minibuses in the stages from 7");
+            double owed = 0; for (int id = Street.MinibusFrom; id <= 30; id++) owed += Street.MinibusPer100[Street.Tier(id)] * Stage(id).QuietFrom / 100;
+            TestContext.WriteLine($"oncoming minibuses in stages 7-30: {n} (spec {owed:0.0})");
+            Assert.GreaterOrEqual(n, 0.6 * owed, "oncoming minibuses in the stages from 7, about the spec's 0.10 to 0.30 per 100 m");
             Assert.IsTrue(Moves.Blocks(HazType.Minibus), "never climbable: change lane or be up on the run beside it");
 
             // the horn: 1.5 s before it drives into the 70 m view, the same at every frame rate
-            var d = new EndlessDirector(new StagePlan(CampaignBook.Get(12), false)) { Invulnerable = true };
+            int hornStage = Enumerable.Range(12, 19).First(id => Stage(id).MinibusRows.Count > 0);
+            var d = new EndlessDirector(new StagePlan(CampaignBook.Get(hornStage), false)) { Invulnerable = true };
             int horns = 0;
             while (!d.Finished && d.Clock < 120)
             {
@@ -518,7 +524,7 @@ namespace MomNext.Tests
 
         [Test] public void Report_What_The_Street_Plans()
         {
-            foreach (int id in new[] { 1, 5, 10, 15, 20, 25, 30 })
+            foreach (int id in new[] { 1, 5, 7, 10, 12, 15, 20, 25, 30 })
             {
                 var p = Stage(id);
                 TestContext.WriteLine($"stage {id}: runs {p.Runs.Count} (bus {BusRuns(p).Count()}), beats {p.Beats}, minibuses {p.MinibusRows.Count}, lines {p.LinesPlanned}, balloons {p.BalloonsPlanned}, patterns {p.PatternsPlanned}, dropped {p.DroppedRows}: "
