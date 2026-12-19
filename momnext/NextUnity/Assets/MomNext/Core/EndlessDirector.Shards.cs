@@ -1,6 +1,6 @@
 // «شقف الحبقة» on the endless street (Shards.cs): now and then one of the plan's coins on the street itself becomes a shard
 // of Mom's basil pot, about one every 350 to 500 m from the run's seed. A shard only ever takes a planned coin's place, so it
-// is never anywhere a fairness rule keeps pickups out, and it is never up on a roof, under a rug or a season token. The kid
+// is never anywhere a fairness rule keeps pickups out; never in the balloons' sky, under a rug or on a season token. The kid
 // takes it the way he takes a coin (it still counts as that coin); the runtime keeps the shards between runs.
 // Off unless the runtime turns it on (normal endless runs only), so tests, stages, daily routes and ghosts are unchanged.
 using System;
@@ -49,7 +49,9 @@ namespace MomNext.Core
             if (h.Type != HazType.Pickup || h.Tag != ShardTag) return false;
             bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
             bool ride = Ride != RideKind.None && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 2.9f;
-            if (magnet || (Runner.FeetY < 2.2f && (inLane || reach || ride)))
+            // like a coin: one on the street is for the kid on the street, one up on the cars for the kid up there
+            bool level = h.Height <= 0.2f ? Runner.FeetY < 2.2f : Math.Abs(Runner.FeetY - h.Height) < 1.0f;
+            if (magnet || (level && (inLane || reach || ride)))
             {
                 h.Cleared = true; ShardsTaken++;
                 GainCoins(1);   // it still counts as the coin it took the place of

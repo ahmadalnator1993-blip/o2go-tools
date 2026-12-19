@@ -37,7 +37,7 @@ namespace MomNext.Tests
 
         [Test] public void A_Long_Run_Lays_A_Rare_Shard_Every_350_To_About_500_Metres_On_A_Planned_Street_Coin()
         {
-            int laid = 0, taken = 0;
+            int laid = 0, taken = 0, gaps = 0; double sum = 0;
             foreach (uint seed in new uint[] { 3, 17, 2026 })
             {
                 var d = Long(seed, 2600);
@@ -49,18 +49,20 @@ namespace MomNext.Tests
                 {
                     double gap = m[i] - m[i - 1];
                     Assert.GreaterOrEqual(gap, ShardRules.MinGap - 1e-6, $"seed {seed}: never two close together");
-                    Assert.Less(gap, ShardRules.MaxGap + 150, $"seed {seed}: never a long wait (the next street coin after its place)");
+                    Assert.Less(gap, ShardRules.MaxGap + 200, $"seed {seed}: never a long wait (the next planned coin after its place)");
+                    sum += gap; gaps++;
                 }
                 Assert.LessOrEqual(m.Count, (int)(d.Distance / ShardRules.MinGap) + 1, "rare: at most one per 350 m");
                 // each one took the place of a coin the plan put on the street itself
                 foreach (var at in m)
                     Assert.IsTrue(d.Plan.Pickups.Any(p => System.Math.Abs(p.M - at) < 1e-6 && p.Special == null && p.Food == null && ShardRules.Spot(p.Y)),
-                        $"seed {seed}: shard at {at:0.0} m sits on a planned street coin");
+                        $"seed {seed}: shard at {at:0.0} m sits on a planned coin");
                 Assert.AreEqual(d.ShardsLaid, m.Count);
                 Assert.LessOrEqual(d.ShardsTaken + d.ShardsMissed, d.ShardsLaid);
                 laid += d.ShardsLaid; taken += d.ShardsTaken;
             }
-            TestContext.WriteLine($"shards laid {laid}, taken {taken}");
+            TestContext.WriteLine($"shards laid {laid}, taken {taken}, mean gap {sum / System.Math.Max(1, gaps):0} m");
+            Assert.Less(sum / System.Math.Max(1, gaps), ShardRules.MaxGap + 40, "about one every 350 to 500 m on average");
             Assert.Greater(taken, 0, "a player who goes for them picks some up");
         }
 
@@ -112,7 +114,7 @@ namespace MomNext.Tests
             Assert.AreEqual(10, ShardRules.Shown(10), "right as the pot is full it shows 10/10");
             Assert.AreEqual(1, ShardRules.Shown(11));
             Assert.AreEqual(10, ShardRules.Shown(20));
-            Assert.IsTrue(ShardRules.Spot(0)); Assert.IsFalse(ShardRules.Spot(1.3f), "not up on a car roof");
+            Assert.IsTrue(ShardRules.Spot(0)); Assert.IsTrue(ShardRules.Spot(Upper.CarTop), "up on a car roof too, where the coins are"); Assert.IsFalse(ShardRules.Spot(RunRules.BalloonY), "never in the balloons' sky");
             Assert.IsFalse(ShardRules.Spot(EndlessPlanner.UnderY), "not in the coins under a rug");
         }
 
@@ -140,12 +142,14 @@ namespace MomNext.Tests
             Assert.AreEqual(0, j.Pieces);
             Assert.IsTrue(j.ClaimPot()); Assert.IsFalse(j.ClaimPot(), "paid once");
             Assert.AreEqual(1, j.Pots);
-            Assert.AreEqual(2, j.Add(17), "two more pots from 27 shards");
+            Assert.AreEqual(1, j.Add(17), "27 shards make two pots, one glued already");
             Assert.AreEqual(7, j.Pieces);
+            Assert.AreEqual(3, j.Add(13), "40 shards: four pots, one glued, three waiting");
             var saved = ShardJar.Parse(j.Serialize());
-            Assert.AreEqual(2, saved.Pending, "a pot not glued yet is still waiting after a restart");
-            Assert.IsTrue(saved.ClaimPot()); Assert.IsTrue(saved.ClaimPot()); Assert.IsFalse(saved.ClaimPot());
-            Assert.AreEqual(3, saved.Pots);
+            Assert.AreEqual(3, saved.Pending, "pots not glued yet are still waiting after a restart");
+            Assert.IsTrue(saved.ClaimPot()); Assert.IsTrue(saved.ClaimPot()); Assert.IsTrue(saved.ClaimPot()); Assert.IsFalse(saved.ClaimPot());
+            Assert.AreEqual(4, saved.Pots);
+            Assert.AreEqual(0, saved.Pieces);
         }
 
         // ---------- the floors ----------

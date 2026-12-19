@@ -16,9 +16,9 @@ namespace MomNext.Core
         public const double MinGap = 350, MaxGap = 500;
         /// A glued pot when every street floor is owned already pays these coins instead.
         public const int PotCoins = 300;
-        /// A shard lies on the street itself: never up on a car roof, along a washing line or in the balloons' sky, and
-        /// never in the row of coins under a rug that only a slide picks up.
-        public const float MaxHeight = 0.2f;
+        /// A shard takes the place of any planned coin (on the street, up on the parked cars, along a washing line) up to
+        /// this height, never in the balloons' sky, and never in the row of coins under a rug that only a slide picks up.
+        public const float MaxHeight = RunRules.BalloonY - 0.3f;
 
         /// The gap before shard number index (0: from the start of the run to the first one), the same for a seed on
         /// every device.
