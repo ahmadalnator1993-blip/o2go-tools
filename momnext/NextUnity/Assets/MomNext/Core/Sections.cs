@@ -549,6 +549,7 @@ namespace MomNext.Core
             }
 
             if (idx > 0) Bridge(slots, s, t0, s.T1, idx);   // parked cars at its edges when nothing to climb would last too long
+            if (idx > 0 && pe == null && Level != null) Lines(slots, t0 + 0.4, s.T1 - 0.2, StageAt(t0));   // a washing line over a quiet rest
             int first = Rows.Count;
             Process(slots, idx, sparse: true);
 
@@ -869,7 +870,7 @@ namespace MomNext.Core
                 float r1 = _rng.Value(), r2 = _rng.Value(), r3 = _rng.Value(), r4 = _rng.Value();
                 // most runs are buses (runner study v3 a: 0.35 to 1.2 bus runs per 100 m): whenever one is owed, and most of
                 // the other times too; parked cars fill in between
-                bool bus = !first && (_busDebt >= 0.35 || (BusRunsPlanned == 0 && cursor > 8.5) || r4 < 0.6f + 0.06f * tier); int busBefore = BusRunsPlanned;
+                bool bus = !first && (_busDebt >= 0.35 || (BusRunsPlanned == 0 && cursor > 8.5) || r4 < 0.7f + 0.05f * tier); int busBefore = BusRunsPlanned;
                 int lane = PickRunLane(cursor, Math.Min(b, cursor + 2.2), r1);
                 if (lane < 0)
                 {
