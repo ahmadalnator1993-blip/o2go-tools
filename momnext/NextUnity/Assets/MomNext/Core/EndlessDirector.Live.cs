@@ -438,7 +438,7 @@ namespace MomNext.Core
                 {   // the capture: its turn first, else the next one that fits here
                     bool put = false;
                     for (int j = 0; j < LiveKinds.All.Length && !put; j++)
-                        if (LiveRow(slots, LiveKinds.All[(_showcaseNext - 1 + j) % LiveKinds.All.Length], t, r2, r3, r4)) { put = true; _showcaseNext += j; }
+                        if (LiveRow(slots, LiveKinds.All[(_showcaseNext - 1 + j) % LiveKinds.All.Length], t, r2, r3, r4)) { put = true; if (j > 0) _showcaseNext--; }   // a stand-in: the turn stays
                     if (!put) _showcaseNext--;   // its turn comes again
                     continue;
                 }
