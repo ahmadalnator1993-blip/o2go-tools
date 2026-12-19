@@ -179,6 +179,19 @@ namespace MomNext
                 yield return Shot("sc-moves-" + m);
                 for (int f = 0; f < 30; f++) yield return null;
             }
+            // the rush study: the slipper's closing landing ring mid-flight, a bounced slipper smashing a crate, a close call
+            bool ring = _game.RushForCapture("ring"); Debug.Log("[capture] rush ring " + ring);
+            for (int f = 0; f < 22; f++) yield return null;
+            yield return Shot("sc-rush-ring");
+            for (int f = 0; f < 60; f++) yield return null;
+            bool smash = _game.RushForCapture("smash"); Debug.Log("[capture] rush smash " + smash);
+            for (int f = 0; f < 9; f++) yield return null;
+            yield return Shot("sc-rush-smash");
+            for (int f = 0; f < 50; f++) yield return null;
+            bool close = _game.RushForCapture("close"); Debug.Log("[capture] rush close " + close);
+            for (int f = 0; f < 6; f++) yield return null;
+            yield return Shot("sc-rush-close");
+            for (int f = 0; f < 30; f++) yield return null;
             _game.LiveLineupForCapture(2.0f); for (int f = 0; f < 4; f++) yield return null;
             yield return Shot("sc-live-far");
             _game.LiveLineupForCapture(0.6f); for (int f = 0; f < 4; f++) yield return null;

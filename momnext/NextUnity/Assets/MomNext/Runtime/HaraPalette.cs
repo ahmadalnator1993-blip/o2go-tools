@@ -79,8 +79,8 @@ namespace MomNext
                     Prim(PrimitiveType.Cube, r, new Vector3(0, .8f, 0), new Vector3(1.5f, 1.6f, 1.2f), Wall);
                     Prim(PrimitiveType.Cube, r, new Vector3(0, 1.65f, 0), new Vector3(1.6f, .1f, 1.3f), Awning);
                     break;
-                case HazType.Throw:     // slipper with a red shadow warning on the lane
-                    Prim(PrimitiveType.Cylinder, r, new Vector3(0, .02f, 0), new Vector3(1.3f, .01f, 1.3f), Warning).name = "shadow";
+                case HazType.Throw:     // slipper with a red landing target on the lane (the ring closes in as it flies)
+                    LandingTarget(r);
                     Prim(PrimitiveType.Capsule, r, new Vector3(0, 1.2f, 0), new Vector3(.25f, .12f, .55f), Slipper, new Vector3(90, 0, 0)).name = "slipper";
                     break;
                 case HazType.Melon:
@@ -199,7 +199,7 @@ namespace MomNext
                 case HazType.Throw:
                     {
                         if (MSlipper == null) return false;
-                        Prim(PrimitiveType.Cylinder, r, new Vector3(0, .02f, 0), new Vector3(1.3f, .01f, 1.3f), Warning).name = "shadow";
+                        LandingTarget(r);
                         var s = new GameObject("slipper").transform; s.SetParent(r, false); s.localPosition = new Vector3(0, 1.2f, 0);
                         Model(MSlipper, s, Vector3.zero); return true;
                     }
@@ -276,6 +276,30 @@ namespace MomNext
                     Prim(PrimitiveType.Cube, h, new Vector3(0, .95f, -.48f), new Vector3(.62f, .05f, .05f), frame);
                     break;
             }
+        }
+
+        /// Where a slipper will land: a small red disc with a little cross of four bars, and a thin ring of short segments
+        /// round it that HaraGame.Rush.cs closes from 2.2x onto the disc while it flies. All under "shadow" (the old disc's
+        /// name), so whatever looks for it, and the rim outline that skips it, still find it.
+        void LandingTarget(Transform r)
+        {
+            var root = new GameObject("shadow").transform; root.SetParent(r, false); root.localPosition = new Vector3(0, .02f, 0);
+            Prim(PrimitiveType.Cylinder, root, Vector3.zero, new Vector3(.46f, .01f, .46f), Warning).name = "dot";
+            var cross = new GameObject("cross").transform; cross.SetParent(root, false);
+            for (int i = 0; i < 4; i++)
+            {
+                var dir = Quaternion.Euler(0, i * 90, 0) * Vector3.forward;
+                Prim(PrimitiveType.Cube, cross, dir * .4f + Vector3.up * .006f, new Vector3(.07f, .014f, .24f), Warning, new Vector3(0, i * 90, 0)).name = "bar" + i;
+            }
+            var ring = new GameObject("ring").transform; ring.SetParent(root, false);
+            const int n = 12; const float rad = .65f;
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * 360f / n;
+                var dir = Quaternion.Euler(0, a, 0) * Vector3.forward;
+                Prim(PrimitiveType.Cube, ring, dir * rad + Vector3.up * .008f, new Vector3(.3f, .016f, .07f), Warning, new Vector3(0, a, 0)).name = "seg" + i;   // its long side along the circle
+            }
+            foreach (var rr in root.GetComponentsInChildren<Renderer>(true)) { rr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; rr.receiveShadows = false; }
         }
 
         void SchoolBarrier(Transform r)
