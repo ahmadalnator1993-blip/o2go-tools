@@ -116,7 +116,7 @@ namespace MomNext
             else if (_sisterActor != null) _sisterActor.Show(false);
 
             // Um Mohammad talking to Mom at her door
-            if (e.MomStop > 0 && !e.Finished)
+            if (e.MomStop > 0 && !e.Finished && e.KaakLeft <= 0)   // round v5: not for a ka'ek, she stops to eat it on her own
             {
                 var n = Actor(ref _neighbourActor, "neighbor", new Color(.7f, .45f, .6f));
                 n.Show(true);

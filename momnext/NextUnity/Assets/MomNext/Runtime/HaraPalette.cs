@@ -285,6 +285,46 @@ namespace MomNext
             foreach (var x in new[] { -.75f, .75f }) Prim(PrimitiveType.Cylinder, r, new Vector3(x, .7f, 0), new Vector3(.07f, .7f, .07f), Or(Wall, Limestone));
         }
 
+        // ---------- round v5 (rush2): the golden ka'ek ring for Mom (EndlessDirector.Bribe.cs) ----------
+        /// The view name of a golden ka'ek ring (HaraPalette.Get(HazType.Pickup, KaakProp)).
+        public const string KaakProp = EndlessDirector.KaakTag;
+        public static readonly Color KaakDough = new Color(.86f, .55f, .2f), KaakSesame = new Color(1f, .93f, .72f);
+
+        /// A golden ka'ek ring standing on the lane where a coin would be: it turns on its "spin" child like a coin.
+        GameObject BuildKaak()
+        {
+            var root = new GameObject(); var r = root.transform;
+            var spin = new GameObject("spin").transform; spin.SetParent(r, false); spin.localPosition = new Vector3(0, .95f, 0);
+            KaakRing(spin, .3f);
+            Ground(r, .9f);
+            return root;
+        }
+
+        /// The ring itself, upright in its parent's XY plane: a loop of warm-brown dough balls (a sesame bread ring from the corner
+        /// cart, our own simple shape) with cream sesame dots on its face. radius in metres. Also the ring flying back to Mom and
+        /// the one in her hands (HaraGame.Bribe.cs).
+        public Transform KaakRing(Transform parent, float radius)
+        {
+            var k = new GameObject("kaak").transform; k.SetParent(parent, false);
+            var dough = Or(AmberBox, Or(Limestone, Wall)); var seed = Or(Limestone, Or(Glass, dough));
+            const int balls = 14, dots = 10;
+            for (int i = 0; i < balls; i++)
+            {
+                float a = i * Mathf.PI * 2 / balls;
+                var b = Prim(PrimitiveType.Sphere, k, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * radius, new Vector3(.62f, .62f, .5f) * radius * 1.05f, dough, new Vector3(0, 0, a * Mathf.Rad2Deg));
+                b.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                Tint(b, Color.Lerp(KaakDough, new Color(.72f, .42f, .14f), (i % 3) * .3f));   // baked unevenly, darker here and there
+            }
+            for (int i = 0; i < dots; i++)
+            {
+                float a = (i + .5f) * Mathf.PI * 2 / dots, rr = radius * (i % 2 == 0 ? 1.12f : .9f);
+                var d = Prim(PrimitiveType.Sphere, k, new Vector3(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr, -radius * .24f), new Vector3(.11f, .07f, .05f) * radius, seed, new Vector3(0, 0, a * Mathf.Rad2Deg + 90));
+                d.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                Tint(d, KaakSesame);
+            }
+            return k;
+        }
+
         void AddGlow(HazType t, Transform r)
         {
             // blackout: an emissive outline on the ground and at head height so every obstacle reads in the headlight cone

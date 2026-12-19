@@ -61,6 +61,7 @@ namespace MomNext.Core
         /// Once per tick, after the coins in view were laid: the tap, the munch, and ka'ek in place of some new coins.
         void BribeTick(double now)
         {
+            if (KaakLeft > 0 && (KaakLeft -= Tick) <= 0) { KaakLeft = 0; Fire("bribe_end"); }   // first, so it ends on MomStop's tick
             if (_kaakPending)
             {
                 _kaakPending = false;
@@ -72,7 +73,6 @@ namespace MomNext.Core
                     Fire("bribe:" + KaakHeld);
                 }
             }
-            if (KaakLeft > 0 && (KaakLeft -= Tick) <= 0) { KaakLeft = 0; Fire("bribe_end"); }
             KaakLay(now);
         }
 
@@ -90,7 +90,8 @@ namespace MomNext.Core
                 bool token = ActiveSeason != Season.None && Seasons.IsToken(h.Id);   // the season's tokens stay coins
                 if (_kaakRun > 0)
                 {
-                    if (h.Lane != _kaakLane || h.T - _kaakLastT > KaakLink) { _kaakRun = 0; }   // that trail is over
+                    if (h.T - _kaakLastT > KaakLink) { _kaakRun = 0; }   // that trail is over
+                    else if (h.Lane != _kaakLane) continue;              // a coin in another lane beside the trail
                     else
                     {
                         if (token) continue;   // the trail goes on past it
@@ -100,7 +101,7 @@ namespace MomNext.Core
                     }
                 }
                 if (h.T < _kaakNext || token || !ground || KaakHeld >= KaakMax || Level != null && h.At > Level.Metres - 40) continue;
-                if (HurtAhead(h.Lane, h.T, Street.BonusClear)) continue;
+                if (HurtAhead(h.Lane, h.T, Street.BonusClear) || !TrailAhead(h)) continue;
                 MakeKaak(h); KaakTrails++;
                 _kaakRun = KaakTrail - 1; _kaakLane = h.Lane; _kaakLastT = h.T;
                 _kaakNext = h.T + KaakEvery + KaakRng.Value() * KaakJitter;
@@ -108,6 +109,26 @@ namespace MomNext.Core
         }
 
         void MakeKaak(Hazard h) => h.Tag = KaakTag;
+
+        /// A trail starts only on a coin with two more plain street coins right behind it in its lane, each with nothing that
+        /// hurts right after it, so the trail is three rings (the plan holds the coins still to come into view).
+        bool TrailAhead(Hazard h)
+        {
+            var list = Plan.Pickups; int i = Math.Max(0, _pickCur - 1);
+            while (i > 0 && list[i].T > h.T - 1e-9) i--;
+            for (; i < list.Count; i++) if (list[i].Lane == h.Lane && Math.Abs(list[i].T - h.T) < 1e-9 && list[i].Food == null && list[i].Special == null) break;
+            if (i >= list.Count) return false;
+            double last = h.T; int need = KaakTrail - 1;
+            for (int j = i + 1; j < list.Count && need > 0; j++)
+            {
+                var p = list[j];
+                if (p.T - last > KaakLink) break;
+                if (p.Lane != h.Lane || p.Food != null || p.Special != null) continue;
+                if (p.Y > .2f || HurtAhead(p.Lane, p.T, Street.BonusClear)) return false;
+                need--; last = p.T;
+            }
+            return need == 0;
+        }
 
         /// The ring reached the kid's spot: picked up (like a coin: in his lane, pulled by a magnet or on a ride), or missed.
         /// True when the hazard was a ring (it never pays a coin).

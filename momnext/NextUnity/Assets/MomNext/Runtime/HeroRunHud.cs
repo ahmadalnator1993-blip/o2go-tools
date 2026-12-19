@@ -13,15 +13,18 @@ namespace MomNext
     public sealed class HeroRunHud : MonoBehaviour
     {
         public const int SlotPower = 0, SlotRide = 1, SlotChat = 2, SlotExcuse = 3;
-        /// The dock's slots in the safe area: a column on the right edge from 31% to 64% of the height.
-        public static Vector2 DockMin(int slot) => new Vector2(.85f, .315f + slot * .082f);
-        public static Vector2 DockMax(int slot) => new Vector2(.985f, .315f + slot * .082f + .07f);
+        /// The dock's slots in the safe area: a column on the right edge from 33% to 60% of the height (round v5: smaller, Ahmad
+        /// wants the help buttons small and out of the way; each is see-through until it can be used, DockAlpha).
+        public static Vector2 DockMin(int slot) => new Vector2(.875f, .33f + slot * .068f);
+        public static Vector2 DockMax(int slot) => new Vector2(.985f, .33f + slot * .068f + .056f);
+        /// How see-through a dock button is: solid when it can be pressed (or is running), faint otherwise.
+        public static float DockAlpha(bool live) => live ? 1f : .4f;
         public static readonly Color Face = new Color(.2f, .15f, .32f, 1f);
         public const float TagSeconds = 3.2f;
 
         sealed class Dock
         {
-            public Button B; public RectTransform Root; public Image Icon, Ring; public GameObject BadgeRoot; public Text Badge, Tag; public CanvasGroup TagFade;
+            public Button B; public RectTransform Root; public Image Icon, Ring; public GameObject BadgeRoot; public Text Badge, Tag; public CanvasGroup TagFade, Fade;
         }
 
         Dock _power, _chat, _excuse;
@@ -46,7 +49,8 @@ namespace MomNext
             d.BadgeRoot = br.gameObject; d.BadgeRoot.SetActive(false);
             var tagRoot = UiKit.Rect("TagRoot", d.Root, new Vector2(-2.3f, .2f), new Vector2(-.04f, .8f));
             d.TagFade = tagRoot.gameObject.AddComponent<CanvasGroup>(); d.TagFade.blocksRaycasts = false; d.TagFade.interactable = false;
-            d.Tag = UiKit.Txt(tagRoot, "Tag", Vector2.zero, Vector2.one, 28, TextAnchor.MiddleRight, Color.white); d.Tag.font = UiKit.Heavy; UiKit.Outlined(d.Tag, 2.5f);
+            d.Tag = UiKit.Txt(tagRoot, "Tag", Vector2.zero, Vector2.one, 26, TextAnchor.MiddleRight, Color.white); d.Tag.font = UiKit.Heavy; UiKit.Outlined(d.Tag, 2.5f);
+            d.Fade = b.gameObject.AddComponent<CanvasGroup>();   // the button only (round v5): its name beside it keeps its own fade
             return d;
         }
 
@@ -102,6 +106,7 @@ namespace MomNext
                 bool ready = e.CanHeroPower;
                 _power.B.interactable = ready;
                 _power.Ring.fillAmount = e.HeroPowerLeft > 0 ? e.HeroPowerFraction : ready ? 1f : 0f;
+                _power.Fade.alpha = DockAlpha(ready || e.HeroPowerLeft > 0);
                 if (ready && !_powerWasReady) UiTween.Pop(_power.B.transform, 0, .6f);
                 _powerWasReady = ready;
                 _power.TagFade.alpha = tag;
@@ -112,6 +117,7 @@ namespace MomNext
             if (canEx)
             {
                 _excuse.B.interactable = e.CanExcuse;
+                _excuse.Fade.alpha = DockAlpha(e.CanExcuse || e.ExcuseLeft > 0);
                 _excuse.BadgeRoot.SetActive(e.Excuses > 0); _excuse.Badge.text = e.Excuses.ToString();
                 _excuse.Ring.fillAmount = e.ExcuseLeft > 0 ? Mathf.Clamp01(e.ExcuseLeft / EndlessDirector.ExcuseTime) : 0f;
                 ArabicLabel.Set(_excuse.Tag, UiText.Get("excuse", lang));
@@ -124,6 +130,7 @@ namespace MomNext
             {
                 bool full = e.CanChat;
                 _chat.B.interactable = full;
+                _chat.Fade.alpha = DockAlpha(full);
                 _chat.Ring.fillAmount = Mathf.Clamp01(e.Meter / (float)EndlessDirector.MeterFull);
                 ArabicLabel.Set(_chat.Tag, full ? UiText.Get("meter_chat", lang) : e.Meter + "/" + EndlessDirector.MeterFull);
                 if (full && !_chatWasFull) UiTween.Pop(_chat.B.transform, 0, .5f);

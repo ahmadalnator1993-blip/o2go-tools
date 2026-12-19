@@ -46,7 +46,7 @@ namespace MomNext
             if (_root == null) _root = new GameObject("Hazards").transform;
             string key = t + "#" + prop;
             if (_propPool.TryGetValue(key, out var s) && s.Count > 0) { var g = s.Pop(); g.SetActive(true); return g; }
-            var go = prop == "bus" ? BuildBus(t) : prop == "walker" ? BuildWalker() : prop.StartsWith("v_") ? BuildLook(t, prop)
+            var go = prop == "bus" ? BuildBus(t) : prop == "walker" ? BuildWalker() : prop == KaakProp ? BuildKaak() : prop.StartsWith("v_") ? BuildLook(t, prop)
                 : prop.StartsWith("live_") ? BuildLive(t, prop) : BuildProp(t, prop);   // the live street's views (HaraPalette.Live.cs)
             if (go == null) return Get(t);
             go.transform.SetParent(_root, false); go.name = key; return go;
