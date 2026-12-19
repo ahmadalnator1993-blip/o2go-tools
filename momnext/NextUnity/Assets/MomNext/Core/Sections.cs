@@ -832,9 +832,9 @@ namespace MomNext.Core
             FreeSprings(slots, a + shift, b, stage);
             Patterns(slots, a + shift + 0.6, b, stage, chunks);
             StreetThrows(slots, a + shift + 1.4, b - 0.6, stage, len);
-            LiveSlots(slots, a + shift + 0.8, b - 0.4, stage);   // the live street (EndlessDirector.Live.cs): doors, carts, a crossing car
             Cats(slots, t0 + shift, len - shift, D);
             if (len - shift >= 9) Cats(slots, t0 + shift + (len - shift) / 2, (len - shift) / 2, D);   // a long street: a second cat's chance
+            LiveSlots(slots, a + shift + 0.8, b - 0.4, stage);   // the live street (EndlessDirector.Live.cs): doors, carts, a crossing car
             BeatSlots(slots, a + shift + 0.5, b, stage);
             return len;
         }

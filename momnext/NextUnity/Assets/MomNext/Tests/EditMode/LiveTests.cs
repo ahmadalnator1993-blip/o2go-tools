@@ -310,7 +310,7 @@ namespace MomNext.Tests
                 stops += p.Rows.Count(r => r.Move == LiveKinds.Bus && r.Row.Lanes[r.MoveLane] == HazType.Ramp && r.MoveLane != 1);
                 Assert.IsFalse(p.Rows.Any(r => r.Move == LiveKinds.Bus && r.MoveLane == 1), "a bus stop is on the pavement side");
                 rolls += p.Rows.Count(r => r.Tag == "cylinders" && r.Move == MoveKinds.Roll);
-                rhythm += p.PatternCount.TryGetValue(Street.Pattern.Rhythm, out var n) ? n : 0;
+                rhythm += (p.PatternCount.TryGetValue(Street.Pattern.Rhythm, out var n) ? n : 0) + (p.PatternCount.TryGetValue(Street.Pattern.Gate, out var g) ? g : 0);   // jump, duck, jump: across the street or in one lane
                 foreach (var r in p.Rows.Where(r => r.Tag == "rhythm")) Assert.IsTrue(r.Row.Lanes.Any(x => x.HasValue) && r.Row.Lanes.All(x => !x.HasValue || x == HazType.Box || x == HazType.Rug));
             }
             TestContext.WriteLine($"20 runs: {stops} buses at their stops, {rolls} cylinders off the lorry, {rhythm} rhythm chains");
@@ -346,7 +346,7 @@ namespace MomNext.Tests
             {
                 var p = new EndlessPlanner(4, 0, 1); p.PlanUntil(240);
                 var kinds = p.LiveRows.Select(r => LiveKinds.Base(r.Move)).Distinct().ToList();
-                foreach (var k in LiveKinds.All) Assert.Contains(k, kinds, "the capture shows " + k);
+                foreach (var k in LiveKinds.All) Assert.Contains(k, kinds, "the capture shows " + k + ": " + string.Join(",", p.LiveCount.Select(x => x.Key + " " + x.Value)) + $"; upgrades {p.Upgrades}");
             }
             finally { EndlessPlanner.LiveShowcase = false; }
         }

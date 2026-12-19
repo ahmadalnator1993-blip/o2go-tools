@@ -286,7 +286,13 @@ namespace MomNext.Core
 
         bool LiveOn(double t) => _showcase || (Level != null ? (Level.Def.Id >= 2 || Level.Hard) && !StageIntroPending : !Hold && Kin.Dist(t) >= LiveFromMetres);
         /// A stage shows its own new thing first (the Mario rule): the live street keeps out of the way until it has.
-        bool StageIntroPending { get { var e = Street.NewAt(Level.Def.Id); return (int)e != 0 && Introducing(e); } }
+        bool StageIntroPending { get { var e = Street.NewAt(Level.Def.Id); return Array.IndexOf(Shown, e) >= 0 && Introducing(e); } }
+        /// The new things the street itself shows alone first (the others are a boss, the weather or Mom's hand).
+        static readonly Street.Element[] Shown =
+        {
+            Street.Element.BusFromCars, Street.Element.StairsStreet, Street.Element.SpringAndLine, Street.Element.CrossingCat, Street.Element.Minibus,
+            Street.Element.BalloonAndRoofHop, Street.Element.RollingCylinder, Street.Element.TaxiDoor, Street.Element.Funnel, Street.Element.RoofHazards, Street.Element.SlowCart,
+        };
         /// Share of the street's own rows (the rhythm's beats, the zigzags and gates) whose wall, crate or rug comes alive, by tier:
         /// the same answer in the same lane, now a door that swings open, a seller who steers in, a ball kicked across.
         public static readonly float[] UpgradeShare = { 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.5f };
@@ -320,6 +326,7 @@ namespace MomNext.Core
         {
             var lanes = pr.Row.Lanes;
             bool Free(int l) => l >= 0 && l <= 2 && !lanes[l].HasValue && !cov[l];
+            if (!Free(0) && !Free(1) && !Free(2) && LiveKinds.Type(kind) == HazType.Wall) return false;   // the only street lane is never closed by a live thing
             if (kind == LiveKinds.Car)
             {
                 for (int k = 0; k < 2; k++)
@@ -679,6 +686,7 @@ namespace MomNext.Core
             Slips++; SoapSlips++; Hits++; LiveHits++; Combo = 0; ComboIdle = 0; _cleanBest = CleanMetres; _cleanFrom = Distance; LossCause = "Wash";
             Runner.FromLane = Runner.Lane; Runner.SinceLane = 0;
             Runner.Lane = Runner.Lane == 1 ? (h.Id % 2 == 0 ? 0 : 2) : 1;
+            foreach (var x in Hazards) if (x.Type == HazType.Throw && !x.Resolved && x.Lane == Runner.Lane && IsFirstShot(x)) FirstThrow(x);   // her warning shot still goes wide (as after a bump)
             Fire("slip"); Fire("live_slip");
             if (Heavy <= 0) { _heavyBase = Runner.LaneTimeS; Runner.LaneTimeS = _heavyBase * HeavyMul; }
             Heavy = HeavyTime;

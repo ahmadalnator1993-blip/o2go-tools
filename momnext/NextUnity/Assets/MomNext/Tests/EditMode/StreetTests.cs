@@ -392,7 +392,7 @@ namespace MomNext.Tests
             for (int k = 0; k < 6; k++)
             {
                 info.Add($"tier {k + 1}: {rate[k] / n[k]:0.00}/{Street.ThrowsPer10[k]:0.0}");
-                Assert.GreaterOrEqual(rate[k] / n[k], 0.7 * Street.ThrowsPer10[k], "throws per 10 s, tier " + (k + 1));
+                Assert.GreaterOrEqual(rate[k] / n[k], 0.7 * Street.ThrowsPer10[k], "throws per 10 s, tier " + (k + 1) + ": " + string.Join(", ", Enumerable.Range(0, 6).Select(j => $"{rate[j] / Math.Max(1, n[j]):0.00}")));
             }
             TestContext.WriteLine("Mom's street throws per 10 s (planned/spec): " + string.Join(", ", info));
             Assert.AreEqual(1.4f, Street.Lead(1)); Assert.AreEqual(0.7f, Street.Lead(30)); Assert.AreEqual(0.6f, Street.Lead(30, .2f));
