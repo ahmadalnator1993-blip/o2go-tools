@@ -27,6 +27,7 @@ namespace MomNext
         void OnCaughtEndless()
         {
             if (InStage && _e.Won) { StartCoroutine(StageWin()); return; }   // the finish line (HaraGame.Campaign.cs)
+            if (FeelHitReplay()) return;   // the knock that lost the run again in slow motion first; it calls back here (HaraGame.Feel2.cs)
             if (ReviveOffered()) StartCoroutine(ReviveFlow());
             else StartCoroutine(EndingScene(EndAfterCaught));
         }
@@ -157,6 +158,7 @@ namespace MomNext
         bool ReviveOffered()
         {
             if (_e == null || _chase != null || _replaying || _daily || _seededRun || !EnsureCineUi()) return false;   // equal rules on shared streets
+            if (FeelDailyChanceOpen() && _e.Real >= ReviveRules.MinRunSeconds) return true;   // today's free chance (HaraGame.Feel2.cs)
             if (!_e.CanRevive || _e.Real < ReviveRules.MinRunSeconds) return false;
             return Monetize.RewardedReady || SorryRevive.CanPay(SweetStore.Jar, _e.ReviveCost);   // «بوس إيد أمك»: sweets or one ad
         }
@@ -170,6 +172,7 @@ namespace MomNext
             _reviveUi.Show(_lang, Girl, Monetize.RewardedReady, cost, jar.Sweets, jar.FreeRevives > 0);
             Buzz(80);
             int choice = 0; bool adBusy = false; float adWait = 0;
+            FeelDailyShow(_reviveUi, e, () => { if (choice == 0 && !adBusy) choice = 3; });   // today's free chance (HaraGame.Feel2.cs)
             _reviveUi.OnAd = () =>
             {
                 if (choice != 0 || adBusy) return;
@@ -191,6 +194,8 @@ namespace MomNext
             }
             _reviveUi.Hide();
             _reviveUi.OnAd = _reviveUi.OnCoins = _reviveUi.OnNo = null;
+            FeelDailyHide(_reviveUi);
+            if (choice == 3) { if (_e == e && FeelUseDailyChance(e)) { ResumeAfterRevive(); yield break; } choice = -1; }
             if (choice == 2 && !SorryRevive.Pay(jar, cost)) choice = -1;   // the sweets (or the wheel's free kiss) pay
             if (choice == 2) SweetStore.Save();
             if (choice > 0 && _e == e && e.Revive()) { ResumeAfterRevive(); yield break; }
@@ -353,20 +358,7 @@ namespace MomNext
         static bool Tapped() => Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began);
 
         /// A short buzz on the phone (the web game's buzz(ms)).
-        static void Buzz(int ms)
-        {
-#if UNITY_ANDROID && !UNITY_EDITOR
-            try
-            {
-                using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (var act = up.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (var vib = act.Call<AndroidJavaObject>("getSystemService", "vibrator"))
-                    if (vib != null) vib.Call("vibrate", (long)ms);
-            }
-            catch (System.Exception) { }
-            if (ms < 0) Handheld.Vibrate();   // never runs: the reference makes Unity add the VIBRATE permission
-#endif
-        }
+        static void Buzz(int ms) => FeelHaptics.Millis(ms);   // one gate and the vibration switch for every buzz (HaraGame.Feel2.cs)
     }
 
     /// Time is never left slowed when the game object goes away (a scene reload in the middle of a slow-motion beat).

@@ -104,35 +104,35 @@ namespace MomNext.Core
         public static float Pitch(float k) => 1f + .035f * Clamp(k);
         public static float Volume(float k) => 1f + .15f * Clamp(k);
         /// Heartbeats per second, 0 when she is far.
-        public static float HeartRate(float k) => k < .45f ? 0f : 1.6f + 1.4f * Clamp((k - .45f) / .55f);
+        public static float BeatRate(float k) => k < .45f ? 0f : 1.6f + 1.4f * Clamp((k - .45f) / .55f);
         static float Clamp(float v) => Math.Max(0f, Math.Min(1f, v));
     }
 
     // ------------------------------------------------------------------ 44: the vibration
 
-    public enum Buzz { Tap, Jump, Land, Hit, Caught, Win }
+    public enum BuzzKind { Tap, Jump, Land, Hit, Caught, Win }
 
     /// Every buzz in the game in one place: how long, how strong (1..255 where the phone can do it) and how often. A strong
     /// buzz (a knock, the catch) is never swallowed by a light one; light ones stay quiet while a strong one rings.
     public static class HapticRules
     {
-        public static int Millis(Buzz k) => k switch { Buzz.Jump => 12, Buzz.Land => 9, Buzz.Hit => 45, Buzz.Caught => 90, Buzz.Win => 60, _ => 22 };
-        public static int Amplitude(Buzz k) => k switch { Buzz.Jump => 48, Buzz.Land => 36, Buzz.Hit => 200, Buzz.Caught => 255, Buzz.Win => 150, _ => 90 };
-        public static bool Strong(Buzz k) => k == Buzz.Hit || k == Buzz.Caught || k == Buzz.Win;
+        public static int Millis(BuzzKind k) => k switch { BuzzKind.Jump => 12, BuzzKind.Land => 9, BuzzKind.Hit => 45, BuzzKind.Caught => 90, BuzzKind.Win => 60, _ => 22 };
+        public static int Amplitude(BuzzKind k) => k switch { BuzzKind.Jump => 48, BuzzKind.Land => 36, BuzzKind.Hit => 200, BuzzKind.Caught => 255, BuzzKind.Win => 150, _ => 90 };
+        public static bool Strong(BuzzKind k) => k == BuzzKind.Hit || k == BuzzKind.Caught || k == BuzzKind.Win;
         /// Shortest gap between two buzzes of the same kind, seconds.
-        public static float MinGap(Buzz k) => k switch { Buzz.Jump => .12f, Buzz.Land => .2f, Buzz.Tap => .25f, Buzz.Hit => .2f, _ => 0f };
+        public static float MinGap(BuzzKind k) => k switch { BuzzKind.Jump => .12f, BuzzKind.Land => .2f, BuzzKind.Tap => .25f, BuzzKind.Hit => .2f, _ => 0f };
         /// The kind a plain duration stands for (the old Buzz(ms) calls of the endings).
-        public static Buzz ForMillis(int ms) => ms >= 80 ? Buzz.Caught : ms >= 40 ? Buzz.Win : Buzz.Tap;
+        public static BuzzKind ForMillis(int ms) => ms >= 80 ? BuzzKind.Caught : ms >= 40 ? BuzzKind.Win : BuzzKind.Tap;
     }
 
     /// Decides whether a buzz goes out now. now is real seconds.
     public sealed class HapticGate
     {
-        readonly Dictionary<Buzz, float> _last = new Dictionary<Buzz, float>();
+        readonly Dictionary<BuzzKind, float> _last = new Dictionary<BuzzKind, float>();
         float _strongUntil = -1;
         public int Sent;
 
-        public bool Allow(Buzz k, float now)
+        public bool Allow(BuzzKind k, float now)
         {
             if (!HapticRules.Strong(k) && now < _strongUntil) return false;
             if (_last.TryGetValue(k, out var t) && now - t < HapticRules.MinGap(k)) return false;

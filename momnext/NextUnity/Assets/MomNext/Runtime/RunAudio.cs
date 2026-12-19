@@ -5,7 +5,7 @@ namespace MomNext
 {
     /// Sound of the run itself, made at start-up so no audio file has to be licensed: footsteps in step with the speed (two
     /// alternating soft thuds, silent in the air and replaced by a scrape while sliding), wind that rises with speed, and the
-    /// music lifting its pitch a little as the street speeds up. Presentation only.
+    /// music lifting its pitch a little as the street speeds up, and pushing harder as Mom closes in (ChaseLayers). Presentation only.
     public sealed class RunAudio : MonoBehaviour
     {
         public AudioSource Music;
@@ -36,7 +36,8 @@ namespace MomNext
             }
             foreach (var s in _others) if (s) s.volume = sfx;
             if (!Music) return;
-            Music.volume = MusicTheme.MusicBase * GameSettings.MusicVolume;
+            Music.volume = MusicTheme.MusicBase * GameSettings.MusicVolume * (.86f + .14f * _k);   // a touch fuller as Mom closes in
+            ChaseLayers(Time.unscaledDeltaTime);
             if (Music.clip != _playing)
             {   // the game asked for another track
                 _asked = Music.clip; _playing = Music.clip;
@@ -67,6 +68,56 @@ namespace MomNext
             if (was) { Music.Play(); if (c.length > 1) Music.time = Mathf.Repeat(t, c.length - .1f); }
         }
         const int Rate = 22050;
+
+        // ---- the music follows Mom (fifty-list 42, Core/Feel.cs MusicIntensity) ----
+        // The game sets Danger (0 calm .. 1 she is on him) every running frame. The same track plays a second time on its own
+        // child object, high-passed and opening up, so the chase sounds brighter and busier without a new file; a soft
+        // heartbeat comes in when she is close; the main track gets a little louder and faster. Presentation only.
+        public float Danger;
+        float _k, _beatT, _dub; int _dangerFrame = -1000;
+        AudioSource _layer, _beat; AudioLowPassFilter _layerLow; AudioClip _heart;
+
+        /// Called by the game each running frame.
+        public void SetDanger(float target) { Danger = Mathf.Clamp01(target); _dangerFrame = Time.frameCount; }
+        public float Intensity => _k;
+
+        void ChaseLayers(float dt)
+        {
+            if (Time.frameCount - _dangerFrame > 3) Danger = 0;   // menus, cinematics, the result: calm again
+            _k = MusicIntensity.Approach(_k, Danger, dt);
+            if (_layer == null)
+            {
+                var go = new GameObject("ChaseLayer"); go.transform.SetParent(transform, false);
+                _layer = go.AddComponent<AudioSource>(); _layer.loop = true; _layer.playOnAwake = false; _layer.volume = 0; _layer.spatialBlend = 0;
+                var hp = go.AddComponent<AudioHighPassFilter>(); hp.cutoffFrequency = 1400f;
+                _layerLow = go.AddComponent<AudioLowPassFilter>(); _layerLow.cutoffFrequency = MusicIntensity.Cutoff(0);
+                var hb = new GameObject("Heartbeat"); hb.transform.SetParent(transform, false);
+                _beat = hb.AddComponent<AudioSource>(); _beat.playOnAwake = false; _beat.spatialBlend = 0; _beat.loop = false;
+                _heart = Thud(5, .14f, 58f);
+            }
+            float musicVol = MusicTheme.MusicBase * GameSettings.MusicVolume;
+            bool on = Music.isPlaying && Music.clip != null && !Music.mute && _k > .02f;
+            float want = on ? musicVol * MusicIntensity.Layer(_k) : 0;
+            _layer.volume = Mathf.MoveTowards(_layer.volume, want, dt * .8f);
+            _layer.mute = Music.mute;
+            if (_layerLow) _layerLow.cutoffFrequency = MusicIntensity.Cutoff(_k);
+            if (_layer.volume <= .001f) { if (_layer.isPlaying) _layer.Stop(); }
+            else
+            {
+                if (_layer.clip != Music.clip) { _layer.Stop(); _layer.clip = Music.clip; }
+                _layer.pitch = Music.pitch;
+                if (!_layer.isPlaying && Music.isPlaying) { _layer.Play(); _layer.timeSamples = Music.timeSamples; }
+                else if (_layer.clip != null && Mathf.Abs(_layer.timeSamples - Music.timeSamples) > _layer.clip.frequency / 30) _layer.timeSamples = Music.timeSamples;   // stay locked to the track
+            }
+            float rate = MusicIntensity.BeatRate(_k);
+            if (rate > 0 && Music.isPlaying && GameSettings.Sfx)
+            {
+                _beatT += dt * rate;
+                if (_beatT >= 1f) { _beatT -= 1f; _beat.PlayOneShot(_heart, .5f * GameSettings.SfxVolume * _k); _dub = .17f; }   // lub
+                if (_dub > 0 && (_dub -= dt) <= 0) _beat.PlayOneShot(_heart, .3f * GameSettings.SfxVolume * _k);            // dub
+            }
+            else { _beatT = .7f; _dub = 0; }
+        }
 
         void Awake()
         {
@@ -100,7 +151,7 @@ namespace MomNext
             _wind.pitch = Mathf.Lerp(.8f, 1.3f, Mathf.InverseLerp(6, 18, speed));
             _scrape.volume = Mathf.MoveTowards(_scrape.volume, sliding && speed > .5f ? .3f * fx : 0, dt * 4f);
             float tempo = MusicTheme.Pitch(GameSettings.Theme);   // the theme's calm or fast tempo on top of the run's lift
-            if (Music) Music.pitch = Mathf.MoveTowards(Music.pitch, (speed > .5f ? Mathf.Lerp(1f, 1.06f, Mathf.InverseLerp(8, 18, speed)) : 1f) * tempo, dt * .05f);
+            if (Music) Music.pitch = Mathf.MoveTowards(Music.pitch, (speed > .5f ? Mathf.Lerp(1f, 1.06f, Mathf.InverseLerp(8, 18, speed)) * MusicIntensity.Pitch(_k) : 1f) * tempo, dt * .05f);
         }
 
         // ---- tiny synthesisers ----

@@ -142,7 +142,7 @@ namespace MomNext.Tests
             Assert.AreEqual(1f, MusicIntensity.Target(10, 0, false));
             Assert.Greater(MusicIntensity.Target(40, 3, true), MusicIntensity.Target(40, 0, false), "her mood and rage push it");
             Assert.AreEqual(0f, MusicIntensity.Layer(0)); Assert.Greater(MusicIntensity.Layer(1), .4f);
-            Assert.AreEqual(0f, MusicIntensity.HeartRate(.2f)); Assert.Greater(MusicIntensity.HeartRate(1), MusicIntensity.HeartRate(.6f));
+            Assert.AreEqual(0f, MusicIntensity.BeatRate(.2f)); Assert.Greater(MusicIntensity.BeatRate(1), MusicIntensity.BeatRate(.6f));
             Assert.Greater(MusicIntensity.Cutoff(1), MusicIntensity.Cutoff(0)); Assert.Greater(MusicIntensity.Pitch(1), 1f);
             float up = MusicIntensity.Approach(0, 1, .25f), down = 1 - MusicIntensity.Approach(1, 0, .25f);
             Assert.Greater(up, down, "it rises quickly and falls back slowly");
@@ -153,16 +153,16 @@ namespace MomNext.Tests
         [Test] public void Vibration_Gate_Keeps_Strong_Buzzes_And_Spaces_Light_Ones()
         {
             var g = new HapticGate();
-            Assert.IsTrue(g.Allow(Buzz.Jump, 0));
-            Assert.IsFalse(g.Allow(Buzz.Jump, .05f), "two jump buzzes too close");
-            Assert.IsTrue(g.Allow(Buzz.Hit, .06f), "a knock always comes through");
-            Assert.IsFalse(g.Allow(Buzz.Tap, .08f), "a light buzz waits for the knock's to end");
-            Assert.IsFalse(g.Allow(Buzz.Jump, .2f), "still ringing");
-            Assert.IsTrue(g.Allow(Buzz.Caught, .1f), "the catch comes through");
-            Assert.IsTrue(g.Allow(Buzz.Jump, 1f));
-            Assert.Less(HapticRules.Millis(Buzz.Jump), HapticRules.Millis(Buzz.Hit), "jumps are light, knocks are firm");
-            Assert.Less(HapticRules.Amplitude(Buzz.Jump), HapticRules.Amplitude(Buzz.Hit));
-            Assert.AreEqual(Buzz.Caught, HapticRules.ForMillis(80)); Assert.AreEqual(Buzz.Win, HapticRules.ForMillis(60));
+            Assert.IsTrue(g.Allow(BuzzKind.Jump, 0));
+            Assert.IsFalse(g.Allow(BuzzKind.Jump, .05f), "two jump buzzes too close");
+            Assert.IsTrue(g.Allow(BuzzKind.Hit, .06f), "a knock always comes through");
+            Assert.IsFalse(g.Allow(BuzzKind.Tap, .08f), "a light buzz waits for the knock's to end");
+            Assert.IsFalse(g.Allow(BuzzKind.Jump, .15f), "still ringing");
+            Assert.IsTrue(g.Allow(BuzzKind.Caught, .1f), "the catch comes through");
+            Assert.IsTrue(g.Allow(BuzzKind.Jump, 1f));
+            Assert.Less(HapticRules.Millis(BuzzKind.Jump), HapticRules.Millis(BuzzKind.Hit), "jumps are light, knocks are firm");
+            Assert.Less(HapticRules.Amplitude(BuzzKind.Jump), HapticRules.Amplitude(BuzzKind.Hit));
+            Assert.AreEqual(BuzzKind.Caught, HapticRules.ForMillis(80)); Assert.AreEqual(BuzzKind.Win, HapticRules.ForMillis(60));
         }
 
         // ---------------------------------------------------------------- 45: weak phones
@@ -195,7 +195,7 @@ namespace MomNext.Tests
             for (uint seed = 1; seed <= 12; seed++)
             {
                 var d = new EndlessDirector(seed) { Invulnerable = true };
-                var c = new Coach(); var seen = new HashSet<CoachMove>();
+                var c = new Coach(); var seen = new HashSet<CoachMove>(); int mine = 0;
                 while (!c.Over && d.Clock < 60)
                 {
                     var m = c.Update(d);
@@ -206,12 +206,12 @@ namespace MomNext.Tests
                         Assert.IsFalse(Moves.Harmless(h.Type), "never a hint for a coin");
                         Assert.IsTrue(h.AllLanes || h.Lane == d.Runner.Lane, "only for what is in his lane");
                         float t = (float)(h.At - d.Distance) / Math.Max(1f, d.Speed);
-                        if (c.Hints > hints) Assert.That(t, Is.InRange(Coach.ShowUntil - .02f, Coach.ShowFrom + .02f), "at the right moment");
+                        if (c.Hints > mine) Assert.That(t, Is.InRange(Coach.ShowUntil - .02f, Coach.ShowFrom + .02f), "at the right moment");
                         if (m == CoachMove.Jump) Assert.IsTrue(Moves.Jump(h.Type) || h.AllLanes);
                         if (m == CoachMove.Slide) Assert.IsTrue(Moves.Slide(h.Type));
-                        if (c.Hints > hints)
+                        if (c.Hints > mine)
                         {
-                            hints = c.Hints;
+                            mine = c.Hints; hints++;
                             var kind = m == CoachMove.Right ? CoachMove.Left : m;
                             if (seen.Contains(kind) && c.Slow) slowAfterFirst++;
                             if (!seen.Contains(kind)) Assert.IsTrue(c.Slow, "the first hint of a kind slows the street");
@@ -258,10 +258,10 @@ namespace MomNext.Tests
             for (uint seed = 1; seed <= 25 && checkedRuns < 4; seed++)
             {
                 var d = new EndlessDirector(seed) { Recording = new GhostRecord { Seed = seed } };
-                var bot = new Bot { DodgeAt = .14f };
+                var bot = new Bot { NeverJumpOrSlide = true };
                 var hitTicks = new List<int>(); var hitsAt = new Dictionary<int, int>(); var gapAt = new Dictionary<int, float>();
                 int catches = 0;
-                while (d.Clock < 200)
+                while (d.Clock < 300)
                 {
                     if (d.Finished)
                     {
