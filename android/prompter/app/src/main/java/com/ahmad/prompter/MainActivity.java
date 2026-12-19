@@ -132,6 +132,8 @@ public class MainActivity extends Activity {
             return WindowInsetsCompat.CONSUMED;
         });
 
+        // test builds only: lets the automated emulator check drive the page
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
