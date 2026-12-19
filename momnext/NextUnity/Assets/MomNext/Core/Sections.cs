@@ -1266,7 +1266,6 @@ namespace MomNext.Core
                 var open = OpenLanes(t - 0.4, t + 3.2);
                 int l = (int)(_rng.Value() * 2.999f), o = (l + 1 + (_rng.Value() < 0.5f ? 0 : 1)) % 3;
                 bool done = false;
-                if (pat != Street.Pattern.Funnel && LiveChunk(slots, t, b, tier)) { LiveChunks++; continue; }   // round v4: a live chunk instead (EndlessDirector.Live.cs)
                 switch (pat)
                 {
                     case Street.Pattern.Zigzag:
@@ -1813,6 +1812,7 @@ namespace MomNext.Core
             for (int l = 0; l < 3; l++) if (r.Lanes[l] == HazType.Minibus) { MinibusRows.Add(pr); break; }
             if (!string.IsNullOrEmpty(move) && moveLane >= 0) { pr.Move = move; pr.MoveLane = moveLane; }
             if (string.IsNullOrEmpty(tag) && !allLanes) Surprise(pr);
+            LiveUpgrade(pr);   // round v4: the street's own walls, crates and rugs come alive now and then (EndlessDirector.Live.cs)
             Rows.Add(pr);
             LiveAdded(pr);   // the live street's own list (EndlessDirector.Live.cs)
         }

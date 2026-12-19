@@ -287,33 +287,69 @@ namespace MomNext.Core
         bool LiveOn(double t) => _showcase || (Level != null ? (Level.Def.Id >= 2 || Level.Hard) && !StageIntroPending : !Hold && Kin.Dist(t) >= LiveFromMetres);
         /// A stage shows its own new thing first (the Mario rule): the live street keeps out of the way until it has.
         bool StageIntroPending { get { var e = Street.NewAt(Level.Def.Id); return (int)e != 0 && Introducing(e); } }
-        /// Share of a street's challenge chunks that are a live chunk (two live things, or a rhythm chain) in place of a named
-        /// pattern; each keeps the second after it quiet, so Mom's throws and the beats that come later keep clear of it.
-        public const float LiveChunkShare = 0.5f;
-        public int LiveChunks;
+        /// Share of the street's own rows (the rhythm's beats, the zigzags and gates) whose wall, crate or rug comes alive, by tier:
+        /// the same answer in the same lane, now a door that swings open, a seller who steers in, a ball kicked across.
+        public static readonly float[] UpgradeShare = { 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.5f };
+        public int Upgrades;
 
-        bool LiveChunk(List<Slot> slots, double t, double b, int tier)
+        /// Called by Add for each street row as it goes into the plan (after the generator accepted it): now and then one of its
+        /// things becomes one of the district's live things of the same answer. The lanes and the answer never change (a crate
+        /// can become the soapy doorstep: both are jumped), so the fairness the generator checked still holds.
+        void LiveUpgrade(PlannedRow pr)
         {
-            if (!LiveOn(t) || (!_showcase && LiveRng.Value() >= LiveChunkShare)) return false;
-            if (NearTag(slots, t, 2.5, "new_") || HurtNear(slots, t + 0.2, Street.MinInputGap[tier])) return false;
-            if (tier >= 1 && !_showcase && LiveRng.Value() < 0.3f && RhythmChain(slots, t + 0.2, tier))
+            if (!_streetSection || pr.Move.Length > 0 || pr.AllLanes || pr.Height > 0 || pr.Length > 0) return;
+            if (!(pr.Tag == "beat" || pr.Tag == "zigzag" || pr.Tag == "gate" || pr.Tag == "fill" || pr.Tag == "")) return;
+            if (!LiveOn(pr.T)) return;
+            int tier = TierAt(pr.T);
+            if (pr.Tag == "beat" && tier == 0 && !_showcase) return;   // runner study v3: nothing on the move among the first tier's beats
+            var rng = LiveRng; float roll = rng.Value(), pick = rng.Value(), r2 = rng.Value();
+            if (!_showcase && roll >= UpgradeShare[tier]) return;
+            var cov = CoverAt(pr.T, -1);
+            double es = ElemStage(pr.T);
+            IList<string> kinds = _showcase ? (IList<string>)LiveKinds.All : LiveDistricts.Kinds(DistrictAt(pr.T));
+            int n = kinds.Count, start = _showcase ? _showcaseNext : (int)(pick * (n - 0.001f));
+            for (int k = 0; k < n; k++)
             {
-                double beat = RhythmBeat(tier);
-                _quiet.Add(new[] { t + 0.2 + 2 * beat, t + 0.2 + 2 * beat + 0.9 });
-                Count(Street.Pattern.Rhythm); PatternsPlanned++; LiveWhy("live:rhythm");
+                string kind = kinds[(start + k) % n];
+                if (!_showcase && !LiveDistricts.Open(kind, es)) continue;
+                if (TryUpgrade(pr, kind, cov, r2)) { Upgrades++; if (_showcase) _showcaseNext = start + k + 1; return; }
+            }
+        }
+
+        bool TryUpgrade(PlannedRow pr, string kind, bool[] cov, float r2)
+        {
+            var lanes = pr.Row.Lanes;
+            bool Free(int l) => l >= 0 && l <= 2 && !lanes[l].HasValue && !cov[l];
+            if (kind == LiveKinds.Car)
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    int l = r2 < 0.5f ? k : 1 - k, o = l == 0 ? 2 : 0;
+                    if (lanes[l] != HazType.Wall || lanes[l + 1] != HazType.Wall || cov[l] || cov[l + 1] || !Free(o)) continue;
+                    pr.Move = LiveKinds.WithSide(kind, r2 < 0.25f || (r2 >= 0.5f && r2 < 0.75f) ? -1 : 1); pr.MoveLane = l;
+                    return true;
+                }
+                return false;
+            }
+            var want = kind == MoveKinds.Roll ? HazType.Wall : LiveKinds.Type(kind);
+            var from = want == HazType.Puddle ? HazType.Box : want;   // the soapy step is jumped, like a crate
+            int s0 = (int)(r2 * 2.999f);
+            for (int k = 0; k < 3; k++)
+            {
+                int l = (s0 + k) % 3;
+                if (lanes[l] != from || cov[l] || (LiveKinds.Side(kind) && l == 1)) continue;
+                string move = kind;
+                if (kind == LiveKinds.Seller)
+                {   // he starts in a free lane next to his own
+                    int f = Free(l - 1) ? l - 1 : Free(l + 1) ? l + 1 : -1;
+                    if (f < 0) continue;
+                    move = LiveKinds.WithSide(kind, f - l);
+                }
+                if (want == HazType.Puddle) lanes[l] = HazType.Puddle;
+                pr.Move = move; pr.MoveLane = l;
                 return true;
             }
-            double step = Math.Max(1.5, Street.MinInputGap[tier] + 0.6);
-            int placed = 0;
-            for (int k = 0; k < 2; k++)
-            {
-                double at = t + 0.2 + k * step;
-                if (at > b - 0.8 || (k > 0 && HurtNear(slots, at, Street.MinInputGap[tier]))) break;
-                float roll = LiveRng.Value(), r2 = LiveRng.Value(), r3 = LiveRng.Value(), r4 = LiveRng.Value();
-                string kind = _showcase ? LiveKinds.All[_showcaseNext++ % LiveKinds.All.Length] : LiveDistricts.Pick(DistrictAt(at), roll, ElemStage(at));
-                if (kind != null && LiveRow(slots, kind, at, r2, r3, r4)) { placed++; _quiet.Add(new[] { at + 0.05, at + 0.9 }); LiveWhy("live:chunk"); }
-            }
-            return placed > 0;
+            return false;
         }
 
         /// The alley's rows come this far apart (breathing rows stay a second apart).
@@ -344,7 +380,7 @@ namespace MomNext.Core
                     ok = true;
                 }
                 if (!ok) { LiveWhy("live:busy"); continue; }
-                if (tier >= 1 && !_showcase && rng.Value() < 0.18f && RhythmChain(slots, t, tier)) { Count(Street.Pattern.Rhythm); PatternsPlanned++; LiveWhy("live:rhythm"); continue; }   // fifty list #7
+                if (tier >= 1 && !_showcase && rng.Value() < 0.4f && RhythmChain(slots, t, tier)) { Count(Street.Pattern.Rhythm); PatternsPlanned++; LiveWhy("live:rhythm"); continue; }   // fifty list #7
                 // the district the kid is in when it comes (a long street can run into the next one)
                 string kind = _showcase ? LiveKinds.All[_showcaseNext % LiveKinds.All.Length] : LiveDistricts.Pick(DistrictAt(t), roll, ElemStage(t));
                 if (kind == null) continue;
@@ -359,7 +395,7 @@ namespace MomNext.Core
         {
             var open = OpenLanes(t - 0.7, t + 0.4);
             var row = new Row(); string move = kind; int lane;
-            if (open.Count == 1 && LiveKinds.Type(kind) == HazType.Wall) kind = LiveKinds.Side(kind) ? LiveKinds.Wash : LiveKinds.Ball;   // a lane to change into is needed: a thing to jump instead
+            if (open.Count == 1 && LiveKinds.Type(kind) == HazType.Wall) kind = LiveKinds.Ball;   // a lane to change into is needed: a thing to jump instead
             move = kind;
             if (kind == LiveKinds.Car)
             {   // across two lanes side by side; it comes from the side of the free lane or the other
@@ -447,7 +483,7 @@ namespace MomNext.Core
             if (t0 < _nextAlleyT && !_showcase) return;
             var rng = LiveRng;
             double len = 2.6 + 0.2 * Street.Tier(StageAt(t0)) + 0.4 * rng.Value();
-            double b = t1 - 0.4, a = b - len;   // at the rest's end: its parked cars come first, in the alley's lanes
+            double b = t1 - 1.2, a = b - len;   // near the rest's end: its parked cars come first, in the alley's lanes
             if (a < t0 + 1.6) { a = t0 + 1.6; if (b - a < 2.0) return; }
             if (Level != null && Kin.Dist(b) > QuietFrom - 60) return;
             if (Quiet(a, 1.0) || Busy(slots, a - 1.0, b + 0.6)) return;
