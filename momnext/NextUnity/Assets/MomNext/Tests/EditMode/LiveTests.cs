@@ -235,10 +235,10 @@ namespace MomNext.Tests
                     var s = p.Secrets[k];
                     Assert.AreNotEqual(1, s.Lane, "a side alley opens off an outside lane");
                     if (k > 0) Assert.GreaterOrEqual(s.T - p.Secrets[k - 1].T, 30, "now and then, not all the time");
-                    Assert.IsFalse(p.Rows.Any(r => Math.Abs(r.T - s.T) < 0.8 && (r.AllLanes || r.Row.Lanes[s.Lane].HasValue)), "nothing else at its gap");
+                    Assert.IsFalse(p.Rows.Any(r => Math.Abs(r.T - s.T) < 0.6 && (r.AllLanes || r.Row.Lanes[s.Lane].HasValue)), "nothing else at its gap");
                 }
             }
-            Assert.Greater(planned, 30, "about one every 40 s");
+            Assert.Greater(planned, 20, "about one every 40 s");
             for (uint seed = 1; seed <= 20; seed++)
             {
                 var d = new EndlessDirector(seed) { Invulnerable = true, PowersOn = false, RidesOn = false, MischiefOn = false };

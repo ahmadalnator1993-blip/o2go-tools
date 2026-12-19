@@ -548,7 +548,6 @@ namespace MomNext.Core
                 slots.Add(new Slot { T = t, Base = true });
             }
 
-            if (idx > 0 && (pe == null || AlleyFits(pe.Kind))) Alley(slots, t0, s.T1, idx);   // the narrow alley (EndlessDirector.Live.cs): one lane for a few seconds
             if (idx > 0) Bridge(slots, s, t0, s.T1, idx);   // parked cars at its edges when nothing to climb would last too long
             // a rest that got no parked run (its event keeps the lanes): the next stretch is the street, not a set piece with
             // nothing to climb (runner study v3 a: never too long without a vehicle)
@@ -557,6 +556,7 @@ namespace MomNext.Core
                 _pendingIntense = SectionKind.Parking;
             if (idx > 0 && pe == null && Level != null) Lines(slots, t0 + 0.4, s.T1 - 0.2, StageAt(t0));   // a washing line over a quiet rest
             if (idx > 0 && pe == null && s.T1 - t0 >= 4) Cats(slots, t0, s.T1 - t0, Difficulty(t0));   // a stray cat crossing a quiet rest
+            if (idx > 0 && (pe == null || AlleyFits(pe.Kind))) Alley(slots, t0, s.T1, idx);   // the narrow alley (EndlessDirector.Live.cs): one lane for a few seconds, round the parked cars
             int first = Rows.Count;
             Process(slots, idx, sparse: true);
 
@@ -1079,11 +1079,11 @@ namespace MomNext.Core
         void Minibuses(List<Slot> slots, double a, double b, double stage, int idx)
         {
             if (ElemStage(a) < Street.MinibusFrom) return;
-            _minibusDebt = Math.Min(_minibusDebt, 2.6);   // what could not be placed is not carried on and on (it would fill the streets)
+            _minibusDebt = Math.Min(_minibusDebt, 1.6);   // what could not be placed is not carried on and on (it would fill the streets)
             for (int guard = 0; guard < 3 && (_minibusDebt >= 1 || (_minibusDebt > 0.25 && _rng.Value() < _minibusDebt)); guard++)
             {
                 bool placed = false;
-                for (int k = 0; k < 12 && !placed; k++)
+                for (int k = 0; k < 8 && !placed; k++)
                 {   // a few spots along the street, and the lanes round
                     double t = a + 0.6 + _rng.Value() * Math.Max(0, b - a - 2.4);
                     int rl = (int)(_rng.Value() * 2.999f), side = _rng.Value() < 0.5f ? -1 : 1, ml = rl + side;
@@ -1106,7 +1106,7 @@ namespace MomNext.Core
                     run.Beside = ml; MinibusesPlanned++; _rampDebt -= 1; Why("mb:ok");
                     placed = true;
                 }
-                _minibusDebt -= placed ? 1 : 0.25;
+                _minibusDebt -= placed ? 1 : 0.4;
             }
         }
         public const float MinibusLength = 6.5f;
@@ -1266,11 +1266,9 @@ namespace MomNext.Core
                 var open = OpenLanes(t - 0.4, t + 3.2);
                 int l = (int)(_rng.Value() * 2.999f), o = (l + 1 + (_rng.Value() < 0.5f ? 0 : 1)) % 3;
                 bool done = false;
-                if (pat != Street.Pattern.Funnel && LiveChunk(slots, t, b, tier)) { LiveChunks++; continue; }   // round v4: a live chunk instead (EndlessDirector.Live.cs)
                 switch (pat)
                 {
                     case Street.Pattern.Zigzag:
-                        if (tier >= 1 && LiveRng.Value() < 0.6f && RhythmChain(slots, t, open, tier)) { pat = Street.Pattern.Rhythm; done = true; break; }   // fifty list #7
                         if (open.Count < 3) break;
                         {   // full blocks leaving one side, then the other side, then back: 1.0 s apart, 0.7 s at the top tier
                             double step = Math.Max(gap, 1.0 - 0.06 * tier); int free = l == 1 ? 0 : l;
@@ -1526,7 +1524,7 @@ namespace MomNext.Core
                 }
                 double m0 = Kin.Dist(bestFront), metres = Kin.Dist(bestEnd) - m0;
                 double endT = -1;
-                if ((_busDebt >= 0.35 || _rng.Value() < 0.5f + 0.06f * Street.Tier(stage)) && metres >= Upper.BusRun(2) + 2)
+                if ((_busDebt >= 0.35 || _rng.Value() < 0.5f) && metres >= Upper.BusRun(2) + 2)
                 {   // a bus with its ladder (or the stairs) up the back
                     double cur = bestFront - Upper.BusRampLen / Kin.Speed(bestFront) - 0.12;
                     if (cur > t0 + 0.05) endT = LayBus(slots, idx, pick, cur, bestEnd + 0.1, stage, _rng.Value(), _rng.Value(), _rng.Value(), rest: true);

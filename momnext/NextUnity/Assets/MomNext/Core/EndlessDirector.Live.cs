@@ -264,7 +264,7 @@ namespace MomNext.Core
         Rng LiveRng => _liveRng ??= new Rng(Seed * 0x85EBCA6Bu ^ 0x11FE5u);
 
         /// Live rows per 10 s of street, by tier (Ahmad: «أعطيني حواجز ذكية جدا»).
-        public static readonly float[] LivePer10 = { 1.2f, 1.8f, 2.2f, 2.5f, 2.7f, 2.9f };
+        public static readonly float[] LivePer10 = { 1.4f, 2.0f, 2.4f, 2.8f, 3.0f, 3.2f };
         /// Endless: the live street starts this far in (the warm-up and the first plank come first).
         public const double LiveFromMetres = 120;
         /// The capture's showcase: every live kind in turn from the first street, whatever the stage (CaptureDriver only).
@@ -288,29 +288,7 @@ namespace MomNext.Core
         /// A stage shows its own new thing first (the Mario rule): the live street keeps out of the way until it has.
         bool StageIntroPending { get { var e = Street.NewAt(Level.Def.Id); return (int)e != 0 && Introducing(e); } }
         /// The alley's rows come this far apart (breathing rows stay a second apart).
-        public const double AlleyStep = 1.0;
-        /// Share of a street's challenge chunks that are a live chunk (two live things) instead of a named pattern.
-        public const float LiveChunkShare = 0.5f;
-        public int LiveChunks;
-
-        /// A live chunk in place of a named pattern (called by Patterns before Mom's throws and the beats, which then keep clear
-        /// of it): two live things about a second and a half apart, each with its free lane to read.
-        bool LiveChunk(List<Slot> slots, double t, double b, int tier)
-        {
-            if (!LiveOn(t) || (!_showcase && LiveRng.Value() >= LiveChunkShare)) return false;
-            if (NearTag(slots, t, 2.5, "new_") || HurtNear(slots, t + 0.2, Street.MinInputGap[tier])) return false;
-            double step = Math.Max(1.5, Street.MinInputGap[tier] + 0.6);
-            int placed = 0;
-            for (int k = 0; k < 2; k++)
-            {
-                double at = t + 0.2 + k * step;
-                if (at > b - 0.8 || (k > 0 && HurtNear(slots, at, Street.MinInputGap[tier]))) break;
-                float roll = LiveRng.Value(), r2 = LiveRng.Value(), r3 = LiveRng.Value(), r4 = LiveRng.Value();
-                string kind = _showcase ? LiveKinds.All[_showcaseNext++ % LiveKinds.All.Length] : LiveDistricts.Pick(DistrictAt(at), roll, ElemStage(at));
-                if (kind != null && LiveRow(slots, kind, at, r2, r3, r4)) placed++;
-            }
-            return placed > 0;
-        }
+        public const double AlleyStep = 1.05;
 
         void LiveWhy(string k) => Why(k);
 
@@ -321,10 +299,10 @@ namespace MomNext.Core
         {
             if (!LiveOn(a)) return;
             int tier = Street.Tier(stage);
-            double gap = Math.Max(1.0, Street.MinInputGap[tier]);
+            double gap = Street.MinInputGap[tier];
             var rng = LiveRng;
             int n = (int)Math.Floor(LivePer10[tier] * (b - a) / 10 + rng.Value());
-            if (_showcase) n = Math.Max(n, (int)((b - a) / 3.2));
+            if (_showcase) n = Math.Max(n, (int)((b - a) / 2.5));
             for (int k = 0; k < n; k++)
             {
                 float roll = rng.Value(), r2 = rng.Value(), r3 = rng.Value(), r4 = rng.Value();
@@ -333,15 +311,16 @@ namespace MomNext.Core
                 {
                     t = a + 0.8 + (b - a - 1.6) * (n <= 1 ? rng.Value() : (k + rng.Value()) / n);
                     if (t > b - 0.8 || t < a + 0.6) continue;
-                    if (Quiet(t, 0.8) || HurtNear(slots, t, gap) || NearThrow(slots, t - 1.0, t + 1.0) || NearTag(slots, t, 1.7, "new_")) continue;
+                    if (Quiet(t, 0.8) || HurtNear(slots, t, gap) || NearThrow(slots, t - 1.2, t + 1.2) || NearTag(slots, t, 1.7, "new_")) continue;
                     ok = true;
                 }
                 if (!ok) { LiveWhy("live:busy"); continue; }
+                if (tier >= 1 && !_showcase && rng.Value() < 0.18f && RhythmChain(slots, t, tier)) { Count(Street.Pattern.Rhythm); PatternsPlanned++; LiveWhy("live:rhythm"); continue; }   // fifty list #7
                 // the district the kid is in when it comes (a long street can run into the next one)
                 string kind = _showcase ? LiveKinds.All[_showcaseNext % LiveKinds.All.Length] : LiveDistricts.Pick(DistrictAt(t), roll, ElemStage(t));
                 if (kind == null) continue;
                 if (_showcase) _showcaseNext++;   // the capture: the next kind each time
-                if (!LiveRow(slots, kind, t, r2, r3, r4)) LiveWhy("live:nolane:" + kind);
+                if (!LiveRow(slots, kind, t, r2, r3, r4)) LiveWhy("live:nolane:" + kind); else LiveWhy("live:ok");
             }
         }
 
@@ -349,8 +328,10 @@ namespace MomNext.Core
         /// another open lane, leaving one lane free. The seller starts in the lane that looks free and steers into his own.
         bool LiveRow(List<Slot> slots, string kind, double t, float r2, float r3, float r4)
         {
-            var open = OpenLanes(t - 1.2, t + 0.5);
+            var open = OpenLanes(t - 0.7, t + 0.4);
             var row = new Row(); string move = kind; int lane;
+            if (open.Count == 1 && LiveKinds.Type(kind) == HazType.Wall) kind = LiveKinds.Side(kind) ? LiveKinds.Wash : LiveKinds.Ball;   // a lane to change into is needed: a thing to jump instead
+            move = kind;
             if (kind == LiveKinds.Car)
             {   // across two lanes side by side; it comes from the side of the free lane or the other
                 if (open.Count < 3) return false;
@@ -363,12 +344,17 @@ namespace MomNext.Core
             {
                 var cand = new List<int>();
                 foreach (int l in open) if (!LiveKinds.Side(kind) || l != 1) cand.Add(l);
-                if (cand.Count == 0 || open.Count < 2) return false;
+                if (cand.Count == 0) return false;
                 lane = cand[(int)(r2 * (cand.Count - 0.001f))];
                 var type = LiveKinds.Type(kind);
                 row.Lanes[lane] = type;
                 var others = new List<int>(); foreach (int l in open) if (l != lane) others.Add(l);
                 int free;
+                if (others.Count == 0)
+                {   // the only lane on the street (the others are parked runs): jump it or duck it there, or be up on the roofs
+                    slots.Add(new Slot { T = t, Row = row, Tag = "live", TagLane = -1, Move = move, MoveLane = lane });
+                    return true;
+                }
                 if (kind == LiveKinds.Seller)
                 {   // he starts in the lane next to his own that looks free
                     free = -1; foreach (int l in others) if (Math.Abs(l - lane) == 1) { free = l; break; }
@@ -406,10 +392,12 @@ namespace MomNext.Core
         string LorryRoll(double t, int k) => k % 4 == 0 && Street.Combines(ElemStage(t), Street.Element.RollingCylinder) ? MoveKinds.Roll : null;
 
         /// The rhythm chain (fifty list #7): jump, slide, jump across the open lanes on the beat. In place of a zigzag now and then.
-        bool RhythmChain(List<Slot> slots, double t, List<int> open, int tier)
+        bool RhythmChain(List<Slot> slots, double t, int tier)
         {
-            if (open.Count < 2) return false;
             double beat = Math.Max(Math.Max(RunRules.JumpTime, RunRules.SlideTime) + 0.08, Math.Max(Street.MinInputGap[tier], 0.95 - 0.02 * tier));   // a jump or a duck ends before the next
+            double end = t + 2 * beat;
+            var open = OpenLanes(t - 0.6, end + 0.4);
+            if (open.Count < 2 || HurtNear(slots, end, Street.MinInputGap[tier]) || Busy(slots, t - 0.9, end + 0.9) || NearThrow(slots, t - 1.3, end + 1.3) || Quiet(end, 0.8)) return false;
             var kinds = new[] { HazType.Box, HazType.Rug, HazType.Box };
             for (int k = 0; k < 3; k++)
             {
@@ -433,6 +421,7 @@ namespace MomNext.Core
             if (b > t1 - 0.4) { b = t1 - 0.4; if (b - a < 2.0) return; }
             if (Level != null && Kin.Dist(b) > QuietFrom - 60) return;
             if (Quiet(a, 1.0) || Busy(slots, a - 1.0, b + 0.6)) return;
+            foreach (var sl in slots) if (!sl.Base && sl.Row != null && sl.T > a - 1.06 && sl.T < b + 1.06) return;   // rest rows stay a second apart
             int open = (int)(rng.Value() * 2.999f);
             int x = (open + 1) % 3, y = (open + 2) % 3;
             if (Covered(open, a - 0.5, b + 0.5) || !CanCover(x, a + 0.02, b + 0.2)) return;
@@ -461,12 +450,12 @@ namespace MomNext.Core
             if (_nextSecretT < 0) _nextSecretT = 18 + 8 * LiveRng.Value();
             if (s.T1 - 1.2 < _nextSecretT) return;
             var rng = LiveRng;
-            for (int tries = 0; tries < 6; tries++)
+            for (int tries = 0; tries < 10; tries++)
             {
                 double t = Math.Max(s.T0 + 1.0, Math.Min(s.T1 - 1.2, _nextSecretT + rng.Value() * 3));
                 int lane = rng.Value() < 0.5f ? 0 : 2;
                 if (Level != null && Kin.Dist(t) > QuietFrom - 40) return;
-                if (Covered(lane, t - 0.8, t + 0.6) || RowNearLane(lane, t, 0.8, firstRow)) { _nextSecretT += 1.5; continue; }
+                if (Covered(lane, t - 0.5, t + 0.4) || RowNearLane(lane, t, 0.6, firstRow)) { _nextSecretT += 1.0; continue; }
                 Secrets.Add(new PlannedSecret { T = t, M = Kin.Dist(t), Lane = lane });
                 _nextSecretT = t + 34 + 14 * rng.Value();
                 return;
