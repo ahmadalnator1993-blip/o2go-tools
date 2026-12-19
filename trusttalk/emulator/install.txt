@@ -1,0 +1,10 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.ahmad.trusttalk/com.ahmad.prompter.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.ahmad.trusttalk/com.ahmad.prompter.MainActivity
+TotalTime: 6300
+WaitTime: 6309
+Complete
+pid 2490

@@ -1,0 +1,1 @@
+12-19 07:31:28.093  2490  2490 I chromium: [INFO:CONSOLE(1120)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.html (1120)

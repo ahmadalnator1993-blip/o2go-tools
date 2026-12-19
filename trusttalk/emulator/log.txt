@@ -1,0 +1,150 @@
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{d05cd55 com.android.systemui.emulation.pixel_3_xl/10034} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{4c6836a com.android.systemui.emulation.pixel_4_xl/10059} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{28c705b com.android.systemui.emulation.pixel_fold/10009} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{169c0f8 com.android.simappdialog.auto_generated_rro_product__/10030} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{aa2e9d1 com.android.htmlviewer/10115} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{3416c36 com.google.android.health.connect.backuprestore/10171} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{997b737 com.android.systemui.auto_generated_rro_product__/10031} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{af5f4a4 com.google.android.soundpicker/10137} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{61b520d com.google.android.marvin.talkbackoverlay/10077} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{fb015c2 com.google.android.configupdater/10130} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{aa68fd3 com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{8efb710 com.android.internal.emulation.pixel_6_pro/10018} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{e380209 com.android.internal.emulation.pixel_7_pro/10004} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a6dcc0e com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{5c0562f com.android.internal.emulation.pixel_3a/10053} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{481343c com.android.internal.emulation.pixel_4a/10011} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{b55b5c5 com.android.internal.emulation.pixel_6a/10023} BLOCKED
+12-19 07:31:27.328   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{c3e9b1a com.android.internal.emulation.pixel_7a/10033} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a06264b com.google.android.overlay.googlewebview/10049} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{d4b5828 com.google.android.hotspot2.osulogin/10176} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{4e0e941 com.android.simappdialog/10112} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{41b4ee6 com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{d8edc27 com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a11ced4 com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{291d87d com.android.camera2/10145} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{5bd7372 com.android.systemui.auto_generated_rro_vendor__/10076} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{70313c3 com.google.android.deskclock/10152} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{8270440 com.android.internal.systemui.navbar.twobutton/10020} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{5687f79 com.google.android.as/10125} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{52bc629 com.google.android.gm/10143} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{4f9291f com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{598246c com.android.systemui.emulation.pixel_3/10015} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{4689a35 com.android.systemui.emulation.pixel_4/10037} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{983feca com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{f11383b com.android.systemui.emulation.pixel_6/10074} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{2191b58 com.android.systemui.emulation.pixel_7/10072} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{915a4b1 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{84b3d96 com.android.nfc.auto_generated_rro_product__/10027} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{cd11d17 com.android.printspooler/10104} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{2b09504 com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{7aedaed com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{c759d22 com.android.dreams.basic/10103} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{e4073b3 com.google.android.networkstack.tethering.emulator/10022} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{423fd70 com.android.providers.settings.auto_generated_rro_product__/10002} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{f2b38e9 com.google.android.as.oss/10122} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{df4696e com.android.traceur.auto_generated_rro_product__/10005} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{244980f com.google.android.devicelockcontroller/10183} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{823809c com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{cf57aa5 com.android.internal.emulation.pixel_4/10060} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{81ae7a com.android.internal.emulation.pixel_5/10012} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6bca62b com.android.internal.emulation.pixel_6/10038} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{9360a88 com.android.internal.emulation.pixel_7/10067} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{681c21 com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{76c3846 com.google.android.captiveportallogin/10114} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{e5d7a07 com.android.musicfx/10088} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a1ac3e6 com.google.android.apps.maps/10155} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{1654734 com.google.android.modulemetadata/10146} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a09595d com.google.android.markup/10135} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a2392d2 com.android.providers.settings.auto_generated_rro_vendor__/10080} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{84dafa3 com.google.android.rkpdapp/10189} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6ba0dae com.google.android.contacts/10156} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{2872e59 com.android.server.telecom.auto_generated_rro_product__/10032} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{5840a1e com.google.android.overlay.googleconfig/10055} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{581a2ff com.android.bips.auto_generated_rro_product__/10035} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{81648cc com.google.android.apps.customization.pixel/10144} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{5735715 com.google.android.tag/10082} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{5e2aa2a com.google.android.overlay.permissioncontroller/10003} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{7d7701b com.google.android.partnersetup/10124} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{ac525b8 com.google.android.apps.wallpaper.nexus/10141} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{bbf4f91 com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{5d93ef6 com.google.android.nearby.halfsheet/10191} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6f2f2f7 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{d82e564 com.google.android.safetycenter.resources/10179} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{1f853cd com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{dd25482 com.android.internal.systemui.navbar.transparent/10029} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6d9c793 com.google.android.connectivity.resources/10190} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{43af3d0 com.android.providers.contacts.auto_generated_rro_product__/10019} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6435fc9 com.google.android.feedback/10162} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{5536ce com.google.android.printservice.recommendation/10110} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{c4f49ef com.google.android.apps.photos/10142} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a90d978 com.google.android.documentsui/10098} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a192f85 com.android.systemui.emulation.pixel_3a_xl/10021} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{f11f1da com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{af0960b com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{da96ce8 com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{3c23f01 com.google.mainline.telemetry/10151} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{4ad51a6 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{91087e7 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{91c6f94 com.android.wallpaper.livepicker/10089} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{b92ca3d com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{f4ce232 com.android.phone.auto_generated_rro_vendor__/10081} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{553bb83 com.google.mainline.adservices/10136} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{21af100 com.android.imsserviceentitlement/10117} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{e6cd39 com.google.android.healthconnect.controller/10170} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{7e2ef7e com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a0c8cdf com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{dbe1d2c com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{2de03f5 com.android.internal.emulation.pixel_fold/10006} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{23a858a com.android.bookmarkprovider/10113} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a5717fb com.google.android.overlay.pixelconfigcommon/10014} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{785e018 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{8d7ea71 com.android.systemui.emulation.pixel_3a/10013} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{1c37056 com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{4f538d7 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{104e5c4 com.android.systemui.emulation.pixel_7a/10017} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6afbcad com.google.android.settings.intelligence/10118} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{e0593a5 com.google.android.projection.gearhead/10123} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{f1e3be2 com.google.android.uwb.resources/10173} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{1fa537a com.android.cts.ctsshim/10188} BLOCKED
+12-19 07:31:27.329   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{8ea8b73 com.google.android.wifi.resources/10174} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{4c9a30 com.google.android.wifi.dialog/10175} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{8b876a9 com.google.android.apps.wallpaper/10161} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{a68342e com.google.android.odad/10121} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{7d86bcf com.android.settings.auto_generated_rro_product__/10028} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{919295c com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{ff7074f com.google.android.apps.youtube.music/10154} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{647653a com.android.bluetoothmidiservice/10106} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{219f5eb com.android.storagemanager.auto_generated_rro_product__/10026} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{cbd7f48 com.google.android.cellbroadcastreceiver/10182} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{32751e1 com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{7b69b06 android.auto_generated_rro_product__/10069} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{8a005c7 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{ccf47f4 com.google.android.inputmethod.latin/10139} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6e62b1d android.auto_generated_rro_vendor__/10075} BLOCKED
+12-19 07:31:27.330   526  1247 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6916192 com.google.android.apps.restore/10120} BLOCKED
+12-19 07:31:27.764   526  1734 D ConnectivityService: requestNetwork for uid/pid:10192/2490 activeRequest: null callbackRequest: 88 [NetworkRequest [ REQUEST id=89, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-19 07:31:27.769   526   767 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=89, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-19 07:31:27.775   526   767 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=89, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-19 07:31:27.775   526   767 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=89, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-19 07:31:27.776   526   767 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=89, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-19 07:31:28.480   526  1968 D ConnectivityService: requestNetwork for uid/pid:10192/2490 activeRequest: null callbackRequest: 92 [NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-19 07:31:28.498   526   767 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-19 07:31:28.502   526   767 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-19 07:31:28.502   526   767 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-19 07:31:28.502   526   767 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-19 07:31:30.793  2490  3594 W ahmad.trusttalk: Long monitor contention with owner gads-31 (3598) at void com.google.android.gms.internal.ads.zzawr.zza()(com.google.android.gms:play-services-ads@@23.6.0:33) waiters=0 in void com.google.android.gms.internal.ads.zzawr.zza() for 2.108s
+12-19 07:31:30.795  2490  3579 W ahmad.trusttalk: Long monitor contention with owner gads-31 (3598) at void com.google.android.gms.internal.ads.zzawr.zza()(com.google.android.gms:play-services-ads@@23.6.0:33) waiters=1 in void com.google.android.gms.internal.ads.zzawr.zza() for 1.909s
+12-19 07:31:30.795  2490  3592 W ahmad.trusttalk: Long monitor contention with owner gads-31 (3598) at void com.google.android.gms.internal.ads.zzawr.zza()(com.google.android.gms:play-services-ads@@23.6.0:33) waiters=2 in void com.google.android.gms.internal.ads.zzawr.zza() for 1.847s
+12-19 07:31:32.612   526  2138 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{10c14ae com.google.android.gm/10143} BLOCKED
+12-19 07:31:32.816  1476  2885 W FA-SVC  : Config not found. Using empty config. appId: com.ahmad.trusttalk
+12-19 07:31:33.453  1476  3705 I BlockstoreStorage: Clearing Blockstore Data for package com.ahmad.trusttalk [CONTEXT service_id=258 ]
+12-19 07:31:34.796   526   583 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{6f69adb com.google.android.googlequicksearchbox/10132} BLOCKED
+12-19 07:31:34.799   526   583 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{9e4ac08 com.android.camera2/10145} BLOCKED
+12-19 07:31:34.799   526   583 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{8f7dfa1 com.google.android.gm/10143} BLOCKED
+12-19 07:31:34.799   526   583 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{f3375c6 com.google.android.devicelockcontroller/10183} BLOCKED
+12-19 07:31:34.799   526   583 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{3efa987 com.google.android.rkpdapp/10189} BLOCKED
+12-19 07:31:34.800   526   583 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{81c80b4 com.google.android.settings.intelligence/10118} BLOCKED
+12-19 07:31:34.800   526   583 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{751123b com.google.android.projection.gearhead/10123} BLOCKED
+12-19 07:31:35.296   526  1753 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{4dfa3cc com.google.android.settings.intelligence/10118} BLOCKED
+12-19 07:31:35.303   526  2156 I AppsFilter: interaction: PackageSetting{3d155c8 com.ahmad.trusttalk/10192} -> PackageSetting{8c71b com.google.android.settings.intelligence/10118} BLOCKED
