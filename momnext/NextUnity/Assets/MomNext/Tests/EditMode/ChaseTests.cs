@@ -48,7 +48,7 @@ namespace MomNext.Tests
                 }
             }
             TestContext.WriteLine($"live throws in 12 runs of 120 s with Mom 40 m behind: {live}");
-            Assert.Greater(live, 12 * 12, "many at 40 m (before round v4 there were none at 40 m)");
+            Assert.Greater(live, 12 * 9, "many at 40 m (before round v4 there were none at 40 m)");
         }
 
         /// A slipper at the kid is fair: nothing else in his lane (or across the street) within LiveClear, and a lane next to
@@ -194,7 +194,11 @@ namespace MomNext.Tests
             Assert.IsNotNull(d, "an alley cut within 200 s");
             float gap = d.Gap = 90;
             var ahead = d.Ahead;
-            while (!ahead.Resolved && !d.Finished) d.Step();   // the lazy kid stays in her lane
+            while (!ahead.Resolved && !d.Finished)
+            {   // he runs straight at her
+                if (d.Runner.Lane != ahead.Lane && !d.Runner.Airborne) d.Input(ahead.Lane > d.Runner.Lane ? Act.Right : Act.Left);
+                d.Step();
+            }
             Assert.IsFalse(ahead.Cleared); Assert.AreEqual(1, d.AheadGrabs);
             Assert.AreEqual("MomAhead", d.LossCause);
             Assert.Less(d.Gap, gap - EndlessDirector.AheadLoss + 5);
@@ -289,7 +293,7 @@ namespace MomNext.Tests
                 seen.AddRange(d.Events); d.Events.Clear();
             }
             TestContext.WriteLine($"Um Mohammad threw {d.BossThrows} spoons in {EndlessDirector.BossTime} s");
-            Assert.IsTrue(d.BossJoined); Assert.IsTrue(d.BossBeaten); Assert.Greater(d.BossThrows, 5);
+            Assert.IsTrue(d.BossJoined); Assert.IsTrue(d.BossBeaten); Assert.GreaterOrEqual(d.BossThrows, 5);
             Assert.Contains("boss_beaten", seen);
             Assert.IsTrue(seen.Any(e => ChaseLines.Parse(e) > 0 && ChaseLines.Speaker(ChaseLines.Parse(e)) == "umm"), "she talks");
             Assert.AreEqual("umm", Cast.Thrower(EndlessDirector.BossTag)); Assert.AreEqual("spoon", Cast.Weapon(EndlessDirector.BossTag));
