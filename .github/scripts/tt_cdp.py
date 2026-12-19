@@ -12,12 +12,12 @@ def shot(n): sh(f'adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png
 pages = []
 for _ in range(20):
     try:
-        pages = [p for p in json.load(urllib.request.urlopen('http://127.0.0.1:9222/json')) if p.get('type') == 'page']
+        pages = [p for p in json.load(urllib.request.urlopen('http://127.0.0.1:9222/json')) if p.get('type') == 'page' and 'appassets' in p.get('url', '')]
         if pages: break
     except Exception: pass
     time.sleep(2)
 if not pages: L('NO DEVTOOLS PAGE'); sys.exit(1)
-ws = websocket.create_connection(pages[0]['webSocketDebuggerUrl'], timeout=60)
+ws = websocket.create_connection(pages[0]['webSocketDebuggerUrl'], timeout=60, suppress_origin=True)
 mid = 0
 def ev(js):
     global mid; mid += 1
