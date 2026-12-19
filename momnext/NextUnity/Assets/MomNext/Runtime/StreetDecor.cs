@@ -652,6 +652,13 @@ namespace MomNext
             }
         }
 
+        /// Overhead decor (bunting, flags, washing lines, string lights) casts no shadows: under a high sun their little
+        /// triangles printed big teal diamonds all over the road (round v5 capture).
+        public static void NoShadows(Transform t)
+        {
+            foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
         static bool Owned(Transform t, Transform root)
         {
             for (var p = t; p != null && p != root; p = p.parent)

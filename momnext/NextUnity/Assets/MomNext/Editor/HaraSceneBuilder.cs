@@ -60,11 +60,11 @@ namespace MomNext.EditorTools
             // the ambient is warm from the walls and blue from the sky, and a light warm haze gives the street depth.
             // Weather.cs scales every time of day (morning, sunset, night, rain, blackout) from these values.
             var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional; sun.color = new Color(1f, .9f, .76f); sun.intensity = 1.2f; sun.shadows = LightShadows.Soft;
+            sun.type = LightType.Directional; sun.color = new Color(1f, .9f, .76f); sun.intensity = 1.05f; sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(45, -22, 0);   // from behind the runner, a little to the right: shadows run long down the street and only the kerb side of the lane is in shade
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(.78f, .85f, .98f); RenderSettings.ambientEquatorColor = new Color(.96f, .87f, .74f); RenderSettings.ambientGroundColor = new Color(.64f, .54f, .43f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.95f, .9f, .82f); RenderSettings.fogStartDistance = 55; RenderSettings.fogEndDistance = 175;
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.9f, .89f, .87f); RenderSettings.fogStartDistance = 55; RenderSettings.fogEndDistance = 175;
             var sky = Mat("SkyProcedural", Color.white, 0); sky.shader = Shader.Find("Skybox/Procedural");
             sky.SetFloat("_SunSize", .04f); sky.SetFloat("_SunSizeConvergence", 6f); sky.SetFloat("_AtmosphereThickness", .9f);
             sky.SetColor("_SkyTint", new Color(.42f, .62f, .95f)); sky.SetColor("_GroundColor", new Color(.74f, .66f, .56f)); sky.SetFloat("_Exposure", 1.3f);
@@ -304,7 +304,7 @@ namespace MomNext.EditorTools
                 }
             }
             if (over == null) over = StreetDecor.Bunting(chunk, 20f + (index % 3) * 2.5f, 7.3f, .55f);
-            StreetDecor.Merge(over.transform);
+            StreetDecor.Merge(over.transform); StreetDecor.NoShadows(over.transform);
             over.AddComponent<DecorFade>().Faded = fade;
             StreetDecor.Merge(detail);
             StreetDecor.Merge(chunk);   // here the old lane's quarter set (the lane paint is the chunk's own)
@@ -773,7 +773,7 @@ namespace MomNext.EditorTools
             T Add<T>() where T : VolumeComponent { var c = prof.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, prof); return c; }
             var tone = Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
             var bloom = Add<Bloom>(); bloom.threshold.Override(1.15f); bloom.intensity.Override(.45f); bloom.scatter.Override(.6f); bloom.tint.Override(new Color(1f, .92f, .8f));
-            var col = Add<ColorAdjustments>(); col.postExposure.Override(0f); col.contrast.Override(10f); col.saturation.Override(20f);   // round v5: a brighter, warmer, more colourful street
+            var col = Add<ColorAdjustments>(); col.postExposure.Override(-.12f); col.contrast.Override(10f); col.saturation.Override(20f);   // round v5: a brighter, warmer, more colourful street
             var wb = Add<WhiteBalance>(); wb.temperature.Override(10f); wb.tint.Override(2f);
             var vig = Add<Vignette>(); vig.intensity.Override(.16f); vig.smoothness.Override(.45f);
             var sm = Add<ShadowsMidtonesHighlights>(); sm.shadows.Override(new Vector4(.95f, .97f, 1.08f, 0f)); sm.highlights.Override(new Vector4(1.04f, 1.01f, .95f, 0f));

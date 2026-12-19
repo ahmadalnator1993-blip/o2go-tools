@@ -68,7 +68,7 @@ namespace MomNext
             var lights = StringLights(set, 6f + layout * 9f, 7.7f, .7f);
             over.Add(lights);
             over.Add(Bunting(set, 20f + layout * 3f, 7.3f, .55f, Flags[Mathf.Clamp(quarter, 1, Flags.Length - 1)]));
-            foreach (var o in over) { Merge(o.transform); o.AddComponent<DecorFade>().Faded = fade; }
+            foreach (var o in over) { Merge(o.transform); StreetDecor.NoShadows(o.transform); o.AddComponent<DecorFade>().Faded = fade; }
             lights.AddComponent<StreetDecorDetail>();
             Merge(detail);
             Merge(set);
