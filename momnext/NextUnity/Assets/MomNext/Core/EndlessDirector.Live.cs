@@ -411,7 +411,8 @@ namespace MomNext.Core
             // the moments along the street with room for one more thing: nothing within the answer gap, Mom's marks well clear
             var spots = new List<double>();
             for (double tt = a + 0.6; tt <= b - 0.8; tt += 0.2)
-                if (!Quiet(tt, 0.8) && !HurtNear(slots, tt, gap) && !NearThrow(slots, tt - 1.2, tt + 1.2) && !NearTag(slots, tt, 1.7, "new_")) spots.Add(tt);
+                if (!Quiet(tt, 0.8) && !HurtNear(slots, tt, gap) && !NearThrow(slots, tt - 1.2, tt + 1.2) && !NearTag(slots, tt, 1.7, "new_")
+                    && (!_showcase || OpenLanes(tt - 1.2, tt + 0.5).Count >= 2)) spots.Add(tt);   // the capture: room for the seller and the cars too
             for (int k = 0; k < n; k++)
             {
                 float roll = rng.Value(), r2 = rng.Value(), r3 = rng.Value(), r4 = rng.Value(), rw = rng.Value(), rp = rng.Value();
