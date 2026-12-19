@@ -40,13 +40,40 @@ namespace MomNext.Core
     {
         public const float StartBoostSeconds = 8f;   // Fahd's launch: the first seconds of a run only
         public float TimeScale, StartBoost, JumpHeightMul, AirMul, LaneMul, RideMul, CoinMul, WarnLead, StunMul, NearMissMul, DoubleJumpCooldown;
+        /// Round v4 bars (HeroKit): speed wins the gap back faster, strength makes a knock cost less. 1 = the old classic kid.
+        public float RegainMul, KnockMul;
+        /// The once-per-run button power and the level it was used at (HeroKit).
+        public HeroPower Button; public int Level;
         public int Shields, ExtraExcuses, MagnetLanes;
         public bool PuddleImmune;
 
         public static HeroMods Neutral => new HeroMods
         {
             TimeScale = 1, StartBoost = 1, JumpHeightMul = 1, AirMul = 1, LaneMul = 1, RideMul = 1, CoinMul = 1, StunMul = 1, NearMissMul = 1,
+            RegainMul = 1, KnockMul = 1, Level = 1,
         };
+
+        /// The hero at a level: the one ability (For(h)) plus the three bars and the button power of HeroKit. Null stays neutral.
+        public static HeroMods For(HeroDef h, int level)
+        {
+            var m = For(h);
+            if (h == null) return m;
+            var p = HeroKit.Profile(h.Id); level = HeroKit.ClampLevel(level);
+            m.Level = level; m.Button = p.Power;
+            m.RegainMul = HeroKit.RegainMul(HeroKit.Pips(p.Speed, level));
+            m.KnockMul = HeroKit.KnockMul(HeroKit.Pips(p.Strength, level));
+            m.JumpHeightMul = Math.Min(1.4f, m.JumpHeightMul * HeroKit.JumpMul(HeroKit.Pips(p.Jump, level)));
+            return m;
+        }
+
+        /// The three bars the select screen draws for a hero at a level, as fractions of a full bar (5 pips at level 1, the
+        /// level growth shown on top up to 7.25).
+        public static float[] Bars(HeroDef h, int level)
+        {
+            var p = HeroKit.Profile(h?.Id);
+            float top = HeroKit.Pips(HeroKit.MaxPips, HeroKit.MaxLevel);
+            return new[] { HeroKit.Pips(p.Speed, level) / top, HeroKit.Pips(p.Jump, level) / top, HeroKit.Pips(p.Strength, level) / top };
+        }
 
         public static HeroMods For(HeroDef h)
         {
@@ -101,7 +128,8 @@ namespace MomNext.Core
         static List<HeroDef> _all = Builtin();
 
         public static IReadOnlyList<HeroDef> All => _all;
-        public static HeroDef Find(string id) { if (string.IsNullOrEmpty(id)) return null; foreach (var h in _all) if (h.Id == id) return h; return null; }
+        /// Also takes a ghost's hero key ("tala@3", HeroKit.Key): the level part is ignored here.
+        public static HeroDef Find(string id) { if (string.IsNullOrEmpty(id)) return null; id = HeroKit.IdOf(id); foreach (var h in _all) if (h.Id == id) return h; return null; }
         public static List<HeroDef> Of(bool girl) { var l = new List<HeroDef>(); foreach (var h in _all) if (h.Girl == girl) l.Add(h); return l; }
 
         static HeroDef D(string id, bool girl, string ar, string en, string dAr, string dEn, HeroStat s, float v, int m, int c, int ads, string pid, int gems = 0, bool free = false)
@@ -203,6 +231,44 @@ namespace MomNext.Core
         readonly Dictionary<string, int> _runMetres = new Dictionary<string, int>();
 
         public bool Owns(string id) => Owned.Contains(id);
+
+        // ---------- round v4: levels 1..10 and the cards that pay for them ----------
+        public readonly Dictionary<string, int> Levels = new Dictionary<string, int>();
+        public readonly Dictionary<string, int> CardCount = new Dictionary<string, int>();
+        public int Level(string id) => Levels.TryGetValue(id ?? "", out var n) ? HeroKit.ClampLevel(n) : 1;
+        public int Cards(string id) => CardCount.TryGetValue(id ?? "", out var n) ? n : 0;
+        /// The hero key a run with the equipped hero records (HeroKit.Key).
+        public string KeyOf(string id) => HeroKit.Key(id, Level(id));
+
+        /// Cards for a hero (a run with him, a prize box). Unknown heroes and non-positive counts are ignored.
+        public bool AddCards(string id, int n)
+        {
+            if (n <= 0 || HeroCatalog.Find(id) == null) return false;
+            id = HeroKit.IdOf(id);
+            CardCount[id] = Cards(id) + n;
+            return true;
+        }
+
+        public bool CanLevelUp(string id, EndlessProgress wallet)
+        {
+            int l = Level(id);
+            return Owns(id) && l < HeroKit.MaxLevel && Cards(id) >= HeroKit.CardsToNext(l) && wallet != null && wallet.BankedCoins >= HeroKit.CoinsToNext(l);
+        }
+
+        /// One level up: owned hero, below 10, enough cards and coins, after the player confirmed. Takes both, all or nothing.
+        public BuyResult LevelUp(string id, EndlessProgress wallet, bool confirmed)
+        {
+            var h = HeroCatalog.Find(id);
+            if (h == null) return BuyResult.Unknown;
+            if (!Owns(h.Id)) return BuyResult.NotForSale;
+            int l = Level(h.Id);
+            if (l >= HeroKit.MaxLevel) return BuyResult.AlreadyOwned;
+            if (!confirmed) return BuyResult.NotConfirmed;
+            int c = HeroKit.CardsToNext(l), coins = HeroKit.CoinsToNext(l);
+            if (Cards(h.Id) < c || wallet == null || wallet.BankedCoins < coins) return BuyResult.NotEnough;
+            CardCount[h.Id] = Cards(h.Id) - c; wallet.BankedCoins -= coins; Levels[h.Id] = l + 1;
+            return BuyResult.Ok;
+        }
         public string Equipped(bool girl) => girl ? EquippedGirl : EquippedBoy;
         public HeroDef EquippedDef(bool girl) => HeroCatalog.Find(Equipped(girl)) ?? HeroCatalog.Find(girl ? HeroCatalog.ClassicGirl : HeroCatalog.ClassicBoy);
         public int Ads(string id) => AdCount.TryGetValue(id, out var n) ? n : 0;
@@ -355,6 +421,7 @@ namespace MomNext.Core
             foreach (var k in Sorted(AdCount.Keys)) { if (!first) sb.Append(','); first = false; Q(sb, k).Append(':').Append(AdCount[k].ToString(CultureInfo.InvariantCulture)); }
             sb.Append('}');
             Arr(sb, "rw", Sorted(RewardIds)); Arr(sb, "tx", Sorted(Transactions));
+            Map(sb, "lv", Levels); Map(sb, "cd", CardCount);
             sb.Append(",\"runs\":["); for (int i = 0; i < _runIds.Count; i++) { if (i > 0) sb.Append(','); sb.Append('['); Q(sb, _runIds[i]).Append(',').Append(_runMetres[_runIds[i]].ToString(CultureInfo.InvariantCulture)).Append(']'); }
             sb.Append(']');
             string body = sb.ToString();
@@ -379,6 +446,11 @@ namespace MomNext.Core
             foreach (var o in (List<object>)d["rw"]) b.RewardIds.Add((string)o);
             foreach (var o in (List<object>)d["tx"]) b.Transactions.Add((string)o);
             foreach (var o in (List<object>)d["runs"]) { var p = (List<object>)o; var id = (string)p[0]; b._runIds.Add(id); b._runMetres[id] = (int)(double)p[1]; }
+            // round v4: levels and cards (older saves have neither and read as level 1 with no cards)
+            if (d.TryGetValue("lv", out var lv) && lv is Dictionary<string, object> lvd)
+                foreach (var kv in lvd) if (kv.Value is double x && HeroCatalog.Find(kv.Key) != null) b.Levels[kv.Key] = HeroKit.ClampLevel((int)x);
+            if (d.TryGetValue("cd", out var cd) && cd is Dictionary<string, object> cdd)
+                foreach (var kv in cdd) if (kv.Value is double x && x > 0 && HeroCatalog.Find(kv.Key) != null) b.CardCount[kv.Key] = (int)x;
             return b;
         }
 
@@ -390,6 +462,12 @@ namespace MomNext.Core
             return sb.Append('"');
         }
         static void Str(StringBuilder sb, string k, string v) { sb.Append(','); Q(sb, k).Append(':'); Q(sb, v); }
+        static void Map(StringBuilder sb, string k, Dictionary<string, int> m)
+        {
+            sb.Append(','); Q(sb, k).Append(":{"); bool first = true;
+            foreach (var key in Sorted(m.Keys)) { if (!first) sb.Append(','); first = false; Q(sb, key).Append(':').Append(m[key].ToString(CultureInfo.InvariantCulture)); }
+            sb.Append('}');
+        }
         static void Arr(StringBuilder sb, string k, List<string> l)
         {
             sb.Append(','); Q(sb, k).Append(":["); for (int i = 0; i < l.Count; i++) { if (i > 0) sb.Append(','); Q(sb, l[i]); } sb.Append(']');

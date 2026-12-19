@@ -120,7 +120,7 @@ namespace MomNext.Core
             {
                 if (!Pack.ReadVar(b, ref i, out ulong v)) return null;
                 int act = (int)(v & 7);
-                if (act < 1 || act > (int)Act.Chat) return null;
+                if (act < 1 || act > (int)Act.Hero) return null;
                 at += (long)(v >> 3);
                 if (at > int.MaxValue) return null;
                 g.Add((int)at, (Act)act);

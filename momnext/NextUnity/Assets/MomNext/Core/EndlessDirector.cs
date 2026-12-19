@@ -187,13 +187,7 @@ namespace MomNext.Core
         }
 
         /// Uses the hero for this run (call before the first tick). Null or an equal-rules run keeps the classic kid.
-        public void ApplyHero(HeroDef h)
-        {
-            Mods = HeroMods.For(h); HeroId = h?.Id ?? ""; HeroWorld = h?.World ?? "";
-            Mods.ApplyTo(Runner);
-            Excuses = BaseExcuses + Mods.ExtraExcuses; Shields = Mods.Shields;
-            if (h != null) Log.Add("hero " + h.Id);
-        }
+        public void ApplyHero(HeroDef h) => ApplyHero(h, 1);   // level 1 with the v4 bars (EndlessDirector.Heroes.cs)
 
         public bool CanExcuse => Excuses > 0 && ExcuseLeft <= 0 && !Finished;
 
@@ -203,6 +197,12 @@ namespace MomNext.Core
             if (a == Act.Chat)
             {   // like the excuse: on the next tick, recorded so ghosts repeat it
                 _chatPending = true; Recording?.Add(Ticks, a);
+                Log.Add(string.Format(CultureInfo.InvariantCulture, "in {0:0.000} {1}", Real, a));
+                return;
+            }
+            if (a == Act.Hero)
+            {   // the hero's button power (EndlessDirector.Heroes.cs): on the next tick, recorded so ghosts repeat it
+                HeroInput(); Recording?.Add(Ticks, a);
                 Log.Add(string.Format(CultureInfo.InvariantCulture, "in {0:0.000} {1}", Real, a));
                 return;
             }
@@ -283,6 +283,7 @@ namespace MomNext.Core
             PlayTick(now);   // the play study: live throws, her shout, Teta's house, the aunties, the cat (EndlessDirector.Play.cs)
             if (Finished) return;
             StreetTick(now);   // runner study v3: the minibuses' horns
+            HeroesTick(now);   // round v4: the hero's button power and the pet's warnings (EndlessDirector.Heroes.cs)
 
             while (_rowCur < Plan.Rows.Count && Plan.Rows[_rowCur].M - Distance <= ViewAhead) Spawn(Plan.Rows[_rowCur++]);
             while (_pickCur < Plan.Pickups.Count && Plan.Pickups[_pickCur].M - Distance <= ViewAhead)
