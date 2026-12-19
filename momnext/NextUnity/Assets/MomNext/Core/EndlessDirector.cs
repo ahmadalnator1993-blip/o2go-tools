@@ -301,6 +301,7 @@ namespace MomNext.Core
                     continue;
                 }
                 Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Pickup, Lane = p.Lane, T = p.T, At = p.M, Dist = (float)(p.M - Distance), Lit = Blackout, Height = p.Y });
+                ShardMaybe(Hazards[Hazards.Count - 1]);   // now and then a shard of Mom's basil pot instead (EndlessDirector.Shards.cs)
                 StreetFood(p);
                 var pw = _dealer.Next();   // dealt for every coin so the sequence never depends on PowersOn
                 var mk = _dealer.Mischief();
@@ -512,6 +513,7 @@ namespace MomNext.Core
             if (PlayResolve(h, inLane, magnet)) return;   // the golden letter, the aunties
             if (LiveStreetResolve(h, inLane)) return;           // the soapy doorstep (EndlessDirector.Live.cs)
             if (ChaseResolve(h, inLane)) return;   // Mom standing ahead, the pickup's bed (EndlessDirector.Chase.cs)
+            if (ShardResolve(h, inLane, magnet)) return;   // a shard of the basil pot (EndlessDirector.Shards.cs)
             if (h.Type == HazType.Pickup)
             {
                 bool reach = Mods.MagnetLanes > 0 && Math.Abs(Runner.X - RunRules.LaneX(h.Lane)) < 0.95f + 1.9f * Mods.MagnetLanes;
