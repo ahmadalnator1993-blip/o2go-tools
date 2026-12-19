@@ -387,6 +387,7 @@ namespace MomNext
             CastBegin();
             MarkersBegin();   // the best-distance and rival lines on the road (HaraGame.Feel.cs)
             PlayRunStart();   // the first stage run's boost, Teta and the shoes put away (HaraGame.Play.cs)
+            Feel2Begin();     // the ghost hand, the haptics, the music and the replay's record (HaraGame.Feel2.cs)
         }
 
         void Update()
@@ -448,10 +449,14 @@ namespace MomNext
         void UpdateEndless(float dt)
         {
             if (_replaying)
-            {   // slow motion, slowest over the last two seconds
+            {
+                if (_hitReplay) { if (!Feel2ReplayStep(dt)) return; }   // the slow-motion replay of the last knock (HaraGame.Feel2.cs)
+                else
+                {   // slow motion, slowest over the last two seconds
                 _replayTick += dt * 120f * (_replayEnd - _replayTick < 240 ? .3f : .55f);
                 _replay.StepTo((int)_replayTick);
                 if (_replayTick >= _replayEnd + 60) { EndReplay(); return; }
+                }
             }
             else
             {
@@ -461,6 +466,7 @@ namespace MomNext
                 if (a != Act.None) { _e.Input(a); Sfx(a == Act.Jump ? "jump" : a == Act.Slide ? "slide" : "swipe", .5f); }
                 else if (Pilot != null) Pilot.Drive(_e);
                 if (_chase != null) _chase.Update(dt); else _e.Update(dt);
+                Feel2Tick(dt);   // haptics, music, weather words, frame watch, ghost hand (HaraGame.Feel2.cs)
             }
 
             var plan = _e.Plan;

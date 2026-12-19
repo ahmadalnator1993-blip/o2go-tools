@@ -36,18 +36,11 @@ namespace MomNext
         public static void Reload() { _musicVol = _sfxVol = -1; _theme = -1; }
     }
 
-    /// A short buzz on hits, when vibration is on (phones only; at most one every quarter second).
+    /// A short buzz, when vibration is on (phones only). Since round v4 every buzz goes through FeelHaptics (HaraGame.Feel2.cs):
+    /// this one is the light "tap" kind, spaced by the same gate as the jumps and the knocks.
     public static class Haptics
     {
-        static float _last = -1;
-        public static void Buzz()
-        {
-            if (!GameSettings.Vibe || Time.unscaledTime - _last < .25f) return;
-            _last = Time.unscaledTime;
-#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
-            Handheld.Vibrate();
-#endif
-        }
+        public static void Buzz() => FeelHaptics.Pulse(BuzzKind.Tap);
     }
 
     /// The coin wallet (EndlessProgress in PlayerPrefs "momnext_endless_v1", the same object the game, the room and the

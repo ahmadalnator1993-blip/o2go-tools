@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace MomNext
 {
     /// Settings: music, sound and vibration switches (PlayerPrefs momnext_music / momnext_sfx / momnext_vibe), language,
-    /// graphics, remove ads and restore purchases, the privacy choices (only where the consent form says they are
+    /// graphics and performance mode, remove ads and restore purchases, the privacy choices (only where the consent form says they are
     /// required), the training again, a challenge code, and credits. The rarer start-screen buttons of the old menu live here.
     public static class SettingsView
     {
@@ -17,7 +17,7 @@ namespace MomNext
 
             bool inRun = g.MenuInRun || g.Paused;
             bool noAds = SafeNoAds(), privacy = SafePrivacy();
-            int rows = 5 + (noAds ? 1 : 2) + (privacy ? 1 : 0) + (inRun ? 0 : 2) + 1 + 1 + (inRun ? 0 : 1);   // + the music style, the backup code
+            int rows = 5 + (noAds ? 1 : 2) + (privacy ? 1 : 0) + (inRun ? 0 : 2) + 1 + 1 + (inRun ? 0 : 1) + 1;   // + the music style, the backup code, performance mode
             pop.AddComponent<SaveOnDestroy>();   // the volume sliders save when the settings close
             float h = 1f / rows; int i = 0;
             System.Func<float> top = () => 1 - h * i - .006f;
@@ -51,6 +51,10 @@ namespace MomNext
             var gfx = MenuRow.Card(body, "Graphics", bottom(), top(), "sparkle", hub.T("m_graphics"), null, rtl); i++;
             var gb = MenuRow.End(gfx, "Cycle", UiKit.Purple, Quality(l), null, rtl, .3f);
             gb.onClick.AddListener(() => { g.MenuQuality(); UiKit.Label(gb, Quality(hub.Lang)); });
+            // performance mode for weaker phones (QualityTiers, Core/Feel.cs PerfRules; on by itself on a weak phone)
+            var perf = MenuRow.Card(body, "Performance", bottom(), top(), "sparkle", hub.T("feel_perf"), hub.T("feel_perf_sub"), rtl, .62f); i++;
+            UiKit.Switch(perf, "Switch", new Vector2(.76f, .22f), new Vector2(.96f, .78f), g.MenuPerfOn, rtl, v => { g.MenuPerfMode(v); UiKit.Label(gb, Quality(hub.Lang)); });
+            Mirror(perf.Find("Switch"), rtl);
 
             // ads and purchases
             if (!noAds)
@@ -71,8 +75,9 @@ namespace MomNext
             // the training again and a friend's challenge code (not in the middle of a run)
             if (!inRun)
             {
-                var tut = MenuRow.Card(body, "Tutorial", bottom(), top(), "book", hub.T("m_tutorial"), null, rtl); i++;
-                MenuRow.End(tut, "Play", UiKit.Leaf, hub.T("m_play"), "play", rtl, .3f).onClick.AddListener(() => hub.Go(g.MenuReplayTutorial));
+                // the lesson is the ghost hand of the next run now (HaraGame.Feel2.cs), not a separate training run
+                var tut = MenuRow.Card(body, "Tutorial", bottom(), top(), "hand", hub.T("feel_coach_row"), null, rtl); i++;
+                MenuRow.End(tut, "Play", UiKit.Leaf, hub.T("m_play"), "play", rtl, .3f).onClick.AddListener(() => { g.MenuCoachAgain(); hub.Toast(hub.T("feel_coach_again")); hub.Go(g.MenuPlayEndless); });
                 var code = MenuRow.Card(body, "Code", bottom(), top(), "ticket", hub.T("m_code"), null, rtl, .38f); i++;
                 var field = Field(code, rtl);
                 MenuRow.End(code, "Go", UiKit.Sun, hub.T("m_go"), null, rtl, .2f).onClick.AddListener(() =>

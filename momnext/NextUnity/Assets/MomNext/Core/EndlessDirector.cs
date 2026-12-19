@@ -237,6 +237,7 @@ namespace MomNext.Core
             double now = Clock;
             var a = InputLocked ? Act.None : Buffer.Take(Real, Runner.CanDo);
             if (a != Act.None) Runner.Do(a);
+            Runner.Slip = FeelSlip();   // rain on the shoes (EndlessDirector.Feel.cs)
             Runner.Step(Tick);
             if (Runner.DoubleJumps != _dj) { _dj = Runner.DoubleJumps; Fire("double_jump"); }
             if (Grace > 0) Grace = Math.Max(0, Grace - Tick);   // after a revive (EndlessRevive.cs)

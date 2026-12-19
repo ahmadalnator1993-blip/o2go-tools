@@ -1,10 +1,13 @@
+using MomNext.Core;
 using UnityEngine;
 
 namespace MomNext
 {
-    /// Rain and blackout pictures for the endless events. Both change the look only: lanes, timing and grip stay the same,
-    /// so a rule never changes without the player being able to see it. In a blackout the runner carries a headlight cone and
-    /// every obstacle switches on its glow strip (Hazard.Lit), so nothing becomes unreadable.
+    /// Rain and blackout pictures for the endless events. Since round v4 (fifty-list 41) the weather changes play too, always
+    /// where the player can see it: in the rain the street is slippery (Core/Feel.cs RainGrip: a lane change slides a little,
+    /// shown with a skid splash), and at night or in a blackout the fog closes in, never nearer than a fair distance for the
+    /// speed he runs (NightView). In a blackout the runner carries a headlight cone and every obstacle switches on its glow
+    /// strip (Hazard.Lit), so nothing becomes unreadable.
     public sealed class Weather : MonoBehaviour
     {
         public Light Sun;
@@ -15,6 +18,11 @@ namespace MomNext
         public int Drops = 140;
 
         float _rain, _dark, _sun0, _head0;
+        /// The run's speed (m/s), set by the game every running frame: the night fog keeps a fair view for it.
+        public float RunSpeed = 13f;
+        /// Share of rain drops kept (performance mode and the low tier keep fewer, Core/Feel.cs PerfRules.Extras).
+        public float Extras = 1f;
+        float _fogS0 = NightView.DayStart, _fogE0 = NightView.DayEnd, _fogS = -1, _fogE = -1; bool _fogLinear;
         // Time of day (presentation only, like the weather). The clock runs 0 sunrise, 1 morning, 2 afternoon, 3 sunset,
         // 4 night and back to sunrise, blending smoothly between them; in an endless run it turns about one step every
         // 40 seconds, so a long run sees the sun go down and the street lamps and windows come on. At night every obstacle
@@ -42,6 +50,8 @@ namespace MomNext
             _sun0 = Sun ? Sun.intensity : 1f;
             _amb0 = RenderSettings.ambientSkyColor; _equ0 = RenderSettings.ambientEquatorColor; _gnd0 = RenderSettings.ambientGroundColor; _fog0 = RenderSettings.fogColor;
             _daySun = _sun0; _dayAmb = _amb0; _dayEqu = _equ0; _dayGnd = _gnd0; _dayFog = _fog0;
+            _fogLinear = RenderSettings.fog && RenderSettings.fogMode == FogMode.Linear;
+            if (_fogLinear) { _fogS0 = RenderSettings.fogStartDistance; _fogE0 = RenderSettings.fogEndDistance; }
             if (Sun) { _daySunCol = Sun.color; _daySunRot = Sun.transform.rotation; }
             if (RenderSettings.skybox && RenderSettings.skybox.HasProperty("_SkyTint"))
             {
@@ -146,6 +156,13 @@ namespace MomNext
             float amb = Mathf.Lerp(1f, .75f, _rain) * Mathf.Lerp(1f, .18f, _dark);
             RenderSettings.ambientSkyColor = _amb0 * amb; RenderSettings.ambientEquatorColor = _equ0 * amb; RenderSettings.ambientGroundColor = _gnd0 * amb;
             RenderSettings.fogColor = Color.Lerp(Color.Lerp(_fog0, new Color(.55f, .58f, .62f), _rain), new Color(.05f, .06f, .09f), _dark);
+            if (_fogLinear)
+            {   // the night closes the view in, never nearer than NightView's fair radius for this speed
+                NightView.Fog(Glow, _dark > .5f, RunSpeed, _fogS0, _fogE0, out var fs, out var fe);
+                if (_fogS < 0 || dt <= 0) { _fogS = fs; _fogE = fe; }
+                else { _fogS = Mathf.MoveTowards(_fogS, fs, dt * 40f); _fogE = Mathf.MoveTowards(_fogE, fe, dt * 60f); if (_fogS < fs) _fogS = fs; }   // the clear part never lags behind the fair radius
+                RenderSettings.fogStartDistance = _fogS; RenderSettings.fogEndDistance = Mathf.Max(_fogE, _fogS + NightView.MinFade);
+            }
 
             if (Headlight)
             {
@@ -161,7 +178,7 @@ namespace MomNext
             }
             if (Runner == null) return;
             TickSplashes(dt);
-            int live = Mathf.RoundToInt(_drops.Length * _rain);
+            int live = Mathf.RoundToInt(_drops.Length * _rain * Mathf.Clamp01(Extras));
             for (int i = 0; i < _drops.Length; i++)
             {
                 var d = _drops[i];
@@ -176,7 +193,7 @@ namespace MomNext
         }
 
         // ---------- footstep splashes and the sound of rain ----------
-        Transform[] _splash; float[] _splashAge; int _splashNext; float _stepT; AudioSource _rainSrc; float _lastFootY;
+        Transform[] _splash; float[] _splashAge; int _splashNext; float _stepT; AudioSource _rainSrc; float _lastFootY, _lastX;
 
         void BuildSplashes()
         {
@@ -224,13 +241,15 @@ namespace MomNext
             _stepT += dt;
             bool landed = grounded && _lastFootY > .4f;
             _lastFootY = y;
-            if (_rain > .3f && grounded && (_stepT > .27f || landed))
+            float vx = dt > 0 ? (Runner.position.x - _lastX) / dt : 0; _lastX = Runner.position.x;
+            bool skid = _rain > .3f && grounded && Mathf.Abs(vx) > 5f && _stepT > .06f;   // the slippery lane change (RainGrip) throws up water
+            if (_rain > .3f && grounded && (_stepT > .27f || landed || skid))
             {
                 _stepT = 0;
                 var t = _splash[_splashNext]; _splashAge[_splashNext] = 0; _splashNext = (_splashNext + 1) % _splash.Length;
                 t.gameObject.SetActive(true);
                 t.position = Runner.position + new Vector3(Random.Range(-.18f, .18f), .02f, Random.Range(-.1f, .25f));
-                t.localScale = landed ? new Vector3(.9f, .01f, .9f) : new Vector3(.35f, .01f, .35f);
+                t.localScale = landed ? new Vector3(.9f, .01f, .9f) : skid ? new Vector3(.7f, .01f, .45f) : new Vector3(.35f, .01f, .35f);
             }
             for (int i = 0; i < _splash.Length; i++)
             {
@@ -247,6 +266,7 @@ namespace MomNext
             if (Sun) { Sun.intensity = _daySun; Sun.color = _daySunCol; Sun.transform.rotation = _daySunRot; }
             _amb0 = _dayAmb; _equ0 = _dayEqu; _gnd0 = _dayGnd; _fog0 = _dayFog;
             RenderSettings.ambientSkyColor = _amb0; RenderSettings.ambientEquatorColor = _equ0; RenderSettings.ambientGroundColor = _gnd0; RenderSettings.fogColor = _fog0;
+            if (_fogLinear) { RenderSettings.fogStartDistance = _fogS0; RenderSettings.fogEndDistance = _fogE0; _fogS = _fogE = -1; }
             Glow = 0; _glowShown = -1; ShowGlow();
         }
     }

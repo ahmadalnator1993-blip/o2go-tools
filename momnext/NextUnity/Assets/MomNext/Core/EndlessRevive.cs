@@ -42,6 +42,21 @@ namespace MomNext.Core
             return true;
         }
 
+        /// Free second chances taken this run (Feel.cs DailyChance, once a calendar day; the presentation keeps the day).
+        public int DailyChances;
+
+        /// «فرصة اليوم ببلاش»: undoes the catch like Revive, on top of the run's own revive, which stays to be had later.
+        /// Recorded like any revive, so the replays and ghosts repeat it. False (and nothing changed) when not caught.
+        public bool ReviveDaily()
+        {
+            if (!Caught) return false;
+            MaxRevives++;
+            if (!Revive()) { MaxRevives--; return false; }
+            DailyChances++;
+            Fire("revive_daily");
+            return true;
+        }
+
         /// Everything that can cost the kid gap; coins, powers, rides and doorbells are kept. A roof gap is part of the
         /// street itself (the grace carries the kid over it), so it stays too.
         static bool Blocking(HazType t) => t != HazType.Pickup && t != HazType.Power && t != HazType.Ride && t != HazType.Bell && t != HazType.RoofGap;

@@ -136,6 +136,7 @@ namespace MomNext.Core
             if (g.Hero.Length > 0) Director.ApplyHero(HeroCatalog.Find(g.Hero));
             if (!g.Upg.Equals(default(Upgrades))) Director.ApplyUpgrades(g.Upg);
             if (g.Pet != PetKind.None) Director.SetPet(g.Pet);
+            Director.MaxRevives = Math.Max(Director.MaxRevives, g.ReviveAt.Count);   // today's free chance is a revive on top (Feel.cs)
         }
 
         public void StepTo(int tick)
