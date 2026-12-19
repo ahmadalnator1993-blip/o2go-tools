@@ -636,6 +636,7 @@ namespace MomNext
                     var sl = g.transform.Find("slipper");
                     if (sl) { SlipperTrail(sl); if (h.Dist > Mathf.Max(1, h.Warn * speed) * .95f) sl.GetComponent<TrailRenderer>().Clear(); }   // a pooled view starts clean
                     if (sl) { float k = Mathf.Clamp01(1 - h.Dist / Mathf.Max(1, h.Warn * speed)); sl.localPosition = new Vector3(0, .6f + Mathf.Sin(k * Mathf.PI) * 2.5f, -Mathf.Lerp(-8, 0, k)); sl.Rotate(0, 720 * Time.deltaTime, 0, Space.World); }
+                    RingView(h, g, speed);   // the landing target closes in as it flies (HaraGame.Rush.cs)
                 }
                 if (h.Type == HazType.Cat)
                 {   // the lane mark is there from the start; the cat itself dashes in over the last 1.2 s
@@ -658,6 +659,7 @@ namespace MomNext
                 CastView(h, g, speed);
                 MoveView(h, g, speed, x);   // street surprises arrive on the move
                 KnockView(h, g);            // a knocked thing flies out of the lane
+                RushView(h, g, speed);      // a bounced slipper and the crate it knocks away (HaraGame.Rush.cs)
                 PlayView(h, g);             // rims and grow-in, the letter, the auntie, the gas lorry (HaraGame.Play.cs)
                 LiveView(h, g);             // the live street's motion (HaraGame.Live.cs)
                 var gl = g.transform.Find("glow");
@@ -725,6 +727,7 @@ namespace MomNext
         {
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             if (StageOnEvent(k, arg)) return;
+            if (RushOnEvent(k, arg)) return;   // close calls, the slipper smash and the two chains' popups (HaraGame.Rush.cs)
             if (MovesOnEvent(k, arg)) return;   // the kid's new verbs (HaraGame.Moves.cs)
             if (ChaseOnEvent(e, k, arg)) return;   // round v4: Mom and the chase (HaraGame.Chase.cs)
             if (HeroOnEvent(k, arg)) return;   // round v4: the hero's button power and the pet's warnings (HaraGame.Heroes.cs)

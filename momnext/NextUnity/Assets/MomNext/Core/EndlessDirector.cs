@@ -623,6 +623,7 @@ namespace MomNext.Core
                 if (h.Type == HazType.Throw) { Anger = Math.Max(0, Anger - 5); SlipperDodges++; Fire("perfect_dodge"); }
                 else if ((Moves.Jump(h.Type) || Moves.Slide(h.Type)) && inLane) { Anger = Math.Max(0, Anger - 5); Fire("skill"); }
                 if (h.Tag == "shortcut" && inLane) _shortcutCleared++;
+                RushClear(h, inLane);   // the slipper's bounce-back smash and the close call (EndlessDirector.Rush.cs)
             }
             else
             {
