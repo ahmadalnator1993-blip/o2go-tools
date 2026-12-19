@@ -69,6 +69,10 @@ namespace MomNext.Core
             { "m_upd_excuse", new[] { "بتهدّي الأم أكثر", "Calms Mom down more", "Calma más a mamá", "Calme mieux maman", "Anneyi daha çok sakinleştirir" } },
             { "m_upd_food", new[] { "بيعطيك طاقة أكثر", "Gives more energy", "Da más energía", "Donne plus d'énergie", "Daha çok enerji verir" } },
             { "m_upd_dad", new[] { "بابا بيأخّر الأم أطول", "Dad holds Mom back longer", "Papá frena a mamá más tiempo", "Papa retient maman plus longtemps", "Baba anneyi daha uzun oyalar" } },
+            { "m_up_spring", new[] { "صندل النوابض", "Spring sandals", "Sandalias de muelle", "Sandales à ressort", "Yaylı sandalet" } },   // rush5
+            { "m_up_balloon", new[] { "بالون العيد", "Eid balloons", "Globos de fiesta", "Ballons de l'Aïd", "Bayram balonları" } },
+            { "m_upd_spring", new[] { "نطّات عالية أطول", "Sky-high jumps for longer", "Saltos altísimos durante más tiempo", "Des sauts géants plus longtemps", "Daha uzun süre dev zıplamalar" } },
+            { "m_upd_balloon", new[] { "بتطير فوق السطوح أطول", "Fly over the rooftops for longer", "Vuela sobre los tejados más tiempo", "Vole au-dessus des toits plus longtemps", "Çatıların üstünde daha uzun uç" } },
             { "m_level", new[] { "مستوى {0}/{1}", "Level {0}/{1}", "Nivel {0}/{1}", "Niveau {0}/{1}", "Seviye {0}/{1}" } },
             { "m_max", new[] { "الأعلى", "MAX", "MÁX", "MAX", "MAKS" } },
             { "m_pet_none", new[] { "بدون حيوان", "No pet", "Sin mascota", "Pas d'animal", "Evcil yok" } },

@@ -88,6 +88,12 @@ namespace MomNext.Core
             return e;
         }
 
+        /// The festive street (rush5, Runtime/FestiveStreet.cs): Ramadan and the Eids string crescent and star lanterns across
+        /// the street, hang fanous lanterns on the houses, light them up, put out a dates and qatayef stall and dress the cart
+        /// ride as the lantern cart. Normal endless runs only (daily routes and challenge codes have no season).
+        public static bool Festive(Season s) => s == Season.Ramadan || s == Season.Eid;
+        public static bool FestiveOn(DateTime day) => Festive(Current(day));
+
         /// One coin in nine on the street is the season's token (by the pickup's id, so the picture and the count agree).
         public static bool IsToken(int pickupId) => pickupId % 3 == 1;
 

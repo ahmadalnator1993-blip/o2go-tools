@@ -173,7 +173,7 @@ namespace MomNext.Core
             { "power_Backpack", new[] { "La mochila bloquea un golpe", "Le sac à dos bloque un choc", "Sırt çantası bir darbeyi engeller" } },
             { "power_Soap", new[] { "¡Resbalón con jabón!", "Glissade au savon !", "Sabunla kayış!" } },
             { "power_Cat", new[] { "El gato distraerá a la chancla", "Le chat va distraire la pantoufle", "Kedi terliğin dikkatini dağıtacak" } },
-            { "power_Spring", new[] { "¡Zapatos saltarines! Saltos más altos", "Chaussures à ressorts ! Sauts plus hauts", "Zıplayan ayakkabı! Daha yüksek zıpla" } },
+            { "power_Spring", new[] { "¡Sandalias de muelle! Saltos hasta el cielo", "Sandales à ressort ! Des sauts jusqu'au ciel", "Yaylı sandalet! Göğe zıpla" } },
             { "bus_roof", new[] { "¡Encima del bus!", "Sur le bus !", "Otobüsün üstünde!" } },
             { "spring_cue", new[] { "¡Boing!", "Boing !", "Boing!" } },
             { "power_block", new[] { "¡Bloqueado!", "Bloqué !", "Engellendi!" } },

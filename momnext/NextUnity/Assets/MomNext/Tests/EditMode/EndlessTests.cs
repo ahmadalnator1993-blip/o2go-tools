@@ -358,7 +358,7 @@ namespace MomNext.Tests
                     {
                         // her live throws come when she is close, and powers keep her further back: they are off here so that
                         // both runs see the same street (with the busier street of runner study v3 she is close often)
-                        var d = new EndlessDirector(seed) { PowersOn = on, HitLossMul = .5f, LiveThrowsOn = false };   // long enough lazy runs to meet the powers
+                        var d = new EndlessDirector(seed) { PowersOn = on, HitLossMul = .5f, LiveThrowsOn = false, SkyFlightsOn = false };   // long enough lazy runs to meet the powers; the Eid balloons' flight (over the bumpers and puddles the walking kid meets) has its own test, PowersRushTests
                         if (lazy) { while (!d.Finished && d.Clock < 240) { d.Update(1f / 60f); d.Events.Clear(); } return d; }
                         return new Bot { NeverJumpOrSlide = true }.PlayEndless(d, 240);
                     }

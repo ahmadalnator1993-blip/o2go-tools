@@ -9,7 +9,7 @@ using System.Globalization;
 
 namespace MomNext.Core
 {
-    public enum MissionKind { Metres, Coins, Combo, Powers, Mischief, Clean, Storms, Stage, Roofs, Lines, Balloons, Dodges, ExactHits, Buses, Springs, RoofDodges, CleanCoins }
+    public enum MissionKind { Metres, Coins, Combo, Powers, Mischief, Clean, Storms, Stage, Roofs, Lines, Balloons, Dodges, ExactHits, Buses, Springs, RoofDodges, CleanCoins, SandalJumps, EidFlights }
 
     /// Who gives a goal: one slot each, a short, a medium and a long goal.
     public enum FamilyMember { Dad, Sister, Teta }
@@ -39,6 +39,7 @@ namespace MomNext.Core
     {
         public int Metres, Coins, BestCombo, Powers, Mischief, CleanMetres, Storms, Stage, Roofs, Lines, Balloons, Dodges;
         public int SlipperHits, Buses, Springs, RoofDodges, CleanCoins;
+        public int SandalJumps, EidFlights;   // rush5: jumps in the spring sandals, flights with the Eid balloons
 
         public static RunStats From(EndlessDirector e) => new RunStats
         {
@@ -46,6 +47,7 @@ namespace MomNext.Core
             Storms = e.StormsSurvived, Stage = e.Stage,
             Roofs = e.RoofRuns, Lines = e.Runner.Hangs, Balloons = e.Runner.Balloons, Dodges = e.SlipperDodges,
             Buses = e.BusRuns, Springs = e.SpringJumps,
+            SandalJumps = e.SandalJumps, EidFlights = e.EidFlights,
             CleanCoins = e.Hits == 0 ? e.Coins : 0,   // without a watcher only a run with no hit at all counts its coins
         };
 
@@ -64,8 +66,8 @@ namespace MomNext.Core
         /// Each family member's goals, in turn; the first of each is what a new player sees.
         static readonly MissionKind[][] Pools =
         {
-            new[] { MissionKind.Metres, MissionKind.Coins, MissionKind.Buses, MissionKind.Powers, MissionKind.Springs, MissionKind.Mischief, MissionKind.Lines },   // Dad: short
-            new[] { MissionKind.Roofs, MissionKind.ExactHits, MissionKind.Combo, MissionKind.Dodges, MissionKind.Balloons, MissionKind.Clean },                     // the sister: medium
+            new[] { MissionKind.Metres, MissionKind.Coins, MissionKind.Buses, MissionKind.Powers, MissionKind.Springs, MissionKind.Mischief, MissionKind.Lines, MissionKind.SandalJumps },   // Dad: short
+            new[] { MissionKind.Roofs, MissionKind.ExactHits, MissionKind.Combo, MissionKind.Dodges, MissionKind.Balloons, MissionKind.Clean, MissionKind.EidFlights },   // the sister: medium
             new[] { MissionKind.Metres, MissionKind.RoofDodges, MissionKind.CleanCoins, MissionKind.Storms, MissionKind.Coins, MissionKind.Stage },                 // Teta: long
         };
         public static int PoolSize(FamilyMember f) => Pools[(int)f].Length;
@@ -116,6 +118,8 @@ namespace MomNext.Core
                 case MissionKind.Springs: return 5 + t;
                 case MissionKind.RoofDodges: return 5 + 2 * t;
                 case MissionKind.CleanCoins: return 200 + 50 * t;
+                case MissionKind.SandalJumps: return 6 + 2 * t;
+                case MissionKind.EidFlights: return 1 + t;
                 default: return 300 + 150 * t;                        // Clean: metres in a row without a hit
             }
         }
@@ -144,6 +148,8 @@ namespace MomNext.Core
                 case MissionKind.Springs: return r.Springs;
                 case MissionKind.RoofDodges: return r.RoofDodges;
                 case MissionKind.CleanCoins: return r.CleanCoins;
+                case MissionKind.SandalJumps: return r.SandalJumps;
+                case MissionKind.EidFlights: return r.EidFlights;
                 default: return r.CleanMetres;
             }
         }

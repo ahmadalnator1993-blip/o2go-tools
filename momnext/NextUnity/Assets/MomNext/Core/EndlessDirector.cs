@@ -330,6 +330,7 @@ namespace MomNext.Core
                 if (Power == PowerKind.Phone) Gap = Math.Min(RunRules.MaxGap, Gap + 4f * Tick);
                 if (PowerLeft <= 0) { Fire("power_end:" + Power); Power = PowerKind.None; PowerLeft = 0; }
             }
+            PowersRushTick(now);   // rush5: the spring sandals' jump and the Eid balloons' flight (EndlessDirector.Powers2.cs)
 
             for (int i = Hazards.Count - 1; i >= 0; i--)
             {
@@ -544,7 +545,7 @@ namespace MomNext.Core
                 if (inLane || magnet)
                 {
                     if (Power != PowerKind.None) Fire("power_end:" + Power);
-                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = PowerTime(Power, Upg.Magnet); PowersTaken++;   // the shop's magnet makes the shawarma pull last longer, as its card says
+                    Power = (PowerKind)Enum.Parse(typeof(PowerKind), h.Tag); PowerLeft = PowerTime(Power, Upg); PowersTaken++;   // the shop's magnet makes the shawarma pull last longer, as its card says
                     Fire("power:" + Power);
                 }
                 return;
