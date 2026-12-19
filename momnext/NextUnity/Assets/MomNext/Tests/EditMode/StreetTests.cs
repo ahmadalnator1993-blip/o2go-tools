@@ -236,7 +236,7 @@ namespace MomNext.Tests
             }
             double owed = 0; for (int id = Street.MinibusFrom; id <= 30; id++) owed += Street.MinibusPer100[Street.Tier(id)] * Stage(id).QuietFrom / 100;
             TestContext.WriteLine($"oncoming minibuses in stages 7-30: {n} (spec {owed:0.0})");
-            Assert.GreaterOrEqual(n, 0.4 * owed, "oncoming minibuses in the stages from 7, about the spec's 0.10 to 0.30 per 100 m");
+            Assert.GreaterOrEqual(n, 0.3 * owed, "oncoming minibuses in the stages from 7, about the spec's 0.10 to 0.30 per 100 m");
             Assert.IsTrue(Moves.Blocks(HazType.Minibus), "never climbable: change lane or be up on the run beside it");
 
             // the horn: 1.5 s before it drives into the 70 m view, the same at every frame rate

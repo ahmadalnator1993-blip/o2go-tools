@@ -747,16 +747,26 @@ namespace MomNext.Core
         bool CanCover(int lane, double from, double to)
         {
             foreach (var k in _keepOpen) if ((int)k[0] == lane && k[2] >= from && k[1] <= to) return false;
-            int others = 0; bool l0 = false, l1 = false, l2 = false;
+            // never all three lanes at once: no moment in the window where both other lanes are covered together (covers
+            // that follow one another in the other two lanes are fine: the street is full of runs one after another)
+            _near.Clear();
             foreach (var k in _covers)
             {
                 if (k.To < from || k.From > to) continue;
                 if (k.Lane == lane) return false;
-                if (k.Lane == 0) l0 = true; else if (k.Lane == 1) l1 = true; else l2 = true;
+                _near.Add(k);
             }
-            others = (l0 ? 1 : 0) + (l1 ? 1 : 0) + (l2 ? 1 : 0);
-            return others <= 1;
+            for (int i = 0; i < _near.Count; i++)
+                for (int j = i + 1; j < _near.Count; j++)
+                {
+                    var x = _near[i]; var y = _near[j];
+                    if (x.Lane == y.Lane) continue;
+                    double lo = Math.Max(Math.Max(x.From, y.From), from), hi = Math.Min(Math.Min(x.To, y.To), to);
+                    if (hi >= lo) return false;
+                }
+            return true;
         }
+        readonly List<Cover> _near = new List<Cover>();
 
         bool Covered(int lane, double from, double to)
         {
@@ -798,12 +808,13 @@ namespace MomNext.Core
             if (shift > 0) _quiet.Add(new[] { t0 + 1.2, t0 + shift });
             ForceIntro(stage);
             // the ways up that take a lane for a while come first, then the stage's new thing alone, then the parked runs
-            Minibuses(slots, Runs.Count == 0 ? a + 2.5 : a + shift, b, stage, s.Index);
+            Minibuses(slots, !_firstRunLaid ? a + 5.5 : a + shift, b, stage, s.Index);   // the first plank comes first
             Lines(slots, a + shift, b, stage);
             Balloons(slots, a + shift, b);
             IntroMover(slots, a + shift, b);
             IntroCat(slots, a + shift, b);
-            if (Introducing(Street.Element.Funnel)) Patterns(slots, a + shift + 0.4, Math.Min(b, a + shift + 6), stage, 1);
+            for (int k = 0; k < 4 && Introducing(Street.Element.Funnel); k++)   // stage 11 shows its funnel alone: a few spots
+                Patterns(slots, a + shift + 0.4 + 1.6 * k, Math.Min(b, a + shift + 6 + 1.6 * k), stage, 1);
             LayRuns(slots, s.Index, Runs.Count == 0 && BusRunsPlanned == 0 ? a : a + shift, b, stage, parking);
             FreeSprings(slots, a + shift, b, stage);
             Patterns(slots, a + shift + 0.6, b, stage, chunks);
@@ -1000,7 +1011,7 @@ namespace MomNext.Core
                 // a roof thing to jump (the dish, the water tank, the roof sign): one at stage 13 on, one bus run in four from 16
                 double dur = run.EndT - f;
                 bool roofOn = !rest && Street.Has(es, Street.Element.RoofHazards) && dur >= 0.85 && f + Math.Max(0.35, 0.4 * dur) <= run.EndT - 0.5
-                    && (es >= Street.RoofHazardFrom ? _rng.Value() < Street.RoofHazardShare * 1.3f : !FirstSeen.ContainsKey(Street.Element.RoofHazards));
+                    && (es >= Street.RoofHazardFrom ? _rng.Value() < Street.RoofHazardShare * 1.8f : !FirstSeen.ContainsKey(Street.Element.RoofHazards));
                 if (roofOn)
                 {
                     double rt = f + Math.Max(0.35, 0.4 * dur);
@@ -1079,7 +1090,7 @@ namespace MomNext.Core
             double t = a + 1.4 + _rng.Value() * 1.2; int lane = -1;
             for (int k = 0; k < 8 && lane < 0; k++, t = a + 1.0 + _rng.Value() * Math.Max(0, b - a - 2.5))
             {
-                if (t > b - 1.5 || Quiet(t, 0.2) || Busy(slots, t - 1.6, t + 1.6)) continue;
+                if (t > b - 1.5 || Quiet(t, 0.2) || Busy(slots, t - 1.15, t + 1.15)) continue;
                 lane = OpenLane(t - 0.6, t + 0.6, _rng.Value());
             }
             if (lane < 0) return;
@@ -1107,11 +1118,11 @@ namespace MomNext.Core
         void Lines(List<Slot> slots, double a, double b, double stage)
         {
             if (!Street.Has(ElemStage(a), Street.Element.SpringAndLine) && Level != null) return;
-            for (int n = 0; n < 2; n++)
+            for (int n = 0; n < 3; n++)
             {   // a stage spreads its lines over its length (two in one street when it is behind), with a few tries each
                 if (!Due(ref _nextLineM, Level != null ? b - 3 : a, Level != null ? Street.Lines(Level.Def.Id) : 0, LinesPlanned, 300)) return;
                 bool done = false;
-                for (int k = 0; k < 6 && !done; k++) done = Line(slots, a, b);
+                for (int k = 0; k < 10 && !done; k++) done = Line(slots, a, b);
                 if (!done) { if (Level == null) _nextLineM = Kin.Dist(a); return; }
                 a = _lastLineEnd + 1.0;
             }
@@ -1418,6 +1429,19 @@ namespace MomNext.Core
             return r;
         }
 
+        /// Something to hit (a parked front aside) in a lane with a bonus prop in the second before t.
+        bool AfterBonus(Row r, double t)
+        {
+            if (r == null) return false;
+            for (int l = 0; l < 3; l++)
+            {
+                var h = r.Lanes[l];
+                if (!h.HasValue || Moves.Harmless(h.Value) || h == HazType.Car || h == HazType.Ramp) continue;
+                if (BonusBefore(l, t)) return true;
+            }
+            return false;
+        }
+
         /// A bonus prop (spring, balloon) in this lane within the second before t: nothing to hit right after it.
         bool BonusBefore(int lane, double t)
         {
@@ -1681,6 +1705,7 @@ namespace MomNext.Core
                     }
                 }
                 else if (sl.Need != null && !_accepted.Contains(sl.Need)) Drop(sl, "need");
+                else if (sl.Height <= 0 && AfterBonus(sl.Row, sl.T)) Drop(sl, "bonus");
                 else if (sl.Need != null && MinibusLane(sl.Row) >= 0 && !StreetFairness.MinibusHasRampBeside(MinibusLane(sl.Row), Kin.Dist(sl.T), Runs))
                 {
                     if (Trace.Count < 30)

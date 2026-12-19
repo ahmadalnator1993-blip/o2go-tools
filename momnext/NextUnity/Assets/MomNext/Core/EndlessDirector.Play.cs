@@ -113,7 +113,9 @@ namespace MomNext.Core
                 bool mom = Cast.Thrower(h.Tag) == "mom";
                 if (mom && !_firstThrow && left <= lead + 2 * Tick)
                 {
-                    _firstThrow = true; FirstSlipper = h; FirstThrow(h);
+                    _firstThrow = true; _firstShots.Add(h.Id); FirstThrow(h);
+                    foreach (var o in Hazards)   // one of hers landing before it, marked later, is a warning shot too
+                        if (o != h && o.Type == HazType.Throw && !o.Resolved && Cast.Thrower(o.Tag) == "mom" && o.T < h.T) { _firstShots.Add(o.Id); FirstThrow(o); }
                     if (h.Resolved) continue;
                 }
                 if (mom && left <= lead + ShoutLead && _shouted.Add(h.Id) && now - _lastShout >= ShoutEvery && !ThrowStopped(h))
@@ -128,10 +130,14 @@ namespace MomNext.Core
 
         /// Her first slipper of the run is a warning shot: when it is marked in the kid's lane it moves to a lane next to him
         /// with nothing else round it; if there is none she throws it short.
-        /// Mom's first slipper of the run (the warning shot), once she has aimed it.
-        public Hazard FirstSlipper;
-        bool FirstSlipperIn(int lane) => FirstSlipper != null && !FirstSlipper.Resolved && FirstSlipper.Lane == lane && FirstSlipper.T - Clock < 2.0;
-        void FirstThrowAgain(Hazard h) => FirstThrow(h);
+        /// Mom's first slipper of the run (the warning shot, and any of hers landing before it), once she has aimed it.
+        readonly HashSet<int> _firstShots = new HashSet<int>();
+        bool IsFirstShot(Hazard h) => _firstShots.Contains(h.Id);
+        bool FirstSlipperIn(int lane)
+        {
+            foreach (var h in Hazards) if (h.Type == HazType.Throw && !h.Resolved && h.Lane == lane && h.T - Clock < 2.0 && _firstShots.Contains(h.Id)) return true;
+            return false;
+        }
 
         void FirstThrow(Hazard h)
         {

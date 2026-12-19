@@ -331,7 +331,7 @@ namespace MomNext.Core
                 h.Dist = (float)(h.At - Distance);
                 if (h.Type == HazType.Throw && !h.Resolved && h.T - now <= h.Warn + Mods.WarnLead && !_warned.Contains(h.Id))
                 {   // her first slipper is a warning shot: if he has come into its lane since she aimed, it goes wide again
-                    if (h == FirstSlipper && h.Lane == Runner.Lane) FirstThrowAgain(h);
+                    if (IsFirstShot(h) && h.Lane == Runner.Lane) FirstThrow(h);
                     if (!h.Resolved && _warned.Add(h.Id)) Fire("throw_warning:" + h.Tag);
                 }
                 if (h.Move.Length > 0 && !h.Resolved && h.T - now <= EndlessPlanner.MoveTell + .3 && _warned.Add(h.Id)) Fire("move_warning:" + h.Move);
