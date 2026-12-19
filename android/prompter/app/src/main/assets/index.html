@@ -1424,8 +1424,9 @@ async function applyPost(){
 $('papply').onclick = applyPost;
 function stopResult(){ const v = $('result'); try{ v.pause(); v.currentTime = 0; }catch(e){}
   if (v.src){ try{ URL.revokeObjectURL(v.src); }catch(e){} } v.removeAttribute('src'); try{ v.load(); }catch(e){} }
-$('again').onclick = () => { if (rendering || edBusy) return; edStop(); endUnlocks(); stopResult(); natRec = null; blob = null; baseBlob = null; cleanBlob = null; openCam(); };
-$('edit').onclick = () => { if (rendering || edBusy) return; edStop(); endUnlocks(); stopResult(); natRec = null; blob = null; baseBlob = null; cleanBlob = null; show('setup'); };
+const adBreak = () => { try{ if (window.Android && Android.adBreak) Android.adBreak(); }catch(e){} };
+$('again').onclick = () => { if (rendering || edBusy) return; edStop(); adBreak(); endUnlocks(); stopResult(); natRec = null; blob = null; baseBlob = null; cleanBlob = null; openCam(); };
+$('edit').onclick = () => { if (rendering || edBusy) return; edStop(); adBreak(); endUnlocks(); stopResult(); natRec = null; blob = null; baseBlob = null; cleanBlob = null; show('setup'); };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ try{ $('result').pause(); }catch(e){} } if (document.visibilityState === 'visible' && stream) keepAwake(); });
 }
 </script>

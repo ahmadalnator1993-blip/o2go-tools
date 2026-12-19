@@ -949,15 +949,22 @@ final class CamEngine: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, A
     }
 
     /* ---------------------------------------------------------------- save / share */
-    func save(name: String, share: Bool, from vc: UIViewController) -> String {
+    /// done runs once the share sheet is closed or the video is in Photos (that is when a full-screen ad may follow)
+    func save(name: String, share: Bool, from vc: UIViewController, done: (() -> Void)? = nil) -> String {
         let f = Self.recDir.appendingPathComponent((name as NSString).lastPathComponent)
         guard FileManager.default.fileExists(atPath: f.path) else { return "err:missing" }
         if share {
-            DispatchQueue.main.async { vc.present(UIActivityViewController(activityItems: [f], applicationActivities: nil), animated: true) }
+            DispatchQueue.main.async {
+                let a = UIActivityViewController(activityItems: [f], applicationActivities: nil)
+                a.completionWithItemsHandler = { _, _, _, _ in DispatchQueue.main.async { done?() } }
+                vc.present(a, animated: true)
+            }
         } else {
             PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
-                guard st == .authorized || st == .limited else { return }
-                PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: f) }, completionHandler: nil)
+                guard st == .authorized || st == .limited else { DispatchQueue.main.async { done?() }; return }
+                PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: f) }) { _, _ in
+                    DispatchQueue.main.async { done?() }
+                }
             }
         }
         return "ok"

@@ -156,12 +156,19 @@ final class Ads: NSObject, GADBannerViewDelegate, GADFullScreenContentDelegate {
         }
     }
 
-    /// first launch of this session: show the app-open ad once if it arrives within 12 s and the user is still on the setup screen
+    /// a natural break that is not a save (leaving the review for a new take): full-screen ad if none was seen in the last minute
+    func adBreak() {
+        guard canFull, let ad = inter, let vc = host, Date().timeIntervalSince(lastFull) > Self.interGap else { loadFull(); return }
+        inter = nil; showingFull = true
+        ad.present(fromRootViewController: vc)
+    }
+
+    /// first launch of this session: show the app-open ad once if it arrives within 20 s and the user is still on the setup screen
     private func coldOpen() {
         guard !coldDone else { return }
         coldDone = true
         let last = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "tt_ao"))
-        guard Date().timeIntervalSince(startedAt) < 12, canFull, inCamera?() != true, let ad = appOpen, let vc = host,
+        guard Date().timeIntervalSince(startedAt) < 20, canFull, inCamera?() != true, let ad = appOpen, let vc = host,
               Date().timeIntervalSince(last) > Self.appOpenGap else { return }
         appOpen = nil; showingFull = true
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "tt_ao")

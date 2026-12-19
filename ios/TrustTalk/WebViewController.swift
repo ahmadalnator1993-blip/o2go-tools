@@ -113,6 +113,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
             camAvailable: () => true,
             hasMakeup: () => true,
             edAvailable: () => true,
+            adBreak: () => post('adBreak'),
             edOpen: j => post('edOpen', [j]),
             edClose: () => post('edClose'),
             edParams: j => post('edParams', [j]),
@@ -152,6 +153,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         guard let body = message.body as? [String: Any], let m = body["m"] as? String else { return }
         let a = body["a"] as? [Any] ?? []
         switch m {
+        case "adBreak": ads.adBreak()
         case "edOpen":
             if let j = a.first as? String {
                 cam.close(); camIsOpen = false
@@ -187,8 +189,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKUIDel
         case "camReFx": if a.count >= 4 { cam.reFxByName(a[0] as? String ?? "", fx: a[1] as? String ?? "none", wet: (a[2] as? NSNumber)?.intValue ?? 30, idx: (a[3] as? NSNumber)?.intValue ?? 1) }
         case "camSave":
             if a.count >= 3 {
-                let r = cam.save(name: a[0] as? String ?? "", share: (a[2] as? Bool) ?? false, from: self)
-                if r == "ok" { store.useFreeVideo(); ads.afterSave() }
+                let r = cam.save(name: a[0] as? String ?? "", share: (a[2] as? Bool) ?? false, from: self) { [weak self] in self?.ads.afterSave() }
+                if r == "ok" { store.useFreeVideo() }
             }
         case "begin": Saver.shared.begin(name: a.count > 1 ? (a[1] as? String ?? "TrustTalk.mp4") : "TrustTalk.mp4")
         case "chunk": if let s = a.first as? String { Saver.shared.chunk(s) }
