@@ -53,6 +53,7 @@ namespace MomNext
                 bool on = !(GameSettings.Music || GameSettings.Sfx);
                 GameSettings.Music = on; GameSettings.Sfx = on;
                 _muteIcon.sprite = UiKit.IconSprite(on ? "sound_on" : "sound_off");
+                if (_hub && _hub.Game) _hub.Game.ApplySettings();   // 19 Dec: the speaker button used to save the choice without applying it, so the next run came up silent
             });
 
             _score = UiKit.Pill(root, "ScorePill", "star", new Vector2(.6f, .935f), new Vector2(.98f, .985f));

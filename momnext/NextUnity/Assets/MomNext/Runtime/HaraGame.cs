@@ -65,7 +65,7 @@ namespace MomNext
             _voice = gameObject.AddComponent<AudioSource>();
             _music = gameObject.AddComponent<AudioSource>(); _music.loop = true; _music.volume = .45f;
             _music.clip = Resources.Load<AudioClip>("Audio/menu-music"); _music.Play();
-            _runAudio = gameObject.AddComponent<RunAudio>(); _runAudio.Music = _music;
+            _runAudio = gameObject.AddComponent<RunAudio>(); _runAudio.Music = _music; gameObject.AddComponent<MusicGuard>().Game = this;   // the run's music is always back when the switch is on (HaraGame.Music.cs)
             DecorFade.Runner = Kid; DecorFade.Cam = CamRig.GetComponent<Camera>();
             if (Street) Street.FadeMat = Art ? Art.Fade : null;   // the washing lines over the clothesline street fade when the camera meets them
             SetUpMomRun();
