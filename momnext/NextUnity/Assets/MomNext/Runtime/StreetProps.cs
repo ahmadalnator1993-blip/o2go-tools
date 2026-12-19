@@ -48,13 +48,14 @@ namespace MomNext
                 Bar(0,1.12f,1.47f,1.61f,1.91f,3.52f,paint);
                 Bar(0,1.38f,1.46f,1.64f,.88f,3.57f,Glass);
                 Bar(0,2.08f,1.47f,1.69f,.14f,3.62f,pale);
-                if(k%3==0){
-                    for(int j=-1;j<=1;j+=2)Bar(j*.23f,2.35f,.61f,.09f,.68f,.09f,dark,42*j);
-                    Bar(0,2.61f,.61f,1.06f,.09f,.2f,dark);
-                }else if(k%3==1){
-                    Bar(0,2.23f,.37f,.86f,.27f,.51f,gold);
-                    Bar(0,1.4f,-.34f,.075f,.93f,.09f,paint);
-                }else for(int j=-1;j<=1;j+=2)Wheel(j*.51f,2.15f,.04f,.29f,red);
+                // Flat, marked deck shared by all districts.
+                for(int side=-1;side<=1;side+=2){
+                    Bar(.79f*side,2.16f,1.47f,.09f,.035f,3.56f,gold);
+                    Bar(.18f*side,1.9f,-.4f,.47f,.09f,.06f,pale,-side*28);
+                }
+                Bar(0,2.16f,1.47f,1.39f,.02f,3.45f,sea);
+                for(int j=-1;j<=1;j++)Bar(.51f*j,2.18f,1.47f,.075f,.02f,.71f,pale);
+                Bar(0,1.4f,-.34f,.075f,.93f,.09f,paint);
                 Bar(0,.27f,-.34f,1.7f,.22f,.15f,dark);
                 for(int s=-1;s<=1;s+=2){
                     Wheel(s*.57f,.58f,-.34f,.22f,pale);

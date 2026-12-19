@@ -29,7 +29,7 @@ namespace MomNext.Core
             return (1.12f+(peak-1.12f)*rise+(ride==SkyRide.Line?-.38f:.42f)*bend)*Smooth((Duration-elapsed)/.71);
         }
         // Guidance only. Use simulation time so pausing and the beginner lesson keep it in sync.
-        public enum SkySignal { None, Balloon, Rope, Jump, Hop, Left, Right, Dive }
+        public enum SkySignal { None, Balloon, Rope, Jump, Hop, Left, Right, Dive, Tram, Kick }
         public SkySignal SkyGuide(){
             if(Finished||PlayingMom||Mode!=Sprint.Free)return SkySignal.None;
             double now=Clock;
@@ -62,6 +62,8 @@ namespace MomNext.Core
                 }
                 return next.Lane<Runner.Lane?SkySignal.Left:SkySignal.Right;
             }
+            if(KickPrompt)return SkySignal.Kick;
+            if(TramPrompt)return SkySignal.Tram;
             foreach(var h in Hazards){
                 double left=h.T-now;
                 if(h.Resolved||(h.Skin!=500&&h.Skin!=501)||left>1.24||left<.105)continue;
@@ -158,6 +160,7 @@ namespace MomNext.Core
             if(h.Skin==500||h.Skin==501){
                 lastHookEnd=h.T+Duration;
                 if(!Aloft&&inLane&&Runner.FeetY>.44f&&!Runner.Sliding){
+                    exitAt=Clock;exitHeight=DeckLift=0;
                     Flight=h.Skin==500?SkyRide.Balloon:SkyRide.Line;
                     launch=Clock;Lift=Runner.Y;dropAt=-1;Flights++;chainSky=0;hintedHop=false;hopHits=0;
                     Runner.JumpT=-1;Runner.Y=0;Fire(h.Tag);

@@ -62,7 +62,11 @@ namespace MomNext
             }
             Badge(Hud.Room,1);Badge(Hud.Daily,2);Badge(Hud.AsMom,3);
             Badge(hub,4);Badge(OpenPicker,5,.226f);Badge(Hud.Endless,6,.116f);
-            Stamp(Hud.Start.transform,7,.032f,.1f,.121f,.8f);
+            Badge(Hud.Start,7,.132f);
+            var playLabel=Hud.Start.GetComponentInChildren<Text>(true);
+            playLabel.resizeTextForBestFit=true;playLabel.resizeTextMaxSize=62;
+            playLabel.fontStyle=FontStyle.Bold;
+            Box(playLabel,.19f,.09f,.76f,.82f);
             Badge(tabA,4);Badge(tabB,8);
             for(int i=0;i<tasks.Length;i++)Badge(tasks[i],i==0||i==8?4:i==6?5:i==9?3:i==7?6:2,.088f);
             Hud.Daily.image.color=new Color(.75f,.63f,1);
@@ -82,9 +86,9 @@ namespace MomNext
             MenuBest.alignment=TextAnchor.MiddleCenter;
             var recordShadow=MenuBest.gameObject.AddComponent<Outline>();
             recordShadow.effectColor=midnight;recordShadow.effectDistance=new Vector2(2,-2);
-            Box(Hud.Start,.078f,.191f,.844f,.096f);
+            Box(Hud.Start,.061f,.191f,.878f,.096f);
             Hud.Start.image.color=new Color(1,.76f,.09f);
-            Box(Hud.Endless,.167f,.115f,.666f,.062f);
+            Box(Hud.Endless,.115f,.11f,.77f,.068f);
             homeMore=NewKey(menu,"More",.8f,0,.2f,.1f,Color.clear);
             var dots=NewLabel(homeMore.transform,60,Color.white);
             Box(dots,.05f,.36f,.90f,.62f);dots.text="•••";

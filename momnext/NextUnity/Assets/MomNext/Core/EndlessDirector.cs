@@ -150,7 +150,7 @@ namespace MomNext.Core
             Distance = Plan.Kin.Dist(now);
             Plan.PlanUntil(now + PlanAhead);
             PrepareMarkets();
-            SkyPath(now,a);TrickStep();
+            SkyPath(now,a);DeckStep(a);TrickStep();
 
             while (_secCur < Plan.Sections.Count && Plan.Sections[_secCur].T0 <= now) EnterSection(Plan.Sections[_secCur++]);
             if (ActiveEvent != null && now >= ActiveEvent.T1) EndEvent(now);
@@ -329,7 +329,8 @@ namespace MomNext.Core
                 if(Moves.Jump(h.Type))clear=Runner.FeetY>=Hurdle(h.Skin);
                 if(Moves.Slide(h.Type))clear=Runner.HeadY<=Clearance(h.Skin);
             }
-            if(Aloft)clear=true; // Descent stays protected through the landing tick.
+            if(inLane&&Board(h)){h.Cleared=true;return;}
+            if(Aloft||OnTram||DeckLift>.9f&&Clock-exitAt<.34)clear=true; // Descent stays protected through the landing tick.
             if(h.Tag=="jump_throw"&&Runner.FeetY>=RunRules.BoxClear)clear=true;
             if(clear&&!Aloft){
                 SkillBonus(h,inLane);

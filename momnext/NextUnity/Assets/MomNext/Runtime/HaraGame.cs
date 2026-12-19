@@ -593,7 +593,7 @@ namespace MomNext
             if (Fx) Fx.Tick(dt, v, r.Airborne, r.Sliding, 0);
             if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.Tick(dt, _d.Score, _d.Coins, _d.Gap, _d.Anger, _d.AngerBand, _d.Clock);
-            CamRig.BaseY = 0; BlobShadow.Ground = 0;
+            CamRig.Air=0;CamRig.BaseY = 0; BlobShadow.Ground = 0;
             CamRig.Follow(v, _d.Gap, dt, _d.Phase == Phase.Training);
 
             if (_d.Finished && !_shown)
@@ -632,7 +632,7 @@ namespace MomNext
             float baseY = _e.FloorAt(_e.Distance,_e.Runner.X);
             var r = _e.Runner;
             _carpetLift = Mathf.MoveTowards(_carpetLift, _e.Power == PowerKind.Carpet ? 1.3f : 0, dt * 4f);
-            Kid.position = new Vector3(r.X, r.Y + baseY + _carpetLift + _e.Lift, _z);
+            Kid.position = new Vector3(r.X, r.Y + baseY + _carpetLift + _e.Lift + _e.DeckLift, _z);
             if (Shield) Shield.SetActive(_e.ParryReady||_e.DadLeft>0||_e.Power == PowerKind.Backpack || _e.Power == PowerKind.Grandma);
             if (Carpet) Carpet.SetActive(_carpetLift > .05f);
             if (Grandma && _e.Power == PowerKind.Grandma) Grandma.position = new Vector3(Mathf.Lerp(Grandma.position.x, r.X * .5f, dt * 4), baseY, _z - 2.2f);
@@ -648,7 +648,7 @@ namespace MomNext
                 _ghost.StepTo(_e.Ticks);
                 var gd = _ghost.Director; var gr = gd.Runner;
                 float gz = _zBase + (float)gd.Distance;
-                _ghostView.position = new Vector3(gr.X, gr.Y + gd.Lift + gd.FloorAt(gd.Distance,gr.X), gz);
+                _ghostView.position = new Vector3(gr.X, gr.Y + gd.Lift + gd.DeckLift + gd.FloorAt(gd.Distance,gr.X), gz);
                 if (_ghostRig) { _ghostRig.Play(gr.Airborne ? "Jump" : gr.Sliding ? "Slide" : gd.Finished ? "Stumble" : "Run"); _ghostRig.Tick(dt, gd.Finished ? 0 : v, gr.Y, gr.Sliding); }
                 if (gd.Finished && !_ghostCaughtShown) { _ghostCaughtShown = true; Hud.CueKey("ghost_caught", 2f); }
                 if (gd.Finished && gz < _z - 15) _ghostView.gameObject.SetActive(false);
@@ -664,7 +664,8 @@ namespace MomNext
             if (Fx) {Fx.Raining=_e.Rain;Fx.Tick(dt,v,r.Airborne,r.Sliding,baseY);}
             if (_runAudio) _runAudio.Tick(dt, _running ? v : 0, r.Airborne, r.Sliding);
             Hud.TickEndless(dt, _e.Score, _e.Coins, _e.DistanceMetres, _progress.BestDistance, _e.Gap, _e.Anger, _e.AngerBand);
-            CamRig.BaseY = baseY+_e.Lift*.90f; BlobShadow.Ground = baseY;
+            CamRig.Air=Mathf.Clamp01((_e.Lift+_e.DeckLift)/3);
+            CamRig.BaseY = baseY+_e.Lift*.81f+_e.DeckLift*.68f; BlobShadow.Ground = baseY;
             CamRig.Grade=Mathf.Clamp(_e.FloorAt(_e.Distance+6,r.X)-baseY,-1.25f,1.25f);
             CamRig.Follow(v, _e.Gap, dt, false);
 
@@ -673,7 +674,8 @@ namespace MomNext
             if(_e.Finished&&!_shown&&OfferRevive())return;
             if(stage!=null){
                 Hud.Best.text=stage.Id+" / 30";
-                if(_e.Aloft)ArabicLabel.Set(Hud.Band,T("بالجو|Air|Vol|Uçuş|Vuelo")+"  "+_e.FlightCoins+"/15");
+                if(_e.OnTram)ArabicLabel.Set(Hud.Band,T("ترام|Tram|Tram|Tramvay|Tranvía")+"   +80");
+                else if(_e.Aloft)ArabicLabel.Set(Hud.Band,T("بالجو|Air|Vol|Uçuş|Vuelo")+"  "+_e.FlightCoins+"/15");
                 else if(_e.StyleChain>0)ArabicLabel.Set(Hud.Band,T("حركات|Tricks|Figures|Hareket|Trucos")+"  "+_e.StyleChain+" / "+(3+3*(_e.StyleChain/3)));
                 Hud.Distance.text=_e.DistanceMetres+" / "+stage.Metres+" m";
                 int goal=stage.Id+4;
@@ -791,6 +793,10 @@ namespace MomNext
                     if(moving){
                         float left=Mathf.Max(0,h.Dist/Mathf.Max(1,speed));
                         if(h.Skin>=100)MoveStreetProp(moving,h,left);
+                        if(_e!=null&&EndlessDirector.IsTram(h)){
+                            float length=(float)(_e.Plan.Kin.Dist(h.T+.4)-h.At);
+                            moving.localScale=new Vector3(1,1,(length+.32f)/3.28f);
+                        }
                         if(h.Skin==1)moving.localScale=new Vector3(1,Mathf.Lerp(1,.42f,Mathf.SmoothStep(0,1,(left-.65f)*2)),1);
                         if(h.Skin==3)moving.localRotation=Quaternion.Euler(11*Mathf.Sin(left*4),0,0);
                         if(h.Skin==4)moving.localPosition=Vector3.right*(h.Lane==0?-1:1)*.33f*Mathf.SmoothStep(0,1,left);
@@ -907,6 +913,11 @@ namespace MomNext
                     if(Fx)Fx.Festival(Kid.position+Vector3.up,yellow);
                     Hud.SetCue(T("هبوط قوي|Power landing|Atterrissage|Sert iniş|Aterrizaje")+"  +120",.85f);
                     Sfx("yay",.68f);break;
+                case "tram": Sfx("pick",.66f);if(Fx)Fx.Coin(Kid.position);break;
+                case "kick":
+                    if(Fx)Fx.Festival(Kid.position,yellow);
+                    Hud.SetCue(T("قفزة الترام|Tram launch|Saut du tram|Tramvay atlayışı|Salto del tranvía")+"   +140   ◉5",.85f);
+                    Sfx("yay",.78f);break;
                 case "sky_land": CamRig.Shake(.15f);break;
                 case "coin": CoinSound(); if (Fx) Fx.Coin(Kid.position); break;
                 case "rage_start":BeginFury();break;

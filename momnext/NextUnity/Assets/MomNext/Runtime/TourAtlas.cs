@@ -82,8 +82,12 @@ namespace MomNext
                 localArt[j].texture=IconOf(m.Landmark);
                 bool unlocked=route[j].interactable;
                 if(!unlocked)route[j].image.color=new Color(.047f,.105f,.224f,.94f);
+                else route[j].image.color=j==active?yellow:Color.Lerp(Accent(m),Color.white,.52f);
+                var label=route[j].GetComponentInChildren<Text>(true);
+                label.fontStyle=j==active?FontStyle.Bold:FontStyle.Normal;
+                label.lineSpacing=1.08f;
                 route[j].GetComponentInChildren<Text>(true).color=unlocked?new Color(.035f,.057f,.15f):new Color(.79f,.88f,1);
-                localArt[j].color=unlocked?Color.white:new Color(.68f,.77f,.89f);
+                localArt[j].color=unlocked?Color.white:new Color(.54f,.63f,.78f,.66f);
                 string note=route[j].interactable?m.Metres+" m  "+(book.stars[index]==0?"+"+m.Bonus*(hard?2:1):""):T("أكمل|Finish|Termine|Bitir|Completa")+" "+index;
                 BtnLabel(route[j],m.Id+"  "+m.Name(_lang)+"\n"+note);
                 for(int k=0;k<3;k++)medals[j,k].color=(book.stars[index]&(1<<k))!=0?new Color(1,.69f,.04f):unlocked?new Color(.12f,.17f,.31f,.48f):new Color(.59f,.74f,.94f,.32f);
@@ -129,4 +133,3 @@ namespace MomNext
         }
     }
 }
-

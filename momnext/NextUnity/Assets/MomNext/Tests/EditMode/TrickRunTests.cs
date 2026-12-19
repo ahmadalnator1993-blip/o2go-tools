@@ -204,4 +204,35 @@ public class TrickRunTests
         }
         Assert.Greater(count,60);
     }
+
+    [TestCase(30)][TestCase(60)][TestCase(120)]
+    public void TramLaunchFromVisibleSignals(int fps){
+        var e=Fresh();var tram=Add(e,801,HazType.Wall,1);tram.Skin=102;
+        int delay=-1;var previous=EndlessDirector.SkySignal.None;
+        while(e.Clock<2.2&&!e.Finished){
+            var cue=e.SkyGuide();
+            if(cue!=previous){
+                previous=cue;delay=(int)System.Math.Ceiling(.24*fps);
+            }
+            if(delay--==0&&(cue==EndlessDirector.SkySignal.Tram||cue==EndlessDirector.SkySignal.Kick))
+                e.Input(Act.Jump);
+            for(int i=0;i<120/fps;i++)e.Step();
+        }
+        Assert.AreEqual(1,e.TramRuns);Assert.AreEqual(1,e.TramKicks);
+        Assert.AreEqual(0,e.Hits);Assert.AreEqual(0,e.DeckLift);
+        Assert.IsFalse(e.OnTram);
+    }
+    [TestCase(false,1)][TestCase(true,0)]
+    public void TramCanBeDodgedOrHit(bool dodge,int hits){
+        var e=Fresh();var h=Add(e,801,HazType.Wall,1);h.Skin=218;
+        To(e,.7);if(dodge)e.Input(Act.Left);To(e,1.15);
+        Assert.AreEqual(hits,e.Hits);Assert.AreEqual(0,e.TramRuns);
+    }
+    [Test]public void WalkingOffRoofRestoresStreetCollisions(){
+        var e=Fresh();var h=Add(e,801,HazType.Wall,1);h.Skin=106;
+        To(e,.72);e.Input(Act.Jump);To(e,1.24);
+        Assert.IsTrue(e.OnTram);Assert.Greater(e.DeckLift,2);
+        Add(e,802,HazType.Wall,1.88);
+        To(e,1.92);Assert.AreEqual(1,e.Hits);Assert.AreEqual(0,e.TramKicks);
+    }
 }

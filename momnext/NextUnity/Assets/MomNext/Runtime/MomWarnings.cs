@@ -17,6 +17,24 @@ namespace MomNext
         Text routeText;
         RectTransform routeArrow;
         SkySignal lastSignal;
+        Image raceTrack,raceFill;
+        readonly Image[] airCoins=new Image[15];
+        void DrawRaceStrip(bool live){
+            bool active=live&&_e!=null&&!_e.Finished&&(_e.Aloft||stage!=null);
+            if(raceTrack.gameObject.activeSelf!=active)raceTrack.gameObject.SetActive(active);
+            if(!active)return;
+            bool air=_e.Aloft;
+            raceFill.enabled=!air;
+            if(!air){
+                float fraction=Mathf.Clamp01((float)_e.Distance/Mathf.Max(1,stage.Metres));
+                raceFill.rectTransform.anchorMax=new Vector2(fraction,1);
+                raceFill.color=fraction>.9f?yellow:aqua;
+            }
+            for(int i=0;i<15;i++){
+                var pip=airCoins[i];pip.enabled=air;
+                if(air)pip.color=i<_e.FlightCoins?(i<10?yellow:aqua):new Color(.26f,.33f,.47f);
+            }
+        }
         void DrawRouteCue(bool live){
             var signal=live&&_e!=null?_e.SkyGuide():SkySignal.None;
             if(signal==lastSignal)return;
@@ -32,6 +50,8 @@ namespace MomNext
             routeArrow.localRotation=Quaternion.Euler(0,0,turn?(signal==SkySignal.Left?90:-90):signal==SkySignal.Dive?180:0);
             string label=signal==SkySignal.Balloon?T("بالونات قدّامك|Balloons ahead|Ballons en vue|Balonlar yakında|Globos cerca"):
                 signal==SkySignal.Rope?T("حبل الغسيل|Clothesline ahead|Fil à linge|Çamaşır ipi|Tendedero"):
+                signal==SkySignal.Tram?T("انط عالترام|Jump on|Sur le tram|Tramvaya atla|Sube al tranvía"):
+                signal==SkySignal.Kick?T("انط كمان|Jump again|Resaute|Yine zıpla|Salta de nuevo"):
                 signal==SkySignal.Dive?T("اسحب لتحت|Swipe down|Glisse en bas|Aşağı kaydır|Desliza abajo"):
                 signal==SkySignal.Hop?T("انط عن الحبل|Hop now|Saute !|Şimdi zıpla|¡Salta ya!"):
                 signal==SkySignal.Jump?T("انط هسّا|Jump now|Saute !|Şimdi zıpla|¡Salta ya!"):
@@ -47,8 +67,20 @@ namespace MomNext
                 img.type=Image.Type.Sliced;img.color=color;img.raycastTarget=false;
                 g.SetActive(false);return img;
             }
+            raceTrack=Plate("Course",new Color(.021f,.034f,.10f,.95f));
+            Box(raceTrack,.038f,.867f,.924f,.009f);
+            Image Segment(){
+                var part=new GameObject("Progress",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+                part.transform.SetParent(raceTrack.transform,false);part.raycastTarget=false;
+                return part;
+            }
+            raceFill=Segment();Box(raceFill,0,0,1,1);
+            for(int i=0;i<15;i++){
+                airCoins[i]=Segment();
+                Box(airCoins[i],(i+.045f)/15,.14f,.91f/15,.72f);
+            }
             routeCue=Plate("SkyGuide",Color.white);
-            Box(routeCue,.275f,.628f,.45f,.052f);
+            Box(routeCue,.255f,.641f,.49f,.047f);
             routeText=NewLabel(routeCue.transform,40,Color.white);
             routeArrow=new GameObject("Direction",typeof(RectTransform)).GetComponent<RectTransform>();
             routeArrow.SetParent(routeCue.transform,false);Box(routeArrow,.06f,.26f,.12f,.48f);
@@ -74,7 +106,7 @@ namespace MomNext
         void UpdateWords(bool show){
             if(!motherWords)return;
             bool live=show&&_chase==null;
-            DrawRouteCue(live);
+            DrawRouteCue(live);DrawRaceStrip(live);
             bool talking=live&&Time.time<speakUntil;
             motherWords.gameObject.SetActive(talking);
             if(talking){
@@ -82,7 +114,7 @@ namespace MomNext
                 float x=Mathf.Clamp(pos.x,.236f,.764f);
                 Box(motherWords,x-.225f,Mathf.Clamp(pos.y+.028f,.34f,.55f),.45f,.06f);
             }
-            bool hazard=live&&dangerLane>=0&&_e!=null;
+            bool hazard=live&&dangerLane>=0&&_e!=null&&!_e.Aloft&&!_e.OnTram;
             warningIcon.gameObject.SetActive(hazard);
             if(!hazard)inGreen=false;
             if(hazard){
@@ -99,7 +131,7 @@ namespace MomNext
         float AimDistance(float dt){
             dangerLane=-1;
             float nearest=100;
-            if(_chase==null)foreach(var h in _e.Hazards){
+            if(_chase==null&&!_e.Aloft&&!_e.OnTram)foreach(var h in _e.Hazards){
                 if(h.Resolved||h.Type!=HazType.Throw)continue;
                 float left=(float)(h.T-_e.Clock);
                 if(left<0||left>h.Warn+.38f||left>=nearest)continue;

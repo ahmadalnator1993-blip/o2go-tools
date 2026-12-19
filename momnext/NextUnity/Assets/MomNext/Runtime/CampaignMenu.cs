@@ -16,7 +16,7 @@ namespace MomNext
         Text chapter,starsLine,brief;
         int page;
         string Local(string ar,string en,string fr,string tr,string es)=>new[]{ar,en,fr,tr,es}[(int)_lang];
-        string MapTitle()=>Local("العب المراحل · 30","Play 30 stages","Jouer · 30 niveaux","30 bölüm oyna","Jugar 30 niveles");
+        string MapTitle()=>Local("خريطة المراحل","Play 30 stages","Jouer · 30 niveaux","30 bölüm oyna","Jugar 30 niveles");
         string DistrictName()=>new[]{
             Local("حارتنا","Our block","Notre quartier","Mahalle","El barrio"),
             Local("السوق","Market","Le marché","Pazar","Mercado"),
@@ -142,6 +142,7 @@ namespace MomNext
             string score=book.Count(stage.Id-1)+" / 3   "+Local("نجوم","Stars","Étoiles","Yıldız","Estrellas");
             string details=UiText.Format("distance",_lang,_e.DistanceMetres)+" / "+stage.Metres+"\n"+score+"\n"+UiText.Format("coins",_lang,_e.Coins);
             details+="\n"+StyleLine();
+            if(_e.TramRuns+_e.DiveLandings>0)details+="\n"+Local("ترام","Tram","Tram","Tramvay","Tranvía")+"  "+_e.TramRuns+"   "+Local("هبوط قوي","Dives","Plongeons","Dalış","Picados")+"  "+_e.DiveLandings;
             if(bonus>0)details+="\n"+Local("أول فوز","First clear","Première victoire","İlk zafer","Primera victoria")+" +"+bonus;
             if(chest>0)details+="\n"+Local("صندوق","Chest","Coffre","Sandık","Cofre")+" +"+chest;
             details+="\n"+UiText.Format("banked",_lang,_progress.BankedCoins);
@@ -154,4 +155,3 @@ namespace MomNext
         }
     }
 }
-
