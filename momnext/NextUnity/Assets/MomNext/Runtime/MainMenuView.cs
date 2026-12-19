@@ -16,6 +16,7 @@ namespace MomNext
         Button _shop, _room, _missions, _daily, _wheel, _settings, _modes, _heroes, _play, _super, _legends, _garage, _goals, _gift, _album, _hara;
         RectTransform _word; string _wordShown;   // the word hunt's strip under the logo
         GameObject _dailyBadge, _wheelBadge, _goalsBadge, _giftBadge;
+        Button _meta; GameObject _metaBadge;   // round v4: the "Every day" hub (MetaViews.cs)
         const string GiftKey = "momnext.timedgift", SeenKey = "momnext.unlock.";
         float _nextTick;
         readonly List<Transform> _anim = new List<Transform>();
@@ -53,6 +54,9 @@ namespace MomNext
             // top bar
             _settings = UiKit.IconBtn(root, "Settings", "gear", new Vector2(.02f, .925f), new Vector2(.15f, .99f), UiKit.Slate);
             _settings.onClick.AddListener(_hub.OpenSettings);
+            _meta = UiKit.IconBtn(root, "MetaHub", "star", new Vector2(.165f, .925f), new Vector2(.295f, .99f), UiKit.Pink);
+            _meta.onClick.AddListener(_hub.OpenMeta);
+            _metaBadge = UiKit.Badge(_meta.transform);
             _coins = UiKit.Pill(root, "Coins", "coin", new Vector2(.36f, .932f), new Vector2(.67f, .985f), () => _hub.OpenShop(0));
             _gems = UiKit.Pill(root, "Gems", "gem", new Vector2(.7f, .932f), new Vector2(.98f, .985f), () => _hub.OpenShop(1));
 
@@ -131,6 +135,7 @@ namespace MomNext
                 _shop.transform.parent, _room.transform.parent, _gift.transform.parent, _missions.transform.parent, _daily.transform.parent, _wheel.transform.parent, _heroes.transform.parent, _super.transform.parent, _legends.transform.parent, _garage.transform.parent, _goals.transform.parent,
                 _album.transform.parent, _hara.transform.parent, _word,
                 _modes.transform, _play.transform.parent, heroesBig.transform, heroPill });
+            _anim.Add(_meta.transform.parent);
         }
 
         Button Side(RectTransform root, string name, string icon, float y, bool end, Color c, System.Action a)
@@ -223,6 +228,7 @@ namespace MomNext
             _dailyBadge.SetActive(DailyGiftView.Load().Ready(today));
             _wheelBadge.SetActive(WheelView.Load().FreeReady(today));
             _goalsBadge.SetActive(GoalsView.AnyReady());
+            if (_metaBadge) _metaBadge.SetActive(MetaViews.AnyReady());
             GiftRefresh();
             Doors();
             WordRefresh();
@@ -288,6 +294,7 @@ namespace MomNext
             Door(_goals, runs, Unlocks.Missions, "q_goals"); Door(_super, runs, Unlocks.Shop, "m_super"); Door(_wheel, runs, Unlocks.Shop, "m_wheel");
             Door(_garage, runs, Unlocks.Garage, "g_garage"); Door(_legends, runs, Unlocks.Ladder, "m_ladder");
             Door(_album, runs, AlbumDoor, "al_album"); Door(_hara, runs, HaraDoor, "al_hara");
+            Door(_meta, runs, Unlocks.Missions, "me_hub");
         }
 
         void Door(Button b, int runs, int need, string nameKey)

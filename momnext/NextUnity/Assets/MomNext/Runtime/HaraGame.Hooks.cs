@@ -10,5 +10,10 @@ namespace MomNext
         partial void AlbumAfterRun(bool stage);
         /// The kid picked up a letter of the word hunt in the run (EndlessDirector fires "letter").
         partial void OnLetter();
+        /// Round v4's meta features (HaraGame.Meta.cs): a run starts (its loot, the week's event, the story's head start),
+        /// every frame of a run, and after any run once the progress and the album had their turn.
+        partial void MetaRunStart();
+        partial void MetaTick(float dt);
+        partial void MetaAfterRun(bool stage, bool won);
     }
 }

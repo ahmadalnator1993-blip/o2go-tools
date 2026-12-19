@@ -139,6 +139,17 @@ namespace MomNext
                 yield return Shot("settings-" + tag); hub.CloseAll();
                 hub.OpenSibling(); for (int f = 0; f < 20; f++) yield return null;
                 yield return Shot("sibling-" + tag); hub.CloseAll();
+                // round v4 (META): the "Every day" hub and each of its screens, the surprise boxes and the map's story steps
+                MetaViews.SeedForCapture();
+                foreach (var (shot, open) in MetaViews.CaptureScreens(hub))
+                {
+                    hub.Push(open()); for (int f = 0; f < 24; f++) yield return null;
+                    yield return Shot(shot + "-" + tag); hub.CloseAll(); for (int f = 0; f < 4; f++) yield return null;
+                }
+                _game.MetaBoxesForCapture(2); for (int f = 0; f < 150; f++) yield return null;
+                yield return Shot("meta-boxes-" + tag); hub.CloseAll();
+                hub.OpenMap(); for (int f = 0; f < 40; f++) yield return null;
+                yield return Shot("meta-map-steps-" + tag); hub.CloseAll();
                 // the story (Ahmad 19 Dec: finishing a round must move the story on): a chapter's before and after panels and the list
                 _game.StoryPanelForCapture(3, false); for (int f = 0; f < 20; f++) yield return null;
                 yield return Shot("story-before-" + tag); hub.CloseAll();

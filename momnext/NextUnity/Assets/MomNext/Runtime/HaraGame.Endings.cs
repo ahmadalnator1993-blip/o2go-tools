@@ -43,6 +43,7 @@ namespace MomNext
             AuntJoined = UncleJoined = false; _introReason = -1;
             if (_e == null) return;
             ProgressRunStart();   // HaraGame.Progress.cs: the run's watcher, the mood wheel's head start and «الماما سامحتك»
+            MetaRunStart();       // HaraGame.Meta.cs: the run's boxes, key and event tokens
             if (_chase == null) StartCoroutine(RunWatch(_e));
             // after three runs straight into the run; a quick retry (deep study #3) never waits for the intro either
             if (EnsureCineUi() && _chase == null && !_e.AfterStory && !_replaying && _progress.Runs < 3 && !QuickRestart) StartCoroutine(IntroPlay(_e));

@@ -32,9 +32,10 @@ namespace MomNext.Core
             DailyDouble = "daily_x2", MissionSwap = "mission_swap",
             SuperRun = "super_run", HeroTrial = "hero_trial", PetTrial = "pet_trial", FreeGems = "free_gems", LadderDouble = "ladder_x2",
             FreeShield = "free_shield", FreeMagnet = "free_magnet", VehicleTrial = "vehicle_trial", DailyChest = "daily_chest", BonusMission = "bonus_mission",
-            SkateRide = "skate_ride";   // round v4: the skateboard after its free first ride
+            SkateRide = "skate_ride",   // round v4: the skateboard after its free first ride
+            StreakRestore = "streak_restore", ShopFree = "shop_free";   // the meta screens (Runtime/MetaViews.cs): a missed day back, the daily shop's free offer
         public static readonly string[] All = { HeroUnlock, Revive, DoubleCoins, DailyGift, Wheel, Chest, DailyDouble, MissionSwap,
-            SuperRun, HeroTrial, PetTrial, FreeGems, LadderDouble, FreeShield, FreeMagnet, VehicleTrial, DailyChest, BonusMission, SkateRide };
+            SuperRun, HeroTrial, PetTrial, FreeGems, LadderDouble, FreeShield, FreeMagnet, VehicleTrial, DailyChest, BonusMission, SkateRide, StreakRestore, ShopFree };
         public static bool IsKnown(string p) => Array.IndexOf(All, p) >= 0;
     }
 

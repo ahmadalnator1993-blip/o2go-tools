@@ -72,6 +72,7 @@ namespace MomNext
         public void OpenSibling() => Push(SiblingView.Open(this));
         public void OpenGhostCode() => Push(GhostCodeView.Open(this));
         public void OpenBackup() => Push(BackupView.Open(this));
+        public void OpenMeta() => Push(MetaViews.Hub(this));   // round v4: the "Every day" hub (MetaViews.cs)
 
         public void OpenPause()
         {
