@@ -222,16 +222,20 @@ namespace MomNext.Core
                 if (o.Resolved) continue;
                 if (o.Length > 0 && (anyLaneRuns || o.Lane == lane || o.AllLanes) && m > o.At - o.RampLen - 10 && m < o.At + o.Length + 8) return false;
                 if (!Moves.Harmless(o.Type) && Math.Abs(o.T - t) < AheadClear) return false;
+                if (LaunchesHim(o.Type) && (o.Lane == lane || o.AllLanes) && Math.Abs(o.T - t) < 2.0) return false;   // no mattress or balloons in front of her
             }
             for (int i = _rowCur; i < Plan.Rows.Count && Plan.Rows[i].T < t + AheadClear + 1; i++)
             {
                 var r = Plan.Rows[i];
                 if (Math.Abs(r.T - t) < AheadClear) return false;
                 if (r.Length > 0 && Math.Abs(r.M - m) < r.Length + 12) return false;
+                if (Math.Abs(r.T - t) < 2.0 && (r.AllLanes || (r.Row.Lanes[lane].HasValue && LaunchesHim(r.Row.Lanes[lane].Value)))) return false;
             }
             foreach (var e in Plan.Events) if (t > e.T0 - 1.5 && t < e.T1 + 1.5) return false;
             return true;
         }
+
+        static bool LaunchesHim(HazType t) => t == HazType.Spring || t == HazType.Balloon || t == HazType.Ramp;
 
         // ---------- #22 ----------
         void PickupTick(double now)
