@@ -450,9 +450,8 @@ namespace MomNext.Core
         void Bump(Hazard car)
         {
             // the lane he is knocked into depends on the parked vehicles only, never on her slippers (powers change how close
-            // she is and so which slippers come: they must never change his path); her very first slipper is the one
-            // exception, a warning shot that never comes at him, which every run has the same
-            var r = Runner; int best = -1, warned = -1;
+            // she is and so which slippers come: they must never change his path); her warning shot is aimed wide again
+            var r = Runner; int best = -1;
             foreach (int to in new[] { car.Lane - 1, car.Lane + 1, car.Lane - 2, car.Lane + 2 })
             {
                 if (to < 0 || to > 2) continue;
@@ -460,10 +459,8 @@ namespace MomNext.Core
                 foreach (var h in Hazards)
                     if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Lane == to && Distance - h.At > -h.RampLen - 3 && Distance - h.At < h.Length) { busy = true; break; }
                 if (busy) continue;
-                if (FirstSlipperIn(to)) { if (warned < 0) warned = to; continue; }
                 best = to; break;
             }
-            if (best < 0) best = warned;
             if (best < 0) return;
             r.FromLane = r.Lane; r.SinceLane = 0; r.Lane = best;
             foreach (var h in Hazards) if (h.Type == HazType.Throw && !h.Resolved && h.Lane == best && IsFirstShot(h)) FirstThrow(h);   // it still goes wide

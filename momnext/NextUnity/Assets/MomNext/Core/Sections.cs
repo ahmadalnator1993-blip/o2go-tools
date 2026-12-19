@@ -808,11 +808,11 @@ namespace MomNext.Core
             if (shift > 0) _quiet.Add(new[] { t0 + 1.2, t0 + shift });
             ForceIntro(stage);
             // the ways up that take a lane for a while come first, then the stage's new thing alone, then the parked runs
-            IntroMover(slots, a + shift, b);
-            Minibuses(slots, !_firstRunLaid ? a + 5.5 : a + shift, b, stage, s.Index);   // the first plank comes first
             double ways = !_firstRunLaid ? a + 4.5 : a + shift;   // the first plank comes first
-            Lines(slots, ways, b, stage);
+            IntroMover(slots, a + shift, b);
             Balloons(slots, ways, b);
+            Minibuses(slots, !_firstRunLaid ? a + 5.5 : a + shift, b, stage, s.Index);
+            Lines(slots, ways, b, stage);
             IntroCat(slots, a + shift, b);
             for (int k = 0; k < 4 && Introducing(Street.Element.Funnel); k++)   // stage 11 shows its funnel alone: a few spots
                 Patterns(slots, a + shift + 1.2 + 1.6 * k, Math.Min(b, a + shift + 6.8 + 1.6 * k), stage, 1);
@@ -1075,15 +1075,15 @@ namespace MomNext.Core
                     int rl = (int)(_rng.Value() * 2.999f), side = _rng.Value() < 0.5f ? -1 : 1, ml = rl + side;
                     if (ml < 0 || ml > 2) ml = rl - side;
                     int third = 3 - rl - ml;
-                    double v = Kin.Speed(t), front = t + Upper.RampLen / v + 0.1, tm = t + Upper.BusRampLen / v + 0.12 + 0.45 + 0.3 * _rng.Value();
+                    double v = Kin.Speed(t), front = t + Upper.RampLen / v + 0.1, tm = front + 0.25 + 0.3 * _rng.Value();
                     if (tm > b || (Level != null && Kin.Dist(tm) > QuietFrom - 40)) { Why("mb:late"); continue; }
                     if (Quiet(tm, 1.0)) { Why("mb:quiet"); continue; }
                     if (HurtNear(slots, tm, 0.9)) { Why("mb:hurt"); continue; }
-                    if (!CanCover(rl, t - 0.3, front + Upper.Length(6) / v + LandClear)) { Why("mb:run"); continue; }
+                    if (!CanCover(rl, t - 0.3, front + Upper.Length(4) / v + LandClear)) { Why("mb:run"); continue; }
                     if (Covered(ml, tm - 1.6, tm + 0.4)) { Why("mb:lane"); continue; }
                     if (Covered(third, tm - 0.7, tm + 0.4)) { Why("mb:third"); continue; }
                     // beside it a bus run up its plank when one fits (the buses are the street), else four parked cars
-                    var run = Cars(slots, idx, rl, front, Upper.Length(6), true, true);
+                    var run = Cars(slots, idx, rl, front, Upper.Length(4), true, true);
                     slots.Add(new Slot { T = tm, Row = One(ml, HazType.Minibus), Tag = "minibus", TagLane = -1, Length = MinibusLength, Need = run });   // and the rule (StreetFairness)
                     AddCover(ml, tm - 1.6, tm - 0.25, true);   // nothing else in its lane while it drives in
                     _keepOpen.Add(new double[] { third, tm - 0.8, tm + 0.5 });
@@ -1340,7 +1340,7 @@ namespace MomNext.Core
         {
             int tier = Street.Tier(stage);
             // the rate is per 10 s of the run: the street carries the rest block's share too (events bring their own)
-            double want = Street.ThrowsPer10[tier] * (len + 3.0 * Street.RestSeconds[tier]) / 10 + _rng.Value();
+            double want = Street.ThrowsPer10[tier] * (len + 4.0 * Street.RestSeconds[tier]) / 10 + _rng.Value();
             int n = Math.Max(1, (int)Math.Floor(want));
             float lead = LeadAt(a);
             for (int k = 0; k < n; k++)
@@ -1349,7 +1349,7 @@ namespace MomNext.Core
                 int lane = (int)(_rng.Value() * 2.999f);
                 float who = _rng.Value(), wv = _rng.Value();
                 bool roofNew = !Street.Combines(ElemStage(a), Street.Element.RoofHazards);
-                for (int tries = 0; tries < 20 && (Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || HurtNear(slots, tt, 0.35) || OpenLanes(tt - 0.5, tt + 0.3).Count < 2 || (roofNew && NearTag(slots, tt, 1.2, "roof_"))); tries++)
+                for (int tries = 0; tries < 30 && (Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || HurtNear(slots, tt, 0.35) || OpenLanes(tt - 0.5, tt + 0.3).Count < 2 || (roofNew && NearTag(slots, tt, 1.2, "roof_"))); tries++)
                     tt = a + (b - a) * _rng.Value();
                 if (tt > b || Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || (roofNew && NearTag(slots, tt, 1.2, "roof_"))) continue;
                 if (OpenLanes(tt - 0.5, tt + 0.3).Count < 2) continue;   // she throws into an open lane and leaves another open
@@ -1406,7 +1406,7 @@ namespace MomNext.Core
             var kind = p < lo ? HazType.Box : p < lo + hi ? HazType.Rug : HazType.Wall;
             // too soon after the last row for a jump or a slide to have ended: this one asks for a lane change instead
             if (t - _lastRowT - Tick < Math.Max(RunRules.JumpTime, RunRules.SlideTime) + 0.06 && open.Count >= 2) kind = HazType.Wall;
-            bool combo = cr < Street.Combo[tier];
+            bool combo = cr < Street.Combo[tier] * 1.8f;   // only rows with two open lanes can mix: the share is over all of them
             int pick = open[(int)(q * (open.Count - 0.001f))];
             if (open.Count == 1) { r.Lanes[open[0]] = kind == HazType.Wall ? (q < 0.5f ? HazType.Box : HazType.Rug) : kind; }
             else if (combo)

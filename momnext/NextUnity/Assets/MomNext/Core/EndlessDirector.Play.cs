@@ -133,11 +133,6 @@ namespace MomNext.Core
         /// Mom's first slipper of the run (the warning shot, and any of hers landing before it), once she has aimed it.
         readonly HashSet<int> _firstShots = new HashSet<int>();
         bool IsFirstShot(Hazard h) => _firstShots.Contains(h.Id);
-        bool FirstSlipperIn(int lane)
-        {
-            foreach (var h in Hazards) if (h.Type == HazType.Throw && !h.Resolved && h.Lane == lane && h.T - Clock < 2.0 && _firstShots.Contains(h.Id)) return true;
-            return false;
-        }
 
         void FirstThrow(Hazard h)
         {
