@@ -54,7 +54,7 @@ namespace MomNext
                     _started = true; _t = 0; return;
                 }
                 _game.Pilot = new Autopilot();
-                if (_mode == "mom") { _game.MenuPlayMom(); _started = true; _t = 0; return; }   // Play as Mom: the autopilot runs Mom and throws the slipper
+                if (_mode == "mom") { _game.MomTutorialForCapture(); _game.MenuPlayMom(); _started = true; _t = 0; return; }   // Play as Mom: the autopilot runs Mom and throws the slipper
                 _pilot = _game.Pilot;
                 if (_mode == "endless" || _mode == "knock" || _mode == "ride") _game.BeginEndlessForCapture(); else _game.BeginForCapture(false);
                 if (_time >= 0 && _game.Weather) _game.Weather.SetTimeOfDay(_time);   // CI: show a chosen time of day
@@ -139,6 +139,13 @@ namespace MomNext
                 yield return Shot("settings-" + tag); hub.CloseAll();
                 hub.OpenSibling(); for (int f = 0; f < 20; f++) yield return null;
                 yield return Shot("sibling-" + tag); hub.CloseAll();
+                // the story (Ahmad 19 Dec: finishing a round must move the story on): a chapter's before and after panels and the list
+                _game.StoryPanelForCapture(3, false); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("story-before-" + tag); hub.CloseAll();
+                _game.StoryPanelForCapture(3, true); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("story-after-" + tag); hub.CloseAll();
+                _game.StoryChaptersForCapture(); for (int f = 0; f < 20; f++) yield return null;
+                yield return Shot("chapters-" + tag); hub.CloseAll();
                 for (int f = 0; f < 6; f++) yield return null;
             }
             Debug.Log("[capture] menus done"); Application.Quit(0);
