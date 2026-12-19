@@ -521,6 +521,7 @@ namespace MomNext.Tests
                 TestContext.WriteLine($"stage {id}: runs {p.Runs.Count} (bus {BusRuns(p).Count()}), beats {p.Beats}, minibuses {p.MinibusRows.Count}, lines {p.LinesPlanned}, balloons {p.BalloonsPlanned}, patterns {p.PatternsPlanned}, dropped {p.DroppedRows}: "
                     + string.Join(", ", p.DropsByTag.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)));
             }
+            var ten = Stage(10); TestContext.WriteLine("stage 10 trace: " + string.Join("; ", ten.Trace) + $" (finish line {ten.QuietFrom:0} m); line rows {ten.Rows.Count(r => r.Tag == "line")}");
             var e = new EndlessPlanner(1, 0, 1); e.PlanUntil(300);
             TestContext.WriteLine($"endless seed 1: runs {e.Runs.Count}, beats {e.Beats}, dropped {e.DroppedRows}: " + string.Join(", ", e.DropsByTag.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)));
             TestContext.WriteLine("sections: " + string.Join(" ", e.Sections.Take(30).Select(x => x.Kind.ToString().Substring(0, 3) + "@" + x.T0.ToString("0"))));

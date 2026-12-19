@@ -194,7 +194,7 @@ namespace MomNext.Core
             for (int l = 0; l < 3; l++)
             {
                 if (covered != null && covered[l]) continue;
-                open++; if (!Hurts(r.Lanes[l])) free++;
+                open++; if (!Hurts(r.Lanes[l]) || r.Lanes[l] == HazType.Car) free++;   // a parked car's front is a way up, not an obstacle
             }
             return open > 0 && (open == 1 ? free == 0 : free <= 1) && free < open;
         }

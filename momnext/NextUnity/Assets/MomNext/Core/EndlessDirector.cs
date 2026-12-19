@@ -453,7 +453,7 @@ namespace MomNext.Core
                 foreach (var h in Hazards)
                 {
                     if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Lane == to && Distance - h.At > -h.RampLen - 3 && Distance - h.At < h.Length) { busy = true; break; }
-                    if (h.Type == HazType.Throw && !h.Resolved && h.Lane == to && h.T - Clock < 1.2) slipper = true;
+                    if (h.Type == HazType.Throw && !h.Resolved && h.Lane == to && h.T - Clock < 2.0) slipper = true;
                 }
                 if (busy) continue;
                 if (slipper) { if (thrown < 0) thrown = to; continue; }   // never knocked into the lane her slipper is coming down
