@@ -548,6 +548,7 @@ namespace MomNext.Core
                 slots.Add(new Slot { T = t, Base = true });
             }
 
+            if (idx > 0 && _showcase && pe == null) LiveSlots(slots, t0 + 0.8, s.T1 - 0.6, StageAt(t0));   // the capture's showcase: the quiet rests have room for all of them
             if (idx > 0 && (pe == null || AlleyFits(pe.Kind))) Alley(slots, t0, s.T1, idx);   // the narrow alley (EndlessDirector.Live.cs): one lane at the rest's end
             if (idx > 0) Bridge(slots, s, t0, s.T1, idx);   // parked cars at its edges when nothing to climb would last too long
             // a rest that got no parked run (its event keeps the lanes): the next stretch is the street, not a set piece with
