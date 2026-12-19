@@ -9,7 +9,7 @@ using System.Globalization;
 
 namespace MomNext.Core
 {
-    public enum MissionKind { Metres, Coins, Combo, Powers, Mischief, Clean, Storms, Stage, Roofs, Lines, Balloons, Dodges, ExactHits, Buses, Springs, RoofDodges, CleanCoins }
+    public enum MissionKind { Metres, Coins, Combo, Powers, Mischief, Clean, Storms, Stage, Roofs, Lines, Balloons, Dodges, ExactHits, Buses, Springs, RoofDodges, CleanCoins, Kaak }
 
     /// Who gives a goal: one slot each, a short, a medium and a long goal.
     public enum FamilyMember { Dad, Sister, Teta }
@@ -39,13 +39,15 @@ namespace MomNext.Core
     {
         public int Metres, Coins, BestCombo, Powers, Mischief, CleanMetres, Storms, Stage, Roofs, Lines, Balloons, Dodges;
         public int SlipperHits, Buses, Springs, RoofDodges, CleanCoins;
+        /// Round v5: ka'ek rings tossed to Mom (EndlessDirector.Bribe.cs).
+        public int Kaak;
 
         public static RunStats From(EndlessDirector e) => new RunStats
         {
             Metres = e.DistanceMetres, Coins = e.Coins, BestCombo = e.BestCombo, Powers = e.PowersTaken, Mischief = e.Mischief, CleanMetres = e.CleanMetres,
             Storms = e.StormsSurvived, Stage = e.Stage,
             Roofs = e.RoofRuns, Lines = e.Runner.Hangs, Balloons = e.Runner.Balloons, Dodges = e.SlipperDodges,
-            Buses = e.BusRuns, Springs = e.SpringJumps,
+            Buses = e.BusRuns, Springs = e.SpringJumps, Kaak = e.KaakBribes,
             CleanCoins = e.Hits == 0 ? e.Coins : 0,   // without a watcher only a run with no hit at all counts its coins
         };
 
@@ -65,7 +67,7 @@ namespace MomNext.Core
         static readonly MissionKind[][] Pools =
         {
             new[] { MissionKind.Metres, MissionKind.Coins, MissionKind.Buses, MissionKind.Powers, MissionKind.Springs, MissionKind.Mischief, MissionKind.Lines },   // Dad: short
-            new[] { MissionKind.Roofs, MissionKind.ExactHits, MissionKind.Combo, MissionKind.Dodges, MissionKind.Balloons, MissionKind.Clean },                     // the sister: medium
+            new[] { MissionKind.Roofs, MissionKind.ExactHits, MissionKind.Combo, MissionKind.Dodges, MissionKind.Balloons, MissionKind.Clean, MissionKind.Kaak },                     // the sister: medium
             new[] { MissionKind.Metres, MissionKind.RoofDodges, MissionKind.CleanCoins, MissionKind.Storms, MissionKind.Coins, MissionKind.Stage },                 // Teta: long
         };
         public static int PoolSize(FamilyMember f) => Pools[(int)f].Length;
@@ -116,6 +118,7 @@ namespace MomNext.Core
                 case MissionKind.Springs: return 5 + t;
                 case MissionKind.RoofDodges: return 5 + 2 * t;
                 case MissionKind.CleanCoins: return 200 + 50 * t;
+                case MissionKind.Kaak: return 2 + t;                    // ka'ek tossed to Mom in one run
                 default: return 300 + 150 * t;                        // Clean: metres in a row without a hit
             }
         }
@@ -144,6 +147,7 @@ namespace MomNext.Core
                 case MissionKind.Springs: return r.Springs;
                 case MissionKind.RoofDodges: return r.RoofDodges;
                 case MissionKind.CleanCoins: return r.CleanCoins;
+                case MissionKind.Kaak: return r.Kaak;
                 default: return r.CleanMetres;
             }
         }

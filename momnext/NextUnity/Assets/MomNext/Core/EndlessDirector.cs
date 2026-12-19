@@ -200,6 +200,7 @@ namespace MomNext.Core
                 Log.Add(string.Format(CultureInfo.InvariantCulture, "in {0:0.000} {1}", Real, a));
                 return;
             }
+            if (a == Act.Kaak) { BribeInput(); return; }   // round v5: a ka'ek tossed to Mom (EndlessDirector.Bribe.cs)
             if (a == Act.Hero)
             {   // the hero's button power (EndlessDirector.Heroes.cs): on the next tick, recorded so ghosts repeat it
                 HeroInput(); Recording?.Add(Ticks, a);
@@ -323,6 +324,7 @@ namespace MomNext.Core
                 if (pw != PowerKind.None && PowersOn)
                     Hazards.Add(new Hazard { Id = _nextId++, Type = HazType.Power, Lane = p.Lane, T = p.T + .01, At = p.M + .25, Dist = (float)(p.M + .25 - Distance), Lit = Blackout, Tag = pw.ToString() });
             }
+            BribeTick(now);   // round v5: the ka'ek for Mom, and ka'ek in place of some new coins (EndlessDirector.Bribe.cs)
             Runner.JumpBoost = Power == PowerKind.Spring ? 1.75f : 1f;   // jumping shoes: way up, onto a bus roof
             if (Power != PowerKind.None)
             {
@@ -509,6 +511,7 @@ namespace MomNext.Core
             bool inLane = InLane(h);
             bool magnet = Power == PowerKind.Shawarma || Power == PowerKind.Carpet || (GarageRide && Garage.Magnetic(Ride));
             if (CastResolve(h, inLane, magnet)) return;
+            if (BribeResolve(h, inLane, magnet)) return;   // round v5: a golden ka'ek ring (EndlessDirector.Bribe.cs)
             if (PlayResolve(h, inLane, magnet)) return;   // the golden letter, the aunties
             if (LiveStreetResolve(h, inLane)) return;           // the soapy doorstep (EndlessDirector.Live.cs)
             if (ChaseResolve(h, inLane)) return;   // Mom standing ahead, the pickup's bed (EndlessDirector.Chase.cs)
