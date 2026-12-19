@@ -163,7 +163,7 @@ namespace MomNext.Tests
                 var d = new EndlessDirector(seed) { Invulnerable = true };
                 var bot = new Bot();
                 var seen = new List<string>();
-                while (d.Clock < 200 && !d.Finished)
+                while ((d.Clock < 200 || (d.AlleyPhase > 0 && d.Clock < 215)) && !d.Finished)   // a cut that starts near the end is seen through
                 {
                     bot.Drive(d); d.Step();
                     if (d.Events.Any(e => e.StartsWith("alley_cut:")))

@@ -91,11 +91,11 @@ namespace MomNext.Tests
         [Test] public void The_Slippery_Street_Costs_A_Careful_Runner_Almost_Nothing()
         {
             int wet = 0, dryHits = 0, runs = 0;
-            for (uint seed = 1; seed <= 60 && runs < 8; seed++)
+            for (uint seed = 1; seed <= 200 && runs < 8; seed++)
             {
                 var probe = new EndlessDirector(seed) { Invulnerable = true };
                 var pb = new Bot();
-                while (probe.Clock < 150 && !probe.Rain) { pb.Drive(probe); probe.Step(); probe.Events.Clear(); }
+                while (probe.Clock < 170 && !probe.Rain) { pb.Drive(probe); probe.Step(); probe.Events.Clear(); }
                 if (!probe.Rain) continue;
                 runs++;
                 for (int pass = 0; pass < 2; pass++)
