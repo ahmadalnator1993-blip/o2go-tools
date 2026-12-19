@@ -394,8 +394,8 @@ namespace MomNext.Core
                   : roll < 48 ? SectionKind.Restaurant : roll < 86 ? SectionKind.Parking : roll < 93 ? SectionKind.GasTruck
                   : SectionKind.Souk;   // the street with its parked runs is the most common; the set pieces in between
             if (kk >= SectionKind.Rooftop && kk != SectionKind.Parking)
-            {
-                if (kk == _lastSpecial || Long(kk, maxGap)) kk = SectionKind.Parking;     // never the same set piece twice running
+            {   // the first 800 m are the street with its buses (runner study v3 a: the vehicles first); set pieces after
+                if (kk == _lastSpecial || Long(kk, maxGap) || m < 800) kk = SectionKind.Parking;     // never the same set piece twice running
                 else _lastSpecial = kk;
             }
             return kk;
@@ -811,8 +811,8 @@ namespace MomNext.Core
             double ways = !_firstRunLaid ? a + 4.5 : a + shift;   // the first plank comes first
             IntroMover(slots, a + shift, b);
             Balloons(slots, ways, b);
-            Minibuses(slots, !_firstRunLaid ? a + 5.5 : a + shift, b, stage, s.Index);
             Lines(slots, ways, b, stage);
+            Minibuses(slots, !_firstRunLaid ? a + 5.5 : a + shift, b, stage, s.Index);
             IntroCat(slots, a + shift, b);
             for (int k = 0; k < 4 && Introducing(Street.Element.Funnel); k++)   // stage 11 shows its funnel alone: a few spots
                 Patterns(slots, a + shift + 1.2 + 1.6 * k, Math.Min(b, a + shift + 6.8 + 1.6 * k), stage, 1);
@@ -1139,7 +1139,7 @@ namespace MomNext.Core
             if (!Street.Has(ElemStage(a), Street.Element.SpringAndLine) && Level != null) return;
             for (int n = 0; n < 3; n++)
             {   // a stage spreads its lines over its length (two in one street when it is behind), with a few tries each
-                if (!Due(ref _nextLineM, Level != null ? b - 3 : a, Level != null ? Street.Lines(Level.Def.Id) : 0, LinesPlanned, 300)) return;
+                if (!Due(ref _nextLineM, Level != null ? b - 3 : a, Level != null ? Street.Lines(Level.Def.Id) : 0, Level != null ? CountTag("line") + n : LinesPlanned, 300)) return;
                 bool done = false;
                 for (int k = 0; k < 16 && !done; k++) done = Line(slots, a, b);
                 if (!done) { if (Level == null) _nextLineM = Kin.Dist(a); return; }
@@ -1147,13 +1147,15 @@ namespace MomNext.Core
             }
         }
         double _lastLineEnd;
+        /// Rows already in the plan with this tag (a line or a balloon left out is placed again in a later street).
+        int CountTag(string tag) { int n = 0; foreach (var r in Rows) if (r.Tag == tag) n++; return n; }
 
         bool Line(List<Slot> slots, double a, double b)
         {
             double l0 = a + 0.6 + _rng.Value() * Math.Max(0, b - a - 4.5), l1 = l0 + 2.6;
             if (l1 > b || Kin.Dist(l1) > QuietFrom - 40) return false;
             int lane = OpenLane(l0 - 0.4, l1 + 0.8, _rng.Value());
-            if (lane < 0 || Quiet(l0, 0.3)) return false;
+            if (lane < 0 || Quiet(l0 + 1.0, 1.3)) return false;
             _lastLineEnd = l1;
             slots.Add(new Slot { T = l0, Row = One(lane, HazType.Line), Tag = "line", TagLane = -1, Length = (float)(Kin.Dist(l1) - Kin.Dist(l0)), Own = lane + 1 });
             slots.Add(Authored(l0 + 0.95, One(lane, HazType.Box), "under_line"));
@@ -1169,7 +1171,7 @@ namespace MomNext.Core
         {
             double st = ElemStage(a);
             if (Level != null && !Street.Has(st, Street.Element.BalloonAndRoofHop)) return;
-            if (!Due(ref _nextBalloonM, Level != null ? b - 2 : a, Level != null ? Street.Balloons(Level.Def.Id) : 0, BalloonsPlanned, Street.EndlessBalloonEvery)) return;
+            if (!Due(ref _nextBalloonM, Level != null ? b - 2 : a, Level != null ? Street.Balloons(Level.Def.Id) : 0, Level != null ? CountTag("balloon") : BalloonsPlanned, Street.EndlessBalloonEvery)) return;
             double t = 0; int lane = -1;
             for (int k = 0; k < 12 && lane < 0; k++)
             {
