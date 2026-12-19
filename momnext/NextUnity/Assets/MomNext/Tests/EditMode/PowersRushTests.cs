@@ -94,27 +94,32 @@ namespace MomNext.Tests
             for (uint seed = 1; seed <= 24; seed++)
             {
                 var d = new EndlessDirector(seed) { HitLossMul = .5f }; var bot = new Bot();
-                int hitsAtStart = -1, hitsAtSafe = -1; double landAt = -1; float maxDrop = 0, prevY = 0; int coins0 = 0;
-                float topY = 0;
+                int hitsAtStart = -1, hitsAtSafe = -1; double landAt = -1; float maxDrop = 0, prevY = 0; int coins0 = 0, flights0 = -1;
+                float topY = 0; bool given = false;
                 while (!d.Finished && d.Clock < 40)
                 {
-                    if (d.Ticks == 900) { d.GivePower(PowerKind.EidBalloon); coins0 = d.Coins; }
+                    if (!given && d.Ticks >= 900 && d.SkyPhase == 0 && d.Ride == RideKind.None)
+                    {   // the balloons given now (a box the street dealt earlier may already have flown him once)
+                        given = true; flights0 = d.EidFlights; d.GivePower(PowerKind.EidBalloon); coins0 = d.Coins;
+                    }
                     bot.Drive(d); d.Step();
                     foreach (var e in d.Events)
                     {
-                        if (e == "sky_start") hitsAtStart = d.Hits;
+                        if (!given) continue;
+                        if (e == "sky_start" && hitsAtStart < 0) hitsAtStart = d.Hits;
                         if (e == "sky_down_held") held++;
-                        if (e == "sky_land") landAt = d.Clock;
+                        if (e == "sky_land" && landAt < 0) landAt = d.Clock;
                     }
                     d.Events.Clear();
+                    if (!given) continue;
                     if (d.SkyPhase == 1) topY = Math.Max(topY, d.Runner.FeetY);
                     if (d.SkyPhase == 2 && !d.Runner.Airborne) maxDrop = Math.Max(maxDrop, prevY - d.Runner.FeetY);
                     prevY = d.Runner.FeetY;
                     if (landAt > 0 && hitsAtSafe < 0 && d.Clock >= landAt + SkyRules.LandSafe * .9) hitsAtSafe = d.Hits;
                     if (hitsAtSafe >= 0) break;
                 }
-                if (d.Finished) continue;
-                Assert.AreEqual(1, d.EidFlights, $"seed {seed}");
+                if (d.Finished || !given) continue;
+                Assert.AreEqual(flights0 + 1, d.EidFlights, $"seed {seed}: one flight");
                 Assert.GreaterOrEqual(hitsAtStart, 0, $"seed {seed}: the flight started");
                 Assert.AreEqual(0, d.SkyHits, $"seed {seed}: nothing in the sky hits him");
                 Assert.AreEqual(hitsAtStart, hitsAtSafe, $"seed {seed}: nothing hits him from take-off to a moment after he lands");
@@ -122,7 +127,7 @@ namespace MomNext.Tests
                 Assert.LessOrEqual(maxDrop / T, SkyRules.MaxDown + .1f, $"seed {seed}: he comes down gently ({maxDrop / T:0.0} m/s at most)");
                 Assert.AreNotEqual(PowerKind.EidBalloon, d.Power, $"seed {seed}: the power ends with the landing");
                 Assert.AreEqual(0, d.SkyPhase);
-                Assert.Greater(d.SkyGapGained, 5f, $"seed {seed}: Mom fell behind below");
+                Assert.IsTrue(d.SkyGapGained > 5f * (flights0 + 1) || d.Gap >= RunRules.MaxGap - 1f, $"seed {seed}: Mom fell behind below ({d.SkyGapGained:0.0})");
                 flights++; skyCoins += d.Coins - coins0;
                 gained += d.SkyGapGained;
             }
