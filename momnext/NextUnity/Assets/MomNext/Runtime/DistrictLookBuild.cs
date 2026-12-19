@@ -154,17 +154,19 @@ namespace MomNext
                 Bl(p, c2, foot + Vector3.up * (h + crown * .1f) + Quaternion.Euler(0, i * 120f + R(rnd) * 40f, 0) * new Vector3(crown * .38f, 0, 0), Vector3.one * crown * .6f);
         }
 
+        /// An old olive tree, its crown sized to its height (a small one in a planter keeps its crown off the lanes).
         static void OliveTree(Transform p, Vector3 foot, float h, System.Random rnd)
         {
-            var lean = Quaternion.Euler((R(rnd) - .5f) * 24f, 0, (R(rnd) - .5f) * 24f);
+            float k = Mathf.Clamp(h / 2.8f, .5f, 1.2f);
+            var lean = Quaternion.Euler((R(rnd) - .5f) * 24f * k, 0, (R(rnd) - .5f) * 24f * k);
             var mid = foot + lean * Vector3.up * h * .55f;
             Tu(p, Earth, foot + lean * Vector3.up * h * .275f, new Vector3(.36f, h * .275f, .36f), lean.eulerAngles);
             var bend = lean * Quaternion.Euler(0, 0, (R(rnd) - .5f) * 40f);
             Tu(p, Earth, mid + bend * Vector3.up * h * .2f, new Vector3(.24f, h * .2f, .24f), bend.eulerAngles);
             var top = mid + bend * Vector3.up * h * .4f;
             for (int i = 0; i < 5; i++)
-                Bl(p, i % 2 == 0 ? OliveLeaf : Olive, top + Quaternion.Euler(0, i * 72f, 0) * new Vector3(.7f + R(rnd) * .3f, (R(rnd) - .3f) * .5f, 0), new Vector3(1.4f, .7f, 1.2f));
-            Bl(p, OliveLeaf, top + Vector3.up * .3f, new Vector3(1.6f, .8f, 1.6f));
+                Bl(p, i % 2 == 0 ? OliveLeaf : Olive, top + Quaternion.Euler(0, i * 72f, 0) * new Vector3((.7f + R(rnd) * .3f) * k, (R(rnd) - .3f) * .5f * k, 0), new Vector3(1.4f, .7f, 1.2f) * k);
+            Bl(p, OliveLeaf, top + Vector3.up * .3f * k, new Vector3(1.6f, .8f, 1.6f) * k);
         }
 
         static void Jar(Transform p, Vector3 at, float s)
@@ -571,9 +573,9 @@ namespace MomNext
                 // street trees in round planters, benches and pots of flowers
                 for (float tz = 3.5f + R(rnd) * 2f; tz < 28f; tz += 7f + R(rnd) * 2f)
                 {
-                    Tu(set, Lime, X(side, 4.55f, .16f + .25f, tz), new Vector3(.9f, .25f, .9f));
-                    Tu(set, Earth, X(side, 4.55f, .16f + .51f, tz), new Vector3(.8f, .01f, .8f));
-                    Tree(set, X(side, 4.55f, .16f, tz), 2.7f + R(rnd) * .6f, 1.5f, rnd.NextDouble() < .3 ? Bougain : LeafDark, Leaf, rnd);
+                    Tu(set, Lime, X(side, 4.7f, .16f + .25f, tz), new Vector3(.9f, .25f, .9f));
+                    Tu(set, Earth, X(side, 4.7f, .16f + .51f, tz), new Vector3(.8f, .01f, .8f));
+                    Tree(set, X(side, 4.7f, .16f, tz), 2.7f + R(rnd) * .6f, 1.5f, rnd.NextDouble() < .3 ? Bougain : LeafDark, Leaf, rnd);
                     if (rnd.NextDouble() < .5) PotGroup(detail, rnd, side, tz + 3.2f);
                 }
             }
@@ -682,8 +684,8 @@ namespace MomNext
                         for (int j = 0; j < 3; j++) Jar(detail, At(side, .35f + (j % 2) * .3f, .16f, pz + j * .38f), .45f + R(rnd) * .2f);
                     else
                     {
-                        Bx(set, StoneWarm, X(side, 4.3f, .16f + .3f, pz), new Vector3(1.0f, .6f, 1.0f));
-                        OliveTree(set, X(side, 4.3f, .76f, pz), 1.9f + R(rnd) * .6f, rnd);
+                        Bx(set, StoneWarm, X(side, 4.95f, .16f + .3f, pz), new Vector3(.9f, .6f, .9f));
+                        OliveTree(set, X(side, 4.95f, .76f, pz), 1.6f + R(rnd) * .4f, rnd);
                     }
                 }
             }
