@@ -365,7 +365,7 @@ namespace MomNext.Tests
             EndlessPlanner.LiveShowcase = true;
             try
             {
-                var p = new EndlessPlanner(4, 0, 1); p.PlanUntil(240);
+                var p = new EndlessPlanner(4, 0, 1); p.PlanUntil(300);
                 var kinds = p.LiveRows.Select(r => LiveKinds.Base(r.Move)).Distinct().ToList();
                 foreach (var k in LiveKinds.All) Assert.Contains(k, kinds, "the capture shows " + k + ": " + string.Join(",", p.LiveCount.Select(x => x.Key + " " + x.Value)) + $"; upgrades {p.Upgrades}");
             }

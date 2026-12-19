@@ -390,9 +390,9 @@ namespace MomNext.Core
                 _lastSpecial = SectionKind.Stairs; return SectionKind.Stairs;
             }
             int roll = _rng.Range(0, 100);
-            var kk = roll < 15 ? SectionKind.Straight : roll < 28 ? SectionKind.Bend : roll < 34 ? SectionKind.Rooftop : roll < 39 ? SectionKind.Clothesline
-                  : roll < 44 ? SectionKind.Restaurant : roll < 88 ? SectionKind.Parking : roll < 94 ? SectionKind.GasTruck
-                  : SectionKind.Souk;   // the street with its parked runs is the most common; the set pieces in between (round v4: a little rarer)
+            var kk = roll < 14 ? SectionKind.Straight : roll < 26 ? SectionKind.Bend : roll < 34 ? SectionKind.Rooftop : roll < 41 ? SectionKind.Clothesline
+                  : roll < 48 ? SectionKind.Restaurant : roll < 86 ? SectionKind.Parking : roll < 93 ? SectionKind.GasTruck
+                  : SectionKind.Souk;   // the street with its parked runs is the most common; the set pieces in between
             if (kk >= SectionKind.Rooftop && kk != SectionKind.Parking)
             {   // the first 800 m are the street with its buses (runner study v3 a: the vehicles first); set pieces after
                 if (kk == _lastSpecial || Long(kk, maxGap) || m < 800) kk = SectionKind.Parking;     // never the same set piece twice running
