@@ -548,12 +548,12 @@ namespace MomNext.Core
                 slots.Add(new Slot { T = t, Base = true });
             }
 
-            // Teta's street and the wedding keep their lanes clear of parked runs: the next stretch is the street, not a set
-            // piece with nothing to climb (runner study v3 a: never too long without a vehicle)
-            if (pe != null && (pe.Kind == EventKind.TetaHouse || pe.Kind == EventKind.Wedding)
-                && (_pendingIntense == SectionKind.Souk || _pendingIntense == SectionKind.Clothesline || _pendingIntense == SectionKind.Restaurant))
-                _pendingIntense = SectionKind.Parking;
             if (idx > 0) Bridge(slots, s, t0, s.T1, idx);   // parked cars at its edges when nothing to climb would last too long
+            // a rest that got no parked run (its event keeps the lanes): the next stretch is the street, not a set piece with
+            // nothing to climb (runner study v3 a: never too long without a vehicle)
+            bool parked = false; foreach (var x in slots) if (x.Run != null) { parked = true; break; }
+            if (idx > 0 && !parked && (_pendingIntense == SectionKind.Souk || _pendingIntense == SectionKind.Clothesline || _pendingIntense == SectionKind.Restaurant))
+                _pendingIntense = SectionKind.Parking;
             if (idx > 0 && pe == null && Level != null) Lines(slots, t0 + 0.4, s.T1 - 0.2, StageAt(t0));   // a washing line over a quiet rest
             if (idx > 0 && pe == null && s.T1 - t0 >= 4) Cats(slots, t0, s.T1 - t0, Difficulty(t0));   // a stray cat crossing a quiet rest
             int first = Rows.Count;
