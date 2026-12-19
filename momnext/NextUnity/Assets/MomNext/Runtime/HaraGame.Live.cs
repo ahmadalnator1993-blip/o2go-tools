@@ -135,12 +135,12 @@ namespace MomNext
             if (s) s.localScale = new Vector3(side < 0 ? -1 : 1, 1, 1);
         }
 
-        /// The narrow alley's walls: each row's wall reaches along the street to the next row (0.85 s on), so they read as one.
+        /// The narrow alley's walls: each row's wall reaches along the street to the next row (EndlessPlanner.AlleyStep on), so they read as one.
         static void AlleyWall(GameObject g, float speed)
         {
             var w = g.transform.Find("wall");
             if (w == null) return;
-            float len = Mathf.Max(1f, .85f * speed + .3f);
+            float len = Mathf.Max(1f, (float)EndlessPlanner.AlleyStep * speed + .3f);
             w.localScale = new Vector3(1, 1, len);
             w.localPosition = new Vector3(0, 0, len * .5f);
         }

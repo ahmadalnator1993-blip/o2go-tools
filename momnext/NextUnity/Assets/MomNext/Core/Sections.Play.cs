@@ -200,9 +200,10 @@ namespace MomNext.Core
         {
             double len = Math.Max(6.5, Math.Min(9 + 2 * D, Street.MaxGap(StageAt(t0)) - 1.5));   // never a stretch too long with nothing to climb
             int stall = Play.Value() < 0.5f ? 0 : 2, mid = 1, other = 2 - stall, k = 0;
+            SoukVans(slots, stall, t0, len);   // round v4: now and then delivery vans parked along the stall side, to run over the crowd
             for (double t = t0 + 1.2; t < t0 + len - 1.0; t += 1.2 - 0.1 * D, k++)
             {
-                var r = new Row(); r.Lanes[stall] = HazType.Stall;
+                var r = new Row(); if (!Covered(stall, t - 0.3, t + 0.3)) r.Lanes[stall] = HazType.Stall;
                 switch (k % 3)
                 {
                     case 0: r.Lanes[mid] = HazType.Wall; slots.Add(Moving(t, r, mid)); break;     // a shopper crosses the middle

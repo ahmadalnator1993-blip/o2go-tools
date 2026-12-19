@@ -390,9 +390,9 @@ namespace MomNext.Core
                 _lastSpecial = SectionKind.Stairs; return SectionKind.Stairs;
             }
             int roll = _rng.Range(0, 100);
-            var kk = roll < 14 ? SectionKind.Straight : roll < 26 ? SectionKind.Bend : roll < 34 ? SectionKind.Rooftop : roll < 41 ? SectionKind.Clothesline
-                  : roll < 48 ? SectionKind.Restaurant : roll < 86 ? SectionKind.Parking : roll < 93 ? SectionKind.GasTruck
-                  : SectionKind.Souk;   // the street with its parked runs is the most common; the set pieces in between
+            var kk = roll < 15 ? SectionKind.Straight : roll < 28 ? SectionKind.Bend : roll < 34 ? SectionKind.Rooftop : roll < 39 ? SectionKind.Clothesline
+                  : roll < 44 ? SectionKind.Restaurant : roll < 88 ? SectionKind.Parking : roll < 94 ? SectionKind.GasTruck
+                  : SectionKind.Souk;   // the street with its parked runs is the most common; the set pieces in between (round v4: a little rarer)
             if (kk >= SectionKind.Rooftop && kk != SectionKind.Parking)
             {   // the first 800 m are the street with its buses (runner study v3 a: the vehicles first); set pieces after
                 if (kk == _lastSpecial || Long(kk, maxGap) || m < 800) kk = SectionKind.Parking;     // never the same set piece twice running
@@ -680,7 +680,7 @@ namespace MomNext.Core
                 UpperCoins(coins, first, idx);
                 if (street) { Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 5, 0.3, -1, idx, first); BaitCoins(coins, idx, first); }
             }
-            else { Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 4, 0.3, -1, idx, first); SpringCoins(coins, first, idx); }
+            else { Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 4, 0.3, -1, idx, first); if (kind == SectionKind.Souk) UpperCoins(coins, first, idx); else SpringCoins(coins, first, idx); }   // the souk's vans carry roof coins
             Specials(coins, s, idx, first);   // the golden letter and the spotter aunties
             UnderCoins(coins, first, idx);    // coins under every rug, sheet, shutter and barrier (EndlessDirector.Live.cs)
             if (street) Secret(s, first);     // a secret side alley now and then
@@ -1266,10 +1266,11 @@ namespace MomNext.Core
                 var open = OpenLanes(t - 0.4, t + 3.2);
                 int l = (int)(_rng.Value() * 2.999f), o = (l + 1 + (_rng.Value() < 0.5f ? 0 : 1)) % 3;
                 bool done = false;
+                if (pat != Street.Pattern.Funnel && LiveChunk(slots, t, b, tier)) { LiveChunks++; continue; }   // round v4: a live chunk instead (EndlessDirector.Live.cs)
                 switch (pat)
                 {
                     case Street.Pattern.Zigzag:
-                        if (tier >= 1 && LiveRng.Value() < 0.35f && RhythmChain(slots, t, open, tier)) { pat = Street.Pattern.Rhythm; done = true; break; }   // fifty list #7
+                        if (tier >= 1 && LiveRng.Value() < 0.6f && RhythmChain(slots, t, open, tier)) { pat = Street.Pattern.Rhythm; done = true; break; }   // fifty list #7
                         if (open.Count < 3) break;
                         {   // full blocks leaving one side, then the other side, then back: 1.0 s apart, 0.7 s at the top tier
                             double step = Math.Max(gap, 1.0 - 0.06 * tier); int free = l == 1 ? 0 : l;
@@ -1525,7 +1526,7 @@ namespace MomNext.Core
                 }
                 double m0 = Kin.Dist(bestFront), metres = Kin.Dist(bestEnd) - m0;
                 double endT = -1;
-                if ((_busDebt >= 0.35 || _rng.Value() < 0.5f) && metres >= Upper.BusRun(2) + 2)
+                if ((_busDebt >= 0.35 || _rng.Value() < 0.5f + 0.06f * Street.Tier(stage)) && metres >= Upper.BusRun(2) + 2)
                 {   // a bus with its ladder (or the stairs) up the back
                     double cur = bestFront - Upper.BusRampLen / Kin.Speed(bestFront) - 0.12;
                     if (cur > t0 + 0.05) endT = LayBus(slots, idx, pick, cur, bestEnd + 0.1, stage, _rng.Value(), _rng.Value(), _rng.Value(), rest: true);

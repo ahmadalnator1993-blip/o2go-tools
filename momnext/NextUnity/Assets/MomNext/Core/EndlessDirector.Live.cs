@@ -158,7 +158,7 @@ namespace MomNext.Core
                         break;
                     }
                 case LiveKinds.Wash:
-                    p.Open = t <= s ? 1f : Ease(s + 1.7, s, t) * 0.85f + 0.15f * Ease(tell, tell - 0.2, t) * (1 - Ease(s + 1.7, s, t));   // the water spreads
+                    { float e = Ease(s + 1.7, s, t); p.Open = t <= s ? 1f : e + (1 - e) * 0.15f * Ease(tell, tell - 0.2, t); }   // the water spreads
                     break;
                 case LiveKinds.Bus:
                     {   // at its stop half on the pavement, blinking, then it pulls out into the lane well before its ladder
@@ -168,7 +168,7 @@ namespace MomNext.Core
                         break;
                     }
                 case LiveKinds.Shutter:
-                    p.Open = t <= s ? 1f : Ease(s + 1.1, s, t) * 0.9f + 0.1f * Ease(tell, tell - 0.2, t) * (1 - Ease(s + 1.1, s, t));
+                    { float e = Ease(s + 1.1, s, t); p.Open = t <= s ? 1f : e + (1 - e) * 0.1f * Ease(tell, tell - 0.2, t); }
                     break;
                 case LiveKinds.Barrier:
                     {   // bobbing up and down (open, shut, open...), then down for good
@@ -284,7 +284,33 @@ namespace MomNext.Core
         /// The district the street is in at clock t.
         public int DistrictAt(double t) => Level != null ? LiveDistricts.ForStage(Level.Def.Id) : LiveDistricts.At(Kin.Dist(t));
 
-        bool LiveOn(double t) => _showcase || (Level != null ? Level.Def.Id >= 2 || Level.Hard : !Hold && Kin.Dist(t) >= LiveFromMetres);
+        bool LiveOn(double t) => _showcase || (Level != null ? (Level.Def.Id >= 2 || Level.Hard) && !StageIntroPending : !Hold && Kin.Dist(t) >= LiveFromMetres);
+        /// A stage shows its own new thing first (the Mario rule): the live street keeps out of the way until it has.
+        bool StageIntroPending { get { var e = Street.NewAt(Level.Def.Id); return (int)e != 0 && Introducing(e); } }
+        /// The alley's rows come this far apart (breathing rows stay a second apart).
+        public const double AlleyStep = 1.0;
+        /// Share of a street's challenge chunks that are a live chunk (two live things) instead of a named pattern.
+        public const float LiveChunkShare = 0.5f;
+        public int LiveChunks;
+
+        /// A live chunk in place of a named pattern (called by Patterns before Mom's throws and the beats, which then keep clear
+        /// of it): two live things about a second and a half apart, each with its free lane to read.
+        bool LiveChunk(List<Slot> slots, double t, double b, int tier)
+        {
+            if (!LiveOn(t) || (!_showcase && LiveRng.Value() >= LiveChunkShare)) return false;
+            if (NearTag(slots, t, 2.5, "new_") || HurtNear(slots, t + 0.2, Street.MinInputGap[tier])) return false;
+            double step = Math.Max(1.5, Street.MinInputGap[tier] + 0.6);
+            int placed = 0;
+            for (int k = 0; k < 2; k++)
+            {
+                double at = t + 0.2 + k * step;
+                if (at > b - 0.8 || (k > 0 && HurtNear(slots, at, Street.MinInputGap[tier]))) break;
+                float roll = LiveRng.Value(), r2 = LiveRng.Value(), r3 = LiveRng.Value(), r4 = LiveRng.Value();
+                string kind = _showcase ? LiveKinds.All[_showcaseNext++ % LiveKinds.All.Length] : LiveDistricts.Pick(DistrictAt(at), roll, ElemStage(at));
+                if (kind != null && LiveRow(slots, kind, at, r2, r3, r4)) placed++;
+            }
+            return placed > 0;
+        }
 
         void LiveWhy(string k) => Why(k);
 
@@ -360,6 +386,22 @@ namespace MomNext.Core
             return true;
         }
 
+        /// Delivery vans parked along the souk's stall side now and then (round v4, parked runs inside the set pieces): up on
+        /// their roofs the kid runs over the crowd; the stalls stand where the vans are not.
+        void SoukVans(List<Slot> slots, int lane, double t0, double len)
+        {
+            if (!LiveOn(t0) || LiveRng.Value() >= 0.6f) return;
+            double cur = t0 + 0.2, stage = StageAt(t0);
+            for (int g = 0; g < 4 && cur < t0 + len - 2.0; g++)
+            {
+                double end = LayBus(slots, SectionIndexHint, lane, cur, t0 + len + 1.2, stage, LiveRng.Value(), LiveRng.Value(), LiveRng.Value());
+                if (end < 0) break;
+                _lastUpEnd = Math.Max(_lastUpEnd, end); SoukVanRuns++;
+                cur = end + 0.3;
+            }
+        }
+        public int SoukVanRuns;
+
         /// Gas cylinders rolling off the lorry (fifty list #9): from the stage where the rolling cylinder mixes with other things.
         string LorryRoll(double t, int k) => k % 4 == 0 && Street.Combines(ElemStage(t), Street.Element.RollingCylinder) ? MoveKinds.Roll : null;
 
@@ -398,7 +440,7 @@ namespace MomNext.Core
             if (!CanCover(y, a + 0.02, b + 0.2)) { _covers.RemoveAt(_covers.Count - 1); return; }
             AddCover(y, a + 0.02, b + 0.2, true);
             slots.RemoveAll(sl => sl.Base && sl.T > a - 1.0 && sl.T < b + 0.6);
-            const double step = 0.85;
+            const double step = AlleyStep;
             for (double t = a; t <= b + 1e-9; t += step)
             {
                 var r = new Row(); r.Lanes[x] = HazType.Wall; r.Lanes[y] = HazType.Wall;
