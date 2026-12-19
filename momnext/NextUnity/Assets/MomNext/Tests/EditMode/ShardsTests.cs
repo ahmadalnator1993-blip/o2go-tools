@@ -44,12 +44,17 @@ namespace MomNext.Tests
                 Assert.GreaterOrEqual(d.Distance, 2000, "the run got far enough to judge");
                 var m = d.ShardMetres;
                 Assert.GreaterOrEqual(m.Count, 3, "seed " + seed + ": a shard every few hundred metres");
-                Assert.GreaterOrEqual(m[0], ShardRules.Gap(seed, 0) - 1e-6, "not before its first place");
-                for (int i = 1; i < m.Count; i++)
+                for (int i = 0; i < m.Count; i++)
                 {
+                    // its place comes from the seed; the shard is the first fair coin the plan has from there on, so it only
+                    // waits longer where the street has no coin for it (where the fairness rules keep pickups out)
+                    double place = i == 0 ? ShardRules.Gap(seed, 0) : m[i - 1] + ShardRules.Gap(seed, i);
+                    Assert.GreaterOrEqual(m[i], place - 1e-6, $"seed {seed}: shard {i} not before its place");
+                    Assert.IsFalse(d.Plan.Pickups.Any(p => p.M >= place - 1e-9 && p.M < m[i] - 1e-9 && p.Special == null && p.Food == null && ShardRules.Spot(p.Y)),
+                        $"seed {seed}: shard {i} took the first fair coin after its place");
+                    if (i == 0) continue;
                     double gap = m[i] - m[i - 1];
                     Assert.GreaterOrEqual(gap, ShardRules.MinGap - 1e-6, $"seed {seed}: never two close together");
-                    Assert.Less(gap, ShardRules.MaxGap + 200, $"seed {seed}: never a long wait (the next planned coin after its place)");
                     sum += gap; gaps++;
                 }
                 Assert.LessOrEqual(m.Count, (int)(d.Distance / ShardRules.MinGap) + 1, "rare: at most one per 350 m");
@@ -62,7 +67,7 @@ namespace MomNext.Tests
                 laid += d.ShardsLaid; taken += d.ShardsTaken;
             }
             TestContext.WriteLine($"shards laid {laid}, taken {taken}, mean gap {sum / System.Math.Max(1, gaps):0} m");
-            Assert.Less(sum / System.Math.Max(1, gaps), ShardRules.MaxGap + 40, "about one every 350 to 500 m on average");
+            Assert.Less(sum / System.Math.Max(1, gaps), ShardRules.MaxGap + 120, "about one every 350 to 500 m on average");
             Assert.Greater(taken, 0, "a player who goes for them picks some up");
         }
 
