@@ -67,6 +67,12 @@ namespace MomNext
             }
             if (next != null)
             {
+                if (next.Type == HazType.Car && next.Bus && r.Floor <= .01f && r.AirJumps > 0)
+                {   // a bus with no way up: jump early and double jump at the top, onto its roof (Ahmad 19 Dec: «دبل جمب»)
+                    if (!r.Airborne && !r.InAir) { if (bestT < 0.5f) d.Input(Act.Jump); }
+                    else if (r.Airborne && r.AirJumpReady && r.JumpT > 0.18f) d.Input(Act.Jump);
+                    return;
+                }
                 if (Moves.Jump(next.Type)) { if (bestT < 0.30f && !r.Airborne) d.Input(Act.Jump); return; }
                 if (Moves.Slide(next.Type)) { if (bestT < 0.25f && !r.Sliding) d.Input(Act.Slide); return; }
                 if (bestT < 0.6f) { int to = Escape(d, r.Lane); if (to != r.Lane) d.Input(to > r.Lane ? Act.Right : Act.Left); return; }

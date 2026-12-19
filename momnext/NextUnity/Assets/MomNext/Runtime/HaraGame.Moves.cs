@@ -113,7 +113,7 @@ namespace MomNext
             var handle = t.Find("handle");
             if (handle)
             {
-                double rel = _e.OnWire == p ? _e.Distance - p.At : 0;
+                double rel = _e.OnWire == p ? _e.Distance - p.At : p.Used ? p.Length : 0;   // left at the bottom once he has ridden it
                 handle.localPosition = new Vector3(0, p.WireHands(rel) + .05f, (float)rel);
             }
         }
@@ -131,7 +131,7 @@ namespace MomNext
             {
                 _hangPose.Active = hang;
                 _hangPose.Mode = _e.OnWire != null ? KidHangPose.Grip.Wire : KidHangPose.Grip.Line;
-                _hangPose.RopeY = Kid.position.y + RunRules.LineReach + (_e.OnWire != null ? 0f : .05f);
+                _hangPose.RopeY = Kid.position.y + RunRules.LineReach + (_e.OnWire != null ? -.15f : .05f);   // the wire's handle bar hangs under its cable
                 _hangPose.Reduced = CamRig && CamRig.ReducedMotion;
             }
             if (_bodyAct) _bodyAct.HandsUp = r.Floating || (r.Hanging && !_hangPose);   // the balloons keep the old hands-up; lines are KidHangPose's
@@ -235,7 +235,8 @@ namespace MomNext
         /// The first times a bus with no way up comes at him in his lane: swipe up twice.
         void MovesBusHint()
         {
-            if (_chase != null || _replaying || Time.time < _mvBusHintAt || !HintDue("double")) return;
+            if (_chase != null || _replaying || Time.time < _mvBusHintAt) return;
+            if (!HintDue("double")) { _mvBusHintAt = float.MaxValue; return; }   // shown twice already: never read the setting again
             var r = _e.Runner; float v = Mathf.Max(1f, _e.GroundSpeed);
             foreach (var h in _e.Hazards)
             {
@@ -253,6 +254,7 @@ namespace MomNext
         /// The moves' events (EndlessDirector.Moves.cs); true when it was one of them.
         bool MovesOnEvent(string k, string arg)
         {
+            if (_chase != null) return false;   // Play as Mom: her run's moves get no kid's cues
             int mul = _e != null ? _e.ChainMul : 1;
             switch (k)
             {
