@@ -167,6 +167,7 @@ namespace MomNext.Core
         void LiveThrow(double now)
         {
             if (!LiveThrowsOn || Finished || now < _liveAt || Gap >= LiveNear) return;
+            if (!_firstThrow) return;   // her first slipper is always a planned warning shot (the street is busy now: she is close sooner)
             if (ActiveEvent != null || MomDown > 0 || MomStop > 0 || TetaStop > 0 || ExcuseLeft > 0 || Hiding || DadLeft > 0 || Stun > 0) return;
             if (Current == null || (Current.Kind != SectionKind.Straight && Current.Kind != SectionKind.Bend && Current.Kind != SectionKind.Courtyard && Current.Kind != SectionKind.Parking)) return;
             if (Level != null && Distance > Plan.QuietFrom - 80) return;

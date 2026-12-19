@@ -123,6 +123,8 @@ namespace MomNext.Core
             if (t0 < 15 || roll > 0.55f + 0.3f * D) return;
             if (!Street.Has(ElemStage(t0), Street.Element.CrossingCat)) return;   // runner study v3: the crossing cat is stage 5's new thing
             double t = t0 + 1.5 + u * Math.Max(0.5, len - 3.5);
+            for (int k = 0; k < 4 && (NearThrow(slots, t - 1.2, t + 1.2) || Quiet(t, 0.3) || OpenLane(t - 0.5, t + 0.5, roll) < 0); k++)
+                t = t0 + 1.5 + Play.Value() * Math.Max(0.5, len - 3.5);   // the busy street: look for a quiet moment in it
             if (NearThrow(slots, t - 1.2, t + 1.2) || Quiet(t, 0.3)) return;
             if (Covered(lane, t - 0.5, t + 0.5)) { lane = OpenLane(t - 0.5, t + 0.5, roll); if (lane < 0) return; }
             if (Level != null && !Street.Combines(ElemStage(t0), Street.Element.CrossingCat))   // in the stages, until it is mixed, a cat comes alone

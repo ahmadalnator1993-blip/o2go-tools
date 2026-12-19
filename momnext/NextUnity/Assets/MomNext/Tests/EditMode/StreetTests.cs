@@ -250,7 +250,8 @@ namespace MomNext.Tests
             {
                 var p = Stage(id); int k = Street.Tier(id);
                 foreach (var r in BusRuns(p)) ways[k][r.Way] = ways[k].TryGetValue(r.Way, out var c) ? c + 1 : 1;
-                int stairs = p.Sections.Count(s => s.Kind == SectionKind.Stairs && s.M0 < p.QuietFrom);
+                // a stairs street: the stairs set piece, or (from tier 3) a street of steps up the back of a bus to its roof
+                int stairs = p.Sections.Count(s => s.Kind == SectionKind.Stairs && s.M0 < p.QuietFrom) + BusRuns(p).Count(r => r.Way == Street.Way.Stairs);
                 int lines = p.Rows.Count(r => r.Tag == "line"), balloons = p.Rows.Count(r => r.Tag == "balloon");
                 int springs = p.Rows.Count(r => r.Row.Lanes.Contains(HazType.Spring));
                 if (stairs < Street.StairsStreets(id)) missing.Add($"stage {id}: {stairs} stairs streets of {Street.StairsStreets(id)}");
@@ -526,6 +527,7 @@ namespace MomNext.Tests
                 TestContext.WriteLine($"  sections: " + string.Join(" ", p.Sections.Where(x => x.M0 < p.QuietFrom).Select(x => x.Kind.ToString().Substring(0, 3) + (x.Intensity == Intensity.Intense ? "!" : "") + "@" + x.T0.ToString("0") + "-" + x.T1.ToString("0")
                     + "(" + p.Runs.Count(r => r.Section == x.Index) + "r" + BusRuns(p).Count(r => r.Section == x.Index) + "b)")));
             }
+            var twenty = Stage(20); TestContext.WriteLine("stage 20 trace: " + string.Join("; ", twenty.Trace));
             var ten = Stage(10); TestContext.WriteLine("stage 10 trace: " + string.Join("; ", ten.Trace) + $" (finish line {ten.QuietFrom:0} m); line rows {ten.Rows.Count(r => r.Tag == "line")}");
             var e = new EndlessPlanner(1, 0, 1); e.PlanUntil(300);
             TestContext.WriteLine($"endless seed 1: runs {e.Runs.Count}, beats {e.Beats}, dropped {e.DroppedRows}: " + string.Join(", ", e.DropsByTag.OrderByDescending(k => k.Value).Select(k => k.Key + " " + k.Value)));

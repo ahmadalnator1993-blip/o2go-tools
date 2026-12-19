@@ -445,27 +445,21 @@ namespace MomNext.Core
         /// leaves one), so he never runs on inside the car.
         void Bump(Hazard car)
         {
-            var r = Runner; int best = -1, thrown = -1;
+            // the lane he is knocked into depends on the parked vehicles only (never on her slippers, so powers, which change
+            // how close she is and so which slippers come, never change his path)
+            var r = Runner; int best = -1;
             foreach (int to in new[] { car.Lane - 1, car.Lane + 1, car.Lane - 2, car.Lane + 2 })
             {
                 if (to < 0 || to > 2) continue;
-                bool busy = false, slipper = false;
+                bool busy = false;
                 foreach (var h in Hazards)
-                {
                     if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Lane == to && Distance - h.At > -h.RampLen - 3 && Distance - h.At < h.Length) { busy = true; break; }
-                    if (h.Type == HazType.Throw && !h.Resolved && h.Lane == to && h.T - Clock < 2.0) slipper = true;
-                }
-                if (busy) continue;
-                if (slipper) { if (thrown < 0) thrown = to; continue; }   // never knocked into the lane her slipper is coming down
-                best = to; break;
-            }
-            if (best < 0 && thrown >= 0)
-            {   // the only way out is under her slipper: it sails over him as he is knocked aside (it never lands on a knock)
-                best = thrown;
-                foreach (var h in Hazards)
-                    if (h.Type == HazType.Throw && !h.Resolved && h.Lane == best && h.T - Clock < 2.0) { h.Resolved = true; h.Cleared = true; Uncount(h); ResolvedHazards++; Fire("throw_short"); }
+                if (!busy) { best = to; break; }
             }
             if (best < 0) return;
+            // a slipper coming down in that lane sails over him as he is knocked aside (it never lands on a knock)
+            foreach (var h in Hazards)
+                if (h.Type == HazType.Throw && !h.Resolved && h.Lane == best && h.T - Clock < 2.0) { h.Resolved = true; h.Cleared = true; Uncount(h); ResolvedHazards++; Fire("throw_short"); }
             r.FromLane = r.Lane; r.SinceLane = 0; r.Lane = best;
             Fire("car_bump");
         }
