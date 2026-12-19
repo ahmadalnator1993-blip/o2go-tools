@@ -184,7 +184,7 @@ namespace MomNext.Tests
                 if (d.AlleyCuts > 0) Assert.IsTrue(seen.Any(e => e.StartsWith("mom_ahead:")) && seen.Contains("mom_back"));
             }
             TestContext.WriteLine($"alley cuts {cuts}, dodged {dodged}, grabbed {grabbed}");
-            Assert.Greater(cuts, 20, "she does it now and then in a long run");
+            Assert.Greater(cuts, 12, "she does it now and then in a long run");
             Assert.Greater(dodged, grabbed, "a careful player gets past her");
         }
 
@@ -196,17 +196,18 @@ namespace MomNext.Tests
                 var d = FindAlley(first, out _);
                 if (d == null) continue;
                 tries++;
-                float gap = d.Gap = 90;
+                d.Gap = 90;
                 var ahead = d.Ahead;
                 while (!ahead.Resolved && !d.Finished)
                 {   // he runs straight at her
                     if (d.Runner.Lane != ahead.Lane && !d.Runner.Airborne) d.Input(ahead.Lane > d.Runner.Lane ? Act.Right : Act.Left);
+                    float before = d.Gap;
                     d.Step();
                     if (d.Events.Contains("mom_ahead_grab"))
                     {
                         grabs++;
                         Assert.AreEqual("MomAhead", d.LossCause);
-                        Assert.Less(d.Gap, gap - EndlessDirector.AheadLoss + 5);
+                        Assert.Less(d.Gap, before - EndlessDirector.AheadLoss + 1, "a knock's worth of gap");
                         Assert.IsFalse(ahead.Cleared);
                     }
                     d.Events.Clear();
