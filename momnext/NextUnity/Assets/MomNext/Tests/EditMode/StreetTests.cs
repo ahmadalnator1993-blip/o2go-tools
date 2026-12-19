@@ -18,7 +18,7 @@ namespace MomNext.Tests
         // ---------------------------------------------------------------- (a) the upper layer
 
         /// The share of the spec's street density (bus runs, coverage, answers) each tier of stages must reach for now.
-        const double SpecFloor = 0.25, AnswerFloor = 0.2;
+        const double SpecFloor = 0.35, AnswerFloor = 0.2;   // round v4: raised to what the stages reach (bus runs 0.40, coverage 0.42 of the spec at the lowest tier)
 
         [Test] public void Bus_Runs_Per_100_Metres_Follow_The_Tiers()
         {
@@ -242,7 +242,7 @@ namespace MomNext.Tests
             }
             double owed = 0; for (int id = Street.MinibusFrom; id <= 30; id++) owed += Street.MinibusPer100[Street.Tier(id)] * Stage(id).QuietFrom / 100;
             TestContext.WriteLine($"oncoming minibuses in stages 7-30: {n} (spec {owed:0.0})");
-            Assert.GreaterOrEqual(n, 0.25 * owed, "oncoming minibuses in the stages from 7, about the spec's 0.10 to 0.30 per 100 m");
+            Assert.GreaterOrEqual(n, 0.33 * owed, "oncoming minibuses in the stages from 7, about the spec's 0.10 to 0.30 per 100 m");   // round v4: 24 of 65 reached
             Assert.IsTrue(Moves.Blocks(HazType.Minibus), "never climbable: change lane or be up on the run beside it");
 
             // the horn: 1.5 s before it drives into the 70 m view, the same at every frame rate
@@ -392,7 +392,7 @@ namespace MomNext.Tests
             for (int k = 0; k < 6; k++)
             {
                 info.Add($"tier {k + 1}: {rate[k] / n[k]:0.00}/{Street.ThrowsPer10[k]:0.0}");
-                Assert.GreaterOrEqual(rate[k] / n[k], 0.7 * Street.ThrowsPer10[k], "throws per 10 s, tier " + (k + 1));
+                Assert.GreaterOrEqual(rate[k] / n[k], 0.7 * Street.ThrowsPer10[k], "throws per 10 s, tier " + (k + 1) + ": " + string.Join(", ", Enumerable.Range(0, 6).Select(j => $"{rate[j] / Math.Max(1, n[j]):0.00}")));
             }
             TestContext.WriteLine("Mom's street throws per 10 s (planned/spec): " + string.Join(", ", info));
             Assert.AreEqual(1.4f, Street.Lead(1)); Assert.AreEqual(0.7f, Street.Lead(30)); Assert.AreEqual(0.6f, Street.Lead(30, .2f));

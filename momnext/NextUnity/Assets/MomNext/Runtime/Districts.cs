@@ -2,9 +2,11 @@ using UnityEngine;
 
 namespace MomNext
 {
-    /// Made-up quarters along the run, so a long run does not look the same all the way: every 600 m the walls,
+    /// Made-up quarters along the run, so a long run does not look the same all the way: every 500 m (Core LiveDistricts) the walls,
     /// shutters and awnings of the street chunks take another colour set. Only the look changes, never the street plan,
-    /// and none of the quarters is a real place. A quarter's name shows once when the kid runs into it.
+    /// and none of the quarters is a real place. A quarter's name shows once when the kid runs into it, with its own live
+    /// things on the street (Core/EndlessDirector.Live.cs: doors and balls in the old lane, cars at the seaside, carts in the
+    /// market...) and a tip under the name (HaraGame.Live.cs).
     public sealed class Districts : MonoBehaviour
     {
         public Transform Runner;

@@ -548,6 +548,8 @@ namespace MomNext.Core
                 slots.Add(new Slot { T = t, Base = true });
             }
 
+            if (idx > 0 && _showcase && (pe == null || AlleyFits(pe.Kind))) LiveSlots(slots, t0 + 0.8, s.T1 - 0.6, StageAt(t0));   // the capture's showcase: the quiet rests have room for all of them
+            if (idx > 0 && (pe == null || AlleyFits(pe.Kind))) Alley(slots, t0, s.T1, idx);   // the narrow alley (EndlessDirector.Live.cs): one lane at the rest's end
             if (idx > 0) Bridge(slots, s, t0, s.T1, idx);   // parked cars at its edges when nothing to climb would last too long
             // a rest that got no parked run (its event keeps the lanes): the next stretch is the street, not a set piece with
             // nothing to climb (runner study v3 a: never too long without a vehicle)
@@ -557,7 +559,9 @@ namespace MomNext.Core
             if (idx > 0 && pe == null && Level != null) Lines(slots, t0 + 0.4, s.T1 - 0.2, StageAt(t0));   // a washing line over a quiet rest
             if (idx > 0 && pe == null && s.T1 - t0 >= 4) Cats(slots, t0, s.T1 - t0, Difficulty(t0));   // a stray cat crossing a quiet rest
             int first = Rows.Count;
+            _liveRest = idx > 0 && !warm;   // the rest's own rows may come alive too (EndlessDirector.Live.cs)
             Process(slots, idx, sparse: true);
+            _liveRest = false;
 
             var coins = new List<PlannedPickup>();
             if (warm) Trail(coins, t0 + 0.6, 6, 0.3, _startLane, idx, first);
@@ -571,6 +575,8 @@ namespace MomNext.Core
             double ts = t0 + 0.8 + _rng.Value() * Math.Max(0, len - 3.2);
             Trail(coins, ts, Level != null ? 7 : 5, 0.3, -1, idx, first);
             if (Level != null && len > 4.5) Trail(coins, Math.Min(s.T1 - 1.8, ts + 2.4), 6, 0.3, -1, idx, first);   // stages: enough coins for the coin star
+            UnderCoins(coins, first, idx);
+            foreach (var al in AlleySpans) if (al[0] >= t0 && al[1] <= s.T1) Trail(coins, al[0] + 0.25, (int)((al[1] - al[0]) / 0.3), 0.3, (int)al[2], idx, first);   // coins along the alley
             Commit(coins);
             StageTopUp(t0, s.T1, idx, first);   // stages: keep pace with the coin star
 
@@ -677,8 +683,10 @@ namespace MomNext.Core
                 UpperCoins(coins, first, idx);
                 if (street) { Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 5, 0.3, -1, idx, first); BaitCoins(coins, idx, first); }
             }
-            else { Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 4, 0.3, -1, idx, first); SpringCoins(coins, first, idx); }
+            else { Trail(coins, t0 + 1.0 + _rng.Value() * Math.Max(0, len - 3), 4, 0.3, -1, idx, first); if (kind == SectionKind.Souk) UpperCoins(coins, first, idx); else SpringCoins(coins, first, idx); }   // the souk's vans carry roof coins
             Specials(coins, s, idx, first);   // the golden letter and the spotter aunties
+            UnderCoins(coins, first, idx);    // coins under every rug, sheet, shutter and barrier (EndlessDirector.Live.cs)
+            if (street) Secret(s, first);     // a secret side alley now and then
             Commit(coins);
             StageTopUp(t0, s.T1, idx, first);   // stages: keep pace with the coin star
 
@@ -829,6 +837,7 @@ namespace MomNext.Core
             StreetThrows(slots, a + shift + 1.4, b - 0.6, stage, len);
             Cats(slots, t0 + shift, len - shift, D);
             if (len - shift >= 9) Cats(slots, t0 + shift + (len - shift) / 2, (len - shift) / 2, D);   // a long street: a second cat's chance
+            LiveSlots(slots, a + shift + 0.8, b - 0.4, stage);   // the live street (EndlessDirector.Live.cs): doors, carts, a crossing car
             BeatSlots(slots, a + shift + 0.5, b, stage);
             return len;
         }
@@ -1027,7 +1036,8 @@ namespace MomNext.Core
                 // only a plank or stairs front is the street kid's way in; a bus front past cars, a spring or a roof gap is
                 // reached from above (its lane stays covered for it), and it needs what leads up to it
                 slots.Add(new Slot { T = f, Row = One(lane, type), Tag = tag, TagLane = -1, Length = length, Own = run.Ramp ? lane + 1 : 0, Run = run, Key = run,
-                                     Need = p == 0 ? access : firstRun == null ? null : (object)_prevPart });
+                                     Need = p == 0 ? access : firstRun == null ? null : (object)_prevPart,
+                                     Move = p == 0 && !rest ? StopBus(lane, way, f) : null, MoveLane = lane });   // fifty list #5: now and then it pulls out of its stop
                 _prevPart = run;
                 if (firstRun == null) firstRun = run;
                 if (p > 0) Count(Street.Pattern.RoofHop);
@@ -1805,7 +1815,9 @@ namespace MomNext.Core
             for (int l = 0; l < 3; l++) if (r.Lanes[l] == HazType.Minibus) { MinibusRows.Add(pr); break; }
             if (!string.IsNullOrEmpty(move) && moveLane >= 0) { pr.Move = move; pr.MoveLane = moveLane; }
             if (string.IsNullOrEmpty(tag) && !allLanes) Surprise(pr);
+            LiveUpgrade(pr);   // round v4: the street's own walls, crates and rugs come alive now and then (EndlessDirector.Live.cs)
             Rows.Add(pr);
+            LiveAdded(pr);   // the live street's own list (EndlessDirector.Live.cs)
         }
 
         /// Street surprises on plain rows (Ahmad, 18 Dec): the vegetable seller pushing his cart across the road, a flower pot
@@ -1871,7 +1883,7 @@ namespace MomNext.Core
             double quiet = QuietFrom, end = Math.Min(Kin.Dist(t1), quiet);
             if (quiet <= 0 || end <= 0) return;
             double need = 1.6 * Level.Def.CoinGoal * Math.Min(1.0, end / quiet) + 1;
-            int have = CoinsBeforeFinish;
+            int have = CoinsBeforeFinish - UnderCoinsPlanned;   // the coins under the rugs come on top of the star's pace
             for (int k = 0; k < 10 && have < need; k++)
             {
                 var extra = new List<PlannedPickup>();
@@ -1879,7 +1891,7 @@ namespace MomNext.Core
                 Trail(extra, t, 5, 0.3, -1, idx, first);
                 extra.RemoveAll(c => Pickups.Exists(p => p.Lane == c.Lane && Math.Abs(p.T - c.T) < 0.25));
                 Commit(extra);
-                have = CoinsBeforeFinish;
+                have = CoinsBeforeFinish - UnderCoinsPlanned;
             }
         }
 

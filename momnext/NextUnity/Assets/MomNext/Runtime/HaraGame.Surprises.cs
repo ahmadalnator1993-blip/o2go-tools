@@ -22,6 +22,7 @@ namespace MomNext
         /// The view a hazard gets: its quarter's prop, or the surprise's own look.
         string HazardProp(Hazard h)
         {
+            var live = LiveProp(h); if (live != null) return live;   // the live street's own views (HaraGame.Live.cs)
             if (h.Bus) return "bus";
             switch (h.Move)
             {
