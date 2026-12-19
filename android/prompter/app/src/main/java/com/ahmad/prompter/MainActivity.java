@@ -99,7 +99,8 @@ public class MainActivity extends Activity {
     private ConsentInformation consent;
     private SurfaceView camView;
     private NativeCam nc;
-    private boolean camOn = false;
+    private Editor ed;
+    private boolean camOn = false, edOn = false;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -113,14 +114,16 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
-        nc = new NativeCam(new NativeCam.Host() {
+        NativeCam.Host camHost = new NativeCam.Host() {
             @Override public void js(String code) { MainActivity.this.js(code); }
             @Override public Activity act() { return MainActivity.this; }
-        }, camView);
+        };
+        nc = new NativeCam(camHost, camView);
+        ed = new Editor(camHost, nc.recDir);
         camView.getHolder().addCallback(new SurfaceHolder.Callback() {
             @Override public void surfaceCreated(@NonNull SurfaceHolder h) { }
-            @Override public void surfaceChanged(@NonNull SurfaceHolder h, int f, int w, int hh) { nc.setPreview(h.getSurface(), w, hh); }
-            @Override public void surfaceDestroyed(@NonNull SurfaceHolder h) { nc.setPreview(null, 0, 0); }
+            @Override public void surfaceChanged(@NonNull SurfaceHolder h, int f, int w, int hh) { nc.setPreview(h.getSurface(), w, hh); ed.setSurface(h.getSurface(), w, hh); }
+            @Override public void surfaceDestroyed(@NonNull SurfaceHolder h) { nc.setPreview(null, 0, 0); ed.setSurface(null, 0, 0); }
         });
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, ins) -> {
@@ -197,6 +200,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (edOn) ed.play(false);
         if (camOn) { camOn = false; nc.close(); camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); js("window.onCamLost && onCamLost()"); }
     }
     @Override
@@ -445,6 +449,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     if (!hasPerms()) { askPerms(); js("window.onCam && onCam({ok:false,err:'perm'})"); return; }
+                    if (edOn) { edOn = false; ed.close(); }
                     if (camOn) nc.close();
                     camOn = true;
                     web.setBackgroundColor(Color.TRANSPARENT);
@@ -454,7 +459,31 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void camClose() {
-            runOnUiThread(() -> { if (camOn) { camOn = false; nc.close(); } camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); });
+            runOnUiThread(() -> { if (camOn) { camOn = false; nc.close(); } if (!edOn) { camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); } });
+        }
+        /* review screen: the take plays with the look and the voice effect applied live, with a seek bar; export bakes them in */
+        @JavascriptInterface public boolean edAvailable() { return true; }
+        @JavascriptInterface public void edOpen(String json) {
+            runOnUiThread(() -> {
+                try {
+                    if (camOn) { camOn = false; nc.close(); }
+                    edOn = true;
+                    web.setBackgroundColor(Color.TRANSPARENT);
+                    camView.setVisibility(View.VISIBLE);
+                    ed.open(new JSONObject(json));
+                } catch (Exception e) { js("window.onEd && onEd({ok:false,err:" + JSONObject.quote(e.toString()) + "})"); }
+            });
+        }
+        @JavascriptInterface public void edClose() {
+            runOnUiThread(() -> { if (edOn) { edOn = false; ed.close(); } if (!camOn) { camView.setVisibility(View.GONE); web.setBackgroundColor(Color.BLACK); } });
+        }
+        @JavascriptInterface public void edParams(String json) { ed.params(json); }
+        @JavascriptInterface public void edFx(String fx, int wet) { ed.fx(fx, wet); }
+        @JavascriptInterface public void edPlay(boolean on) { ed.play(on); }
+        @JavascriptInterface public void edSeek(int ms) { ed.seek(ms); }
+        @JavascriptInterface public void edPanel(float frac) { ed.panel(frac); }
+        @JavascriptInterface public void edExport(String json) {
+            try { ed.export(new JSONObject(json)); } catch (Exception e) { js("window.onEdExport && onEdExport({ok:false,err:'json'})"); }
         }
         @JavascriptInterface public void camParams(String json) { nc.params(json); }
         @JavascriptInterface public void camSnap() { nc.snap(); }

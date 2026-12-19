@@ -35,6 +35,7 @@ import android.opengl.EGLExt;
 import android.opengl.EGLSurface;
 import android.opengl.GLES11Ext;
 import android.opengl.GLES20;
+import android.opengl.GLES30;
 import android.opengl.GLUtils;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -250,7 +251,9 @@ final class NativeCam {
         if (audio != null) { audio.quit(); audio = null; }
         if (gl != null) {
             final HandlerThread t = glThread;
-            gl.post(() -> { releaseEgl(); t.quitSafely(); });
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            gl.post(() -> { try { releaseEgl(); } finally { done.countDown(); t.quitSafely(); } });
+            try { done.await(900, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { }
         }
         if (camThread != null) camThread.quitSafely();
         gl = null; cam = null; glThread = null; camThread = null;
@@ -274,8 +277,8 @@ final class NativeCam {
     private volatile int prevW = 0, prevH = 0;
     private volatile Surface previewTarget;
 
-    private static final String VS = "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
-    private static final String FS = "#extension GL_OES_EGL_image_external : require\n"
+    static final String VS = "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
+    static final String FS = "#extension GL_OES_EGL_image_external : require\n"
         + "precision highp float;varying vec2 uv;uniform samplerExternalOES T;uniform mat4 uST;\n"
         + "uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uWarm,uVig,uGrain,uTime,uSm,uGlow,uInt;\n"
         + "uniform sampler2D uLut,uMark;uniform float uLutOn,uSharp,uMarkOn;uniform vec4 uMarkR;\n"
@@ -337,12 +340,34 @@ final class NativeCam {
         int[] attr = { EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8,
             EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT, 0x3142 /*EGL_RECORDABLE_ANDROID*/, 1, EGL14.EGL_NONE };
         EGLConfig[] cfg = new EGLConfig[1]; int[] n = new int[1];
-        EGL14.eglChooseConfig(dpy, attr, 0, cfg, 0, 1, n, 0); eglCfg = cfg[0];
-        eglCtx = EGL14.eglCreateContext(dpy, eglCfg, EGL14.EGL_NO_CONTEXT, new int[]{EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE}, 0);
+        es3 = false;
+        try {
+            int[] a3 = attr.clone(); a3[9] = EGL14.EGL_OPENGL_ES2_BIT | 0x40 /*EGL_OPENGL_ES3_BIT_KHR*/;
+            if (EGL14.eglChooseConfig(dpy, a3, 0, cfg, 0, 1, n, 0) && n[0] > 0) {
+                EGLContext c3 = EGL14.eglCreateContext(dpy, cfg[0], EGL14.EGL_NO_CONTEXT, new int[]{EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE}, 0);
+                if (c3 != null && c3 != EGL14.EGL_NO_CONTEXT) { eglCfg = cfg[0]; eglCtx = c3; es3 = true; }
+            }
+        } catch (Throwable ignored) { es3 = false; }
+        if (!es3) {
+            EGL14.eglChooseConfig(dpy, attr, 0, cfg, 0, 1, n, 0); eglCfg = cfg[0];
+            eglCtx = EGL14.eglCreateContext(dpy, eglCfg, EGL14.EGL_NO_CONTEXT, new int[]{EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE}, 0);
+        }
         pbuf = EGL14.eglCreatePbufferSurface(dpy, eglCfg, new int[]{EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE}, 0);
         EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
 
-        prog = program(VS, FS);
+        prog = program(VS, FS); uc.clear();
+        look2d = new LookGL(false); copyProg = program(VS, COPY_FS); fbo = 0; fboTex = 0; fboW = fboH = 0;
+        pboPrimed = false;
+        if (es3) {
+            try {
+                GLES30.glGenBuffers(2, pbo, 0);
+                for (int i = 0; i < 2; i++) {
+                    GLES30.glBindBuffer(GLES30.GL_PIXEL_PACK_BUFFER, pbo[i]);
+                    GLES30.glBufferData(GLES30.GL_PIXEL_PACK_BUFFER, FW * FH * 4, null, GLES30.GL_STREAM_READ);
+                }
+                GLES30.glBindBuffer(GLES30.GL_PIXEL_PACK_BUFFER, 0);
+            } catch (Throwable e) { es3 = false; }
+        }
         quad = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer();
         quad.put(new float[]{-1, -1, 1, -1, -1, 1, 1, 1}).position(0);
         int[] t = new int[4]; GLES20.glGenTextures(4, t, 0); oesTex = t[0]; lutTex = t[1]; markTex = t[2]; mkTex = t[3]; mkReady = false;
@@ -357,7 +382,7 @@ final class NativeCam {
         if (previewTarget != null) attachPreview(previewTarget);
     }
 
-    private static void texParams(int target) {
+    static void texParams(int target) {
         GLES20.glTexParameteri(target, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
         GLES20.glTexParameteri(target, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
         GLES20.glTexParameteri(target, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
@@ -371,13 +396,13 @@ final class NativeCam {
         return s;
     }
 
-    private static int program(String vs, String fs) {
+    static int program(String vs, String fs) {
         int p = GLES20.glCreateProgram();
         GLES20.glAttachShader(p, shader(GLES20.GL_VERTEX_SHADER, vs)); GLES20.glAttachShader(p, shader(GLES20.GL_FRAGMENT_SHADER, fs));
         GLES20.glLinkProgram(p); return p;
     }
 
-    private Bitmap makeMark() {
+    static Bitmap makeMark() {
         Bitmap b = Bitmap.createBitmap(420, 96, Bitmap.Config.ARGB_8888); Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(0x6B000000); c.drawRoundRect(new RectF(2, 2, 418, 94), 46, 46, p);
@@ -412,10 +437,43 @@ final class NativeCam {
         } catch (Exception ignored) { }
     }
 
-    private int u(String n) { return GLES20.glGetUniformLocation(prog, n); }
+    private final java.util.HashMap<String, Integer> uc = new java.util.HashMap<>();
+    private int u(String n) { Integer l = uc.get(n); if (l == null) { l = GLES20.glGetUniformLocation(prog, n); uc.put(n, l); } return l; }
 
-    private void draw(int W, int H) { draw(W, H, P, false); }
+    // two passes: the beauty frame goes into an offscreen texture (that is what gets recorded), then the look is drawn on top of it for
+    // the screen only, so the look can still be changed after recording. 4K records with one heavy pass instead of two.
+    private boolean es3 = false;
+    private final int[] pbo = new int[2]; private int pboIdx = 0; private boolean pboPrimed = false;
+    private int fbo = 0, fboTex = 0, fboW = 0, fboH = 0, copyProg = 0;
+    private LookGL look2d;
+    static final String COPY_FS = "precision mediump float;varying vec2 uv;uniform sampler2D I;void main(){gl_FragColor=texture2D(I,vec2(uv.x,1.-uv.y));}";
 
+    private void ensureFbo(int w, int h) {
+        if (fbo != 0 && fboW == w && fboH == h) return;
+        if (fbo != 0) { GLES20.glDeleteFramebuffers(1, new int[]{fbo}, 0); GLES20.glDeleteTextures(1, new int[]{fboTex}, 0); }
+        int[] t = new int[1]; GLES20.glGenTextures(1, t, 0); fboTex = t[0];
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, fboTex); texParams(GLES20.GL_TEXTURE_2D);
+        GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, w, h, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0);
+        int[] f = new int[1]; GLES20.glGenFramebuffers(1, f, 0); fbo = f[0];
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo);
+        GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, fboTex, 0);
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+        fboW = w; fboH = h;
+    }
+
+    private void copy(int W, int H) {
+        GLES20.glViewport(0, 0, W, H);
+        GLES20.glUseProgram(copyProg);
+        int a = GLES20.glGetAttribLocation(copyProg, "p");
+        GLES20.glEnableVertexAttribArray(a); GLES20.glVertexAttribPointer(a, 2, GLES20.GL_FLOAT, false, 0, quad);
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, fboTex);
+        GLES20.glUniform1i(GLES20.glGetUniformLocation(copyProg, "I"), 0);
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+    }
+
+    /** the beauty pass: camera, geometry, face, makeup, sharpening. The colour look is left out (it is drawn later by LookGL). */
     private void draw(int W, int H, JSONObject p, boolean neutral) {
         boolean side = sensorRot == 90 || sensorRot == 270;
         float vw = side ? camSize.getHeight() : camSize.getWidth(), vh = side ? camSize.getWidth() : camSize.getHeight();
@@ -437,11 +495,11 @@ final class NativeCam {
         GLES20.glUniform2f(u("uOut"), W, H); GLES20.glUniform2f(u("uVid"), vw, vh); GLES20.glUniform2f(u("uTx"), 1f / vw, 1f / vh);
         GLES20.glUniform1f(u("uScale"), scale); GLES20.glUniform1f(u("uRot"), (float) Math.toRadians(rot));
         GLES20.glUniform1f(u("uMir"), p.optBoolean("mirror", true) ? -1 : 1);
-        GLES20.glUniform1f(u("uBri"), (float) p.optDouble("bri", 1)); GLES20.glUniform1f(u("uCon"), (float) p.optDouble("con", 1));
-        GLES20.glUniform1f(u("uSat"), (float) p.optDouble("sat", 1)); GLES20.glUniform1f(u("uWarm"), (float) p.optDouble("warm", 0));
-        GLES20.glUniform1f(u("uVig"), (float) p.optDouble("vig", 0)); GLES20.glUniform1f(u("uGrain"), (float) p.optDouble("grain", 0));
-        GLES20.glUniform1f(u("uTime"), (System.nanoTime() / 1_000_000) % 1000);
-        GLES20.glUniform1f(u("uSm"), (float) p.optDouble("sm", 0)); GLES20.glUniform1f(u("uGlow"), (float) p.optDouble("glow", 0));
+        GLES20.glUniform1f(u("uBri"), 1); GLES20.glUniform1f(u("uCon"), 1);
+        GLES20.glUniform1f(u("uSat"), 1); GLES20.glUniform1f(u("uWarm"), 0);
+        GLES20.glUniform1f(u("uVig"), 0); GLES20.glUniform1f(u("uGrain"), 0);
+        GLES20.glUniform1f(u("uTime"), 0);
+        GLES20.glUniform1f(u("uSm"), (float) p.optDouble("sm", 0)); GLES20.glUniform1f(u("uGlow"), 0);
         float[] F = faceF; float fa = neutral ? 0 : faceAmt;
         if (F != null && fa > 0 && p.optBoolean("face", false)) {
             // The landmarks are in the detector frame (FW x FH, cover-fitted around the picture centre). The output can have
@@ -471,11 +529,9 @@ final class NativeCam {
             GLES20.glUniform1f(u("uFace"), 0); GLES20.glUniform1f(u("uTeeth"), 0); GLES20.glUniform1f(u("uJawK"), 0);
             GLES20.glUniform1f(u("uFound"), 0); GLES20.glUniform1f(u("uUnder"), 0);
         }
-        GLES20.glUniform1f(u("uInt"), (float) p.optDouble("int", 1));
-        GLES20.glUniform1f(u("uLutOn"), lutOk && !neutral ? 1 : 0); GLES20.glUniform1f(u("uSharp"), (float) p.optDouble("sharp", 0));
-        boolean mark = !neutral && p.optBoolean("mark", true);
-        float mw = .30f, mh = mw * (96f / 420f) * ((float) W / H);
-        GLES20.glUniform1f(u("uMarkOn"), mark ? 1 : 0); GLES20.glUniform4f(u("uMarkR"), .04f, .955f - mh, mw, mh);
+        GLES20.glUniform1f(u("uInt"), 1);
+        GLES20.glUniform1f(u("uLutOn"), 0); GLES20.glUniform1f(u("uSharp"), neutral ? 0 : (float) p.optDouble("sharp", 0));
+        GLES20.glUniform1f(u("uMarkOn"), 0); GLES20.glUniform4f(u("uMarkR"), 0, 0, 1, 1);
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
     }
 
@@ -484,17 +540,27 @@ final class NativeCam {
         try {
             surfTex.updateTexImage(); surfTex.getTransformMatrix(stm);
             loadLut(); uploadMk();
-            if (previewSurf != EGL14.EGL_NO_SURFACE && prevW > 0) {
-                EGL14.eglMakeCurrent(dpy, previewSurf, previewSurf, eglCtx);
-                draw(prevW, prevH); EGL14.eglSwapBuffers(dpy, previewSurf);
-            }
-            if (recording && !paused && encSurf != EGL14.EGL_NO_SURFACE) {
-                EGL14.eglMakeCurrent(dpy, encSurf, encSurf, eglCtx);
-                draw(outW, outH);
-                long ns = System.nanoTime() - pauseTotNs;
-                EGLExt.eglPresentationTimeANDROID(dpy, encSurf, ns);
-                EGL14.eglSwapBuffers(dpy, encSurf);
-                video.drain(false);
+            boolean rec = recording && encSurf != EGL14.EGL_NO_SURFACE;
+            int bw = rec ? outW : prevW, bh = rec ? outH : prevH;
+            if (bw > 0 && bh > 0) {
+                EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
+                ensureFbo(bw, bh);
+                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo);
+                draw(bw, bh, P, false);
+                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+                if (rec && !paused) {
+                    EGL14.eglMakeCurrent(dpy, encSurf, encSurf, eglCtx);
+                    copy(outW, outH);
+                    long ns = System.nanoTime() - pauseTotNs;
+                    EGLExt.eglPresentationTimeANDROID(dpy, encSurf, ns);
+                    EGL14.eglSwapBuffers(dpy, encSurf);
+                    video.drain(false);
+                }
+                if (previewSurf != EGL14.EGL_NO_SURFACE && prevW > 0) {
+                    EGL14.eglMakeCurrent(dpy, previewSurf, previewSurf, eglCtx);
+                    look2d.draw(fboTex, null, bw, bh, 0, 0, prevW, prevH, true, P, lutTex, lutOk, markTex, quad);
+                    EGL14.eglSwapBuffers(dpy, previewSurf);
+                }
             }
             EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
             if (snapReq) doSnap();
@@ -523,7 +589,8 @@ final class NativeCam {
     private void faceTick() {
         if (!P.optBoolean("face", false)) { if (faceAmt > 0) faceAmt = Math.max(0, faceAmt - .1f); return; }
         long now = System.nanoTime() / 1_000_000;
-        if (faceBusy || faceFailed || now - lastFace < 90) return;
+        boolean big = recording && (long) outW * outH > 2_500_000L;
+        if (faceBusy || faceFailed || now - lastFace < (big ? 120 : 90)) return;
         lastFace = now;
         try {
             if (faceDet == null) faceDet = FaceDetection.getClient(new FaceDetectorOptions.Builder()
@@ -537,8 +604,26 @@ final class NativeCam {
             draw(FW, FH, n, true);
             if (facePx == null) facePx = ByteBuffer.allocateDirect(FW * FH * 4).order(ByteOrder.nativeOrder());
             facePx.rewind();
-            GLES20.glReadPixels(0, 0, FW, FH, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, facePx);
-            EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
+            if (big && es3) {
+                // read this frame into one buffer, use the one read last time (already finished on the GPU, so no wait)
+                GLES30.glBindBuffer(GLES30.GL_PIXEL_PACK_BUFFER, pbo[pboIdx]);
+                GLES30.glReadPixels(0, 0, FW, FH, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, 0);
+                int prev = 1 - pboIdx; boolean got = false;
+                if (pboPrimed) {
+                    GLES30.glBindBuffer(GLES30.GL_PIXEL_PACK_BUFFER, pbo[prev]);
+                    java.nio.Buffer mb = GLES30.glMapBufferRange(GLES30.GL_PIXEL_PACK_BUFFER, 0, FW * FH * 4, GLES30.GL_MAP_READ_BIT);
+                    if (mb instanceof ByteBuffer) { ByteBuffer bb = (ByteBuffer) mb; bb.order(ByteOrder.nativeOrder()); facePx.put(bb); facePx.rewind(); got = true; }
+                    GLES30.glUnmapBuffer(GLES30.GL_PIXEL_PACK_BUFFER);
+                }
+                GLES30.glBindBuffer(GLES30.GL_PIXEL_PACK_BUFFER, 0);
+                pboIdx = prev; pboPrimed = true;
+                EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
+                if (!got) return;
+            } else {
+                pboPrimed = false;
+                GLES20.glReadPixels(0, 0, FW, FH, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, facePx);
+                EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
+            }
             Bitmap b = Bitmap.createBitmap(FW, FH, Bitmap.Config.ARGB_8888); facePx.rewind(); b.copyPixelsFromBuffer(facePx);
             android.graphics.Matrix m = new android.graphics.Matrix(); m.preScale(1, faceNoFlip ? 1 : -1);
             Bitmap up = Bitmap.createBitmap(b, 0, 0, FW, FH, m, false); b.recycle();
@@ -848,13 +933,13 @@ final class NativeCam {
             MediaFormat f = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h);
             f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
             f.setInteger(MediaFormat.KEY_BIT_RATE, bitrate); f.setInteger(MediaFormat.KEY_FRAME_RATE, fps);
-            f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
+            f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1); f.setInteger(MediaFormat.KEY_PRIORITY, 0);
             MediaCodec c = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
             try {
                 MediaFormat hp = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h);
                 hp.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
                 hp.setInteger(MediaFormat.KEY_BIT_RATE, bitrate); hp.setInteger(MediaFormat.KEY_FRAME_RATE, fps);
-                hp.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
+                hp.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1); hp.setInteger(MediaFormat.KEY_PRIORITY, 0);
                 hp.setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileHigh);
                 hp.setInteger(MediaFormat.KEY_LEVEL, w * h > 2_100_000 ? MediaCodecInfo.CodecProfileLevel.AVCLevel52 : MediaCodecInfo.CodecProfileLevel.AVCLevel42);
                 c.configure(hp, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
