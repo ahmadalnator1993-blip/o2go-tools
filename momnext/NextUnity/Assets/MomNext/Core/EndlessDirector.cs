@@ -466,6 +466,7 @@ namespace MomNext.Core
             if (best < 0) best = warned;
             if (best < 0) return;
             r.FromLane = r.Lane; r.SinceLane = 0; r.Lane = best;
+            foreach (var h in Hazards) if (h.Type == HazType.Throw && !h.Resolved && h.Lane == best && IsFirstShot(h)) FirstThrow(h);   // it still goes wide
             Fire("car_bump");
         }
 
