@@ -48,6 +48,7 @@ namespace MomNext
             {   // a few frames after the menu shot: the shot is written at the end of its own frame, before the menu hides
                 if (_mode == "heroes") { StartCoroutine(Heroes()); _started = true; _t = 0; return; }
                 if (_mode == "menus") { StartCoroutine(Menus()); _started = true; _t = 0; return; }
+                if (_mode == "showcase") { StartCoroutine(Showcase()); _started = true; _t = 0; return; }   // round v4: every new thing in a run, one still each
                 if (_mode == "stage")
                 {   // the first stage, from the countdown to the finish line, the celebration and the result
                     _game.Pilot = new Autopilot(); _game.StageForCapture(1);
@@ -60,7 +61,7 @@ namespace MomNext
                 if (_time >= 0 && _game.Weather) _game.Weather.SetTimeOfDay(_time);   // CI: show a chosen time of day
                 _started = true; _t = 0; return;
             }
-            if (!_started || _mode == "heroes" || _mode == "menus") return;
+            if (!_started || _mode == "heroes" || _mode == "menus" || _mode == "showcase") return;
             if (_mode == "stage" && !_resultShot && GameObject.Find("StageResult") != null)
             {
                 _resultWait += Time.deltaTime;
@@ -160,6 +161,67 @@ namespace MomNext
                 for (int f = 0; f < 6; f++) yield return null;
             }
             Debug.Log("[capture] menus done"); Application.Quit(0);
+        }
+
+        /// Round v4 (Ahmad 19 Dec): an endless run where the kid can't be caught, and each new move, live obstacle, chase
+        /// moment, hero power and feel effect is called up in turn and photographed from the game's own camera.
+        System.Collections.IEnumerator Showcase()
+        {
+            _game.Pilot = new Autopilot(); _game.BeginEndlessForCapture();
+            for (int f = 0; f < 10; f++) yield return null;
+            if (_game.Endless != null) _game.Endless.Invulnerable = true;
+            for (int f = 0; f < 50; f++) yield return null;
+            yield return Shot("sc-00-run");
+            foreach (var m in new[] { "double", "line", "wire", "wall", "trampoline", "grind", "flip", "perfect", "chain" })
+            {
+                bool ok = _game.MovesForCapture(m); Debug.Log("[capture] moves " + m + " " + ok);
+                for (int f = 0; f < 14; f++) yield return null;
+                yield return Shot("sc-moves-" + m);
+                for (int f = 0; f < 30; f++) yield return null;
+            }
+            _game.LiveLineupForCapture(2.0f); for (int f = 0; f < 4; f++) yield return null;
+            yield return Shot("sc-live-far");
+            _game.LiveLineupForCapture(0.6f); for (int f = 0; f < 4; f++) yield return null;
+            yield return Shot("sc-live-near");
+            _game.ClearLiveLineupForCapture(); for (int f = 0; f < 20; f++) yield return null;
+            bool ahead = false; for (int i = 0; i < 6 && !ahead; i++) { ahead = _game.MomAheadForCapture(); if (!ahead) for (int f = 0; f < 20; f++) yield return null; }
+            for (int f = 0; f < 34; f++) yield return null;
+            yield return Shot("sc-chase-mom-ahead");
+            for (int f = 0; f < 40; f++) yield return null;
+            bool pick = false; for (int i = 0; i < 6 && !pick; i++) { pick = _game.PickupForCapture(); if (!pick) for (int f = 0; f < 20; f++) yield return null; }
+            for (int f = 0; f < 30; f++) yield return null;
+            yield return Shot("sc-chase-pickup");
+            for (int f = 0; f < 60; f++) yield return null;
+            _game.BossForCapture(); for (int f = 0; f < 50; f++) yield return null;
+            yield return Shot("sc-chase-boss");
+            _game.CloseChaseForCapture(); for (int f = 0; f < 30; f++) yield return null;
+            yield return Shot("sc-chase-close");
+            for (int f = 0; f < 80; f++) yield return null;
+            _game.SkateLeadForCapture(); for (int f = 0; f < 20; f++) yield return null;
+            yield return Shot("sc-chase-skate");
+            _game.MomLineForCapture(); for (int f = 0; f < 10; f++) yield return null;
+            yield return Shot("sc-chase-line");
+            for (int f = 0; f < 80; f++) yield return null;
+            bool power = _game.HeroPowerForCapture(); Debug.Log("[capture] hero power " + power);
+            for (int f = 0; f < 12; f++) yield return null;
+            yield return Shot("sc-hero-power");
+            _game.HeroPetWarnForCapture(true); for (int f = 0; f < 10; f++) yield return null;
+            yield return Shot("sc-hero-pet");
+            _game.CoachHintForCapture(3); for (int f = 0; f < 12; f++) yield return null;
+            yield return Shot("sc-feel-coach");
+            _game.RainForCapture(); for (int f = 0; f < 40; f++) yield return null;
+            yield return Shot("sc-feel-rain");
+            _game.NightForCapture(); for (int f = 0; f < 30; f++) yield return null;
+            yield return Shot("sc-feel-night");
+            if (_game.Endless != null) _game.Endless.Invulnerable = false;
+            for (int f = 0; f < 200; f++) yield return null;
+            bool replay = _game.HitReplayForCapture(); Debug.Log("[capture] hit replay " + replay);
+            for (int f = 0; f < 16; f++) yield return null;
+            yield return Shot("sc-feel-replay");
+            for (int f = 0; f < 40; f++) yield return null;
+            _game.DailyChanceForCapture(); for (int f = 0; f < 16; f++) yield return null;
+            yield return Shot("sc-feel-daily-chance");
+            Debug.Log("[capture] showcase done"); Application.Quit(0);
         }
 
         System.Collections.IEnumerator Shot(string name)

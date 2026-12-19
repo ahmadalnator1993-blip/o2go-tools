@@ -143,7 +143,7 @@ jobs:
           [ -x momnext/NextUnity/Builds/Linux/momnext.x86_64 ] || { echo "no linux player"; exit 0; }
           sudo apt-get install -y -q --no-install-recommends ffmpeg libgl1-mesa-dri mesa-utils >/dev/null || true
           OUT=$PWD/momnext/STATUS-evidence/capture; rm -rf "$OUT"; mkdir -p "$OUT"
-          for run in menus:60:-1 stage:120:-1 mom:45:-1 knock:30:-1 heroes:60:-1 story:40:-1 endless:60:-1 ride:27:-1 night:20:3; do
+          for run in menus:60:-1 showcase:90:-1 stage:120:-1 mom:45:-1 knock:30:-1 heroes:60:-1 story:40:-1 endless:60:-1 ride:27:-1 night:20:3; do
             IFS=: read mode secs tod <<< "$run"; game=$mode; [ "$mode" = night ] && game=endless
             timeout 1500 xvfb-run -a -s "-screen 0 540x1170x24" momnext/NextUnity/Builds/Linux/momnext.x86_64 \
               -screen-width 540 -screen-height 1170 -screen-fullscreen 0 -force-glcore -logFile "$OUT/$mode.log" \
