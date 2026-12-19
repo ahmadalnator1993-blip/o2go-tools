@@ -157,12 +157,20 @@ namespace MomNext.Core
             return y0 * (1 - u) + 4 * h * u * (1 - u);
         }
 
+        /// Rain on the shoes (Feel.cs RainGrip): 0 is the dry ease below, unchanged; above 0 a lane change slides a little.
+        public float Slip; float _vx;
+
         public void Step(float dt)
         {
             float target = RunRules.LaneX(Lane);
+            if (Slip > 0) RainGrip.Step(ref X, ref _vx, target, dt, Slip);
+            else
+            {
+            _vx = 0;
             float k = Math.Min(1f, dt / (LaneTimeS / 3f));
             X += (target - X) * k;
             if (Math.Abs(target - X) < 0.01f) X = target;
+            }
             SinceLane += dt; _djSince += dt;
             if (Hanging) { Y = HangY; }
             else if (FloatLeft > 0)
