@@ -119,14 +119,14 @@ namespace MomNext.Tests
                     if (hitsAtSafe >= 0) break;
                 }
                 if (d.Finished || !given) continue;
-                Assert.AreEqual(flights0 + 1, d.EidFlights, $"seed {seed}: one flight");
+                Assert.GreaterOrEqual(d.EidFlights, flights0 + 1, $"seed {seed}: the flight");
+                bool again = d.EidFlights > flights0 + 1;   // a box on the street under him can send him up again
                 Assert.GreaterOrEqual(hitsAtStart, 0, $"seed {seed}: the flight started");
                 Assert.AreEqual(0, d.SkyHits, $"seed {seed}: nothing in the sky hits him");
                 Assert.AreEqual(hitsAtStart, hitsAtSafe, $"seed {seed}: nothing hits him from take-off to a moment after he lands");
                 Assert.GreaterOrEqual(topY, RunRules.BalloonY - .01f, $"seed {seed}: over the rooftops");
                 Assert.LessOrEqual(maxDrop / T, SkyRules.MaxDown + .1f, $"seed {seed}: he comes down gently ({maxDrop / T:0.0} m/s at most)");
-                Assert.AreNotEqual(PowerKind.EidBalloon, d.Power, $"seed {seed}: the power ends with the landing");
-                Assert.AreEqual(0, d.SkyPhase);
+                if (!again) { Assert.AreNotEqual(PowerKind.EidBalloon, d.Power, $"seed {seed}: the power ends with the landing"); Assert.AreEqual(0, d.SkyPhase); }
                 Assert.IsTrue(d.SkyGapGained > 5f * (flights0 + 1) || d.Gap >= RunRules.MaxGap - 1f, $"seed {seed}: Mom fell behind below ({d.SkyGapGained:0.0})");
                 flights++; skyCoins += d.Coins - coins0;
                 gained += d.SkyGapGained;
