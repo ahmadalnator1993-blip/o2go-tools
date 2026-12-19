@@ -61,7 +61,7 @@ namespace MomNext
                 case 1: Seaside(set, detail, rnd, layout, named); break;
                 case 2: Market(set, detail, rnd, layout, named, over); break;
                 case 3: Bazaar(set, detail, rnd, layout, named, over); break;
-                case 4: Jasmine(set, detail, rnd, layout, named); break;
+                case 4: JasmineQuarter(set, detail, rnd, layout, named); break;
                 case 5: Steps(set, detail, rnd, layout, named); break;
             }
             // the quarter's own string lights and bunting across the street
@@ -554,7 +554,7 @@ namespace MomNext
 
         // ---------------------------------------------------------------- 4 the jasmine quarter
 
-        static void Jasmine(Transform set, Transform detail, System.Random rnd, int layout, SignAt sign)
+        static void JasmineQuarter(Transform set, Transform detail, System.Random rnd, int layout, SignAt sign)
         {
             foreach (int side in new[] { -1, 1 })
             {
