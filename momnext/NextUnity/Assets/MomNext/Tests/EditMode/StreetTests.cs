@@ -305,7 +305,7 @@ namespace MomNext.Tests
                     time += s.T1 - s.T0; double last = -100;
                     foreach (var r in p.Rows.Where(r => r.Section == s.Index && r.Height <= 0))
                     {
-                        if (!FairGenerator.NeedsAnswer(r.Row, CoverAt(p, r.T))) continue;
+                        if (!FairGenerator.NeedsAnswer(r.Row, r.Covered)) continue;
                         n++; if (last > -50) minGap = Math.Min(minGap, r.T - last); last = r.T;
                     }
                 }
@@ -421,7 +421,8 @@ namespace MomNext.Tests
             Assert.AreEqual(Street.Intro(Street.Element.Minibus) + 2, Street.Mixed(Street.Element.Minibus));
         }
 
-        static bool Hurts(PlannedRow r) => r.Row.Lanes.Any(x => x.HasValue && !Moves.Harmless(x.Value) && x != HazType.Car);
+        // the street kid's own lanes: a parked car's front is the street itself, and a roof thing is up on a bus
+        static bool Hurts(PlannedRow r) => r.Height <= 0 && r.Row.Lanes.Any(x => x.HasValue && !Moves.Harmless(x.Value) && x != HazType.Car);
         static bool Own(PlannedRow r, Street.Element e)
         {
             switch (e)

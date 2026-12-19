@@ -124,6 +124,8 @@ namespace MomNext.Core
         public float Length;
         /// A thing standing on a bus roof (runner study v3: the dish, the water tank, the roof sign): the roof's height.
         public float Height;
+        /// Lanes under a parked run (or kept for a line, a prop or a minibus) when this row arrives: the street kid's lanes are the others.
+        public bool[] Covered = new bool[3];
         public bool Mandatory => FairGenerator.Mandatory(Row);
     }
 
@@ -359,13 +361,13 @@ namespace MomNext.Core
                 // spread over the stage (one from stage 3, up to three), the stage's own set pieces every third stretch, and the
                 // gas lorry or the souk now and then
                 int id = Level.Def.Id, want = Street.StairsStreets(id) + (Level.Hard && id >= 3 ? 1 : 0);
-                if (StairsPlanned < want && m >= 60 + (QuietFrom - 200) * (StairsPlanned + 0.35) / want && m < QuietFrom - 220) { StairsPlanned++; return SectionKind.Stairs; }
-                if (_intenseCount % 3 == 2)
+                if (StairsPlanned < want && m >= 60 + (QuietFrom - 160) * (StairsPlanned + 0.15) / want && m < QuietFrom - 110) { StairsPlanned++; return SectionKind.Stairs; }
+                if (_intenseCount % 4 == 2)
                 {
                     var k = Level.Def.Sets[_setIdx++ % Level.Def.Sets.Length];
                     return Long(k, maxGap) ? SectionKind.Parking : k;
                 }
-                if (_intenseCount % 3 == 1 && (id >= 5 || Level.Hard)) { var k = NewSets[1 + (id + _intenseCount / 3) % 2]; return Long(k, maxGap) ? SectionKind.Bend : k; }
+                if (_intenseCount % 5 == 3 && (id >= 5 || Level.Hard)) { var k = NewSets[1 + (id + _intenseCount / 5) % 2]; return Long(k, maxGap) ? SectionKind.Bend : k; }
                 return _intenseCount % 2 == 0 ? SectionKind.Parking : (id % 2 == 0 ? SectionKind.Bend : SectionKind.Straight);
             }
             if (m >= _nextStairsM && m > 300)
@@ -390,7 +392,7 @@ namespace MomNext.Core
         {
             switch (k)
             {
-                case SectionKind.Souk: return 7 > maxGap - 1.5;
+                case SectionKind.Souk: return 6 > maxGap - 1.5;
                 case SectionKind.Clothesline: return 7.5 > maxGap - 1.5;
                 case SectionKind.Restaurant: return 7 > maxGap - 1.5;
             }
@@ -769,14 +771,17 @@ namespace MomNext.Core
             double len = chunks * (5.0 + 0.6 * _rng.Value());
             if (s.Kind == SectionKind.Bend) s.Side = _rng.Value() < 0.5f ? -1 : 1;
             Owe(Kin.Dist(t0 + len));
-            double a = t0 + 0.45, b = t0 + len - 0.5;
+            double a = t0 + 0.3, b = t0 + len - 0.5;
             double shift = WeaponIntro(slots, t0);   // a new weapon comes alone first (#25)
             if (shift > 0) _quiet.Add(new[] { t0 + 1.2, t0 + shift });
-            LayRuns(slots, s.Index, a + shift, b, stage, parking);
-            Minibuses(slots, a + shift, b, stage);
-            IntroMover(slots, a + shift, b);
+            ForceIntro(stage);
+            // the ways up that take a lane for a while come first, then the stage's new thing alone, then the parked runs
             Lines(slots, a + shift, b, stage);
             Balloons(slots, a + shift, b);
+            IntroMover(slots, a + shift, b);
+            IntroCat(slots, a + shift, b);
+            LayRuns(slots, s.Index, Runs.Count == 0 && BusRunsPlanned == 0 ? a : a + shift, b, stage, parking);
+            Minibuses(slots, a + shift, b, stage);
             FreeSprings(slots, a + shift, b, stage);
             Patterns(slots, a + shift + 0.6, b, stage, chunks);
             StreetThrows(slots, a + shift + 1.4, b - 0.6, stage, len);
@@ -785,57 +790,82 @@ namespace MomNext.Core
             return len;
         }
 
-        /// Runs of parked cars and buses one after another: bus runs as owed (2-4 buses, their way up by the tier's mix),
-        /// cars between them, gaps from the tier's coverage, never longer than its max stretch with nothing to climb.
+        /// At a stage that brings in a new thing, make sure it comes in its first streets: the bus reached from car roofs
+        /// (stage 2), a spring and a washing line (4), the minibus (7), roof things (13).
+        void ForceIntro(double stage)
+        {
+            if (Level == null || Level.Hard) return;
+            var e = Street.NewAt(Level.Def.Id);
+            if (FirstSeen.ContainsKey(e)) return;
+            if (e == Street.Element.SpringAndLine) _springDebt = Math.Max(_springDebt, 1);
+            if (e == Street.Element.Minibus) _minibusDebt = Math.Max(_minibusDebt, 1);
+            if (e == Street.Element.BusFromCars || e == Street.Element.RoofHazards || e == Street.Element.BalloonAndRoofHop) _busDebt = Math.Max(_busDebt, 1);
+        }
+        bool Introducing(Street.Element e) => Level != null && !Level.Hard && Street.NewAt(Level.Def.Id) == e && !FirstSeen.ContainsKey(e);
+
+        /// Stage 5's crossing cat, the first time: alone, early, in an open lane.
+        void IntroCat(List<Slot> slots, double a, double b)
+        {
+            if (!Introducing(Street.Element.CrossingCat)) return;
+            double t = a + 1.2 + _rng.Value() * 1.5;
+            if (t > b - 1.5 || Quiet(t, 0.2) || Busy(slots, t - 1.6, t + 1.6)) return;
+            int lane = OpenLane(t - 0.6, t + 0.6, _rng.Value());
+            if (lane < 0) return;
+            slots.Add(Authored(t, One(lane, HazType.Cat), "cat"));
+            ShowAlone(Street.Element.CrossingCat, t);
+            CatRows++;
+        }
+
+        /// Runs of parked cars and buses one after another along the lanes, the next one's way up starting as the last one
+        /// ends (in another lane): bus runs as owed (2-4 buses, their way up by the tier's mix), cars between them, the gaps
+        /// from the tier's coverage, never longer than its max stretch with nothing to climb.
         void LayRuns(List<Slot> slots, int idx, double a, double b, double stage, bool parking)
         {
             int tier = Street.Tier(stage); float maxGap = Street.MaxGap(stage);
-            double cov = Math.Min(.85, Street.Coverage[tier] * (parking ? 1.25 : 1.1));
-            double cursor = Math.Max(a, Math.Min(a + 2.5, _lastUpEnd + maxGap - 2.0));
-            if (Runs.Count == 0 && UpSpans.Count == 0) cursor = a;   // the first plank straight after the warm-up
-            for (int guard = 0; guard < 24 && cursor < b - 1.6; guard++)
+            // the street carries the coverage of the whole run (rests and set pieces have none): about 1 / 0.62 of the target
+            double cov = Math.Min(0.92, Street.Coverage[tier] / 0.62 * (parking ? 1.08 : 0.95));
+            double cursor = Math.Max(a, Math.Min(a + 2.0, _lastUpEnd + maxGap - 2.5));
+            bool first = Runs.Count == 0 && BusRunsPlanned == 0 && _covers.Count == 0;
+            if (first) cursor = a;
+            for (int guard = 0; guard < 30 && cursor < b - 1.4; guard++)
             {
                 if (Kin.Dist(cursor) > QuietFrom - 70) break;   // nothing parked over a stage's finish line
-                bool bus = _busDebt >= 1 || (_busDebt > 0.3 && _rng.Value() < _busDebt) || (BusRunsPlanned == 0 && cursor > 8.5);
+                bool bus = !first && (_busDebt >= 0.6 || (BusRunsPlanned == 0 && cursor > 8.5));
                 float r1 = _rng.Value(), r2 = _rng.Value(), r3 = _rng.Value(), r4 = _rng.Value();
-                int lane = PickRunLane(cursor, Math.Min(b, cursor + 2.6), r1);
-                if (lane < 0) { cursor += 0.8; continue; }
-                double end;
-                if (bus)
-                {
-                    end = LayBus(slots, idx, lane, cursor, b, stage, r2, r3, r4);
-                    if (end < 0) bus = false;
-                }
-                else end = -1;
-                if (!bus)
-                {
-                    int cars = 2 + (int)(r2 * 3.99);
-                    bool ramp = _rampDebt >= 1 || r3 < 0.5f || Runs.Count == 0;
+                int lane = PickRunLane(cursor, Math.Min(b, cursor + 2.2), r1);
+                if (lane < 0) { cursor += 0.5; continue; }
+                double end = bus ? LayBus(slots, idx, lane, cursor, b, stage, r2, r3, r4) : -1;
+                if (end < 0)
+                {   // parked cars: the very first run of all has its plank and three cars (the first thing to climb)
+                    int cars = first ? 3 : 2 + (int)(r2 * 3.99);
+                    bool ramp = first || _rampDebt >= 1 || r3 < 0.5f;
                     double front = cursor + (ramp ? Upper.RampLen / Kin.Speed(cursor) + 0.1 : 0.15);
                     double m = Kin.Dist(front), metres = Upper.Length(cars);
                     double e = TimeAt(m + metres);
                     if (e > b) { metres = Math.Max(Upper.Length(2), Kin.Dist(b) - m); e = TimeAt(m + metres); }
-                    if (e > b + 0.3 || !CanCover(lane, cursor - 0.3, e + LandClear)) { cursor += 0.7; continue; }
+                    if (e > b + 0.3 || !CanCover(lane, cursor - 0.3, e + LandClear)) { cursor += 0.5; continue; }
                     var run = Cars(slots, idx, lane, front, (float)metres, ramp, true);
                     end = run.EndT;
                     if (ramp) _rampDebt -= 1;
                 }
+                first = false;
                 _lastRunLane = lane; _lastUpEnd = Math.Max(_lastUpEnd, end);
                 // a second lane of parked cars beside it now and then (two lanes side by side)
-                if (_rng.Value() < Street.TwoLanes[tier] && end - cursor > 1.4)
+                if (_rng.Value() < Street.TwoLanes[tier] && end - cursor > 1.2)
                 {
-                    int o = (lane + 1 + (_rng.Value() < 0.5f ? 0 : 1)) % 3; double f2 = cursor + 0.35 + 0.4 * _rng.Value();
+                    int o = (lane + 1 + (_rng.Value() < 0.5f ? 0 : 1)) % 3; double f2 = cursor + 0.3 + 0.3 * _rng.Value();
                     bool ramp2 = _rng.Value() < 0.5f; double fr = f2 + (ramp2 ? Upper.RampLen / Kin.Speed(f2) : 0);
                     double m2 = Kin.Dist(fr), e2 = Math.Min(end, b);
-                    if (e2 - fr > 0.6 && CanCover(o, f2 - 0.3, e2 + LandClear))
+                    if (e2 - fr > 0.5 && CanCover(o, f2 - 0.3, e2 + LandClear))
                     {
                         Cars(slots, idx, o, fr, (float)Math.Max(Upper.Length(2), Kin.Dist(e2) - m2), ramp2, true);
                         if (ramp2) _rampDebt -= 1;
                     }
                 }
-                double on = end - cursor, gap = on * (1 - cov) / cov * (0.6 + 0.8 * _rng.Value());
-                gap = Math.Max(0.5, Math.Min(maxGap - 2.0, gap));
-                cursor = end + gap;
+                // the next run's way up begins about as this one ends: the gap between them follows the coverage
+                double on = end - cursor, gap = on * (1 - cov) / cov * (0.7 + 0.6 * _rng.Value());
+                gap = Math.Max(0.15, Math.Min(maxGap - 2.5, gap));
+                cursor = end + gap - 0.55;
             }
         }
 
@@ -873,6 +903,7 @@ namespace MomNext.Core
         {
             double es = ElemStage(cursor); int tier = Street.Tier(stage);
             var way = Street.PickWay(stage, r2);
+            if (Introducing(Street.Element.BusFromCars)) way = Street.Way.CarStep;   // stage 2's new way up, in its first bus run
             if (way == Street.Way.CarStep && !Street.Has(es, Street.Element.BusFromCars)) way = Street.Way.Ramp;
             if (way == Street.Way.Spring && !Street.Has(es, Street.Element.SpringAndLine)) way = Street.Way.Ramp;
             if (way == Street.Way.Stairs && !Street.Has(es, Street.Element.StairsStreet)) way = Street.Way.Ramp;
@@ -930,8 +961,8 @@ namespace MomNext.Core
                 if (p == 0 && hop) ShowAlone(Street.Element.BalloonAndRoofHop, f, run.EndT - f);
                 // a roof thing to jump (the dish, the water tank, the roof sign): one at stage 13 on, one bus run in four from 16
                 double dur = run.EndT - f;
-                bool roofOn = Street.Has(es, Street.Element.RoofHazards) && dur >= 1.0 && f + Math.Max(0.35, 0.4 * dur) <= run.EndT - 0.55
-                    && (es >= Street.RoofHazardFrom ? _rng.Value() < Street.RoofHazardShare : !FirstSeen.ContainsKey(Street.Element.RoofHazards) && _rng.Value() < 0.6f);
+                bool roofOn = Street.Has(es, Street.Element.RoofHazards) && dur >= 0.85 && f + Math.Max(0.35, 0.4 * dur) <= run.EndT - 0.5
+                    && (es >= Street.RoofHazardFrom ? _rng.Value() < Street.RoofHazardShare * 1.3f : !FirstSeen.ContainsKey(Street.Element.RoofHazards));
                 if (roofOn)
                 {
                     double rt = f + Math.Max(0.35, 0.4 * dur);
@@ -969,10 +1000,10 @@ namespace MomNext.Core
                     for (int k = 0; k < 2 && !placed; k++, side = -side)
                     {
                         int ml = run.Lane + side;
-                        if (ml < 0 || ml > 2 || Covered(ml, tm - 2.2, tm + 0.6) || Quiet(tm, 1.0)) continue;
-                        if (!CanCover(ml, tm - 2.2, tm + 0.6)) continue;
+                        if (ml < 0 || ml > 2 || Covered(ml, tm - 1.6, tm + 0.4) || Quiet(tm, 1.0)) continue;
+                        if (!CanCover(ml, tm - 1.6, tm + 0.4)) continue;
                         slots.Add(new Slot { T = tm, Row = One(ml, HazType.Minibus), Tag = "minibus", TagLane = -1, Length = MinibusLength, Need = run });   // and the rule (StreetFairness)
-                        AddCover(ml, tm - 2.2, tm - 0.25, true);   // nothing else in its lane while it drives in
+                        AddCover(ml, tm - 1.6, tm - 0.25, true);   // nothing else in its lane while it drives in
                         ShowAlone(Street.Element.Minibus, tm);
                         run.Beside = ml; placed = true; MinibusesPlanned++; _minibusDebt -= 1;
                     }
@@ -1107,6 +1138,7 @@ namespace MomNext.Core
                 double t = a + c * span + 0.3 + _rng.Value() * Math.Max(0, span - 3.6);
                 if (t > b - 2.4 || Quiet(t, 0.6) || NearThrow(slots, t - 1.0, t + 3.0)) continue;
                 var pat = (Street.Pattern)(int)(_rng.Value() * 7.999f);
+                if (Introducing(Street.Element.Funnel)) pat = Street.Pattern.Funnel;   // stage 11 shows its funnel in its first streets
                 if (!Street.PatternOpen(pat, es) || pat == Street.Pattern.RoofHop || pat == Street.Pattern.StairRhythm) pat = Street.Pattern.Zigzag;
                 var open = OpenLanes(t - 0.4, t + 3.2);
                 int l = (int)(_rng.Value() * 2.999f), o = (l + 1 + (_rng.Value() < 0.5f ? 0 : 1)) % 3;
@@ -1189,7 +1221,7 @@ namespace MomNext.Core
                         }
                         break;
                 }
-                if (done) { Count(pat); PatternsPlanned++; _quiet.Add(new[] { t - 0.3, t + 2.6 }); }
+                if (done) { Count(pat); PatternsPlanned++; }
             }
         }
         readonly List<double[]> _baits = new List<double[]>();
@@ -1209,6 +1241,8 @@ namespace MomNext.Core
                 double tt = a + (b - a) * (k + 0.2 + 0.6 * _rng.Value()) / n;
                 int lane = (int)(_rng.Value() * 2.999f);
                 float who = _rng.Value(), wv = _rng.Value();
+                for (int tries = 0; tries < 4 && (Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || HurtNear(slots, tt, 0.35)); tries++)
+                    tt = a + (b - a) * _rng.Value();
                 if (tt > b || Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9)) continue;
                 if (Covered(lane, tt - 0.3, tt + 0.3)) { lane = OpenLane(tt - 0.3, tt + 0.3, who); if (lane < 0) continue; }
                 string tag = "mom";
@@ -1221,6 +1255,17 @@ namespace MomNext.Core
             }
         }
 
+        /// Something to hit among the authored rows within r seconds of t (vehicle fronts and bonus props aside).
+        static bool HurtNear(List<Slot> slots, double t, double r)
+        {
+            foreach (var sl in slots)
+            {
+                if (sl.Base || sl.Row == null || Math.Abs(sl.T - t) >= r) continue;
+                for (int l = 0; l < 3; l++) { var h = sl.Row.Lanes[l]; if (h.HasValue && !Moves.Harmless(h.Value) && h != HazType.Car) return true; }
+            }
+            return false;
+        }
+
         /// The street's rhythm: rows that need an answer at the tier's rate per 10 s, never closer than its minimum gap to
         /// another such row, kept off any authored row; between them now and then one thing in one lane.
         void BeatSlots(List<Slot> slots, double a, double b, double stage)
@@ -1230,9 +1275,7 @@ namespace MomNext.Core
             for (double t = a; t <= b - 0.3; t += every * (0.88 + 0.24 * _rng.Value()))
             {
                 if (Quiet(t, 0)) continue;
-                bool near = false;
-                foreach (var sl in slots) if (!sl.Base && Math.Abs(sl.T - t) < gap) { near = true; break; }
-                if (near) continue;
+                if (HurtNear(slots, t, gap)) continue;   // off any authored row with something to hit (parked fronts and props aside)
                 slots.Add(new Slot { T = t, Beat = true });
                 double mid = t + every / 2;
                 if (_rng.Value() < 0.35f && mid < b && !Quiet(mid, 0)) slots.Add(new Slot { T = mid, Filler = true });
@@ -1311,9 +1354,12 @@ namespace MomNext.Core
         {
             double stage = StageAt(t0); float maxGap = Street.MaxGap(stage);
             if (Level != null && Kin.Dist(t1) > QuietFrom - 60) return;
-            if (t1 - _lastUpEnd < maxGap - 1.5) return;
+            // the stretch the next section adds with nothing parked in it (a set piece), on top of this one
+            var nk = _pendingIntense;
+            double next = nk == SectionKind.Clothesline ? 7.5 : nk == SectionKind.Restaurant ? 7 : nk == SectionKind.Souk ? Math.Min(11, maxGap - 1.5) : 1.0;
+            if (t1 + next - _lastUpEnd < maxGap - 1.0) return;
             // the start: from just after the section starts until a second before the first thing in its lane
-            if (t1 - t0 > 5.5)
+            if (t1 - t0 > 5.5 || t0 - _lastUpEnd > 1.2)
             {
                 int best = -1; double bestEnd = 0;
                 for (int l = 0; l < 3; l++)
@@ -1333,7 +1379,7 @@ namespace MomNext.Core
                 }
             }
             // the end: from just before the section ends on into the next one
-            if (t1 - _lastUpEnd > 3.0)
+            if (t1 - _lastUpEnd > 2.0 || next > 2)
             {
                 double f = t1 - 0.45;
                 int lane = OpenLane(f - 1.2, f + 2.2, _rng.Value());
@@ -1527,6 +1573,7 @@ namespace MomNext.Core
                         if (!Gen.TryAccept(c, gap)) continue;
                         _lastRowT = sl.T;
                         Add(sl.T, c, false, sl.Beat ? "beat" : "fill", -1, idx, 0, 0, mv, ml);
+                        MarkCovered(sl.T, cov);
                         if (sl.Beat) Beats++;
                         break;
                     }
@@ -1537,6 +1584,7 @@ namespace MomNext.Core
                 {
                     _lastRowT = sl.T;
                     Add(sl.T, sl.Row, sl.AllLanes, sl.Tag, sl.TagLane, idx, sl.Warn, sl.Length, sl.Move, sl.MoveLane, sl.Height);
+                    MarkCovered(sl.T, cov);
                     if (sl.Run != null && Kin.Dist(sl.T) < QuietFrom) Runs.Add(sl.Run);
                     if (sl.Key != null) _accepted.Add(sl.Key);
                     if (sl.Length > 0 && Kin.Dist(sl.T) < QuietFrom)
@@ -1549,6 +1597,12 @@ namespace MomNext.Core
         }
 
         readonly HashSet<object> _accepted = new HashSet<object>();
+        void MarkCovered(double t, bool[] cov)
+        {
+            if (Rows.Count == 0 || Math.Abs(Rows[Rows.Count - 1].T - t) > 1e-9) return;   // past the finish line: not added
+            var c = new bool[3]; for (int l = 0; l < 3; l++) c[l] = cov[l];
+            Rows[Rows.Count - 1].Covered = c;
+        }
         /// Authored rows left out, by tag (for tuning: the tests print them).
         public readonly Dictionary<string, int> DropsByTag = new Dictionary<string, int>();
         void Drop(Slot sl)
