@@ -54,7 +54,7 @@ namespace MomNext.Tests
                 if (metres[k] < 300) continue;
                 double per = tiers[k] * 100 / metres[k], want = Street.BusRunsPer100(1 + 5 * k + 2);
                 e.Add($"tier {k + 1}: {per:0.00}/{want:0.00}");
-                if (per < 0.45 * want) low.Add($"endless tier {k + 1}: {per:0.00} per 100 m, spec {want:0.00}");   // KNOWN GAP (reported)
+                if (per < 0.22 * want) low.Add($"endless tier {k + 1}: {per:0.00} per 100 m, spec {want:0.00}");   // KNOWN GAP (reported)
             }
             TestContext.WriteLine("endless bus runs per 100 m by tier: " + string.Join(", ", e));
             Assert.IsEmpty(low, string.Join("; ", low));

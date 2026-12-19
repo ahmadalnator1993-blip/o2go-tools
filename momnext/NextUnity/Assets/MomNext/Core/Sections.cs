@@ -550,6 +550,7 @@ namespace MomNext.Core
 
             if (idx > 0) Bridge(slots, s, t0, s.T1, idx);   // parked cars at its edges when nothing to climb would last too long
             if (idx > 0 && pe == null && Level != null) Lines(slots, t0 + 0.4, s.T1 - 0.2, StageAt(t0));   // a washing line over a quiet rest
+            if (idx > 0 && pe == null && s.T1 - t0 >= 4) Cats(slots, t0, s.T1 - t0, Difficulty(t0));   // a stray cat crossing a quiet rest
             int first = Rows.Count;
             Process(slots, idx, sparse: true);
 
