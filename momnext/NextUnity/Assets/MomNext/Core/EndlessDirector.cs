@@ -445,15 +445,21 @@ namespace MomNext.Core
         /// leaves one), so he never runs on inside the car.
         void Bump(Hazard car)
         {
-            var r = Runner; int best = -1;
+            var r = Runner; int best = -1, thrown = -1;
             foreach (int to in new[] { car.Lane - 1, car.Lane + 1, car.Lane - 2, car.Lane + 2 })
             {
                 if (to < 0 || to > 2) continue;
-                bool busy = false;
+                bool busy = false, slipper = false;
                 foreach (var h in Hazards)
+                {
                     if ((h.Type == HazType.Car || h.Type == HazType.Ramp) && h.Lane == to && Distance - h.At > -h.RampLen - 3 && Distance - h.At < h.Length) { busy = true; break; }
-                if (!busy) { best = to; break; }
+                    if (h.Type == HazType.Throw && !h.Resolved && h.Lane == to && h.T - Clock < 1.2) slipper = true;
+                }
+                if (busy) continue;
+                if (slipper) { if (thrown < 0) thrown = to; continue; }   // never knocked into the lane her slipper is coming down
+                best = to; break;
             }
+            if (best < 0) best = thrown;
             if (best < 0) return;
             r.FromLane = r.Lane; r.SinceLane = 0; r.Lane = best;
             Fire("car_bump");

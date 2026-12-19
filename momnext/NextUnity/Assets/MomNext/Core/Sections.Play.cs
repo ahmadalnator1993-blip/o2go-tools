@@ -168,7 +168,10 @@ namespace MomNext.Core
             int a = Play.Value() < 0.5f ? 0 : 2, b = 1, c = 2 - a;
             double c0 = t0 + 1.4, end = t0 + len - 1.2;
             float metres = (float)(Kin.Dist(end) - Kin.Dist(c0));
-            slots.Add(new Slot { T = c0, Row = One(a, HazType.Ramp), Tag = "truck", TagLane = -1, Length = Upper.BusRun(Upper.Buses(metres)) });
+            var run = new PlannedRun { Lane = a, Section = SectionIndexHint, T = c0, M = Kin.Dist(c0), Length = Upper.BusRun(Upper.Buses(metres)), Ramp = true, Kind = "truck" };
+            run.EndM = run.M + run.Length; run.EndT = TimeAt(run.EndM); run.WayM = run.M - Upper.BusRampLen; run.WayT = TimeAt(run.WayM);
+            slots.Add(new Slot { T = c0, Row = One(a, HazType.Ramp), Tag = "truck", TagLane = -1, Length = run.Length, Own = a + 1, Run = run, Key = run });
+            AddCover(a, run.WayT - 0.3, run.EndT + LandClear);   // runner study v3: its lane is the lorry's (the kid up top comes down there)
             int k = 0;
             for (double t = t0 + 2.3; t < t0 + len - 1.9; t += 1.25 - 0.1 * D, k++)
             {

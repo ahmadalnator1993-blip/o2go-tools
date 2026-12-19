@@ -154,7 +154,8 @@ namespace MomNext.Core
             foreach (var o in Hazards)
             {
                 if (o == h || o.Resolved) continue;
-                if (o.Length > 0 && o.Lane == lane && h.At > o.At - o.RampLen - 6 && h.At < o.At + o.Length + 4) return false;
+                // runner study v3: a parked run's lane is fine for a warning shot (it lands on the roofs), but not the minibus's
+                if (o.Type == HazType.Minibus && o.Lane == lane && Math.Abs(o.T - h.T) < 1.5) return false;
                 if (Moves.Harmless(o.Type) || Math.Abs(o.T - h.T) >= FirstClear) continue;
                 if (o.AllLanes || o.Lane != Runner.Lane) return false;
             }
@@ -223,6 +224,7 @@ namespace MomNext.Core
                 if (inLane || magnet) { h.Cleared = true; Letters++; Score += LetterScore; GainCoins(LetterCoins); Fire("letter"); }
                 return true;
             }
+            if (h.Type == HazType.Auntie && Grace > 0) { h.Cleared = true; return true; }   // just revived: she does not see him
             if (h.Type == HazType.Auntie)
             {   // a jump (a wave) right under her window and she keeps quiet and throws him coins; otherwise «هيّو هون!»
                 if (inLane && Runner.Airborne && !Runner.Floating && !Runner.Hanging) { h.Cleared = true; AuntieWaves++; GainCoins(AuntieCoins); Score += AuntieScore; Fire("auntie_wave"); }

@@ -837,7 +837,7 @@ namespace MomNext.Core
                 double end = bus ? LayBus(slots, idx, lane, cursor, b, stage, r2, r3, r4) : -1;
                 if (end < 0)
                 {   // parked cars: the very first run of all has its plank and three cars (the first thing to climb)
-                    int cars = first ? 3 : 2 + (int)(r2 * 3.99);
+                    int cars = first ? 3 : 3 + (int)(r2 * 3.99);
                     bool ramp = first || _rampDebt >= 1 || r3 < 0.5f;
                     double front = cursor + (ramp ? Upper.RampLen / Kin.Speed(cursor) + 0.1 : 0.15);
                     double m = Kin.Dist(front), metres = Upper.Length(cars);
@@ -862,10 +862,11 @@ namespace MomNext.Core
                         if (ramp2) _rampDebt -= 1;
                     }
                 }
-                // the next run's way up begins about as this one ends: the gap between them follows the coverage
-                double on = end - cursor, gap = on * (1 - cov) / cov * (0.7 + 0.6 * _rng.Value());
-                gap = Math.Max(0.15, Math.Min(maxGap - 2.5, gap));
-                cursor = end + gap - 0.55;
+                // the next run's front comes `gap` after this one's last bumper (its way up already under way beside it): the
+                // gap follows the coverage
+                double on = Math.Max(0.5, end - cursor - 0.5), gap = on * (1 - cov) / cov * (0.7 + 0.6 * _rng.Value());
+                gap = Math.Max(0.1, Math.Min(maxGap - 2.5, gap));
+                cursor = end + gap - 0.75;
             }
         }
 
@@ -1001,7 +1002,7 @@ namespace MomNext.Core
                     {
                         int ml = run.Lane + side;
                         if (ml < 0 || ml > 2 || Covered(ml, tm - 1.6, tm + 0.4) || Quiet(tm, 1.0)) continue;
-                        if (!CanCover(ml, tm - 1.6, tm + 0.4)) continue;
+                        if (Covered(3 - ml - run.Lane, tm - 0.7, tm + 0.4)) continue;   // the third lane stays open: up the ramp, or over there
                         slots.Add(new Slot { T = tm, Row = One(ml, HazType.Minibus), Tag = "minibus", TagLane = -1, Length = MinibusLength, Need = run });   // and the rule (StreetFairness)
                         AddCover(ml, tm - 1.6, tm - 0.25, true);   // nothing else in its lane while it drives in
                         ShowAlone(Street.Element.Minibus, tm);
@@ -1244,6 +1245,7 @@ namespace MomNext.Core
                 for (int tries = 0; tries < 4 && (Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9) || HurtNear(slots, tt, 0.35)); tries++)
                     tt = a + (b - a) * _rng.Value();
                 if (tt > b || Quiet(tt, 0.4) || NearThrow(slots, tt - 0.9, tt + 0.9)) continue;
+                if (OpenLanes(tt - 0.5, tt + 0.3).Count < 2) continue;   // she throws into an open lane and leaves another open
                 if (Covered(lane, tt - 0.3, tt + 0.3)) { lane = OpenLane(tt - 0.3, tt + 0.3, who); if (lane < 0) continue; }
                 string tag = "mom";
                 if (AuntAt >= 0 && tt > AuntAt + 3 && who < AuntThrows) tag = "aunt";
@@ -1357,9 +1359,12 @@ namespace MomNext.Core
             // the stretch the next section adds with nothing parked in it (a set piece), on top of this one
             var nk = _pendingIntense;
             double next = nk == SectionKind.Clothesline ? 7.5 : nk == SectionKind.Restaurant ? 7 : nk == SectionKind.Souk ? Math.Min(11, maxGap - 1.5) : 1.0;
-            if (t1 + next - _lastUpEnd < maxGap - 1.0) return;
-            // the start: from just after the section starts until a second before the first thing in its lane
-            if (t1 - t0 > 5.5 || t0 - _lastUpEnd > 1.2)
+            bool need = t1 + next - _lastUpEnd >= maxGap - 1.0;
+            if (!need && _rng.Value() < 0.35f) return;   // most rests still end with a few parked cars (the street is never bare)
+            var ev = Events.Count > 0 && Events[Events.Count - 1].Section == idx ? Events[Events.Count - 1] : null;
+            // the start: from just after the section starts until a second before the first thing in its lane (never in an
+            // event with a spot of its own: Dad, the hiding place, the ball, the wedding's free lane, the chips)
+            if (need && (t1 - t0 > 5.5 || t0 - _lastUpEnd > 1.2) && (ev == null || ev.Lane < 0))
             {
                 int best = -1; double bestEnd = 0;
                 for (int l = 0; l < 3; l++)
@@ -1379,7 +1384,7 @@ namespace MomNext.Core
                 }
             }
             // the end: from just before the section ends on into the next one
-            if (t1 - _lastUpEnd > 2.0 || next > 2)
+            if (t1 - _lastUpEnd > 2.0 || next > 2 || !need)
             {
                 double f = t1 - 0.45;
                 int lane = OpenLane(f - 1.2, f + 2.2, _rng.Value());
@@ -1680,6 +1685,7 @@ namespace MomNext.Core
 
         bool LaneFree(int lane, double t, int firstRow)
         {
+            foreach (var k in _covers) if (k.Lane == lane && t >= k.From && t <= k.To && !k.NoLand) return false;   // not under a parked run
             for (int i = Math.Max(0, firstRow - 2); i < Rows.Count; i++)
                 if (Rows[i].Row.Lanes[lane].HasValue && Math.Abs(Rows[i].T - t) < 0.45) return false;
             return true;
