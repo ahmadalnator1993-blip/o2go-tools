@@ -35,6 +35,16 @@ namespace MomNext.Core
         public const float BalloonTime = 3.2f;      // seconds up there
         public const float OverAll = 2.4f;          // feet above this clear anything on the street
         public const float OverBlock = 1.15f;       // feet above this, hanging or floating, pass over carts and stalls
+        // ---- the kid's new verbs (Ahmad 19 Dec: «دبل جمب»; runner study v4 items 12-18, Core/EndlessDirector.Moves.cs) ----
+        /// A second jump in the air, once per landing: from the street it gets the feet up to about this height, enough to
+        /// step onto a bus roof (Upper.BusTop) and still under OverAll, so a double jump never clears a cart or a slipper.
+        public const float AirJumpPeak = 2.3f;
+        /// No air move in the last moments of a jump: a swipe that early is kept by the buffer and jumps again on landing.
+        public const float AirLate = 0.15f;
+        /// A flip in the air (a swipe up once the air jump is spent) takes this long; landing in its last FlipGrace still counts.
+        public const float FlipTime = 0.42f, FlipGrace = 0.1f;
+        /// Feet height while running along a house wall, and the longest a wall run lasts.
+        public const float WallY = 1.6f, WallMax = 1.4f;
 
         public static float LaneX(int lane) => Lanes[Math.Max(0, Math.Min(2, lane))];
         /// The Hara demo's speed curve (the endless and stage curves are Kinematics, Sections.cs).
@@ -68,11 +78,40 @@ namespace MomNext.Core
         /// Off the ground in any way: jumping, hanging, floating, or dropping from a roof.
         public bool InAir => Airborne || Hanging || Floating || Y > Floor + 0.05f;
         public int Hangs, Balloons;
-        public void Hang(float feet) { Hanging = true; HangY = feet; JumpT = -1; DropT = -1; SlideT = -1; _vy = 0; Hangs++; }
+        public void Hang(float feet) { Hanging = true; HangY = feet; JumpT = -1; DropT = -1; SlideT = -1; _vy = 0; Hangs++; _airUsed = 0; FlipT = -1; WallLeft = 0; }
         public void Release() { if (!Hanging) return; Hanging = false; _vy = 0; }
-        public void Lift(float seconds) { Hanging = false; FloatLeft = seconds; JumpT = -1; DropT = -1; SlideT = -1; _vy = 0; Balloons++; }
+        public void Lift(float seconds) { Hanging = false; FloatLeft = seconds; JumpT = -1; DropT = -1; SlideT = -1; _vy = 0; Balloons++; _airUsed = 0; FlipT = -1; WallLeft = 0; }
         public bool Sliding => SlideT >= 0;
         public int LaneChanges, Jumps, Slides, DoubleJumps;
+
+        // ---- the new verbs (all off on a plain RunnerSim: the endless director turns them on) ----
+        /// Air jumps allowed per landing (the endless director gives every runner one); AirJumpsDone counts them.
+        public int AirJumps, AirJumpsDone; int _airUsed; bool _air;
+        public bool AirJumpReady => AirJumps > _airUsed;
+        /// The jump in the air right now is the double jump (for the picture's spin).
+        public bool AirJumping => _air && Airborne;
+        /// Flips in the air: FlipT is the running flip's clock (-1 none); Flips finished, FlipsMissed landed on mid-flip.
+        public bool FlipsOn; public float FlipT = -1; public int Flips, FlipsMissed;
+        public bool Flipping => FlipT >= 0;
+        /// A house wall beside the outer lane: -1 on the left of lane 0, +1 on the right of lane 2, 0 none, with the seconds
+        /// of wall left (set by the director every tick). A swipe toward it runs along it at WallY.
+        public int WallSide; public float WallTime;
+        public float WallLeft; public int WallRuns, WallJumps; int _wallSide;
+        public bool WallRunning => WallLeft > 0;
+        /// Which side the running wall is on (-1 left, +1 right), for the picture.
+        public int WallRunSide => WallRunning ? _wallSide : 0;
+        bool AirMove => Airborne && !Floating && DropT < 0 && AirLeft > RunRules.AirLate;
+        bool WallOk(int side) => WallSide == side && WallTime > 0.2f && !WallRunning && !Hanging && !Floating && Lane == (side < 0 ? 0 : 2);
+        void StartWall(int side)
+        {
+            _wallSide = side; WallLeft = Math.Min(RunRules.WallMax, WallTime); WallRuns++;
+            JumpT = -1; DropT = -1; SlideT = -1; FlipT = -1; _vy = 0; _airUsed = 0;
+        }
+        void Landed()
+        {
+            _djLanded = true; _airUsed = 0;
+            if (FlipT >= 0) { if (FlipT >= RunRules.FlipTime - RunRules.FlipGrace) Flips++; else FlipsMissed++; FlipT = -1; }
+        }
 
         // the runner's own numbers: the classic kid uses RunRules; a hero changes them through HeroMods.ApplyTo
         public float JumpHeightM = RunRules.JumpHeight, JumpTimeS = RunRules.JumpTime, SlideTimeS = RunRules.SlideTime, LaneTimeS = RunRules.LaneChangeTime;
@@ -94,6 +133,7 @@ namespace MomNext.Core
         public void Launch(float h, float t)
         {
             Hanging = false; FloatLeft = 0; _y0 = Y; JumpT = 0; DropT = -1; SlideT = -1; _vy = 0; _jh = h; _jt = t; _dbl = false; Launches++;
+            _air = false; _airUsed = 0; WallLeft = 0;
         }
         /// Seconds left before this jump comes down to the street (for the bot and the picture).
         public float AirLeft => Airborne ? Math.Max(0, JT - JumpT) : 0;
@@ -108,10 +148,10 @@ namespace MomNext.Core
         {
             switch (a)
             {
-                case Act.Left: return Lane > 0;
-                case Act.Right: return Lane < 2;
-                case Act.Jump: return Hanging || (!Floating && (!Airborne || (DoubleJumpReady && DropT < 0)));
-                case Act.Slide: return Hanging || Floating || !Sliding;
+                case Act.Left: return Lane > 0 || WallOk(-1);
+                case Act.Right: return Lane < 2 || WallOk(1);
+                case Act.Jump: return Hanging || WallRunning || (!Floating && (!Airborne || (DoubleJumpReady && DropT < 0) || (AirMove && (AirJumpReady || (FlipsOn && FlipT < 0)))));
+                case Act.Slide: return Hanging || Floating || WallRunning || !Sliding;
                 default: return false;
             }
         }
@@ -120,15 +160,38 @@ namespace MomNext.Core
         {
             switch (a)
             {
-                case Act.Left: FromLane = Lane; SinceLane = 0; Lane--; LaneChanges++; break;
-                case Act.Right: FromLane = Lane; SinceLane = 0; Lane++; LaneChanges++; break;
+                case Act.Left:
+                    if (Lane == 0) { if (WallOk(-1)) StartWall(-1); break; }   // into the wall: run along it
+                    if (WallRunning) { WallLeft = 0; _vy = 1f; }                  // off the wall, sideways
+                    FromLane = Lane; SinceLane = 0; Lane--; LaneChanges++; break;
+                case Act.Right:
+                    if (Lane == 2) { if (WallOk(1)) StartWall(1); break; }
+                    if (WallRunning) { WallLeft = 0; _vy = 1f; }
+                    FromLane = Lane; SinceLane = 0; Lane++; LaneChanges++; break;
                 case Act.Jump:
-                    TakeOff(); _dbl = false;
-                    if (Hanging) { Hanging = false; _y0 = Y; JumpT = 0; Jumps++; }   // let go of the line with a hop
-                    else if (Airborne) { _y0 = Y; JumpT = 0; _dbl = true; DoubleJumps++; _djLanded = false; _djSince = 0; }
+                {
+                    bool air = Airborne && AirMove && AirJumpReady, tala = Airborne && DoubleJumpReady && DropT < 0;   // read before the take-off changes the jump
+                    if (Airborne && !air && !tala)
+                    {   // the air jump is spent: a flip, the jump itself goes on as it was
+                        if (FlipsOn && FlipT < 0) FlipT = 0;
+                        break;
+                    }
+                    TakeOff(); _dbl = false; _air = false;
+                    if (WallRunning) { WallLeft = 0; _y0 = Y; JumpT = 0; Jumps++; WallJumps++; }   // kick off the wall
+                    else if (Hanging) { Hanging = false; _y0 = Y; JumpT = 0; Jumps++; }   // let go of the line with a hop
+                    else if (air)
+                    {   // everyone's double jump: up to about AirJumpPeak from the street, a little hop above a roof jump
+                        _y0 = Y; JumpT = 0; _air = true; _airUsed++; AirJumpsDone++; FlipT = -1;
+                        float cap = Math.Max(RunRules.AirJumpPeak, _y0 + 0.3f), h = _jh * 1.6f;
+                        for (int i = 0; i < 80 && Peak(_y0, h) > cap; i++) h *= .95f;
+                        _jh = h;
+                    }
+                    else if (tala) { _y0 = Y; JumpT = 0; _dbl = true; DoubleJumps++; _djLanded = false; _djSince = 0; }
                     else { _y0 = Y; JumpT = 0; Jumps++; }   // from the street (0) or from a car roof
                     _vy = 0; SlideT = -1; break;
+                }
                 case Act.Slide:
+                    if (WallRunning) { WallLeft = 0; _vy = 0; break; }   // drop off the wall
                     if (Hanging) { Hanging = false; _vy = 0; break; }   // drop off the line
                     if (Floating) { FloatLeft = 0; _vy = 0; break; }    // let the balloons go
                     if (Airborne) { DropT = 0; }   // fast drop, then slide on landing
@@ -172,7 +235,14 @@ namespace MomNext.Core
             if (Math.Abs(target - X) < 0.01f) X = target;
             }
             SinceLane += dt; _djSince += dt;
-            if (Hanging) { Y = HangY; }
+            if (FlipT >= 0) { FlipT += dt; if (FlipT >= RunRules.FlipTime) { FlipT = -1; Flips++; } }
+            if (WallLeft > 0)
+            {   // along the wall at WallY; when it runs out he drops off with a little push up
+                WallLeft = Math.Max(0, WallLeft - dt);
+                Y += (RunRules.WallY - Y) * Math.Min(1f, dt * 16f);
+                if (WallLeft <= 0) _vy = 2.5f;
+            }
+            else if (Hanging) { Y = HangY; }
             else if (FloatLeft > 0)
             {   // the balloons carry him up, hold him, and let him down gently when they go
                 FloatLeft = Math.Max(0, FloatLeft - dt);
@@ -186,21 +256,21 @@ namespace MomNext.Core
                     float y0 = JumpYAt(JumpT);
                     DropT += dt;
                     Y = Math.Max(Floor, y0 * (1 - DropT / RunRules.FastDropTime));
-                    if (DropT >= RunRules.FastDropTime || (Floor > 0 && Y <= Floor)) { JumpT = -1; DropT = -1; Y = Floor; _djLanded = true; }
+                    if (DropT >= RunRules.FastDropTime || (Floor > 0 && Y <= Floor)) { JumpT = -1; DropT = -1; Y = Floor; Landed(); }
                 }
                 else
                 {
                     JumpT += dt; Y = JumpYAt(JumpT);
-                    if (Floor > 0 && JumpT > JT * 0.5f && Y <= Floor) { JumpT = -1; Y = Floor; _djLanded = true; }   // lands on a roof
-                    else if (JumpT >= JT) { JumpT = -1; Y = Math.Max(0, Floor); _djLanded = true; }
+                    if (Floor > 0 && JumpT > JT * 0.5f && Y <= Floor) { JumpT = -1; Y = Floor; Landed(); }   // lands on a roof
+                    else if (JumpT >= JT) { JumpT = -1; Y = Math.Max(0, Floor); Landed(); }
                 }
             }
             else if (Y > Floor + 1e-4f)
             {   // stepped off a roof or a line: falls like the end of a jump
                 _vy -= RunRules.Gravity * dt; Y += _vy * dt;
-                if (Y <= Floor) { Y = Floor; _vy = 0; }
+                if (Y <= Floor) { Y = Floor; _vy = 0; Landed(); }
             }
-            else { Y = Floor; _vy = 0; }   // on the street, or walking up a plank or a windscreen
+            else { Y = Floor; _vy = 0; _airUsed = 0; }   // on the street, or walking up a plank or a windscreen
             if (Sliding && !Airborne)
             {
                 SlideT += dt;

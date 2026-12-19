@@ -491,6 +491,7 @@ namespace MomNext
             else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
             if (_heroHud) { if (_chase != null) _heroHud.Hide(); else _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying); }   // Play as Mom: nothing near her throw button
             ComboTick();
+            MovesFrame(r, baseY, dt);   // the double jump, the two-handed hang, walls, wires, rails, the chain (HaraGame.Moves.cs)
             if (_cast && _chase == null) _cast.Tick(_z, _e.DistanceMetres, baseY);
             CreditRun(false);
             if (_ghost != null && _ghostView && !_replaying)
@@ -719,6 +720,7 @@ namespace MomNext
         {
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             if (StageOnEvent(k, arg)) return;
+            if (MovesOnEvent(k, arg)) return;   // the kid's new verbs (HaraGame.Moves.cs)
             if (PlayOnEvent(e, k, arg)) return;   // the play study's shouts, chains, Teta, aunties and worlds (HaraGame.Play.cs)
             if (CastOnEvent(e, k, arg)) return;
             switch (k)
