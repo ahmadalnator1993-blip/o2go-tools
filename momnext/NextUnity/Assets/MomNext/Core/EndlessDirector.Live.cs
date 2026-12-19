@@ -521,7 +521,7 @@ namespace MomNext.Core
 
         /// Per tick, after the street's horns: each live thing's own warning once (the creak, the horn, the blinker, the arrow),
         /// the district's banner, the secret alleys, and the soapy step's heavy legs wearing off.
-        void LiveTick(double now)
+        void LiveStreetTick(double now)
         {
             for (int i = 0; i < Hazards.Count; i++)
             {
@@ -562,7 +562,7 @@ namespace MomNext.Core
 
         /// The soapy step: handled here in full (true). A kid on the ground in its lane slips one lane over, loses a little
         /// ground and his legs are heavy for a second; jumping it, being up high or the dry hero passes.
-        bool LiveResolve(Hazard h, bool inLane)
+        bool LiveStreetResolve(Hazard h, bool inLane)
         {
             if (h.Type != HazType.Puddle || LiveKinds.Base(h.Move) != LiveKinds.Wash) return false;
             ResolvedHazards++;
@@ -586,7 +586,7 @@ namespace MomNext.Core
 
         /// At a hazard's arrival, after the usual check: the two-way stall also lets a kid through who jumped up onto its
         /// table. Counts the live things passed and the knocks they gave.
-        bool LiveClear(Hazard h, bool inLane, bool clear)
+        bool LiveStreetClear(Hazard h, bool inLane, bool clear)
         {
             if (h.Move.Length == 0 || !LiveKinds.Moving(h.Move)) return clear;
             if (!clear && inLane && LiveKinds.Base(h.Move) == LiveKinds.TwoWay && Runner.FeetY >= TwoWayTop - RunRules.StepUp)

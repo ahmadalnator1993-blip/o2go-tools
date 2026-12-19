@@ -481,7 +481,7 @@ namespace MomNext
 
             if (_e.Ride != _rideShown) ShowRide(_e.Ride);
             if (_chase != null) ChasePoses(r, baseY, dt); else Animate(r, v, _e.Finished, dt);
-            if (_chase == null) { CastUpdate(dt, baseY); MarkersTick(); PlayUpdate(dt); }
+            if (_chase == null) { CastUpdate(dt, baseY); MarkersTick(); PlayUpdate(dt); LiveUpdate(dt); }
             else if (_weapons) _weapons.Tick();   // Play as Mom: only her slipper, none of the street cast
             if (_heroHud) { if (_chase != null) _heroHud.Hide(); else _heroHud.Tick(_e, _lang, _chase == null && !_replaying, _heroRun && !_replaying); }   // Play as Mom: nothing near her throw button
             ComboTick();
@@ -648,6 +648,7 @@ namespace MomNext
                 MoveView(h, g, speed, x);   // street surprises arrive on the move
                 KnockView(h, g);            // a knocked thing flies out of the lane
                 PlayView(h, g);             // rims and grow-in, the letter, the auntie, the gas lorry (HaraGame.Play.cs)
+                LiveView(h, g);             // the live street's motion (HaraGame.Live.cs)
                 var gl = g.transform.Find("glow");
                 bool lit = h.Lit || (Weather && Weather.Night);
                 if (gl && gl.gameObject.activeSelf != lit) gl.gameObject.SetActive(lit);
@@ -714,6 +715,7 @@ namespace MomNext
             int c = e.IndexOf(':'); string k = c < 0 ? e : e.Substring(0, c), arg = c < 0 ? "" : e.Substring(c + 1);
             if (StageOnEvent(k, arg)) return;
             if (PlayOnEvent(e, k, arg)) return;   // the play study's shouts, chains, Teta, aunties and worlds (HaraGame.Play.cs)
+            if (LiveOnEvent(e, k, arg)) return;   // the live street's warnings, districts and alleys (HaraGame.Live.cs)
             if (CastOnEvent(e, k, arg)) return;
             switch (k)
             {
