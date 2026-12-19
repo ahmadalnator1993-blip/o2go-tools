@@ -29,9 +29,10 @@ namespace MomNext
             routeCue.color=ready?new Color(.04f,.075f,.19f,.95f):turn?new Color(1,.8f,.16f):new Color(.13f,.96f,.72f);
             routeText.color=ready?Color.white:new Color(.025f,.05f,.16f);
             Box(routeText,ready?.035f:.215f,.06f,ready?.93f:.75f,.88f);
-            routeArrow.localRotation=Quaternion.Euler(0,0,turn?(signal==SkySignal.Left?90:-90):0);
+            routeArrow.localRotation=Quaternion.Euler(0,0,turn?(signal==SkySignal.Left?90:-90):signal==SkySignal.Dive?180:0);
             string label=signal==SkySignal.Balloon?T("بالونات قدّامك|Balloons ahead|Ballons en vue|Balonlar yakında|Globos cerca"):
                 signal==SkySignal.Rope?T("حبل الغسيل|Clothesline ahead|Fil à linge|Çamaşır ipi|Tendedero"):
+                signal==SkySignal.Dive?T("اسحب لتحت|Swipe down|Glisse en bas|Aşağı kaydır|Desliza abajo"):
                 signal==SkySignal.Hop?T("انط عن الحبل|Hop now|Saute !|Şimdi zıpla|¡Salta ya!"):
                 signal==SkySignal.Jump?T("انط هسّا|Jump now|Saute !|Şimdi zıpla|¡Salta ya!"):
                 signal==SkySignal.Left?T("شمال|Left|Gauche|Sol|Izquierda"):T("يمين|Right|Droite|Sağ|Derecha");
@@ -112,4 +113,3 @@ namespace MomNext
         }
     }
 }
-

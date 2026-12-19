@@ -29,12 +29,13 @@ namespace MomNext.Core
             return (1.12f+(peak-1.12f)*rise+(ride==SkyRide.Line?-.38f:.42f)*bend)*Smooth((Duration-elapsed)/.71);
         }
         // Guidance only. Use simulation time so pausing and the beginner lesson keep it in sync.
-        public enum SkySignal { None, Balloon, Rope, Jump, Hop, Left, Right }
+        public enum SkySignal { None, Balloon, Rope, Jump, Hop, Left, Right, Dive }
         public SkySignal SkyGuide(){
             if(Finished||PlayingMom||Mode!=Sprint.Free)return SkySignal.None;
             double now=Clock;
             if(Aloft){
                 if(dropAt>=0)return SkySignal.None;
+                if(CanDive(now))return SkySignal.Dive;
                 if(Flight==SkyRide.Line)
                     return Gripping&&now-launch>=.69&&now-launch<1.04?SkySignal.Hop:SkySignal.None;
                 // Preview the next bend just before the last coin of this lane.
@@ -71,21 +72,47 @@ namespace MomNext.Core
             }
             return SkySignal.None;
         }
+        // One clear approach across every row, including wide obstacles.
+        int ApproachLane(double start){
+            int open=7;
+            foreach(var row in Plan.Rows){
+                if(row.T<start-.58)continue;
+                if(row.T>start+.33)break;
+                if(row.AllLanes)return -1;
+                for(int lane=0;lane<3;lane++)
+                    if(row.Row.Lanes[lane].HasValue)open&=~(1<<lane);
+            }
+            return (open&2)!=0?1:(open&1)!=0?0:(open&4)!=0?2:-1;
+        }
+        public int DiveLandings {get;private set;}
+        bool diving;
+        double fallTime;
+        bool CanDive(double now,bool started=false)=>dropAt<0&&now-launch>=3.16&&now-launch<Duration&&
+            chainSky>=10&&!Runner.Airborne&&(started||!Runner.Sliding);
+        void LandDive(){
+            diving=false;
+            DiveLandings++;Score+=120;Trick();
+            Hazard target=null;
+            foreach(var h in Hazards){
+                if(h.Resolved||h.AllLanes||h.Tag=="shortcut"||h.T<Clock||h.T>Clock+.55||
+                   h.Lane!=Runner.Lane||!InLane(h)||
+                   (h.Type!=HazType.Box&&h.Type!=HazType.Wall))continue;
+                if(target==null||h.T<target.T)target=h;
+            }
+            if(target!=null){
+                target.Resolved=target.Cleared=target.Broken=true;
+                Fire("smash:"+target.Id);
+            }
+            Fire("sky_dive");
+        }
         void SkyPath(double now,Act action){
             if(PlayingMom||Mode!=Sprint.Free)return;
             while(Plan.Kin.Dist(gateTime)-Distance<54){
                 double start=gateTime;
                 if(Plan.Stage!=null&&Plan.Kin.Dist(start+Duration)>Plan.Stage.Metres-3)break;
                 bool rope=((gateIndex+(Plan.Stage?.Id??1))%2)==0;
-                int lane=1;
-                if(gateIndex>0){
-                    foreach(var row in Plan.Rows){
-                        if(row.T<start-.46)continue;
-                        if(row.T>start+.33)break;
-                        if(!row.AllLanes&&row.Row.Lanes[lane].HasValue)
-                            lane=!row.Row.Lanes[0].HasValue?0:2;
-                    }
-                }
+                int lane=gateIndex==0?1:ApproachLane(start);
+                if(lane<0){gateTime+=.12;continue;}
                 var ride=rope?SkyRide.Line:SkyRide.Balloon;
                 Gold(start,lane,rope?"line":"balloon");
                 var hook=Hazards[Hazards.Count-1];hook.Skin=rope?501:500;
@@ -114,12 +141,15 @@ namespace MomNext.Core
             if(!Aloft)return;
             if(Gripping&&!hintedHop&&now-launch>.19){hintedHop=true;Fire("hop_hint");}
             if(dropAt<0&&now-launch>.16&&(action==Act.Slide||action==Act.Jump&&Flight==SkyRide.Balloon||Flight==SkyRide.Line&&(action==Act.Left||action==Act.Right))){
+                diving=action==Act.Slide&&CanDive(now,true);
+                fallTime=diving?Math.Min(.18,Duration-(now-launch)):.42;
                 dropAt=now;dropFrom=Lift;
 
             }
-            Lift=dropAt<0?SkyHeight(Flight,now-launch):dropFrom*Smooth(1-(now-dropAt)/.42);
+            Lift=dropAt<0?SkyHeight(Flight,now-launch):dropFrom*Smooth(1-(now-dropAt)/fallTime);
             if(Lift<=.001f){
                 Lift=0;Flight=SkyRide.Street;Safety=Math.Max(Safety,.42f);Fire("sky_land");
+                if(diving)LandDive();
             }
         }
         double lastHookEnd=-1;
@@ -146,4 +176,3 @@ namespace MomNext.Core
         }
     }
 }
-

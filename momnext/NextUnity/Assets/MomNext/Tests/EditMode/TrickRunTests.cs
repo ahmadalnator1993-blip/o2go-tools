@@ -152,4 +152,56 @@ public class TrickRunTests
         Assert.IsNotNull(second);
         Assert.IsFalse(e.OffSkyRoute(second));
     }
+
+    [TestCase(1,30)][TestCase(2,60)][TestCase(1,120)]
+    public void DiveAfterLastCoinOnlyBreaksOneSafeTarget(int stage,int fps){
+        var e=Fresh(stage);To(e,2.8);e.Input(Act.Jump);
+        if(stage==1){
+            To(e,4.16);e.Input(Act.Right);To(e,5.42);e.Input(Act.Left);
+        }else{To(e,4.03);e.Input(Act.Jump);}
+        To(e,6.24);
+        Assert.AreNotEqual(EndlessDirector.SkySignal.Dive,e.SkyGuide());
+        while(e.Clock<6.7&&e.SkyGuide()!=EndlessDirector.SkySignal.Dive)
+            for(int i=0;i<120/fps;i++)e.Step();
+        Assert.AreEqual(EndlessDirector.SkySignal.Dive,e.SkyGuide());
+        Assert.AreEqual(15,e.SkyCoins);
+        var side=Add(e,910,HazType.Box,6.8,0);
+        var wide=Add(e,911,HazType.Box,6.81);wide.AllLanes=true;
+        var cat=Add(e,912,HazType.Cat,6.82);
+        var wall=Add(e,913,HazType.Wall,6.83);
+        var spare=Add(e,914,HazType.Box,6.84);
+        To(e,e.Clock+.26);e.Input(Act.Slide);To(e,7);
+        Assert.AreEqual(1,e.DiveLandings);
+        Assert.IsTrue(wall.Broken);
+        Assert.IsFalse(side.Broken||wide.Broken||cat.Broken||spare.Broken);
+        Assert.AreEqual(0,e.Hits);
+    }
+    [Test]public void EarlyDropIsProtectedButGivesNoBonus(){
+        var e=Fresh();To(e,2.8);e.Input(Act.Jump);To(e,4);
+        Add(e,921,HazType.Wall,4.36);
+        e.Input(Act.Slide);To(e,4.6);
+        Assert.AreEqual(0,e.Hits);Assert.AreEqual(0,e.DiveLandings);
+        Assert.IsFalse(e.Aloft);
+        Add(e,922,HazType.Wall,5.1);To(e,5.15);
+        Assert.Greater(e.Hits,0);
+    }
+    [TestCase(false)][TestCase(true)]
+    public void LaterHooksHaveOpenApproaches(bool hard){
+        int count=0;
+        foreach(var stage in Campaign.Stages){
+            var e=EndlessDirector.ForStage(stage,Hero.Boy,hard);e.Safety=200;
+            int last=-1;
+            while(!e.Finished&&e.Clock<120){
+                To(e,e.Clock+.2);
+                foreach(var h in e.Hazards){
+                    if((h.Skin!=500&&h.Skin!=501)||h.T<4||h.Id<=last)continue;
+                    last=h.Id;count++;
+                    foreach(var r in e.Plan.Rows)
+                        if(r.T>=h.T-.58&&r.T<=h.T+.33)
+                            Assert.IsFalse(r.AllLanes||r.Row.Lanes[h.Lane].HasValue);
+                }
+            }
+        }
+        Assert.Greater(count,60);
+    }
 }

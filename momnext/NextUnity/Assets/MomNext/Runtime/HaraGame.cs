@@ -903,6 +903,10 @@ namespace MomNext
                 case "balloon": Debug.Log("[Sky] Flying");Sfx("yay",.65f);break;
                 case "line": Debug.Log("[Sky] Hanging");Sfx("pick",.78f);break;
                 case "sky_combo": Hud.SetCue("15/15   +12   ★250",1.2f);Sfx("yay",.9f);break;
+                case "sky_dive":
+                    if(Fx)Fx.Festival(Kid.position+Vector3.up,yellow);
+                    Hud.SetCue(T("هبوط قوي|Power landing|Atterrissage|Sert iniş|Aterrizaje")+"  +120",.85f);
+                    Sfx("yay",.68f);break;
                 case "sky_land": CamRig.Shake(.15f);break;
                 case "coin": CoinSound(); if (Fx) Fx.Coin(Kid.position); break;
                 case "rage_start":BeginFury();break;
@@ -1117,5 +1121,3 @@ namespace MomNext
         public void BeginEndlessForCapture() => BeginEndless();
     }
 }
-
-

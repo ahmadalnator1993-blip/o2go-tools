@@ -329,7 +329,7 @@ namespace MomNext.Core
                 if(Moves.Jump(h.Type))clear=Runner.FeetY>=Hurdle(h.Skin);
                 if(Moves.Slide(h.Type))clear=Runner.HeadY<=Clearance(h.Skin);
             }
-            if(Aloft&&(dropAt<0||Lift>1.95f))clear=true;
+            if(Aloft)clear=true; // Descent stays protected through the landing tick.
             if(h.Tag=="jump_throw"&&Runner.FeetY>=RunRules.BoxClear)clear=true;
             if(clear&&!Aloft){
                 SkillBonus(h,inLane);
@@ -445,5 +445,3 @@ namespace MomNext.Core
         }
     }
 }
-
-
