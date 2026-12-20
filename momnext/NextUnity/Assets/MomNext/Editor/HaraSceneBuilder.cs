@@ -843,7 +843,7 @@ namespace MomNext.EditorTools
             hud.AngerFill = Bar(safe, "Anger", .825f, new Color(.9f, .25f, .2f));
             hud.Cue = Txt(safe, "Cue", new Vector2(.05f, .66f), new Vector2(.95f, .76f), 62, TextAnchor.MiddleCenter);
             hud.Cue.gameObject.AddComponent<Outline>().effectDistance = new Vector2(3, -3);
-            hud.Bubble = Txt(safe, "Bubble", new Vector2(.08f, .55f), new Vector2(.92f, .64f), 48, TextAnchor.MiddleCenter);
+            hud.Bubble = Txt(safe, "Bubble", new Vector2(.14f, .6f), new Vector2(.86f, .655f), 32, TextAnchor.MiddleCenter);   // Ahmad 20 Dec: smaller, so it covers less of the street
             hud.Bubble.color = new Color(.1f, .1f, .12f);
             var bubbleBg = hud.Bubble.gameObject.AddComponent<Outline>(); bubbleBg.effectColor = Color.white; bubbleBg.effectDistance = new Vector2(4, -4);
 

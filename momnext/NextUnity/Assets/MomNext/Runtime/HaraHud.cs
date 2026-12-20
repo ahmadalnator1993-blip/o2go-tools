@@ -35,7 +35,7 @@ namespace MomNext
             VoiceLines.Say(s, Lang);   // rush5: the line's own recording, if Ahmad has dropped one in (Runtime/VoiceLines.cs)
             if (speaker != null && Speech() is SpeechBubble b && b.Show(s, speaker)) { _bubbleT = 0; if (Bubble) Bubble.enabled = false; return; }
             if (_speech) _speech.Hide();
-            ArabicLabel.Set(Bubble, s); _bubbleT = 2.8f; if (Bubble) Bubble.enabled = true;   // no speaker name, ever (Ahmad, 19 Dec): the line alone
+            ArabicLabel.Set(Bubble, s); _bubbleT = 2.2f; if (Bubble) Bubble.enabled = true;   // no speaker name, ever (Ahmad, 19 Dec): the line alone
         }
         SpeechBubble _speech;
         SpeechBubble Speech()
