@@ -231,4 +231,4 @@ jobs:
           git add momnext/ios-result.txt
           git commit -qm "MomNext iOS build result [skip ci]" || echo "no change"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
-          cat /tmp/result.txt | head -40
+          head -40 /tmp/result.txt || true

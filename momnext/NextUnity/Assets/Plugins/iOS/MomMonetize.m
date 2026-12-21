@@ -137,7 +137,8 @@ static UIViewController* MomTopController(void)
             {
                 MomSend("OnAdState", "0");
                 // back off 5 s, 10 s, 20 s ... up to 2 minutes, so a phone with no network doesn't spin
-                double wait = MIN(120.0, 5.0 * (double)(1 << MIN(self.rewardedFailures++, 5)));
+                int tries = self.rewardedFailures < 5 ? self.rewardedFailures : 5; self.rewardedFailures++;
+                double wait = MIN(120.0, 5.0 * (double)(1 << tries));
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self loadRewarded]; });
                 return;
             }
@@ -176,7 +177,8 @@ static UIViewController* MomTopController(void)
             self.loadingInter = NO;
             if (ad == nil)
             {
-                double wait = MIN(120.0, 5.0 * (double)(1 << MIN(self.interFailures++, 5)));
+                int tries = self.interFailures < 5 ? self.interFailures : 5; self.interFailures++;
+                double wait = MIN(120.0, 5.0 * (double)(1 << tries));
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self loadInterstitial]; });
                 return;
             }

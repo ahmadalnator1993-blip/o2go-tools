@@ -41,7 +41,7 @@ namespace MomNext.EditorTools
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
             PlayerSettings.iOS.targetOSVersionString = MinIos;
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
-            PlayerSettings.iOS.targetDevices = iOSTargetDevice.iPhoneOnly;   // the live app is iPhone only
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;    // the live app is iPhone only
             PlayerSettings.iOS.appleEnableAutomaticSigning = false;           // signed on the Mac with an App Store profile
             EditorUserBuildSettings.development = false;
 
