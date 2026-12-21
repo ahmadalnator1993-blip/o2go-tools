@@ -24,9 +24,8 @@ namespace MomNext
         /// the same one the earlier iPhone build used. Store builds never carry Google's test ids.
         public const string RewardedUnit = "ca-app-pub-4647899953334911/1193219512";
         public const bool RealAds = true;
-        /// There is no iOS interstitial unit in AdMob yet, so the forced ad is off on iPhone until one is made (an empty
-        /// unit makes ShowInterstitial answer at once). Put the new unit id here to switch it on.
-        public const string InterstitialUnit = "";
+        /// Real "run_end_interstitial" unit of the AdMob app "Run from Mom iOS". Paced by AdGate like Android: every 3 runs.
+        public const string InterstitialUnit = "ca-app-pub-4647899953334911/8339531038";
 #elif MOM_REAL_ADS
         /// Real "Run From Your Mom" rewarded unit. Only the release AAB (AndroidBuild.BuildReleaseAab) has MOM_REAL_ADS.
         public const string RewardedUnit = "ca-app-pub-4647899953334911/6603378150";
@@ -110,6 +109,8 @@ namespace MomNext
                 var used = new List<string>();
                 foreach (var p in StoreCatalog.Products) if (StoreCatalog.IsConsumable(p)) used.Add(p);
                 MonetizeIos.Init(go.name, RewardedUnit, _noAds ? "" : InterstitialUnit, MonetizeWire.Csv(used), MonetizeWire.Csv(keep));
+                // no_ads turns off every ad the player didn't ask for (banner, app open, bonus, native); rewarded stays
+                if (!_noAds) MonetizeIos.SetUnits(BannerUnit, AppOpenUnit, RewardedInterUnit, NativeUnit);
             }
             catch (Exception e) { Debug.LogWarning("[MomNext] ads and store unavailable: " + e.Message); }
 #else

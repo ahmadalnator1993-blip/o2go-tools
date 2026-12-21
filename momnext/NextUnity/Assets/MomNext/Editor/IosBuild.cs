@@ -30,6 +30,8 @@ namespace MomNext.EditorTools
             if (!File.Exists(HaraSceneBuilder.ScenePath)) HaraSceneBuilder.Build();
             if (Monetize.RewardedUnit.StartsWith(TestPublisher) || AdMobAppId.StartsWith(TestPublisher))
                 throw new Exception("MomNext iOS: test AdMob ids in a store build");
+            foreach (var unit in new[] { Monetize.InterstitialUnit, Monetize.BannerUnit, Monetize.AppOpenUnit, Monetize.RewardedInterUnit, Monetize.NativeUnit })
+                if (unit.StartsWith(TestPublisher)) throw new Exception("MomNext iOS: test AdMob ids in a store build");
             var ios = NamedBuildTarget.iOS;
             PlayerSettings.SetApplicationIdentifier(ios, BundleId);
             PlayerSettings.productName = "Run from Mom";

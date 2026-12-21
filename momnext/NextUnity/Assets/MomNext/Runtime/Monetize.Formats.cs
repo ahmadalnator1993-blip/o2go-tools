@@ -4,21 +4,21 @@ using UnityEngine;
 
 namespace MomNext
 {
-    /// The other ad formats (Assets/Plugins/Android/MomMoreAds.java): a bottom banner on the main menu only, an app-open ad
+    /// The other ad formats (Assets/Plugins/Android/MomMoreAds.java; on iPhone the same in Assets/Plugins/iOS/MomMonetize.m
+    /// through MonetizeIos, with the same messages back to MonetizeHost): a bottom banner on the main menu only, an app-open ad
     /// when the player comes back to the game, a rewarded interstitial after a skippable "bonus" intro on leaving the result
     /// screen, and a native ad card at the top of the result screen. None of them shows during a run, on the first day of
     /// play (the banner and the native card excepted) or after no_ads. Debug builds use Google's public test units; the
-    /// release AAB (MOM_REAL_ADS) uses the game's own AdMob units, and a format whose unit is still empty stays off.
+    /// release AAB (MOM_REAL_ADS) and the iPhone build use the game's own AdMob units, and a format whose unit is empty stays off.
     public static partial class Monetize
     {
         public const string MoreAdsClass = "com.techevo.momnext.MomMoreAds";
 #if UNITY_IOS
-        // iPhone: AdMob has only the rewarded unit for iOS so far, so these formats stay off there (an empty unit = off).
-        // Never Google's test ids in a store build.
-        public const string BannerUnit = "";
-        public const string AppOpenUnit = "";
-        public const string RewardedInterUnit = "";
-        public const string NativeUnit = "";
+        // iPhone: the game's own AdMob units (app Run from Mom iOS). Never Google's test ids in a store build.
+        public const string BannerUnit = "ca-app-pub-4647899953334911/1442436842";        // menu_banner
+        public const string AppOpenUnit = "ca-app-pub-4647899953334911/3087204359";       // app_open
+        public const string RewardedInterUnit = "ca-app-pub-4647899953334911/5521796004"; // run_end_bonus
+        public const string NativeUnit = "ca-app-pub-4647899953334911/1582550996";        // result_native
 #elif MOM_REAL_ADS
         // the game's own AdMob units (app Run from your mom, Android), made 18 Dec 2026
         public const string BannerUnit = "ca-app-pub-4647899953334911/4109587508";        // menu_banner
@@ -57,6 +57,8 @@ namespace MomNext
 #if UNITY_ANDROID && !UNITY_EDITOR
             try { using (var more = new AndroidJavaClass(MoreAdsClass)) more.CallStatic("setUnits", "", "", "", ""); }
             catch (Exception e) { Debug.LogWarning("[MomNext] ads off: " + e.Message); }
+#elif UNITY_IOS && !UNITY_EDITOR
+            MonetizeIos.SetUnits("", "", "", "");
 #endif
         }
 
@@ -79,6 +81,8 @@ namespace MomNext
             _bannerWant = want; _bannerSent = true;
 #if UNITY_ANDROID && !UNITY_EDITOR
             MoreJava("showBanner", want, Mathf.RoundToInt(Screen.safeArea.yMin));
+#elif UNITY_IOS && !UNITY_EDITOR
+            MonetizeIos.ShowBanner(want, Mathf.RoundToInt(Screen.safeArea.yMin));
 #else
             _host.FakeBanner(want ? BannerReservePx : 0);
             _bannerPx = want ? BannerReservePx : 0;
@@ -96,6 +100,9 @@ namespace MomNext
 #if UNITY_ANDROID && !UNITY_EDITOR
                     try { using (var more = new AndroidJavaClass(MoreAdsClass)) _bannerReserve = more.CallStatic<int>("bannerHeightPx"); }
                     catch { _bannerReserve = 0; }
+                    if (_bannerReserve <= 0) _bannerReserve = Mathf.RoundToInt(Screen.dpi > 0 ? Screen.dpi / 160f * 60f : Screen.height * .07f);
+#elif UNITY_IOS && !UNITY_EDITOR
+                    _bannerReserve = MonetizeIos.BannerHeightPx();
                     if (_bannerReserve <= 0) _bannerReserve = Mathf.RoundToInt(Screen.dpi > 0 ? Screen.dpi / 160f * 60f : Screen.height * .07f);
 #else
                     _bannerReserve = Mathf.RoundToInt(Screen.width * 62f / 411f);   // an adaptive banner on a 411 dp wide phone
@@ -125,6 +132,8 @@ namespace MomNext
             _appOpenDone = () => { }; _appOpenSince = Time.realtimeSinceStartup;
 #if UNITY_ANDROID && !UNITY_EDITOR
             MoreJava("showAppOpen");
+#elif UNITY_IOS && !UNITY_EDITOR
+            if (!MonetizeIos.ShowAppOpen()) AppOpenAnswer("0");
 #else
             Debug.Log("[MomNext] app open ad due (" + (cold ? "start" : "back after " + away.ToString("0") + " s") + "; Editor/desktop: skipped)");
             AppOpenAnswer("0");
@@ -154,6 +163,8 @@ namespace MomNext
             _riDone = done; _riSince = Time.realtimeSinceStartup;
 #if UNITY_ANDROID && !UNITY_EDITOR
             MoreJava("showRewardedInter");
+#elif UNITY_IOS && !UNITY_EDITOR
+            if (!MonetizeIos.ShowRewardedInter()) RewardInterAnswer("0|not_ready");
 #else
             RewardInterAnswer("0|desktop");
 #endif
@@ -182,6 +193,8 @@ namespace MomNext
             _nativeShown = true;
 #if UNITY_ANDROID && !UNITY_EDITOR
             MoreJava("showNative", topLeftPx.x, topLeftPx.y, topLeftPx.width, topLeftPx.height, label ?? "Ad");
+#elif UNITY_IOS && !UNITY_EDITOR
+            MonetizeIos.ShowNative(topLeftPx.x, topLeftPx.y, topLeftPx.width, topLeftPx.height, label ?? "Ad");
 #else
             _host.FakeNative(topLeftPx, label);
 #endif
@@ -193,6 +206,8 @@ namespace MomNext
             _nativeShown = false;
 #if UNITY_ANDROID && !UNITY_EDITOR
             MoreJava("hideNative");
+#elif UNITY_IOS && !UNITY_EDITOR
+            MonetizeIos.HideNative();
 #else
             if (_host) _host.FakeNative(new RectInt(), null);
 #endif
