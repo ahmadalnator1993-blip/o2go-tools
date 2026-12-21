@@ -162,7 +162,19 @@ jobs:
         run: |
           cd "$P"
           "$GITHUB_WORKSPACE/scripts/ios-testflight.sh" -workspace Unity-iPhone.xcworkspace Unity-iPhone $BUILD 2>&1 | tee "$GITHUB_WORKSPACE/notes/upload.txt"
-          exit ${PIPESTATUS[0]}
+          RC=${PIPESTATUS[0]}
+          # altool can print UPLOAD FAILED and still end with 0
+          if grep -qE "UPLOAD FAILED|Failed to upload|Validation failed" "$GITHUB_WORKSPACE/notes/upload.txt"; then echo "::error::App Store Connect refused the upload"; exit 1; fi
+          exit $RC
+      - name: What the archived app declares
+        if: always()
+        run: |
+          A=$(ls -d "$RUNNER_TEMP"/Unity-iPhone.xcarchive/Products/Applications/*.app 2>/dev/null | head -1)
+          [ -n "$A" ] || { echo "no archive"; exit 0; }
+          for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion UIDeviceFamily UIRequiredDeviceCapabilities GADApplicationIdentifier CFBundleIconName CFBundleLocalizations ITSAppUsesNonExemptEncryption; do
+            echo "$k: $(/usr/libexec/PlistBuddy -c "Print :$k" "$A/Info.plist" 2>&1 | tr '\n' ' ')"; done | tee notes/app-plist.txt
+          ls "$A" | head -40 | tr '\n' ' '; echo
+          nm -gU "$A/Frameworks/UnityFramework.framework/UnityFramework" 2>/dev/null | grep -E "MomIos_|MomStore_" | tee -a notes/app-plist.txt || true
       - name: Notes
         if: always()
         run: |
@@ -221,7 +233,7 @@ jobs:
             echo "attach: $(grep -m1 '^ATTACH:' /tmp/attach.txt 2>/dev/null | cut -d' ' -f2- || echo 'not done')"
             echo "metadata: $(grep '^METADATA:' notes/ios-notes-listing/listing.txt /tmp/meta2.txt 2>/dev/null | tail -1 | cut -d: -f3- || echo 'not set')"
             echo "=== App Store Connect now"; cat /tmp/state.txt 2>/dev/null
-            for f in notes/ios-notes-listing/listing.txt notes/ios-notes-unity/unity.txt notes/ios-notes-mac/mac.txt notes/ios-notes-mac/upload-end.txt /tmp/attach.txt /tmp/meta2.txt; do
+            for f in notes/ios-notes-listing/listing.txt notes/ios-notes-unity/unity.txt notes/ios-notes-mac/mac.txt notes/ios-notes-mac/app-plist.txt notes/ios-notes-mac/upload-end.txt /tmp/attach.txt /tmp/meta2.txt; do
               [ -f "$f" ] && { echo "=== $f"; cut -c1-400 "$f" | tail -120; }
             done
           } > /tmp/result.txt 2>&1 || true

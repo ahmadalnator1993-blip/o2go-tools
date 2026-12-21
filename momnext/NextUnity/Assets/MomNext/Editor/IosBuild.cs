@@ -80,6 +80,9 @@ namespace MomNext.EditorTools
             root.SetString("CFBundleDisplayName", "Run from Mom");
             var langs = root.CreateArray("CFBundleLocalizations");
             langs.AddString("en"); langs.AddString("ar");
+            // the live 1.0 build had no required capabilities: Unity's list (arm64, metal) would drop devices the old version
+            // supported, and App Store Connect refuses such an update (409). Every iOS 15 iPhone has arm64 and Metal anyway.
+            if (root.values.ContainsKey("UIRequiredDeviceCapabilities")) root.values.Remove("UIRequiredDeviceCapabilities");
             var nets = root.CreateArray("SKAdNetworkItems");
             foreach (var id in SkAdNetworks()) nets.AddDict().SetString("SKAdNetworkIdentifier", id);
             plist.WriteToFile(plistPath);
@@ -100,7 +103,6 @@ namespace MomNext.EditorTools
                 proj.AddBuildProperty(fw, key, "$(inherited)");   // keep what the CocoaPods xcconfig adds
                 proj.AddBuildProperty(main, key, "$(inherited)");
             }
-            proj.SetBuildProperty(main, "ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES", "YES");
             proj.SetBuildProperty(main, "IPHONEOS_DEPLOYMENT_TARGET", MinIos);
             proj.SetBuildProperty(fw, "IPHONEOS_DEPLOYMENT_TARGET", MinIos);
             proj.SetBuildProperty(main, "TARGETED_DEVICE_FAMILY", "1");
