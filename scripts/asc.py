@@ -624,4 +624,12 @@ def cmd_setbuild():
     b = [x for x in b if x["attributes"]["version"] == want][0]
     r = call("PATCH", f"/v1/appStoreVersions/{ver['id']}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
     print(k, "build", want, b["attributes"]["processingState"], "attached", r is not None, ver["attributes"].get("appStoreState"))
+def cmd_kw():
+    a = APPS["tt"]
+    app = get("/v1/apps", **{"filter[bundleId]": a["bundle"]})["data"][0]
+    for v in get(f"/v1/apps/{app['id']}/appStoreVersions")["data"][:3]:
+        print("ver", v["attributes"]["versionString"], v["attributes"].get("appStoreState"))
+        for x in get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")["data"]:
+            k = x["attributes"].get("keywords") or ""
+            print("  ", x["attributes"]["locale"], len(k), k)
 globals()["cmd_" + sys.argv[1]]()
