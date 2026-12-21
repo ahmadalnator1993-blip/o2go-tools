@@ -1,12 +1,14 @@
 """App Store Connect steps for the Unity iPhone update of Run from Mom (used by .github/workflows/momnext-ios.yml).
-Prints no secret values. Never submits anything for review; leaves price, tax, agreements, age rating and privacy alone,
+Prints no secret values. Submits for review only through the 'submit' command, run on the owner's yes; leaves price, tax, agreements, age rating and privacy alone,
 and never touches a version that is live or in review.
 
   asc_ios.py state   <meta.json>                     what the app, its versions, its app info and its last builds look like
   asc_ios.py prepare <meta.json>                     version (meta "version") exists and is editable; subtitle, keywords, what's new
   asc_ios.py attach  <meta.json> <build> [minutes]   waits until that build is processed (VALID), then puts it on the version
+  asc_ios.py shots   <meta.json> <dir>               replaces the editable version's screenshots (every set) with <dir>/iphone67-*.jpg and ipad129-*.jpg
+  asc_ios.py submit  <meta.json>                     sends the editable version (with its build) to App Review; only run on the owner's yes
 """
-import json, os, re, sys, textwrap, time
+import glob, hashlib, json, os, re, sys, textwrap, time
 import jwt, requests
 
 A = "https://api.appstoreconnect.apple.com"
@@ -126,6 +128,7 @@ def cmd_prepare(meta):
     en_desc = (locs.get("en-US") or {}).get("attributes", {}).get("description")
     for lc, t in meta["locales"].items():
         attrs = {"keywords": t["keywords"], "whatsNew": t["whatsNew"]}
+        if t.get("description"): attrs["description"] = t["description"]
         if lc in locs:
             r = ok(req("PATCH", f"/v1/appStoreVersionLocalizations/{locs[lc]['id']}", json={"data": {"type": "appStoreVersionLocalizations",
                    "id": locs[lc]["id"], "attributes": attrs}}), f"keywords + what's new {lc}")
@@ -177,9 +180,85 @@ def cmd_attach(meta, num, minutes):
     return 0 if r and now and now["attributes"]["version"] == str(num) else 1
 
 
+def upload(ops, data):
+    for op in ops:
+        o, n = op["offset"], op["length"]
+        h = {x["name"]: x["value"] for x in op.get("requestHeaders", [])}
+        requests.request(op["method"], op["url"], headers=h, data=data[o:o + n], timeout=120).raise_for_status()
+
+
+SHOT_TYPES = (("APP_IPHONE_67", "iphone67-*.jpg"), ("APP_IPAD_PRO_3GEN_129", "ipad129-*.jpg"))
+
+
+def cmd_shots(meta, folder):
+    app = app_of(meta)["id"]
+    ver = editable_version(meta, app, False)
+    if not ver: print("SHOTS: no editable version"); return 1
+    done = []
+    locs = get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations").get("data", [])
+    for loc in locs:
+        lc = loc["attributes"]["locale"]
+        sets = get(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets").get("data", [])
+        # old screenshots of the web game come off every set, so no device size shows them
+        for st in sets:
+            for sh in get(f"/v1/appScreenshotSets/{st['id']}/appScreenshots").get("data", []):
+                ok(req("DELETE", f"/v1/appScreenshots/{sh['id']}"), f"remove old {lc} {st['attributes']['screenshotDisplayType']} {sh['attributes'].get('fileName')}")
+        for kind, pat in SHOT_TYPES:
+            st = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == kind), None)
+            if not st:
+                r = ok(req("POST", "/v1/appScreenshotSets", json={"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": kind},
+                       "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}}), f"new set {lc} {kind}")
+                st = r.get("data") if r else None
+            if not st: continue
+            n = 0
+            for f in sorted(glob.glob(os.path.join(folder, pat)))[:10]:
+                data = open(f, "rb").read()
+                r = ok(req("POST", "/v1/appScreenshots", json={"data": {"type": "appScreenshots", "attributes": {"fileName": os.path.basename(f), "fileSize": len(data)},
+                       "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": st["id"]}}}}}), f"reserve {lc} {os.path.basename(f)}")
+                sh = r.get("data") if r else None
+                if not sh: continue
+                upload(sh["attributes"]["uploadOperations"], data)
+                if ok(req("PATCH", f"/v1/appScreenshots/{sh['id']}", json={"data": {"type": "appScreenshots", "id": sh["id"],
+                      "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}}), f"upload {lc} {os.path.basename(f)}"): n += 1
+            done.append(f"{lc} {kind} {n}")
+    time.sleep(20)
+    for loc in locs:
+        for st in get(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets").get("data", []):
+            shs = get(f"/v1/appScreenshotSets/{st['id']}/appScreenshots").get("data", [])
+            states = [((s["attributes"].get("assetDeliveryState") or {}).get("state")) for s in shs]
+            print("now", loc["attributes"]["locale"], st["attributes"]["screenshotDisplayType"], len(shs), states)
+    print("SHOTS:", ", ".join(done) if done else "none")
+    return 0
+
+
+def cmd_submit(meta):
+    app = app_of(meta)["id"]
+    ver = editable_version(meta, app, False)
+    if not ver: print("SUBMIT: no editable version"); return 1
+    b = get(f"/v1/appStoreVersions/{ver['id']}/build").get("data")
+    if not b: print("SUBMIT: no build on the version"); return 1
+    subs = get("/v1/reviewSubmissions", **{"filter[app]": app, "filter[platform]": "IOS", "filter[state]": "READY_FOR_REVIEW"}).get("data", [])
+    sub = subs[0] if subs else None
+    if not sub:
+        r = ok(req("POST", "/v1/reviewSubmissions", json={"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+               "relationships": {"app": {"data": {"type": "apps", "id": app}}}}}), "new review submission")
+        sub = r.get("data") if r else None
+    if not sub: print("SUBMIT: could not open a submission"); return 1
+    ok(req("POST", "/v1/reviewSubmissionItems", json={"data": {"type": "reviewSubmissionItems",
+       "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub["id"]}},
+                         "appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver["id"]}}}}}), "version on the submission")
+    r = ok(req("PATCH", f"/v1/reviewSubmissions/{sub['id']}", json={"data": {"type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}}),
+           "send for review")
+    v2 = get(f"/v1/appStoreVersions/{ver['id']}").get("data", ver)
+    print("SUBMIT:", "sent" if r else "not sent", "- version", v2["attributes"]["versionString"], vstate(v2), "build", b["attributes"]["version"])
+    return 0 if r else 1
+
+
 if __name__ == "__main__":
     meta = json.load(open(sys.argv[2], encoding="utf-8"))
     if sys.argv[1] == "state": cmd_state(meta)
     elif sys.argv[1] == "prepare": cmd_prepare(meta)
     elif sys.argv[1] == "attach": sys.exit(cmd_attach(meta, sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 100))
+    elif sys.argv[1] == "shots": sys.exit(cmd_shots(meta, sys.argv[3]))
+    elif sys.argv[1] == "submit": sys.exit(cmd_submit(meta))
     else: raise SystemExit(__doc__)

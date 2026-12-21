@@ -4,14 +4,14 @@ name: MomNext iOS App Store build
 #   unity   (Ubuntu): Unity 6000.0.32f1 with iOS support exports the Xcode project (IosBuild.BuildXcode), passed on as an artifact
 #   mac     (macOS) : pod install (Google Mobile Ads), archive, App Store signing, upload (scripts/ios-testflight.sh)
 #   finish  (Ubuntu): waits for Apple's processing, puts the build on version 2.0.0, writes momnext/ios-result.txt
-# Nothing is submitted for review. Run again by editing momnext/ios/trigger.txt, or dispatch (mode: all | asc).
+# Nothing is submitted for review unless dispatched with mode submit. Run again by editing momnext/ios/trigger.txt, or dispatch (mode: all | asc).
 on:
   push:
     branches: [claude/momnext-ios]
     paths: ['momnext/ios/trigger.txt', '.github/workflows/momnext-ios.yml']
   workflow_dispatch:
     inputs:
-      mode: { description: 'all = build + upload + attach; asc = App Store Connect listing and state only', required: false, default: all }
+      mode: { description: 'all = build + upload + attach; asc = App Store Connect listing, screenshots and state only; submit = asc + send to App Review', required: false, default: all }
 permissions:
   contents: write
 concurrency: { group: momnext-ios, cancel-in-progress: false }
@@ -33,6 +33,8 @@ jobs:
           mkdir -p notes
           { echo "--- state before"; python momnext/ios/asc_ios.py state momnext/ios/meta.json
             echo "--- prepare"; python momnext/ios/asc_ios.py prepare momnext/ios/meta.json
+            echo "--- screenshots"; python momnext/ios/asc_ios.py shots momnext/ios/meta.json momnext/ios/shots || true
+            if [ "$MODE" = submit ]; then echo "--- submit"; python momnext/ios/asc_ios.py submit momnext/ios/meta.json || true; fi
             echo "--- state after"; python momnext/ios/asc_ios.py state momnext/ios/meta.json; } 2>&1 | tee notes/listing.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -232,6 +234,8 @@ jobs:
             echo "archive + upload: ${{ needs.mac.outputs.up || needs.mac.result }}"
             echo "processing: $(grep -m1 '^PROCESSING:' /tmp/attach.txt 2>/dev/null | cut -d' ' -f2- || echo 'not checked')"
             echo "attach: $(grep -m1 '^ATTACH:' /tmp/attach.txt 2>/dev/null | cut -d' ' -f2- || echo 'not done')"
+            echo "shots: $(grep -m1 '^SHOTS:' notes/ios-notes-listing/listing.txt 2>/dev/null | cut -d' ' -f2- || echo 'not done')"
+            echo "submit: $(grep -m1 '^SUBMIT:' notes/ios-notes-listing/listing.txt 2>/dev/null | cut -d' ' -f2- || echo 'not asked')"
             echo "metadata: $(grep '^METADATA:' notes/ios-notes-listing/listing.txt /tmp/meta2.txt 2>/dev/null | tail -1 | cut -d: -f3- || echo 'not set')"
             echo "=== App Store Connect now"; cat /tmp/state.txt 2>/dev/null
             for f in notes/ios-notes-listing/listing.txt notes/ios-notes-unity/unity.txt notes/ios-notes-mac/mac.txt notes/ios-notes-mac/app-plist.txt notes/ios-notes-mac/upload-end.txt /tmp/attach.txt /tmp/meta2.txt; do
