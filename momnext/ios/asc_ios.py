@@ -73,7 +73,9 @@ def cmd_state(meta):
         print("appInfo", i["id"], istate(i))
         for l in get(f"/v1/appInfos/{i['id']}/appInfoLocalizations").get("data", []):
             print("   ", l["attributes"]["locale"], "|", l["attributes"].get("name"), "|", l["attributes"].get("subtitle"))
-    for b in get("/v1/builds", **{"filter[app]": app, "sort": "-uploadedDate", "limit": 6, "include": "preReleaseVersion"}).get("data", []):
+    for i in get(f"/v1/apps/{app}/inAppPurchasesV2", limit=50).get("data", []):
+        print("in-app", i["attributes"].get("productId"), i["attributes"].get("inAppPurchaseType"), i["attributes"].get("state"))
+    for b in get("/v1/builds", **{"filter[app]": app, "sort": "-uploadedDate", "limit": 6}).get("data", []):
         t = b["attributes"]; print("build", t.get("version"), t.get("processingState"), t.get("uploadedDate"), "expired" if t.get("expired") else "")
 
 
