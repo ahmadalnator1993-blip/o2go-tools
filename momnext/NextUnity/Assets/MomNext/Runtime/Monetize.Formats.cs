@@ -12,7 +12,14 @@ namespace MomNext
     public static partial class Monetize
     {
         public const string MoreAdsClass = "com.techevo.momnext.MomMoreAds";
-#if MOM_REAL_ADS
+#if UNITY_IOS
+        // iPhone: AdMob has only the rewarded unit for iOS so far, so these formats stay off there (an empty unit = off).
+        // Never Google's test ids in a store build.
+        public const string BannerUnit = "";
+        public const string AppOpenUnit = "";
+        public const string RewardedInterUnit = "";
+        public const string NativeUnit = "";
+#elif MOM_REAL_ADS
         // the game's own AdMob units (app Run from your mom, Android), made 18 Dec 2026
         public const string BannerUnit = "ca-app-pub-4647899953334911/4109587508";        // menu_banner
         public const string AppOpenUnit = "ca-app-pub-4647899953334911/6536440296";       // app_open

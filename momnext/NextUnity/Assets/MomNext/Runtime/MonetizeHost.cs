@@ -46,6 +46,8 @@ namespace MomNext
             }
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (!paused) Monetize.Java("resume");   // finishes purchases that cleared while the game was away (pending payments)
+#elif UNITY_IOS && !UNITY_EDITOR
+            if (!paused) MonetizeIos.Resume();
 #endif
         }
 

@@ -1,0 +1,234 @@
+name: MomNext iOS App Store build
+# The Unity game (momnext/NextUnity) as the iPhone update of the App Store app com.techevo.runfromyourmom:
+#   listing (Ubuntu): App Store Connect version 2.0.0 (made when missing) + subtitle / keywords / what's new, en-US and ar-SA
+#   unity   (Ubuntu): Unity 6000.0.32f1 with iOS support exports the Xcode project (IosBuild.BuildXcode), passed on as an artifact
+#   mac     (macOS) : pod install (Google Mobile Ads), archive, App Store signing, upload (scripts/ios-testflight.sh)
+#   finish  (Ubuntu): waits for Apple's processing, puts the build on version 2.0.0, writes momnext/ios-result.txt
+# Nothing is submitted for review. Run again by editing momnext/ios/trigger.txt, or dispatch (mode: all | asc).
+on:
+  push:
+    branches: [claude/momnext-ios]
+    paths: ['momnext/ios/trigger.txt', '.github/workflows/momnext-ios.yml']
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'all = build + upload + attach; asc = App Store Connect listing and state only', required: false, default: all }
+permissions:
+  contents: write
+concurrency: { group: momnext-ios, cancel-in-progress: false }
+env:
+  MODE: ${{ inputs.mode || 'all' }}
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pyjwt cryptography requests
+      - name: App Store Connect state, version 2.0.0 and its text
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p notes
+          { echo "--- state before"; python momnext/ios/asc_ios.py state momnext/ios/meta.json
+            echo "--- prepare"; python momnext/ios/asc_ios.py prepare momnext/ios/meta.json
+            echo "--- state after"; python momnext/ios/asc_ios.py state momnext/ios/meta.json; } 2>&1 | tee notes/listing.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-notes-listing, path: notes, retention-days: 7 }
+
+  unity:
+    if: (inputs.mode || 'all') == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    outputs: { ok: '${{ steps.build.outputs.ok }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build number (200 + run number, above the old app's 104)
+        run: echo "BUILD=$((200 + GITHUB_RUN_NUMBER))" >> $GITHUB_ENV
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost; df -h / | tail -1
+      - name: Characters and font
+        run: momnext/Tools/sync_characters.sh; momnext/Tools/get_font.sh || echo "font fetch failed, the phone's Arabic font will be used"
+      - name: Install Unity Hub 3.x and hold it
+        run: |
+          wget -qO - https://hub.unity3d.com/linux/keys/public | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] https://hub.unity3d.com/linux/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list
+          sudo apt-get update -q
+          V=$(apt-cache madison unityhub | awk '{print $3}' | grep '^3\.' | sort -V | tail -1); echo "picked hub $V"
+          sudo apt-get install -y -q --allow-downgrades "unityhub=$V" && sudo apt-mark hold unityhub
+          H=$(readlink -f /usr/bin/unityhub); D=$(dirname "$H"); echo "hub: $H"
+          [ -e /opt/unityhub ] || sudo ln -sfn "$D" /opt/unityhub
+          echo "UNITY_HUB_PATH=$H" >> $GITHUB_ENV
+          sudo sh -c 'dbus-uuidgen >/etc/machine-id && mkdir -p /var/lib/dbus/ && ln -sf /etc/machine-id /var/lib/dbus/machine-id'
+          sudo apt-get install -y -q --no-install-recommends xvfb libgtk2.0-0 libglu1-mesa pulseaudio || true
+          sudo sed -i 's/^\(.*DISPLAY=:.*XAUTHORITY=.*\)\( "\$@" \)2>&1$/\1\2/' /usr/bin/xvfb-run
+          printf '#!/bin/bash\nxvfb-run --auto-servernum %s "$@" 2>/dev/null\n' "$H" | sudo tee /usr/bin/unity-hub
+          sudo chmod 777 /usr/bin/unity-hub
+      - name: Placeholder ProjectSettings.asset for the setup action's Android SDK check (removed right after)
+        run: touch momnext/NextUnity/ProjectSettings/ProjectSettings.asset
+      - uses: buildalon/unity-setup@v2
+        with:
+          unity-version: 6000.0.32f1
+          build-targets: iOS Android
+          auto-update-hub: false
+      - name: Remove the placeholder so Unity makes the real ProjectSettings.asset
+        if: always()
+        run: rm -f momnext/NextUnity/ProjectSettings/ProjectSettings.asset
+      - uses: buildalon/activate-unity-license@v2
+        with:
+          license: Personal
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+      - name: Find the editor
+        run: |
+          E="${UNITY_EDITOR_PATH:-}"
+          [ -x "$E" ] || E=$(find / -type f -name Unity -path '*Editor*' -perm -u+x 2>/dev/null | head -1)
+          echo "editor: $E"; [ -x "$E" ] || { echo "Unity editor not found"; exit 1; }
+          echo "UE=$E" >> $GITHUB_ENV
+          ls "$(dirname "$E")/Data/PlaybackEngines" || true
+      - name: Export the Xcode project
+        id: build
+        run: |
+          mkdir -p notes
+          xvfb-run -a "$UE" -batchmode -nographics -quit -projectPath momnext/NextUnity -buildTarget iOS \
+            -executeMethod MomNext.EditorTools.IosBuild.BuildXcode -xcodePath Builds/iOS -versionName 2.0.0 -buildNumber $BUILD \
+            -logFile - > unity-ios.log 2>&1 || true
+          { echo "--- unity errors"; grep -nE "error CS|Exception|BuildResult|Build (succeeded|failed)|Aborting|\[MomNext\]" unity-ios.log | cut -c1-400 | head -80
+            echo "--- unity log end"; tail -60 unity-ios.log | cut -c1-400; } > notes/unity.txt
+          cat notes/unity.txt
+          P=momnext/NextUnity/Builds/iOS
+          if [ -d "$P/Unity-iPhone.xcodeproj" ] && grep -q "iOS Xcode project Succeeded" unity-ios.log; then
+            echo "ok=true" >> $GITHUB_OUTPUT
+            du -sh "$P"; ls "$P"
+            tar -C momnext/NextUnity/Builds -cf - iOS | gzip -1 > ios-xcode.tgz; ls -la ios-xcode.tgz
+          else echo "ok=false" >> $GITHUB_OUTPUT; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outputs.ok == 'true'
+        with: { name: ios-xcode, path: ios-xcode.tgz, retention-days: 3, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-notes-unity, path: notes, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-unity-log, path: unity-ios.log, retention-days: 7 }
+
+  mac:
+    needs: unity
+    if: needs.unity.outputs.ok == 'true'
+    runs-on: macos-15-intel
+    timeout-minutes: 200
+    outputs: { up: '${{ steps.up.outcome }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build number (200 + run number, above the old app's 104)
+        run: echo "BUILD=$((200 + GITHUB_RUN_NUMBER))" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with: { name: ios-xcode, path: /tmp/xc }
+      - name: Tools and project
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
+          xcodebuild -version
+          echo "XCODE=$(xcodebuild -version | head -1)" >> $GITHUB_ENV
+          python3 -m venv /tmp/py && /tmp/py/bin/pip install -q pyjwt cryptography requests
+          which pod || sudo gem install cocoapods
+          pod --version
+          tar -C "$RUNNER_TEMP" -xzf /tmp/xc/ios-xcode.tgz && rm -f /tmp/xc/ios-xcode.tgz
+          echo "P=$RUNNER_TEMP/iOS" >> $GITHUB_ENV
+          mkdir -p notes
+      - name: No test ad ids, real AdMob app id
+        run: |
+          cd "$P"
+          if grep -r -a -l "ca-app-pub-3940256099942544" . 2>/dev/null | head -5 | tee /tmp/test-ids.txt | grep -q .; then echo "::error::Google test AdMob ids found"; cat /tmp/test-ids.txt; exit 1; fi
+          /usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" -c "Print :CFBundleIdentifier" Info.plist || true
+          grep -m3 "PRODUCT_BUNDLE_IDENTIFIER" Unity-iPhone.xcodeproj/project.pbxproj || true
+          ls Libraries/Plugins/iOS 2>/dev/null || find . -name "MomStore.swift" -o -name "MomMonetize.m" | head
+      - name: pod install (Google Mobile Ads)
+        run: |
+          cd "$P"
+          pod install > pod.log 2>&1 || { tail -60 pod.log; exit 1; }
+          tail -15 pod.log; grep -i "warn" pod.log | head -20 || true
+          ls -d Unity-iPhone.xcworkspace
+      - name: Archive and upload to App Store Connect
+        id: up
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cd "$P"
+          "$GITHUB_WORKSPACE/scripts/ios-testflight.sh" -workspace Unity-iPhone.xcworkspace Unity-iPhone $BUILD 2>&1 | tee "$GITHUB_WORKSPACE/notes/upload.txt"
+          exit ${PIPESTATUS[0]}
+      - name: Notes
+        if: always()
+        run: |
+          {
+            echo "xcode: $XCODE"
+            [ -f "$P/pod.log" ] && { echo "--- pod.log (end)"; tail -12 "$P/pod.log"; }
+            [ -f "$P/archive.log" ] && { echo "--- archive.log (errors)"; grep -nE " error: |error: |\*\* .* FAILED|Undefined symbol" "$P/archive.log" | cut -c1-400 | head -60; echo "--- archive.log (end)"; tail -15 "$P/archive.log" | cut -c1-400; }
+            [ -f "$P/export.log" ] && { echo "--- export.log (end)"; tail -15 "$P/export.log"; }
+          } > notes/mac.txt 2>&1 || true
+          [ -f notes/upload.txt ] && tail -40 notes/upload.txt > notes/upload-end.txt && rm notes/upload.txt
+          cat notes/mac.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-notes-mac, path: notes, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-archive-log, path: '${{ env.P }}/archive.log', retention-days: 7, if-no-files-found: ignore }
+
+  finish:
+    needs: [listing, unity, mac]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build number (200 + run number, above the old app's 104)
+        run: echo "BUILD=$((200 + GITHUB_RUN_NUMBER))" >> $GITHUB_ENV
+      - run: pip install -q pyjwt cryptography requests
+      - uses: actions/download-artifact@v4
+        with: { pattern: ios-notes-*, path: notes, merge-multiple: false }
+      - name: Wait for Apple's processing, put the build on version 2.0.0
+        if: needs.mac.outputs.up == 'success'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python momnext/ios/asc_ios.py attach momnext/ios/meta.json $BUILD 110 2>&1 | tee /tmp/attach.txt || true
+          python momnext/ios/asc_ios.py prepare momnext/ios/meta.json 2>&1 | tee /tmp/meta2.txt || true
+      - name: State
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python momnext/ios/asc_ios.py state momnext/ios/meta.json > /tmp/state.txt 2>&1 || true
+      - name: Write momnext/ios-result.txt
+        if: always()
+        run: |
+          {
+            echo "run ${{ github.run_id }} (#${{ github.run_number }}) at $(date -u +%FT%TZ) commit ${GITHUB_SHA::7} mode $MODE"
+            echo "build number: $BUILD (version 2.0.0)"
+            echo "unity export: ${{ needs.unity.result }}"
+            echo "archive + upload: ${{ needs.mac.outputs.up || needs.mac.result }}"
+            echo "processing: $(grep -m1 '^PROCESSING:' /tmp/attach.txt 2>/dev/null | cut -d' ' -f2- || echo 'not checked')"
+            echo "attach: $(grep -m1 '^ATTACH:' /tmp/attach.txt 2>/dev/null | cut -d' ' -f2- || echo 'not done')"
+            echo "metadata: $(grep '^METADATA:' notes/ios-notes-listing/listing.txt /tmp/meta2.txt 2>/dev/null | tail -1 | cut -d: -f3- || echo 'not set')"
+            echo "=== App Store Connect now"; cat /tmp/state.txt 2>/dev/null
+            for f in notes/ios-notes-listing/listing.txt notes/ios-notes-unity/unity.txt notes/ios-notes-mac/mac.txt notes/ios-notes-mac/upload-end.txt /tmp/attach.txt /tmp/meta2.txt; do
+              [ -f "$f" ] && { echo "=== $f"; cut -c1-400 "$f" | tail -120; }
+            done
+          } > /tmp/result.txt 2>&1 || true
+          git fetch -q origin "$GITHUB_REF_NAME" && git checkout -q "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+          cp /tmp/result.txt momnext/ios-result.txt
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add momnext/ios-result.txt
+          git commit -qm "MomNext iOS build result [skip ci]" || echo "no change"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          cat /tmp/result.txt | head -40

@@ -1,0 +1,17 @@
+{
+ "bundle": "com.techevo.runfromyourmom",
+ "version": "2.0.0",
+ "locales": {
+  "en-US": {
+   "subtitle": "Dodge Mom's Flying Slipper",
+   "keywords": "mom,slipper,runner,escape,chase,endless,run,dodge,jump,funny,arab,kids,family,street,arcade,offline",
+   "whatsNew": "All-new game! Brand new streets and neighbourhoods, new moves (wall run, ropes, trampolines), Teta's rescue, ka'ek to bribe Mom, spring sandals and Eid balloons, and much more."
+  },
+  "ar-SA": {
+   "subtitle": "اهرب من شبشب أمك الطائر",
+   "nameIfNew": "اهرب من أمك: الشبشب الطائر",
+   "keywords": "امي,شبشب,حفاية,هروب,جري,ركض,مطاردة,لعبة,العاب,مضحكة,حارة,اطفال,قفز,تحدي,بدون نت",
+   "whatsNew": "لعبة جديدة بالكامل! شوارع وحارات جديدة، حركات جديدة (جري عالحيط، حبال، ترامبولين)، تيتا بتنقذك، كعك ترشي فيه أمك، صندل نوابض وبالون العيد، وكتير غيرهم."
+  }
+ }
+}

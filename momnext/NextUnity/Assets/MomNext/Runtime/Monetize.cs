@@ -19,7 +19,15 @@ namespace MomNext
     /// products are kept for good and restored at every start. Grants wait in a saved queue until OnPurchased is set.
     public static partial class Monetize
     {
-#if MOM_REAL_ADS
+#if UNITY_IOS
+        /// iPhone (Runtime/MonetizeIos.cs, Assets/Plugins/iOS): the real rewarded unit of the AdMob app "Run from Mom iOS",
+        /// the same one the earlier iPhone build used. Store builds never carry Google's test ids.
+        public const string RewardedUnit = "ca-app-pub-4647899953334911/1193219512";
+        public const bool RealAds = true;
+        /// There is no iOS interstitial unit in AdMob yet, so the forced ad is off on iPhone until one is made (an empty
+        /// unit makes ShowInterstitial answer at once). Put the new unit id here to switch it on.
+        public const string InterstitialUnit = "";
+#elif MOM_REAL_ADS
         /// Real "Run From Your Mom" rewarded unit. Only the release AAB (AndroidBuild.BuildReleaseAab) has MOM_REAL_ADS.
         public const string RewardedUnit = "ca-app-pub-4647899953334911/6603378150";
         public const bool RealAds = true;
@@ -94,6 +102,16 @@ namespace MomNext
                 }
             }
             catch (Exception e) { Debug.LogWarning("[MomNext] ads and store unavailable: " + e.Message); }
+#elif UNITY_IOS && !UNITY_EDITOR
+            try
+            {
+                var keep = new List<string> { StoreCatalog.NoAds, StoreCatalog.SeasonPass };
+                keep.AddRange(HeroProductIds());
+                var used = new List<string>();
+                foreach (var p in StoreCatalog.Products) if (StoreCatalog.IsConsumable(p)) used.Add(p);
+                MonetizeIos.Init(go.name, RewardedUnit, _noAds ? "" : InterstitialUnit, MonetizeWire.Csv(used), MonetizeWire.Csv(keep));
+            }
+            catch (Exception e) { Debug.LogWarning("[MomNext] ads and store unavailable: " + e.Message); }
 #else
             _adReady = true;   // the fake test ad is always there
             Debug.Log("[MomNext] monetize: Editor/desktop build, fake test ads and no store");
@@ -121,6 +139,8 @@ namespace MomNext
             _rewardDone = done; _rewardSince = Time.realtimeSinceStartup; LastRewardError = "";
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (!Java("showRewarded", placement)) _host.Later(() => RewardAnswer(placement, false, "not_ready"));
+#elif UNITY_IOS && !UNITY_EDITOR
+            if (!MonetizeIos.ShowRewarded(placement)) _host.Later(() => RewardAnswer(placement, false, "not_ready"));
 #else
             _host.ShowFakeAd(placement);
 #endif
@@ -158,6 +178,8 @@ namespace MomNext
             _interDone = done; _interSince = Time.realtimeSinceStartup;
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (!Java("showInterstitial")) InterstitialAnswer("0");
+#elif UNITY_IOS && !UNITY_EDITOR
+            if (!MonetizeIos.ShowInterstitial()) InterstitialAnswer("0");
 #else
             Debug.Log("[MomNext] interstitial due (Editor/desktop: skipped)");
             InterstitialAnswer("0");
@@ -180,12 +202,14 @@ namespace MomNext
         /// True when the law needs a way back into the consent choices (EEA/UK): show a "Privacy options" button then.
         public static bool PrivacyOptionsRequired => _privacyRequired;
 
-        /// Opens Google's privacy options form (Android only).
+        /// Opens Google's privacy options form (Android and iPhone).
         public static void PrivacyOptions()
         {
             Init();
 #if UNITY_ANDROID && !UNITY_EDITOR
             Java("privacyOptions");
+#elif UNITY_IOS && !UNITY_EDITOR
+            MonetizeIos.PrivacyOptions();
 #else
             Debug.Log("[MomNext] privacy options: shown by Google's form on Android only");
 #endif
@@ -229,6 +253,9 @@ namespace MomNext
 #if UNITY_ANDROID && !UNITY_EDITOR
             _buying[productId] = done;
             if (!Java("buy", productId)) PurchaseAnswer(productId + "|0|store_off");
+#elif UNITY_IOS && !UNITY_EDITOR
+            _buying[productId] = done;
+            if (!MonetizeIos.Buy(productId)) PurchaseAnswer(productId + "|0|store_off");
 #else
             LastStoreError = "store_off";
             _host.Later(() => done?.Invoke(false));
@@ -242,6 +269,9 @@ namespace MomNext
 #if UNITY_ANDROID && !UNITY_EDITOR
             _restoring.Add(done);
             if (_restoring.Count == 1 && !Java("restore")) RestoreAnswer("0");
+#elif UNITY_IOS && !UNITY_EDITOR
+            _restoring.Add(done);
+            if (_restoring.Count == 1 && !MonetizeIos.Restore()) RestoreAnswer("0");
 #else
             _host.Later(() => done?.Invoke(0));
 #endif
