@@ -1,0 +1,124 @@
+run 50880331965 (#1) at 2026-12-21T19:44:27Z commit f90bc65 mode all
+build number: 201 (version 2.0.0)
+unity export: failure
+archive + upload: skipped
+processing: 
+attach: 
+metadata:  en-US keywords+whatsNew, ar-SA keywords+whatsNew, en-US subtitle, ar-SA subtitle
+=== App Store Connect now
+app 6848002187 Run from Mom: Flying Slipper en-US
+version 2.0.0 PREPARE_FOR_SUBMISSION PREPARE_FOR_SUBMISSION build: none
+    ar-SA keywords 79 | whatsNew لعبة جديدة بالكامل! شوارع وحارات جديدة، حركات جديدة (جري عال | desc 1249
+    en-US keywords 99 | whatsNew All-new game! Brand new streets and neighbourhoods, new move | desc 1504
+version 1.0.0 READY_FOR_DISTRIBUTION READY_FOR_SALE build: 104
+    ar-SA keywords 72 | whatsNew  | desc 1249
+    en-US keywords 95 | whatsNew  | desc 1504
+appInfo 081ed80c-b2e1-4904-8a62-f1dcd2f2f5d2 READY_FOR_DISTRIBUTION
+    ar-SA | اهرب من أمك: الشبشب الطائر | تجنّب الشبشب واهرب!
+    en-US | Run from Mom: Flying Slipper | Dodge the flying slipper!
+appInfo 1e39156e-72d5-455f-857e-d074c531b91e PREPARE_FOR_SUBMISSION
+    ar-SA | اهرب من أمك: الشبشب الطائر | اهرب من شبشب أمك الطائر
+    en-US | Run from Mom: Flying Slipper | Dodge Mom's Flying Slipper
+build 104 VALID 2026-12-15T23:54:21-08:00 
+=== notes/ios-notes-listing/listing.txt
+--- state before
+app 6848002187 Run from Mom: Flying Slipper en-US
+version 1.0.0 READY_FOR_DISTRIBUTION READY_FOR_SALE build: 104
+    ar-SA keywords 72 | whatsNew  | desc 1249
+    en-US keywords 95 | whatsNew  | desc 1504
+appInfo 081ed80c-b2e1-4904-8a62-f1dcd2f2f5d2 READY_FOR_DISTRIBUTION
+    ar-SA | اهرب من أمك: الشبشب الطائر | تجنّب الشبشب واهرب!
+    en-US | Run from Mom: Flying Slipper | Dodge the flying slipper!
+build 104 VALID 2026-12-15T23:54:21-08:00 
+--- prepare
+length en-US subtitle 26 keywords 99 whatsNew 176
+length ar-SA subtitle 23 keywords 79 whatsNew 151
+OK  create version 2.0.0 201 
+version 2.0.0 PREPARE_FOR_SUBMISSION 4ef9de73-bd01-4684-851c-ecfdb10a00ba
+OK  keywords + what's new en-US 200 
+OK  keywords + what's new ar-SA 200 
+OK  subtitle en-US 200 
+OK  subtitle ar-SA 200 
+METADATA: en-US keywords+whatsNew, ar-SA keywords+whatsNew, en-US subtitle, ar-SA subtitle
+--- state after
+app 6848002187 Run from Mom: Flying Slipper en-US
+version 2.0.0 PREPARE_FOR_SUBMISSION PREPARE_FOR_SUBMISSION build: none
+    ar-SA keywords 79 | whatsNew لعبة جديدة بالكامل! شوارع وحارات جديدة، حركات جديدة (جري عال | desc 1249
+    en-US keywords 99 | whatsNew All-new game! Brand new streets and neighbourhoods, new move | desc 1504
+version 1.0.0 READY_FOR_DISTRIBUTION READY_FOR_SALE build: 104
+    ar-SA keywords 72 | whatsNew  | desc 1249
+    en-US keywords 95 | whatsNew  | desc 1504
+appInfo 081ed80c-b2e1-4904-8a62-f1dcd2f2f5d2 READY_FOR_DISTRIBUTION
+    ar-SA | اهرب من أمك: الشبشب الطائر | تجنّب الشبشب واهرب!
+    en-US | Run from Mom: Flying Slipper | Dodge the flying slipper!
+appInfo 1e39156e-72d5-455f-857e-d074c531b91e PREPARE_FOR_SUBMISSION
+    ar-SA | اهرب من أمك: الشبشب الطائر | اهرب من شبشب أمك الطائر
+    en-US | Run from Mom: Flying Slipper | Dodge Mom's Flying Slipper
+build 104 VALID 2026-12-15T23:54:21-08:00 
+=== notes/ios-notes-unity/unity.txt
+--- unity errors
+1951:Assets/MomNext/Editor/IosBuild.cs(44,32): error CS0117: 'PlayerSettings.iOS' does not contain a definition for 'targetDevices'
+1956:Assets/MomNext/Editor/IosBuild.cs(44,32): error CS0117: 'PlayerSettings.iOS' does not contain a definition for 'targetDevices'
+1961:Assets/MomNext/Editor/IosBuild.cs(44,32): error CS0117: 'PlayerSettings.iOS' does not contain a definition for 'targetDevices'
+1966:Aborting batchmode due to failure:
+--- unity log end
+-r:"Library/PackageCache/com.unity.ext.nunit/net40/unity-custom/nunit.framework.dll"
+-r:"Library/PackageCache/com.unity.nuget.mono-cecil/Mono.Cecil.dll"
+-r:"Library/Bee/artifacts/900b0aE.dag/MomNext.Core.ref.dll"
+-r:"Library/Bee/artifacts/900b0aE.dag/MomNext.Runtime.ref.dll"
+-r:"Library/Bee/artifacts/900b0aE.dag/Unity.RenderPipelines.Core.Runtime.ref.dll"
+-r:"Library/Bee/artifacts/900b0aE.dag/Unity.RenderPipelines.Universal.Runtime.ref.dll"
+-r:"Library/Bee/artifacts/900b0aE.dag/UnityEditor.TestRunner.ref.dll"
+-r:"Library/Bee/artifacts/900b0aE.dag/UnityEditor.UI.ref.dll"
+-r:"Library/Bee/artifacts/900b0aE.dag/UnityEngine.TestRunner.ref.dll"
+-r:"Library/Bee/artifacts/900b0aE.dag/UnityEngine.UI.ref.dll"
+-analyzer:"/home/runner/Unity/Hub/Editor/6000.0.32f1/Editor/Data/Tools/Unity.SourceGenerators/Unity.Properties.SourceGenerator.dll"
+-analyzer:"/home/runner/Unity/Hub/Editor/6000.0.32f1/Editor/Data/Tools/Unity.SourceGenerators/Unity.SourceGenerators.dll"
+-analyzer:"/home/runner/Unity/Hub/Editor/6000.0.32f1/Editor/Data/Tools/Unity.SourceGenerators/Unity.UIToolkit.SourceGenerator.dll"
+"Assets/MomNext/Editor/AndroidBuild.cs"
+"Assets/MomNext/Editor/CastPrefabs.cs"
+"Assets/MomNext/Editor/CharacterImport.cs"
+"Assets/MomNext/Editor/HaraSceneBuilder.cs"
+"Assets/MomNext/Editor/IosBuild.cs"
+"Assets/MomNext/Editor/KitBuilder.cs"
+"Assets/MomNext/Editor/LinuxCaptureBuild.cs"
+"Assets/MomNext/Editor/MonetizeAndroid.cs"
+"Assets/MomNext/Editor/ShareAndroid.cs"
+"Assets/MomNext/Editor/UiSpriteImport.cs"
+-langversion:9.0
+/deterministic
+/optimize+
+/debug:portable
+/nologo
+/RuntimeMetadataVersion:v4.0.30319
+/nowarn:0169
+/nowarn:0649
+/nowarn:0282
+/nowarn:1701
+/nowarn:1702
+/utf8output
+/preferreduilang:en-US
+/additionalfile:"Library/Bee/artifacts/900b0aE.dag/MomNext.Editor.UnityAdditionalFile.txt"
+##### Custom Environment Variables
+DOTNET_MULTILEVEL_LOOKUP=0
+##### ExitCode
+1
+##### Output
+Assets/MomNext/Editor/IosBuild.cs(44,32): error CS0117: 'PlayerSettings.iOS' does not contain a definition for 'targetDevices'
+*** Tundra build failed (28.00 seconds), 504 items updated, 508 evaluated
+## Script Compilation Error for: Csc Library/Bee/artifacts/900b0aE.dag/MomNext.Editor.dll (+2 others)
+## CmdLine: "/home/runner/Unity/Hub/Editor/6000.0.32f1/Editor/Data/NetCoreRuntime/dotnet" exec "/home/runner/Unity/Hub/Editor/6000.0.32f1/Editor/Data/DotNetSdkRoslyn/csc.dll" /nostdlib /noconfig /shared "@Library/Bee/artifacts/900b0aE.dag/MomNext.Editor.rsp" "@Library/Bee/artifacts/900b0aE.dag/MomNext.Editor.rsp2"
+## Output:
+Assets/MomNext/Editor/IosBuild.cs(44,32): error CS0117: 'PlayerSettings.iOS' does not contain a definition for 'targetDevices'
+ used
+Total cache size 17792916
+Assets/MomNext/Core/SiblingRace.cs(96,29): warning CS0675: Bitwise-or operator used on a sign-extended operand; consider casting to a smaller unsigned type first
+Assets/MomNext/Runtime/EndingShots.cs(64,45): warning CS0414: The field 'EndingShots._slowT' is assigned but its value is never used
+Assets/MomNext/Editor/IosBuild.cs(44,32): error CS0117: 'PlayerSettings.iOS' does not contain a definition for 'targetDevices'
+Total cache size after purge 17792916, took 00:00:00.0270058
+AssetDatabase: script compilation time: 29.459419s
+Scripts have compiler errors.
+
+Aborting batchmode due to failure:
+Scripts have compiler errors.
+
