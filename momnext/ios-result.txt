@@ -1,15 +1,15 @@
-run 50911968485 (#7) at 2026-12-21T22:21:49Z commit bb40011 mode asc
-build number: 207 (version 2.0.0)
-unity export: skipped
-archive + upload: skipped
-processing: 
-attach: 
+run 50920024989 (#8) at 2026-12-21T23:35:32Z commit a74d0ab mode all
+build number: 208 (version 2.0.0)
+unity export: success
+archive + upload: success
+processing: VALID
+attach: build 208 on version 2.0.0 PREPARE_FOR_SUBMISSION
 shots: ar-SA APP_IPHONE_67 6, ar-SA APP_IPAD_PRO_3GEN_129 6, en-US APP_IPHONE_67 6, en-US APP_IPAD_PRO_3GEN_129 6
 submit: 
 metadata:  en-US keywords+whatsNew, ar-SA keywords+whatsNew, en-US subtitle, ar-SA subtitle
 === App Store Connect now
 app 6848002187 Run from Mom: Flying Slipper en-US
-version 2.0.0 PREPARE_FOR_SUBMISSION PREPARE_FOR_SUBMISSION build: 205
+version 2.0.0 PREPARE_FOR_SUBMISSION PREPARE_FOR_SUBMISSION build: 208
     ar-SA keywords 79 | whatsNew لعبة جديدة بالكامل! شوارع وحارات جديدة، حركات جديدة (جري عال | desc 523
       screenshots: APP_IPAD_PRO_3GEN_129, APP_IPHONE_67
     en-US keywords 99 | whatsNew All-new game! Brand new streets and neighbourhoods, new move | desc 657
@@ -30,6 +30,7 @@ in-app com.techevo.runfromyourmom.coins_3000 CONSUMABLE APPROVED
 in-app com.techevo.runfromyourmom.coins_8000 CONSUMABLE APPROVED
 in-app com.techevo.runfromyourmom.no_ads NON_CONSUMABLE APPROVED
 in-app com.techevo.runfromyourmom.season_pass CONSUMABLE APPROVED
+build 208 VALID 2026-12-21T15:31:38-08:00 
 build 205 VALID 2026-12-21T14:03:02-08:00 
 build 104 VALID 2026-12-15T23:54:21-08:00 
 === notes/ios-notes-listing/listing.txt
@@ -51,18 +52,18 @@ OK  subtitle ar-SA 200
 METADATA: en-US keywords+whatsNew, ar-SA keywords+whatsNew, en-US subtitle, ar-SA subtitle
 --- screenshots
 version 2.0.0 PREPARE_FOR_SUBMISSION 4ef9de73-bd01-4684-851c-ecfdb10a00ba
-OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad-1.jpg 204 
-OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad-2.jpg 204 
-OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad-3.jpg 204 
-OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad-4.jpg 204 
-OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad-5.jpg 204 
-OK  remove old ar-SA APP_IPHONE_67 01-run.png 204 
-OK  remove old ar-SA APP_IPHONE_67 02-jump.png 204 
-OK  remove old ar-SA APP_IPHONE_67 03-ride.png 204 
-OK  remove old ar-SA APP_IPHONE_67 04-ending.png 204 
-OK  remove old ar-SA APP_IPHONE_67 05-stage.png 204 
-OK  remove old ar-SA APP_IPHONE_67 06-menu.png 204 
-OK  remove old ar-SA APP_IPHONE_67 07-shop.png 204 
+OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad129-1.jpg 204 
+OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad129-2.jpg 204 
+OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad129-3.jpg 204 
+OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad129-4.jpg 204 
+OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad129-5.jpg 204 
+OK  remove old ar-SA APP_IPAD_PRO_3GEN_129 ipad129-6.jpg 204 
+OK  remove old ar-SA APP_IPHONE_67 iphone67-1.jpg 204 
+OK  remove old ar-SA APP_IPHONE_67 iphone67-2.jpg 204 
+OK  remove old ar-SA APP_IPHONE_67 iphone67-3.jpg 204 
+OK  remove old ar-SA APP_IPHONE_67 iphone67-4.jpg 204 
+OK  remove old ar-SA APP_IPHONE_67 iphone67-5.jpg 204 
+OK  remove old ar-SA APP_IPHONE_67 iphone67-6.jpg 204 
 OK  reserve ar-SA iphone67-1.jpg 201 
 OK  upload ar-SA iphone67-1.jpg 200 
 OK  reserve ar-SA iphone67-2.jpg 201 
@@ -87,18 +88,18 @@ OK  reserve ar-SA ipad129-5.jpg 201
 OK  upload ar-SA ipad129-5.jpg 200 
 OK  reserve ar-SA ipad129-6.jpg 201 
 OK  upload ar-SA ipad129-6.jpg 200 
-OK  remove old en-US APP_IPHONE_67 01-run.png 204 
-OK  remove old en-US APP_IPHONE_67 02-jump.png 204 
-OK  remove old en-US APP_IPHONE_67 03-ride.png 204 
-OK  remove old en-US APP_IPHONE_67 04-ending.png 204 
-OK  remove old en-US APP_IPHONE_67 05-stage.png 204 
-OK  remove old en-US APP_IPHONE_67 06-menu.png 204 
-OK  remove old en-US APP_IPHONE_67 07-shop.png 204 
-OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad-1.jpg 204 
-OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad-2.jpg 204 
-OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad-3.jpg 204 
-OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad-4.jpg 204 
-OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad-5.jpg 204 
+OK  remove old en-US APP_IPHONE_67 iphone67-1.jpg 204 
+OK  remove old en-US APP_IPHONE_67 iphone67-2.jpg 204 
+OK  remove old en-US APP_IPHONE_67 iphone67-3.jpg 204 
+OK  remove old en-US APP_IPHONE_67 iphone67-4.jpg 204 
+OK  remove old en-US APP_IPHONE_67 iphone67-5.jpg 204 
+OK  remove old en-US APP_IPHONE_67 iphone67-6.jpg 204 
+OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad129-1.jpg 204 
+OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad129-2.jpg 204 
+OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad129-3.jpg 204 
+OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad129-4.jpg 204 
+OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad129-5.jpg 204 
+OK  remove old en-US APP_IPAD_PRO_3GEN_129 ipad129-6.jpg 204 
 OK  reserve en-US iphone67-1.jpg 201 
 OK  upload en-US iphone67-1.jpg 200 
 OK  reserve en-US iphone67-2.jpg 201 
@@ -125,7 +126,7 @@ OK  reserve en-US ipad129-6.jpg 201
 OK  upload en-US ipad129-6.jpg 200 
 now ar-SA APP_IPAD_PRO_3GEN_129 6 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
 now ar-SA APP_IPHONE_67 6 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
-now en-US APP_IPHONE_67 6 ['UPLOAD_COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'UPLOAD_COMPLETE', 'COMPLETE']
+now en-US APP_IPHONE_67 6 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
 now en-US APP_IPAD_PRO_3GEN_129 6 ['COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE', 'COMPLETE']
 SHOTS: ar-SA APP_IPHONE_67 6, ar-SA APP_IPAD_PRO_3GEN_129 6, en-US APP_IPHONE_67 6, en-US APP_IPAD_PRO_3GEN_129 6
 --- state after
@@ -153,3 +154,184 @@ in-app com.techevo.runfromyourmom.no_ads NON_CONSUMABLE APPROVED
 in-app com.techevo.runfromyourmom.season_pass CONSUMABLE APPROVED
 build 205 VALID 2026-12-21T14:03:02-08:00 
 build 104 VALID 2026-12-15T23:54:21-08:00 
+=== notes/ios-notes-unity/unity.txt
+--- unity errors
+3984:Start importing Packages/com.unity.test-framework.performance/ValidationExceptions.json using Guid(a23a55c69f9544b56a85639e7258ea1d) (TextScriptImporter) -> (artifact id: '051347ec525732af3ee0c6e50e2d2c73') in 0.000456829 seconds
+3989:Start importing Packages/com.unity.burst/ValidationExceptions.json using Guid(f383c015504b380698ba4a8681b1223e) (TextScriptImporter) -> (artifact id: 'b6dada2d8d3150c788f016ee8d841ef9') in 0.000434994 seconds
+4030:Start importing Packages/com.unity.render-pipelines.universal/ValidationExceptions.json using Guid(3afe581e949e3cc489c978bd8e000c4b) (TextScriptImporter) -> (artifact id: 'c07b1757249d2c7100f661757ffa9849') in 0.000437597 seconds
+4052:Start importing Packages/com.unity.mathematics/ValidationExceptions.json using Guid(5ed727127196a4ecc90e24e2cd7af338) (TextScriptImporter) -> (artifact id: '4cc76c19a2de3daa0998756408ae203b') in 0.000437441 seconds
+4059:Start importing Packages/com.unity.collections/ValidationExceptions.json using Guid(fee59c2b2318a7e4fa7a2c2af28d9553) (TextScriptImporter) -> (artifact id: 'aa72942a133ef1ddaa8a46c65006b101') in 0.000449055 seconds
+4262:UnityEngine.Rendering.RenderPipelineGlobalSettingsUtils:TryEnsure<UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings, UnityEngine.Rendering.Universal.UniversalRenderPipeline> (UnityEngine.Rendering.Universal.UniversalRenderPipelineGlobalSettings&,string,bool,System.Exception&) (at ./Library/PackageCache/com.unity.render-pipelines.core/Runtime/RenderPipeline/RenderPipelineGl
+5536:[MomNext] cast prefabs: 55
+6071:[MomNext] quarter 1 layout 0: 18732 vertices in 14 meshes, 22 objects
+6084:[MomNext] quarter 1 layout 1: 16150 vertices in 16 meshes, 22 objects
+6097:[MomNext] quarter 2 layout 0: 67048 vertices in 15 meshes, 31 objects
+6110:[MomNext] quarter 2 layout 1: 63124 vertices in 18 meshes, 37 objects
+6123:[MomNext] quarter 3 layout 0: 58564 vertices in 19 meshes, 38 objects
+6136:[MomNext] quarter 3 layout 1: 60916 vertices in 19 meshes, 39 objects
+6149:[MomNext] quarter 4 layout 0: 44152 vertices in 14 meshes, 18 objects
+6162:[MomNext] quarter 4 layout 1: 41638 vertices in 12 meshes, 17 objects
+6175:[MomNext] quarter 5 layout 0: 43386 vertices in 17 meshes, 24 objects
+6188:[MomNext] quarter 5 layout 1: 43132 vertices in 17 meshes, 25 objects
+6201:[MomNext] the old lane's set in chunk 0: 91090 vertices
+6219:[MomNext] scene controller boy: Idle,LookBackLaugh,Slide,Run,Sprint,Defeat,Victory,Jump,Stumble,Roll
+6238:[MomNext] scene controller mom: Idle,LookBackLaugh,Run,Jump,Stumble,Throw
+6587:[MomNext] Hara scene built at Assets/MomNext/Scenes/Hara.unity
+10884:[ 372/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/utils/ExceptionSupportStack.h
+10885:[ 373/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/utils/Exception.cpp
+10895:[ 383/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/utils/Exception.h
+12061:[1549/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/icalls/mscorlib/System/Exception.cpp
+12062:[1550/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/icalls/mscorlib/System/Exception.h
+12221:[1709/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/icalls/System/System.Net.Sockets/SocketException.cpp
+12230:[1718/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/icalls/System/System.Net.Sockets/SocketException.h
+12539:[2027/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/vm/Exception.h
+12540:[2028/2600  0s] CopyFiles Builds/iOS/Il2CppOutputProject/IL2CPP/libil2cpp/vm/Exception.cpp
+13619:[MomNext] iOS app icon copied into /home/runner/work/o2go-tools/o2go-tools/momnext/NextUnity/Builds/iOS/Unity-iPhone/Images.xcassets/AppIcon.appiconset
+13641:[MomNext] iOS post-process done: Info.plist keys, plugin settings, privacy manifest, en/ar names, Podfile
+14225: 0.2 kb	 0.0% Packages/com.unity.rendering.light-transport/Runtime/UnifiedRayTracing/UnifiedRayTracingException.cs
+15234:[MomNext] iOS Xcode project Succeeded size 1149015215 bytes errors 0 -> Builds/iOS (version 2.0.0 build 208)
+--- unity log end
+ 0.1 kb	 0.0% Assets/MomNext/Core/HeroKit.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/HaraData.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/Hara.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/Fairness.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/Campaign.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/AdPacer.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/Meta.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/Goals.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/Feel.cs
+ 0.1 kb	 0.0% Assets/MomNext/Runtime/Fx.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/Room.cs
+ 0.1 kb	 0.0% Assets/MomNext/Core/Cast.cs
+ 0.1 kb	 0.0% Assets/Resources/PerformanceTestRunSettings.json
+ 0.1 kb	 0.0% Assets/DefaultVolumeProfile.asset
+-------------------------------------------------------------------------------
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 5982 unused Assets / (35.1 MB). Loaded Objects now: 4091.
+Memory consumption went from 378.1 MB to 343.0 MB.
+Total: 28.099035 ms (FindLiveObjects: 0.594102 ms CreateObjectMapping: 0.478460 ms MarkObjects: 16.624670 ms  DeleteObjects: 10.400626 ms)
+
+Build Finished, Result: Success.
+##utp:{"type":"PlayerBuildInfo","version":2,"phase":"Immediate","time":1797894654089,"processId":5151,"steps":[{"description":"Preprocess Player","duration":108},{"description":"Prepare For Build","duration":10},{"description":"ProducePlayerScriptAssemblies","duration":12858},{"description":"Verify Build setup","duration":11},{"description":"Prepare assets for target platform","duration":169},{"de
+Unloading 42 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            69.835 ms
+	Integration:            205.577 ms
+	Integration of assets:  15.516 ms
+	Thread Wait Time:       -5.260 ms
+	Total Operation Time:   285.668 ms
+Unloading 1 unused Assets / (11.2 KB). Loaded Objects now: 12653.
+Memory consumption went from 296.0 MB to 296.0 MB.
+Total: 15.726377 ms (FindLiveObjects: 0.853508 ms CreateObjectMapping: 0.255728 ms MarkObjects: 14.563414 ms  DeleteObjects: 0.052903 ms)
+
+[MomNext] iOS Xcode project Succeeded size 1149015215 bytes errors 0 -> Builds/iOS (version 2.0.0 build 208)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /home/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:37)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+MomNext.EditorTools.IosBuild:BuildXcode () (at Assets/MomNext/Editor/IosBuild.cs:61)
+
+(Filename: Assets/MomNext/Editor/IosBuild.cs Line: 61)
+
+Batchmode quit successfully invoked - shutting down!
+Killing ADB server in 0.058118 seconds.
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+[Licensing::IpcConnector] License Notification channel disconnected successfully.
+[Licensing::IpcConnector] License Client channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+[40m[32minfo[39m[22m[49m: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...
+[40m[32minfo[39m[22m[49m: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      ALC ILPP context 2 is unloading
+Cleanup mono
+debugger-agent: Unable to listen on 30
+[usbmuxd] Stop listen thread
+[usbmuxd] Listen thread exiting
+Exiting batchmode successfully now!
+=== notes/ios-notes-mac/mac.txt
+xcode: Xcode 26.3
+--- pod.log (end)
+Analyzing dependencies
+Adding spec repo `trunk` with CDN `https://cdn.cocoapods.org/`
+Downloading dependencies
+Installing Google-Mobile-Ads-SDK (11.13.0)
+Installing GoogleUserMessagingPlatform (2.7.0)
+Generating Pods project
+Integrating client project
+
+[!] Please close any current Xcode sessions and use `Unity-iPhone.xcworkspace` for this project from now on.
+Pod installation complete! There are 2 dependencies from the Podfile and 2 total pods installed.
+--- archive.log (errors)
+--- archive.log (end)
+    cd /Users/runner/work/_temp/iOS
+    builtin-RegisterExecutionPolicyException /Users/runner/Library/Developer/Xcode/DerivedData/Unity-iPhone-dooxfrzwihcwqbhfoghvczifokza/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/InstallationBuildProductsLocation/Applications/RunfromMom.app
+
+Validate /Users/runner/Library/Developer/Xcode/DerivedData/Unity-iPhone-dooxfrzwihcwqbhfoghvczifokza/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/InstallationBuildProductsLocation/Applications/RunfromMom.app (in target 'Unity-iPhone' from project 'Unity-iPhone')
+    cd /Users/runner/work/_temp/iOS
+    builtin-validationUtility /Users/runner/Library/Developer/Xcode/DerivedData/Unity-iPhone-dooxfrzwihcwqbhfoghvczifokza/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/InstallationBuildProductsLocation/Applications/RunfromMom.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/Library/Developer/Xcode/DerivedData/Unity-iPhone-dooxfrzwihcwqbhfoghvczifokza/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/InstallationBuildProductsLocation/Applications/RunfromMom.app (in target 'Unity-iPhone' from project 'Unity-iPhone')
+    cd /Users/runner/work/_temp/iOS
+    /usr/bin/touch -c /Users/runner/Library/Developer/Xcode/DerivedData/Unity-iPhone-dooxfrzwihcwqbhfoghvczifokza/Build/Intermediates.noindex/ArchiveIntermediates/Unity-iPhone/InstallationBuildProductsLocation/Applications/RunfromMom.app
+
+/Users/runner/work/_temp/iOS/Unity-iPhone.xcodeproj: warning: tasks in 'Copy Headers' are delayed by unsandboxed script phases; set ENABLE_USER_SCRIPT_SANDBOXING=YES to enable sandboxing (in target 'UnityFramework' from project 'Unity-iPhone')
+warning: Run script build phase 'Run Script' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'GameAssembly' from project 'Unity-iPhone')
+** ARCHIVE SUCCEEDED **
+
+=== notes/ios-notes-mac/app-plist.txt
+CFBundleIdentifier: com.techevo.runfromyourmom 
+CFBundleShortVersionString: 2.0.0 
+CFBundleVersion: 208 
+MinimumOSVersion: 15.0 
+UIDeviceFamily: Array {     1     2 } 
+UIRequiredDeviceCapabilities: Array {     arm64 } 
+GADApplicationIdentifier: ca-app-pub-4647899953334911~6503200602 
+CFBundleIconName: AppIcon 
+CFBundleLocalizations: Array {     en     ar } 
+ITSAppUsesNonExemptEncryption: false 
+0000000000022a50 T _MomStore_Buy
+0000000000023034 T _MomStore_Refresh
+0000000000022e40 T _MomStore_Restore
+00000000000227f0 T _MomStore_Start
+=== notes/ios-notes-mac/upload-end.txt
+warning: Run script build phase 'Run Script' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'GameAssembly' from project 'Unity-iPhone')
+** ARCHIVE SUCCEEDED **
+
+App embeds frameworks → manual App Store signing
+requesting distribution certificate + profile
+cert GGQ9XC33V3 profile B5C7TXG3YQ
+1 identity imported.
+uploading
+Running altool at path '/Applications/Xcode_26.3.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-12-21 23:30:27.064  INFO: [ContentDelivery.Uploader.600001DAC7C0] 
+==========================================
+UPLOAD SUCCEEDED with no errors, 1 warning
+Delivery UUID: 5ebaeb13-8997-443c-a9c4-0ed936e34581
+Transferred 142633937 bytes in 1.939 seconds (73.6MB/s, 588.546Mbps)
+==========================================
+2026-12-21 23:30:27.067  WARN: [altool.600001DAC7C0] SDK version issue. This app was built with the iOS 26.2 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution. (90725)
+   server_warning : 
+      code : 90725
+      description : SDK version issue. This app was built with the iOS 26.2 SDK. Starting April 2027, iOS and iPadOS apps must be built with the iOS 27 SDK or later, included in Xcode 27 or later, in order to be uploaded to App Store Connect or submitted for distribution.
+No errors, 1 warnings, uploading archive at 'app.ipa'.
+cleaned up
+Uploaded Unity-iPhone build 208 to App Store Connect (TestFlight).
+=== /tmp/attach.txt
+23:35:16 build 208 VALID
+PROCESSING: VALID
+version 2.0.0 PREPARE_FOR_SUBMISSION 4ef9de73-bd01-4684-851c-ecfdb10a00ba
+OK  build 208 on version 2.0.0 204 
+ATTACH: build 208 on version 2.0.0 PREPARE_FOR_SUBMISSION
+=== /tmp/meta2.txt
+length en-US subtitle 26 keywords 99 whatsNew 176
+length ar-SA subtitle 23 keywords 79 whatsNew 151
+version 2.0.0 PREPARE_FOR_SUBMISSION 4ef9de73-bd01-4684-851c-ecfdb10a00ba
+OK  keywords + what's new en-US 200 
+OK  keywords + what's new ar-SA 200 
+OK  subtitle en-US 200 
+OK  subtitle ar-SA 200 
+METADATA: en-US keywords+whatsNew, ar-SA keywords+whatsNew, en-US subtitle, ar-SA subtitle
