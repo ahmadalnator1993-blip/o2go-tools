@@ -79,9 +79,6 @@ def cmd_state(meta):
         print("in-app", i["attributes"].get("productId"), i["attributes"].get("inAppPurchaseType"), i["attributes"].get("state"))
     for b in get("/v1/builds", **{"filter[app]": app, "sort": "-uploadedDate", "limit": 6}).get("data", []):
         t = b["attributes"]; print("build", t.get("version"), t.get("processingState"), t.get("uploadedDate"), "expired" if t.get("expired") else "")
-        for bb in get(f"/v1/builds/{b['id']}/buildBundles").get("data", []):
-            u = bb["attributes"]
-            print("   bundle", u.get("bundleId"), "archs", u.get("supportedArchitectures"), "caps", u.get("requiredCapabilities"), "devices", u.get("deviceProtocols"), "minOS", t.get("minOsVersion"))
 
 
 def editable_version(meta, app, create):
