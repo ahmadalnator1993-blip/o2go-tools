@@ -41,7 +41,7 @@ namespace MomNext.EditorTools
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
             PlayerSettings.iOS.targetOSVersionString = MinIos;
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
-            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;    // the live app is iPhone only
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;  // the live 1.0 is universal (it has iPad screenshots): an update must keep iPad
             PlayerSettings.iOS.appleEnableAutomaticSigning = false;           // signed on the Mac with an App Store profile
             EditorUserBuildSettings.development = false;
 
@@ -78,6 +78,8 @@ namespace MomNext.EditorTools
             root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             root.SetString("CFBundleDevelopmentRegion", "en");
             root.SetString("CFBundleDisplayName", "Run from Mom");
+            root.SetString("CFBundleIconName", "AppIcon");   // App Store wants it with an asset-catalog icon
+            root.SetBoolean("UIRequiresFullScreen", true);   // portrait only, also on iPad (no split view)
             var langs = root.CreateArray("CFBundleLocalizations");
             langs.AddString("en"); langs.AddString("ar");
             // the live 1.0 build had no required capabilities: Unity's list (arm64, metal) would drop devices the old version
@@ -105,7 +107,7 @@ namespace MomNext.EditorTools
             }
             proj.SetBuildProperty(main, "IPHONEOS_DEPLOYMENT_TARGET", MinIos);
             proj.SetBuildProperty(fw, "IPHONEOS_DEPLOYMENT_TARGET", MinIos);
-            proj.SetBuildProperty(main, "TARGETED_DEVICE_FAMILY", "1");
+            proj.SetBuildProperty(main, "TARGETED_DEVICE_FAMILY", "1,2");
             proj.AddFrameworkToProject(fw, "StoreKit.framework", false);
             proj.AddFrameworkToProject(fw, "AppTrackingTransparency.framework", false);
 

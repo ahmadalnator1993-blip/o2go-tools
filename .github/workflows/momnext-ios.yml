@@ -174,7 +174,7 @@ jobs:
           for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion UIDeviceFamily UIRequiredDeviceCapabilities GADApplicationIdentifier CFBundleIconName CFBundleLocalizations ITSAppUsesNonExemptEncryption; do
             echo "$k: $(/usr/libexec/PlistBuddy -c "Print :$k" "$A/Info.plist" 2>&1 | tr '\n' ' ')"; done | tee notes/app-plist.txt
           ls "$A" | head -40 | tr '\n' ' '; echo
-          nm -gU "$A/Frameworks/UnityFramework.framework/UnityFramework" 2>/dev/null | grep -E "MomIos_|MomStore_" | tee -a notes/app-plist.txt || true
+          nm "$A/Frameworks/UnityFramework.framework/UnityFramework" 2>/dev/null | grep -E " [TtSs] _Mom(Ios|Store)_[A-Za-z]+$" | tee -a notes/app-plist.txt || true
       - name: Notes
         if: always()
         run: |
@@ -223,6 +223,7 @@ jobs:
         run: python momnext/ios/asc_ios.py state momnext/ios/meta.json > /tmp/state.txt 2>&1 || true
       - name: Write momnext/ios-result.txt
         if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           {
             echo "run ${{ github.run_id }} (#${{ github.run_number }}) at $(date -u +%FT%TZ) commit ${GITHUB_SHA::7} mode $MODE"
@@ -237,10 +238,8 @@ jobs:
               [ -f "$f" ] && { echo "=== $f"; cut -c1-400 "$f" | tail -120; }
             done
           } > /tmp/result.txt 2>&1 || true
-          git fetch -q origin "$GITHUB_REF_NAME" && git checkout -q "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
-          cp /tmp/result.txt momnext/ios-result.txt
-          git config user.name ci; git config user.email ci@users.noreply.github.com
-          git add momnext/ios-result.txt
-          git commit -qm "MomNext iOS build result [skip ci]" || echo "no change"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          # through the contents API: a git pull on this big shallow clone takes many minutes
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/momnext/ios-result.txt?ref=$GITHUB_REF_NAME" --jq .sha 2>/dev/null || true)
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/momnext/ios-result.txt" -f message="MomNext iOS build result [skip ci]" \
+            -f content="$(base64 -w0 /tmp/result.txt)" -f branch="$GITHUB_REF_NAME" ${SHA:+-f sha=$SHA} --jq .commit.sha || echo "result not committed"
           head -40 /tmp/result.txt || true
