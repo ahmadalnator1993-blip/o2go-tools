@@ -69,6 +69,8 @@ def cmd_state(meta):
         for l in get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations").get("data", []):
             t = l["attributes"]
             print("   ", t["locale"], "keywords", len(t.get("keywords") or ""), "| whatsNew", (t.get("whatsNew") or "")[:60].replace("\n", " "), "| desc", len(t.get("description") or ""))
+            sets = get(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets").get("data", [])
+            print("      screenshots:", ", ".join(x["attributes"]["screenshotDisplayType"] for x in sets) or "none")
     for i in get(f"/v1/apps/{app}/appInfos").get("data", []):
         print("appInfo", i["id"], istate(i))
         for l in get(f"/v1/appInfos/{i['id']}/appInfoLocalizations").get("data", []):
@@ -77,6 +79,9 @@ def cmd_state(meta):
         print("in-app", i["attributes"].get("productId"), i["attributes"].get("inAppPurchaseType"), i["attributes"].get("state"))
     for b in get("/v1/builds", **{"filter[app]": app, "sort": "-uploadedDate", "limit": 6}).get("data", []):
         t = b["attributes"]; print("build", t.get("version"), t.get("processingState"), t.get("uploadedDate"), "expired" if t.get("expired") else "")
+        for bb in get(f"/v1/builds/{b['id']}/buildBundles").get("data", []):
+            u = bb["attributes"]
+            print("   bundle", u.get("bundleId"), "archs", u.get("supportedArchitectures"), "caps", u.get("requiredCapabilities"), "devices", u.get("deviceProtocols"), "minOS", t.get("minOsVersion"))
 
 
 def editable_version(meta, app, create):
