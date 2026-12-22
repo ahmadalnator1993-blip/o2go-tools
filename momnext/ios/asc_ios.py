@@ -129,6 +129,7 @@ def cmd_prepare(meta):
     for lc, t in meta["locales"].items():
         attrs = {"keywords": t["keywords"], "whatsNew": t["whatsNew"]}
         if t.get("description"): attrs["description"] = t["description"]
+        if t.get("marketingUrl"): attrs["marketingUrl"] = t["marketingUrl"]   # the developer site AdMob reads app-ads.txt from
         if lc in locs:
             r = ok(req("PATCH", f"/v1/appStoreVersionLocalizations/{locs[lc]['id']}", json={"data": {"type": "appStoreVersionLocalizations",
                    "id": locs[lc]["id"], "attributes": attrs}}), f"keywords + what's new {lc}")
