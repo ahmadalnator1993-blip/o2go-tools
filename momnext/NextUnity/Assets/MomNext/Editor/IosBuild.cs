@@ -267,8 +267,9 @@ namespace MomNext.EditorTools
                 "  pod 'Google-Mobile-Ads-SDK', '11.13.0'\n" +
                 "  pod 'GoogleUserMessagingPlatform', '~> 2.7'\n" +
                 "end\n" +
-                "target 'Unity-iPhone' do\n" +
-                "end\n" +
+                // no 'Unity-iPhone' target: with the app as a host target CocoaPods also linked the static Google Mobile
+                // Ads SDK into the app, two copies of the SDK ran, and every load failed "before being initialized"
+                // (the copy that started was not the one that loaded). EDM4U's default Podfile has UnityFramework only.
                 "post_install do |installer|\n" +
                 "  installer.pods_project.targets.each do |t|\n" +
                 "    t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '" + MinIos + "' }\n" +

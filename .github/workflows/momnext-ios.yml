@@ -18,7 +18,7 @@ on:
       simrunner: { description: 'simtest only: the macOS runner (macos-15 Apple silicon, or macos-15-intel)', required: false, default: macos-15 }
 permissions:
   contents: write
-concurrency: { group: momnext-ios, cancel-in-progress: false }
+concurrency: { group: "momnext-ios-${{ inputs.mode || 'all' }}", cancel-in-progress: false }
 env:
   MODE: ${{ inputs.mode || 'all' }}
 jobs:
