@@ -15,6 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       mode: { description: 'all = build + upload + attach; asc = App Store Connect listing, screenshots and state only; submit = asc + send to App Review; simtest = simulator ad test only (no App Store Connect)', required: false, default: all }
+      simrunner: { description: 'simtest only: the macOS runner (macos-15 Apple silicon, or macos-15-intel)', required: false, default: macos-15 }
 permissions:
   contents: write
 concurrency: { group: momnext-ios, cancel-in-progress: false }
@@ -258,13 +259,15 @@ jobs:
     # iOS Simulator ad test (mode simtest only): Google's public test units, unsigned, own bundle id; never App Store Connect
     needs: unity
     if: needs.unity.outputs.ok == 'true' && inputs.mode == 'simtest'
-    runs-on: macos-15
+    runs-on: ${{ inputs.simrunner || 'macos-15' }}
     timeout-minutes: 170
     steps:
       - uses: actions/download-artifact@v4
         with: { name: ios-xcode, path: /tmp/xc }
       - name: Tools and project
         run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X/Contents/Developer"; fi
           xcodebuild -version
           xcrun simctl list runtimes | grep -i ios || true
           which pod || sudo gem install cocoapods
@@ -279,10 +282,10 @@ jobs:
           { echo "GADApplicationIdentifier: $(/usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' Info.plist)"
             grep -m2 "PRODUCT_BUNDLE_IDENTIFIER" Unity-iPhone.xcodeproj/project.pbxproj
             grep -c "MOM_TEST_ADS=1" Unity-iPhone.xcodeproj/project.pbxproj | sed 's/^/MOM_TEST_ADS=1 in project: /'
-            L=$(find . -name "libiPhone-lib.a" | head -1); echo "unity lib: $L"; lipo -info "$L"; } 2>&1 | tee "$OUT/build.txt"
+            for L in $(find . -name "*.a" -path "*Libraries*" | head -4); do lipo -info "$L"; done; } 2>&1 | tee "$OUT/build.txt"
           grep -q "ca-app-pub-3940256099942544~1458002511" "$OUT/build.txt" || { echo "::error::not the simulator test build"; exit 1; }
-          L=$(find . -name "libiPhone-lib.a" | head -1)
-          if lipo -info "$L" | grep -q arm64; then echo "ARCH=arm64" >> $GITHUB_ENV; else echo "ARCH=x86_64" >> $GITHUB_ENV; fi
+          # the Mac's own architecture when the Unity library has it (arm64 on Apple silicon, x86_64 on Intel)
+          if [ "$(uname -m)" = arm64 ]; then echo "ARCH=arm64" >> $GITHUB_ENV; else echo "ARCH=x86_64" >> $GITHUB_ENV; fi
       - name: pod install (Google Mobile Ads)
         run: |
           cd "$P"
@@ -292,9 +295,15 @@ jobs:
         run: |
           cd "$P"
           echo "arch: $ARCH" | tee -a "$OUT/build.txt"
-          if ! xcodebuild -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release -sdk iphonesimulator \
-               -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=$ARCH ONLY_ACTIVE_ARCH=NO \
-               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1; then
+          xb() { xcodebuild -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release -sdk iphonesimulator \
+               -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=$1 ONLY_ACTIVE_ARCH=NO \
+               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1; }
+          OKB=0; xb $ARCH && OKB=1
+          if [ $OKB = 0 ] && [ "$ARCH" != x86_64 ]; then
+            echo "--- $ARCH build failed, trying x86_64:" | tee -a "$OUT/build.txt"; grep -nE " error: |Undefined symbol|ld: " build.log | cut -c1-300 | head -12 | tee -a "$OUT/build.txt"
+            ARCH=x86_64; echo "ARCH=x86_64" >> $GITHUB_ENV; xb x86_64 && OKB=1
+          fi
+          if [ $OKB = 0 ]; then
             { echo "--- BUILD FAILED"; grep -nE " error: |error: |Undefined symbol|ld: |\*\* BUILD FAILED" build.log | cut -c1-400 | head -60; tail -30 build.log | cut -c1-400; } | tee -a "$OUT/build.txt"
             cp build.log "$OUT/"; exit 1
           fi
@@ -333,12 +342,18 @@ jobs:
           START=$(date +%s)
           while :; do
             T=$(( $(date +%s) - START ))
-            xcrun simctl io "$UDID" screenshot --type=png "$OUT/shots/s$(printf %03d $T).png" > /dev/null 2>&1 || echo "screenshot failed at $T s"
+            # one screenshot at a time in the background, so a slow one never holds up the clock
+            if [ -z "${SHOT:-}" ] || ! kill -0 $SHOT 2>/dev/null; then
+              xcrun simctl io "$UDID" screenshot --type=png "$OUT/shots/s$(printf %03d $T).png" > /dev/null 2>&1 &
+              SHOT=$!
+            else echo "screenshot at $T s skipped (the last one is still running)"; fi
             if grep -q "\[simtest\].* done " "$OUT/console.txt" "$OUT/oslog.txt" 2>/dev/null; then echo "game says done at $T s"; sleep 3; break; fi
-            [ $T -ge 480 ] && { echo "time up at $T s"; break; }
+            [ $T -ge 540 ] && { echo "time up at $T s"; break; }
             sleep 4
           done
+          wait $SHOT 2>/dev/null || true
           xcrun simctl io "$UDID" screenshot --type=png "$OUT/shots/s999-final.png" > /dev/null 2>&1 || true
+          echo "screenshots: $(ls "$OUT/shots" | wc -l)"
           xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate "process == \"$EXE\"" > "$OUT/oslog-show.txt" 2>&1 || true
           C=$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null || true)
           [ -n "$C" ] && find "$C" \( -name "*.log" -o -name "Player*.txt" \) -size -8M -exec cp {} "$OUT/" \; || true
@@ -372,6 +387,7 @@ jobs:
           rep.append("--- [simtest] steps"); rep += [l[-300:] for l in grab(r"\[simtest\]")]
           rep.append("--- [MomAds] lines"); rep += [l[-300:] for l in grab(r"\[MomAds\]")][:220]
           rep.append("--- [MomNext] ad lines"); rep += [l[-300:] for l in grab(r"\[MomNext\].*(rewarded|interstitial|bonus|app open|ads|monetize|consent|simtest)")][:80]
+          rep.append("--- Google SDK / network lines"); rep += [l[-300:] for l in grab(r"<Google>|GADMobileAds|NSURLErrorDomain|kCFErrorDomainCFNetwork|App Transport|WebContent.*(crash|fail|terminat)|nw_connection.*fail|networking task")][:80]
           rep.append("--- errors / exceptions"); rep += [l[-300:] for l in grab(r"Exception|EXC_|Terminating|fatal|crash")][:40]
           for c in glob.glob(out + "/crash-*.txt"): rep += ["--- " + os.path.basename(c), open(c, errors="replace").read()[:3000]]
           open(os.path.join(out, "summary.txt"), "w").write("\n".join(rep) + "\n")
@@ -418,10 +434,11 @@ jobs:
             HEAD="$HEAD" BASE="$BASE" OLD="$OLD" /tmp/py/bin/python - > /tmp/tree.json <<'PY'
           import json, os
           new = {}
+          old = [p for p in os.environ["OLD"].split() if p.startswith("momnext/ios/simtest/")]
           for l in open("/tmp/entries.txt"):
               f, sha = l.split(); new["momnext/ios/simtest/" + f] = sha
           tree = [{"path": p, "mode": "100644", "type": "blob", "sha": s} for p, s in new.items()]
-          tree += [{"path": p, "mode": "100644", "type": "blob", "sha": None} for p in os.environ["OLD"].split() if p not in new]
+          tree += [{"path": p, "mode": "100644", "type": "blob", "sha": None} for p in old if p not in new]
           print(json.dumps({"base_tree": os.environ["BASE"], "tree": tree}))
           PY
             T=$(gh api "repos/$R/git/trees" --input /tmp/tree.json --jq .sha) || continue

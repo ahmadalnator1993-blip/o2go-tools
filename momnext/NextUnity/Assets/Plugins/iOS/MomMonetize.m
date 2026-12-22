@@ -227,7 +227,11 @@ static NSString* MomErr(NSError* e)
     // as Android (MomMoreAds.configure): ads in this game are rated for teens at most
     GADMobileAds.sharedInstance.requestConfiguration.maxAdContentRating = GADMaxAdContentRatingTeen;
     [[GADMobileAds sharedInstance] startWithCompletionHandler:^(GADInitializationStatus* status) {
-        NSLog(@"[MomAds] Google Mobile Ads started: %@", status.adapterStatusesByClassName);
+        for (NSString* name in status.adapterStatusesByClassName)
+        {
+            GADAdapterStatus* a = status.adapterStatusesByClassName[name];
+            NSLog(@"[MomAds] Google Mobile Ads start: %@ state %ld (1 = ready) latency %.1f s: %@", name, (long)a.state, a.latency, a.description);
+        }
         dispatch_async(dispatch_get_main_queue(), ^{ [self loadRewarded]; [self loadInterstitial]; [self moreStarted]; });
     }];
 }
