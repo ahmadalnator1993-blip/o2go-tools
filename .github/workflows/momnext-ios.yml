@@ -310,6 +310,15 @@ jobs:
           tail -3 build.log | tee -a "$OUT/build.txt"
           APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app | head -1); echo "app: $APP" | tee -a "$OUT/build.txt"
           echo "APP=$APP" >> $GITHUB_ENV
+          # how many copies of the Google Mobile Ads SDK the app carries (two copies = loads fail "before being initialized")
+          { echo "--- Google Mobile Ads copies (defined GADMobileAds class per binary)"
+            for b in "$APP/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")" "$APP"/Frameworks/*.framework/*; do
+              [ -f "$b" ] || continue; file "$b" | grep -q Mach-O || continue
+              n=$(nm "$b" 2>/dev/null | grep -E " [SsDd] _OBJC_CLASS_\$_GADMobileAds$" | wc -l | tr -d ' ')
+              echo "$(basename "$b"): $n"; done
+            echo "--- linker flags of the app target"; grep -n "GoogleMobileAds" "$P/Pods/Target Support Files/Pods-Unity-iPhone/"*.xcconfig 2>/dev/null | cut -c1-300 | head -6
+            echo "--- linker flags of UnityFramework"; grep -n "GoogleMobileAds" "$P/Pods/Target Support Files/Pods-UnityFramework/"*.xcconfig 2>/dev/null | cut -c1-300 | head -6
+          } | tee -a "$OUT/build.txt"
       - name: Boot an iPhone simulator, run the game by itself, a screenshot every 5 s
         timeout-minutes: 25
         run: |

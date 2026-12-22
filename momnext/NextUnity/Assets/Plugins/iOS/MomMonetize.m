@@ -12,6 +12,7 @@
 // Google Mobile Ads comes in with CocoaPods (pod Google-Mobile-Ads-SDK on the UnityFramework target).
 
 #import <Foundation/Foundation.h>
+#import <dlfcn.h>
 #import <UIKit/UIKit.h>
 #import <AppTrackingTransparency/AppTrackingTransparency.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
@@ -224,6 +225,11 @@ static NSString* MomErr(NSError* e)
 #endif
     self.adsStarted = YES;
     NSLog(@"[MomAds] starting Google Mobile Ads (rewarded %@, interstitial %@)", self.rewardedUnit, self.interstitialUnit);
+    {
+        Dl_info info; const char* where = dladdr((__bridge const void*)[GADMobileAds class], &info) && info.dli_fname ? info.dli_fname : "?";
+        NSLog(@"[MomAds] GADMobileAds class lives in %s, SDK %@, app id %@", where, GADGetStringFromVersionNumber(GADMobileAds.sharedInstance.versionNumber),
+              [NSBundle.mainBundle objectForInfoDictionaryKey:@"GADApplicationIdentifier"]);
+    }
     // as Android (MomMoreAds.configure): ads in this game are rated for teens at most
     GADMobileAds.sharedInstance.requestConfiguration.maxAdContentRating = GADMaxAdContentRatingTeen;
     [[GADMobileAds sharedInstance] startWithCompletionHandler:^(GADInitializationStatus* status) {
