@@ -89,7 +89,23 @@ static UIColor* MomRgb(int r, int g, int b) { return [UIColor colorWithRed:r / 2
 
 static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad expires after 4 hours
 
-@interface MomIosAds : NSObject <GADFullScreenContentDelegate, GADBannerViewDelegate, GADNativeAdLoaderDelegate>
+// every step of every format goes to the log as "[MomAds] <format> <step>", so a device or simulator log shows what happened
+static NSString* MomKind(id ad)
+{
+    if ([ad isKindOfClass:[GADRewardedInterstitialAd class]]) return @"rewarded_interstitial";
+    if ([ad isKindOfClass:[GADRewardedAd class]]) return @"rewarded";
+    if ([ad isKindOfClass:[GADAppOpenAd class]]) return @"app_open";
+    if ([ad isKindOfClass:[GADInterstitialAd class]]) return @"interstitial";
+    return NSStringFromClass([ad class]);
+}
+
+static NSString* MomErr(NSError* e)
+{
+    if (e == nil) return @"(no error)";
+    return [NSString stringWithFormat:@"code %ld %@: %@", (long)e.code, e.domain, e.localizedDescription];
+}
+
+@interface MomIosAds : NSObject <GADFullScreenContentDelegate, GADBannerViewDelegate, GADNativeAdLoaderDelegate, GADNativeAdDelegate>
 @property (nonatomic, copy) NSString* rewardedUnit;
 @property (nonatomic, copy) NSString* interstitialUnit;
 @property (nonatomic, strong) GADRewardedAd* rewarded;
@@ -155,15 +171,25 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
         return;
     }
     self.flowStarted = YES;
+#ifdef MOM_TEST_ADS
+    // iOS Simulator ad test only: no consent form and no tracking prompt (nobody can tap them), straight to the ads
+    NSLog(@"[MomAds] TEST build (MOM_TEST_ADS): consent form and tracking prompt skipped, Google's test units");
+    [self startAds];
+    return;
+#endif
     UMPRequestParameters* params = [UMPRequestParameters new];
     [UMPConsentInformation.sharedInstance requestConsentInfoUpdateWithParameters:params completionHandler:^(NSError* error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             if (error) NSLog(@"[MomNext] consent update: %@", error.localizedDescription);
+            NSLog(@"[MomAds] consent info: status %ld canRequestAds %d error %@", (long)UMPConsentInformation.sharedInstance.consentStatus,
+                  UMPConsentInformation.sharedInstance.canRequestAds, MomErr(error));
             UIViewController* vc = MomTopController();
             if (vc == nil) { [self reportPrivacy]; [self askTracking]; return; }
             [UMPConsentForm loadAndPresentIfRequiredFromViewController:vc completionHandler:^(NSError* formError) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (formError) NSLog(@"[MomNext] consent form: %@", formError.localizedDescription);
+                    NSLog(@"[MomAds] consent form done: status %ld canRequestAds %d error %@", (long)UMPConsentInformation.sharedInstance.consentStatus,
+                          UMPConsentInformation.sharedInstance.canRequestAds, MomErr(formError));
                     [self reportPrivacy];
                     [self askTracking];
                 });
@@ -181,6 +207,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
 - (void)askTracking
 {
     [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
+        NSLog(@"[MomAds] tracking prompt answered: status %lu", (unsigned long)status);
         dispatch_async(dispatch_get_main_queue(), ^{ [self startAds]; });
     }];
 }
@@ -188,11 +215,19 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
 - (void)startAds
 {
     if (self.adsStarted) return;
-    if (!UMPConsentInformation.sharedInstance.canRequestAds) { MomSend("OnAdState", "0"); return; }
+#ifndef MOM_TEST_ADS
+    if (!UMPConsentInformation.sharedInstance.canRequestAds)
+    {
+        NSLog(@"[MomAds] ads NOT started: consent says no ads may be requested (status %ld)", (long)UMPConsentInformation.sharedInstance.consentStatus);
+        MomSend("OnAdState", "0"); return;
+    }
+#endif
     self.adsStarted = YES;
+    NSLog(@"[MomAds] starting Google Mobile Ads (rewarded %@, interstitial %@)", self.rewardedUnit, self.interstitialUnit);
     // as Android (MomMoreAds.configure): ads in this game are rated for teens at most
     GADMobileAds.sharedInstance.requestConfiguration.maxAdContentRating = GADMaxAdContentRatingTeen;
     [[GADMobileAds sharedInstance] startWithCompletionHandler:^(GADInitializationStatus* status) {
+        NSLog(@"[MomAds] Google Mobile Ads started: %@", status.adapterStatusesByClassName);
         dispatch_async(dispatch_get_main_queue(), ^{ [self loadRewarded]; [self loadInterstitial]; [self moreStarted]; });
     }];
 }
@@ -208,6 +243,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
             self.loadingRewarded = NO;
             if (ad == nil)
             {
+                NSLog(@"[MomAds] rewarded load FAILED: %@", MomErr(error));
                 MomSend("OnAdState", "0");
                 // back off 5 s, 10 s, 20 s ... up to 2 minutes, so a phone with no network doesn't spin
                 int tries = self.rewardedFailures < 5 ? self.rewardedFailures : 5; self.rewardedFailures++;
@@ -216,6 +252,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
                 return;
             }
             self.rewardedFailures = 0;
+            NSLog(@"[MomAds] rewarded loaded");
             ad.fullScreenContentDelegate = self;
             self.rewarded = ad;
             MomSend("OnAdState", "1");
@@ -229,6 +266,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     UIViewController* vc = MomTopController();
     if (ad == nil || vc == nil || self.showing != nil)
     {
+        NSLog(@"[MomAds] rewarded show refused (%@): loaded %d controller %d busy %d", placement, ad != nil, vc != nil, self.showing != nil);
         MomSendNS(@"OnReward", [placement stringByAppendingString:@"|0|not_ready"]);
         [self loadRewarded];
         return;
@@ -236,7 +274,9 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     self.rewarded = nil;
     MomSend("OnAdState", "0");
     self.placement = placement; self.earned = NO; self.showing = ad;
-    [ad presentFromRootViewController:vc userDidEarnRewardHandler:^{ self.earned = YES; }];
+    NSLog(@"[MomAds] rewarded show (%@)", placement);
+    [ad presentFromRootViewController:vc userDidEarnRewardHandler:^{ self.earned = YES; NSLog(@"[MomAds] rewarded reward earned"); }];
+    [self testCloseLater:ad after:40];
 }
 
 // ---- interstitial (only when a unit is set) ----
@@ -250,12 +290,14 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
             self.loadingInter = NO;
             if (ad == nil)
             {
+                NSLog(@"[MomAds] interstitial load FAILED: %@", MomErr(error));
                 int tries = self.interFailures < 5 ? self.interFailures : 5; self.interFailures++;
                 double wait = MIN(120.0, 5.0 * (double)(1 << tries));
                 dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self loadInterstitial]; });
                 return;
             }
             self.interFailures = 0;
+            NSLog(@"[MomAds] interstitial loaded");
             ad.fullScreenContentDelegate = self;
             self.interstitial = ad;
         });
@@ -266,10 +308,16 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
 {
     GADInterstitialAd* ad = self.interstitial;
     UIViewController* vc = MomTopController();
-    if (ad == nil || vc == nil || self.showing != nil) { MomSend("OnInterstitial", "0"); [self loadInterstitial]; return; }
+    if (ad == nil || vc == nil || self.showing != nil)
+    {
+        NSLog(@"[MomAds] interstitial show refused: loaded %d controller %d busy %d", ad != nil, vc != nil, self.showing != nil);
+        MomSend("OnInterstitial", "0"); [self loadInterstitial]; return;
+    }
     self.interstitial = nil;
     self.showing = ad;
+    NSLog(@"[MomAds] interstitial show");
     [ad presentFromRootViewController:vc];
+    [self testCloseLater:ad after:12];
 }
 
 // ---- full-screen callbacks ----
@@ -306,14 +354,41 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     }
 }
 
+- (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)ad
+{
+    NSLog(@"[MomAds] %@ presenting full screen", MomKind(ad));
+}
+
+- (void)adDidRecordImpression:(id<GADFullScreenPresentingAd>)ad
+{
+    NSLog(@"[MomAds] %@ IMPRESSION recorded (on screen)", MomKind(ad));
+}
+
 - (void)adDidDismissFullScreenContent:(id<GADFullScreenPresentingAd>)ad
 {
+    NSLog(@"[MomAds] %@ dismissed", MomKind(ad));
     dispatch_async(dispatch_get_main_queue(), ^{ [self finish:ad shown:YES]; });
 }
 
 - (void)ad:(id<GADFullScreenPresentingAd>)ad didFailToPresentFullScreenContentWithError:(NSError*)error
 {
+    NSLog(@"[MomAds] %@ show FAILED: %@", MomKind(ad), MomErr(error));
     dispatch_async(dispatch_get_main_queue(), ^{ [self finish:ad shown:NO]; });
+}
+
+// iOS Simulator ad test only (MOM_TEST_ADS): nobody taps the close button in the simulator, so the full-screen test ad is
+// taken down after a while, as if closed. A store build never does this.
+- (void)testCloseLater:(id)ad after:(double)seconds
+{
+#ifdef MOM_TEST_ADS
+    MomAfter(seconds, ^{
+        if (self.showing != ad) return;
+        NSLog(@"[MomAds] TEST auto-close %@ after %.0f s", MomKind(ad), seconds);
+        [MomRootController() dismissViewControllerAnimated:NO completion:^{
+            dispatch_async(dispatch_get_main_queue(), ^{ if (self.showing == ad) { NSLog(@"[MomAds] %@ closed by the test", MomKind(ad)); [self finish:ad shown:YES]; } });
+        }];
+    });
+#endif
 }
 
 // ================================================================== the other formats (port of MomMoreAds.java)
@@ -328,6 +403,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
 - (void)setUnitsBanner:(NSString*)banner appOpen:(NSString*)appOpen ri:(NSString*)ri native:(NSString*)native
 {
     self.bannerUnit = banner ?: @""; self.appOpenUnit = appOpen ?: @""; self.riUnit = ri ?: @""; self.nativeUnit = native ?: @"";
+    NSLog(@"[MomAds] units: banner %@ app_open %@ rewarded_interstitial %@ native %@", self.bannerUnit, self.appOpenUnit, self.riUnit, self.nativeUnit);
     if (self.moreReady) { [self loadAppOpen]; [self loadRi]; [self loadNative]; }
 }
 
@@ -335,6 +411,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
 
 - (void)showBanner:(BOOL)show bottomPx:(int)bottomPx screenWidthPx:(int)screenWidthPx
 {
+    if (show != self.bannerWanted) NSLog(@"[MomAds] banner %@ (ads started %d)", show ? @"wanted on the menu" : @"not wanted", self.moreReady);
     self.bannerWanted = show; self.bannerBottomPx = MAX(0, bottomPx); self.bannerScreenWidthPx = screenWidthPx;
     if (self.moreReady) [self applyBanner];
 }
@@ -373,6 +450,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
         ]];
         self.bannerBottom = edge;
         self.banner = b;
+        NSLog(@"[MomAds] banner load (%.0fx%.0f pt)", CGSizeFromGADAdSize(size).width, CGSizeFromGADAdSize(size).height);
         [b loadRequest:[GADRequest request]];
     }
     if (self.bannerBottom != nil && fabs(self.bannerBottom.constant + bottom) > 0.5) self.bannerBottom.constant = -bottom;
@@ -391,13 +469,20 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
 
 - (void)bannerViewDidReceiveAd:(GADBannerView*)bannerView
 {
+    NSLog(@"[MomAds] banner loaded (hidden %d)", bannerView.hidden);
     dispatch_async(dispatch_get_main_queue(), ^{ self.bannerLoaded = YES; [self reportBanner]; });
+}
+
+- (void)bannerViewDidRecordImpression:(GADBannerView*)bannerView
+{
+    NSLog(@"[MomAds] banner IMPRESSION recorded (on screen)");
 }
 
 - (void)bannerView:(GADBannerView*)bannerView didFailToReceiveAdWithError:(NSError*)error
 {
     dispatch_async(dispatch_get_main_queue(), ^{
         NSLog(@"[MomNext] banner load failed: %@", error.localizedDescription);
+        NSLog(@"[MomAds] banner load FAILED: %@", MomErr(error));
         // the banner keeps its slot; AdMob retries at the refresh rate set for the unit
         if (!self.bannerLoaded) [self reportBanner];
     });
@@ -427,11 +512,13 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
             if (ad == nil)
             {
                 NSLog(@"[MomNext] app open load failed: %@", error.localizedDescription);
+                NSLog(@"[MomAds] app_open load FAILED: %@", MomErr(error));
                 double wait = MomBackoff(self.appOpenFailures); self.appOpenFailures++;
                 MomAfter(wait, ^{ [self loadAppOpen]; });
                 return;
             }
             self.appOpenFailures = 0;
+            NSLog(@"[MomAds] app_open loaded");
             ad.fullScreenContentDelegate = self;
             self.appOpen = ad; self.appOpenLoadedAt = MomNow();
         });
@@ -443,6 +530,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     UIViewController* vc = MomTopController();
     if (![self appOpenReady] || vc == nil || self.showing != nil || MomNow() - self.lastFullScreenClose < 3.0)
     {
+        NSLog(@"[MomAds] app_open show refused: loaded %d controller %d busy %d", [self appOpenReady], vc != nil, self.showing != nil);
         MomSend("OnAppOpen", "0");
         [self loadAppOpen];
         return;
@@ -450,7 +538,9 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     GADAppOpenAd* ad = self.appOpen;
     self.appOpen = nil;
     self.showing = ad;
+    NSLog(@"[MomAds] app_open show");
     [ad presentFromRootViewController:vc];
+    [self testCloseLater:ad after:12];
 }
 
 // ---- rewarded interstitial: only after the game's skippable "bonus" intro ----
@@ -467,11 +557,13 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
                 self.ri = nil;
                 MomSend("OnRiState", "0");
                 NSLog(@"[MomNext] rewarded interstitial load failed: %@", error.localizedDescription);
+                NSLog(@"[MomAds] rewarded_interstitial load FAILED: %@", MomErr(error));
                 double wait = MomBackoff(self.riFailures); self.riFailures++;
                 MomAfter(wait, ^{ [self loadRi]; });
                 return;
             }
             self.riFailures = 0;
+            NSLog(@"[MomAds] rewarded_interstitial loaded");
             ad.fullScreenContentDelegate = self;
             self.ri = ad;
             MomSend("OnRiState", "1");
@@ -485,6 +577,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     UIViewController* vc = MomTopController();
     if (ad == nil || vc == nil || self.showing != nil)
     {
+        NSLog(@"[MomAds] rewarded_interstitial show refused: loaded %d controller %d busy %d", ad != nil, vc != nil, self.showing != nil);
         MomSend("OnRewardInter", "0|not_ready");
         [self loadRi];
         return;
@@ -492,7 +585,9 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     self.ri = nil;
     MomSend("OnRiState", "0");
     self.riEarned = NO; self.showing = ad;
-    [ad presentFromRootViewController:vc userDidEarnRewardHandler:^{ self.riEarned = YES; }];
+    NSLog(@"[MomAds] rewarded_interstitial show");
+    [ad presentFromRootViewController:vc userDidEarnRewardHandler:^{ self.riEarned = YES; NSLog(@"[MomAds] rewarded_interstitial reward earned"); }];
+    [self testCloseLater:ad after:40];
 }
 
 // ---- native card: labelled "Ad", in the rectangle the result screen gives (Unity pixels from the top-left) ----
@@ -508,6 +603,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
         adTypes:@[ GADAdLoaderAdTypeNative ] options:@[ place ]];
     loader.delegate = self;
     self.nativeLoader = loader;   // the loader must live until it answers
+    NSLog(@"[MomAds] native load");
     [loader loadRequest:[GADRequest request]];
 }
 
@@ -516,6 +612,8 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     dispatch_async(dispatch_get_main_queue(), ^{
         self.nativeLoading = NO; self.nativeFailures = 0; self.nativeLoader = nil;
         self.nativeAd = nativeAd;
+        nativeAd.delegate = self;   // only for the impression line in the log
+        NSLog(@"[MomAds] native loaded: \"%@\"", nativeAd.headline);
         MomSend("OnNativeState", "1");
         if (self.nativeWanted) [self placeNative];
     });
@@ -527,6 +625,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
         self.nativeLoading = NO; self.nativeLoader = nil;
         MomSend("OnNativeState", "0");
         NSLog(@"[MomNext] native load failed: %@", error.localizedDescription);
+        NSLog(@"[MomAds] native load FAILED: %@", MomErr(error));
         double wait = MomBackoff(self.nativeFailures); self.nativeFailures++;
         MomAfter(wait, ^{ [self loadNative]; });
     });
@@ -535,6 +634,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
 - (void)showNativeX:(int)x y:(int)y w:(int)w h:(int)h label:(NSString*)label screenWidthPx:(int)screenWidthPx
 {
     self.nativeWanted = YES; self.nativeHasRect = YES;
+    NSLog(@"[MomAds] native wanted at %d,%d %dx%d px (loaded %d)", x, y, w, h, self.nativeAd != nil);
     self.nativeRectPx = CGRectMake(x, y, w, h); self.nativeScreenWidthPx = screenWidthPx;
     self.nativeLabel = label.length > 0 ? label : @"Ad";
     if (self.nativeAd != nil) [self placeNative]; else [self loadNative];
@@ -551,6 +651,7 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
 - (void)hideNative
 {
     BOOL had = self.nativeView != nil;
+    if (had) NSLog(@"[MomAds] native card hidden");
     self.nativeWanted = NO;
     [self removeNativeView];
     if (had && self.nativeAd != nil)
@@ -663,6 +764,12 @@ static const double MomAppOpenLife = 4.0 * 3600.0;   // Google: an app-open ad e
     v.nativeAd = ad;   // after every asset view is registered
     [host addSubview:v];
     self.nativeView = v;
+    NSLog(@"[MomAds] native card shown at %.0f,%.0f %.0fx%.0f pt", frame.origin.x, frame.origin.y, frame.size.width, frame.size.height);
+}
+
+- (void)nativeAdDidRecordImpression:(GADNativeAd*)nativeAd
+{
+    NSLog(@"[MomAds] native IMPRESSION recorded (on screen)");
 }
 
 - (void)privacyOptions

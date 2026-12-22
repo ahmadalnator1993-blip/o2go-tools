@@ -13,7 +13,13 @@ namespace MomNext
     public static partial class Monetize
     {
         public const string MoreAdsClass = "com.techevo.momnext.MomMoreAds";
-#if UNITY_IOS
+#if UNITY_IOS && MOM_TEST_ADS
+        // iOS Simulator ad test only (IosBuild.BuildXcodeSimTest): Google's public iOS sample units, never in a store build
+        public const string BannerUnit = "ca-app-pub-3940256099942544/2435281174";        // Google's iOS test adaptive banner
+        public const string AppOpenUnit = "ca-app-pub-3940256099942544/5575463023";       // Google's iOS test app open
+        public const string RewardedInterUnit = "ca-app-pub-3940256099942544/6978759866"; // Google's iOS test rewarded interstitial
+        public const string NativeUnit = "ca-app-pub-3940256099942544/3986624511";        // Google's iOS test native advanced
+#elif UNITY_IOS
         // iPhone: the game's own AdMob units (app Run from Mom iOS). Never Google's test ids in a store build.
         public const string BannerUnit = "ca-app-pub-4647899953334911/1442436842";        // menu_banner
         public const string AppOpenUnit = "ca-app-pub-4647899953334911/3087204359";       // app_open
@@ -39,6 +45,11 @@ namespace MomNext
         static Action _appOpenDone;
         static float _appOpenSince;
         static readonly AppOpenPacer _appOpen = new AppOpenPacer();
+
+#if MOM_TEST_ADS
+        /// iOS Simulator ad test (SimAdTest): app-open ads shown and closed so far.
+        public static int SimAppOpensShown;
+#endif
 
         /// Set by the game: true while a run (or its cut-scene) is going, so no full-screen ad can open over play.
         public static Func<bool> InGameplay;
@@ -145,6 +156,9 @@ namespace MomNext
             if (_appOpenDone == null) return;
             _appOpenDone = null;
             if (s == "1") _appOpen.Shown(Time.realtimeSinceStartupAsDouble);
+#if MOM_TEST_ADS
+            if (s == "1") SimAppOpensShown++;
+#endif
             Debug.Log("[MomNext] app open " + (s == "1" ? "shown" : "not shown"));
         }
 

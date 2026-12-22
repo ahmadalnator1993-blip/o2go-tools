@@ -27,6 +27,11 @@ namespace MomNext.EditorTools
         [MenuItem("MomNext/Build iOS Xcode project (App Store)")]
         public static void BuildXcode()
         {
+#if MOM_TEST_ADS
+            throw new Exception("MomNext iOS: MOM_TEST_ADS is set: a store build never carries the simulator ad test");
+#endif
+            if (PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.iOS).Contains(SimTestDefine) || _simTest)
+                throw new Exception("MomNext iOS: MOM_TEST_ADS is set: a store build never carries the simulator ad test");
             if (!File.Exists(HaraSceneBuilder.ScenePath)) HaraSceneBuilder.Build();
             if (Monetize.RewardedUnit.StartsWith(TestPublisher) || AdMobAppId.StartsWith(TestPublisher))
                 throw new Exception("MomNext iOS: test AdMob ids in a store build");
@@ -62,6 +67,72 @@ namespace MomNext.EditorTools
             if (s.result != BuildResult.Succeeded) throw new Exception("MomNext iOS build failed: " + s.result);
         }
 
+        // ------------------------------------------------------------------ iOS Simulator ad test (never the store)
+
+        public const string SimTestDefine = "MOM_TEST_ADS";
+        public const string SimTestBundleId = "com.techevo.runfromyourmom.simtest";
+        /// Google's public iOS sample AdMob app id (only in the simulator ad test).
+        public const string TestAppId = "ca-app-pub-3940256099942544~1458002511";
+        static bool _simTest;
+
+        /// The simulator ad test: an Xcode project for the iOS Simulator SDK (unsigned), its own bundle id, Google's public
+        /// test ad units and app id (Monetize under MOM_TEST_ADS), no ad pacing, and SimAdTest playing the game by itself.
+        /// Built by .github/workflows/momnext-ios.yml in mode simtest only; nothing of it goes to App Store Connect.
+        /// Batch: ... -executeMethod MomNext.EditorTools.IosBuild.BuildXcodeSimTest [-xcodePath Builds/iOS]
+        [MenuItem("MomNext/Build iOS Simulator ad test (never for the store)")]
+        public static void BuildXcodeSimTest()
+        {
+            if (!File.Exists(HaraSceneBuilder.ScenePath)) HaraSceneBuilder.Build();
+            var ios = NamedBuildTarget.iOS;
+            PlayerSettings.SetApplicationIdentifier(ios, SimTestBundleId);
+            PlayerSettings.productName = "Run from Mom";
+            PlayerSettings.companyName = "TechEvo";
+            PlayerSettings.bundleVersion = "2.0.0";
+            PlayerSettings.iOS.buildNumber = "1";
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.statusBarHidden = true;
+            PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
+            PlayerSettings.iOS.targetOSVersionString = MinIos;
+            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
+            SetSimulatorArch();
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
+            PlayerSettings.iOS.appleEnableAutomaticSigning = false;
+            EditorUserBuildSettings.development = false;
+
+            string outPath = Arg("-xcodePath") ?? "Builds/iOS";
+            Directory.CreateDirectory(Path.GetFullPath(outPath));
+            _simTest = true;
+            try
+            {
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { HaraSceneBuilder.ScenePath },
+                    locationPathName = outPath,
+                    target = BuildTarget.iOS,
+                    targetGroup = BuildTargetGroup.iOS,
+                    extraScriptingDefines = new[] { SimTestDefine },
+                    options = BuildOptions.None
+                });
+                var s = report.summary;
+                Debug.Log($"[MomNext] iOS Simulator ad test Xcode project {s.result} size {s.totalSize} bytes errors {s.totalErrors} -> {outPath}");
+                if (s.result != BuildResult.Succeeded) throw new Exception("MomNext iOS simulator ad test build failed: " + s.result);
+            }
+            finally { _simTest = false; PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK; PlayerSettings.SetApplicationIdentifier(ios, BundleId); }
+        }
+
+        /// Both simulator architectures when this Unity has the setting (arm64 for Apple-silicon Macs, x86_64 for Intel).
+        static void SetSimulatorArch()
+        {
+            try
+            {
+                var prop = typeof(PlayerSettings.iOS).GetProperty("simulatorSdkArchitecture", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                if (prop == null) { Debug.Log("[MomNext] no simulatorSdkArchitecture setting in this Unity"); return; }
+                foreach (var want in new[] { "Universal", "ARM64" })
+                    if (Enum.IsDefined(prop.PropertyType, want)) { prop.SetValue(null, Enum.Parse(prop.PropertyType, want)); Debug.Log("[MomNext] simulator architecture " + want); return; }
+            }
+            catch (Exception e) { Debug.LogWarning("[MomNext] simulator architecture: " + e.Message); }
+        }
+
         static string RepoIosApp => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "ios-runfrommom", "RunFromMom"));
 
         /// Info.plist keys, the app icon, the privacy manifest, the Arabic/English names and the native plugin's settings.
@@ -75,7 +146,7 @@ namespace MomNext.EditorTools
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
             var root = plist.root;
-            root.SetString("GADApplicationIdentifier", AdMobAppId);
+            root.SetString("GADApplicationIdentifier", _simTest ? TestAppId : AdMobAppId);
             root.SetString("NSUserTrackingUsageDescription", "This lets us show you more relevant ads and keep Run from Mom free.");
             root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             root.SetString("CFBundleDevelopmentRegion", "en");
@@ -107,6 +178,7 @@ namespace MomNext.EditorTools
                 proj.AddBuildProperty(fw, key, "$(inherited)");   // keep what the CocoaPods xcconfig adds
                 proj.AddBuildProperty(main, key, "$(inherited)");
             }
+            if (_simTest) proj.AddBuildProperty(fw, "GCC_PREPROCESSOR_DEFINITIONS", "MOM_TEST_ADS=1");   // MomMonetize.m's test-only path
             proj.SetBuildProperty(main, "IPHONEOS_DEPLOYMENT_TARGET", MinIos);
             proj.SetBuildProperty(fw, "IPHONEOS_DEPLOYMENT_TARGET", MinIos);
             proj.SetBuildProperty(main, "TARGETED_DEVICE_FAMILY", "1,2");

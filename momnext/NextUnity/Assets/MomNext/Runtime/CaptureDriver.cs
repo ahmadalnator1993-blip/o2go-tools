@@ -15,7 +15,11 @@ namespace MomNext
         static string Arg(string[] a, string k) { int i = Array.IndexOf(a, k); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
         /// True when the game was started for a gameplay capture (no first-launch language screen then).
+#if MOM_TEST_ADS
+        public static bool Capturing => true;   // the iOS Simulator ad test (SimAdTest) drives the game: no language screen, no popups
+#else
         public static bool Capturing => Array.IndexOf(Environment.GetCommandLineArgs(), "-momCapture") >= 0;
+#endif
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()

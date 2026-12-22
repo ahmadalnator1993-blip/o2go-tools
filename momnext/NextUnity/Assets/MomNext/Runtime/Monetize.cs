@@ -19,7 +19,14 @@ namespace MomNext
     /// products are kept for good and restored at every start. Grants wait in a saved queue until OnPurchased is set.
     public static partial class Monetize
     {
-#if UNITY_IOS
+#if UNITY_IOS && MOM_TEST_ADS
+        /// iOS Simulator ad test only (IosBuild.BuildXcodeSimTest; IosBuild.BuildXcode refuses MOM_TEST_ADS): Google's public
+        /// iOS sample rewarded unit, never paid. The App Store build below never has these.
+        public const string RewardedUnit = "ca-app-pub-3940256099942544/1712485313";
+        public const bool RealAds = false;
+        /// Google's public iOS sample interstitial unit.
+        public const string InterstitialUnit = "ca-app-pub-3940256099942544/4411468910";
+#elif UNITY_IOS
         /// iPhone (Runtime/MonetizeIos.cs, Assets/Plugins/iOS): the real rewarded unit of the AdMob app "Run from Mom iOS",
         /// the same one the earlier iPhone build used. Store builds never carry Google's test ids.
         public const string RewardedUnit = "ca-app-pub-4647899953334911/1193219512";

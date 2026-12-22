@@ -19,11 +19,20 @@ namespace MomNext
         public static Action BonusEarned;
 
         /// The player's first day of play: no forced ads then.
+#if MOM_TEST_ADS
+        public static bool FirstDay => false;   // iOS Simulator ad test: every format at its first chance
+        static int _simRuns;
+#else
         public static bool FirstDay => P.IsFirstDay(AdPacer.DayOf(DateTime.Now));
+#endif
         static int _countedFor;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { _p = null; _due = _showing = _watched = _bonus = false; _countedFor = 0; BonusIntro = null; BonusEarned = null; }
+        static void ResetStatics() {
+#if MOM_TEST_ADS
+            _simRuns = 0;
+#endif
+            _p = null; _due = _showing = _watched = _bonus = false; _countedFor = 0; BonusIntro = null; BonusEarned = null; }
 
         static AdPacer P => _p ?? (_p = AdPacer.Parse(PlayerPrefs.GetString(AdPacer.Key, "")));
 
@@ -37,6 +46,12 @@ namespace MomNext
             _countedFor = game;
             _due = P.RunEnded(AdPacer.DayOf(DateTime.Now), Monetize.NoAds, _watched);
             _bonus = P.BonusDue;
+#if MOM_TEST_ADS
+            // iOS Simulator ad test (SimAdTest): no first day, no every-3-runs; odd runs offer the bonus rewarded
+            // interstitial (the interstitial when it isn't loaded), even runs the interstitial
+            _simRuns++; _due = true; _bonus = _simRuns % 2 == 1;
+            Debug.Log("[MomNext] simtest pacing: run " + _simRuns + (_bonus ? " bonus" : " interstitial") + " due");
+#endif
             _watched = false;
             PlayerPrefs.SetString(AdPacer.Key, P.Serialize()); PlayerPrefs.Save();
         }

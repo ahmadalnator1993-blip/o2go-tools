@@ -4,14 +4,17 @@ name: MomNext iOS App Store build
 #   unity   (Ubuntu): Unity 6000.0.32f1 with iOS support exports the Xcode project (IosBuild.BuildXcode), passed on as an artifact
 #   mac     (macOS) : pod install (Google Mobile Ads), archive, App Store signing, upload (scripts/ios-testflight.sh)
 #   finish  (Ubuntu): waits for Apple's processing, puts the build on version 2.0.0, writes momnext/ios-result.txt
-# Nothing is submitted for review unless dispatched with mode submit. Run again by editing momnext/ios/trigger.txt, or dispatch (mode: all | asc).
+#   simtest (dispatch only): an unsigned iOS Simulator build with Google's public test ad units (IosBuild.BuildXcodeSimTest,
+#            MOM_TEST_ADS) plays itself on an iPhone simulator; screenshots + log go to momnext/ios/simtest/. It never touches
+#            App Store Connect (no listing, no upload, no attach).
+# Nothing is submitted for review unless dispatched with mode submit. Run again by editing momnext/ios/trigger.txt, or dispatch (mode: all | asc | simtest).
 on:
   push:
     branches: [claude/momnext-ios]
-    paths: ['momnext/ios/trigger.txt', '.github/workflows/momnext-ios.yml']
+    paths: ['momnext/ios/trigger.txt']
   workflow_dispatch:
     inputs:
-      mode: { description: 'all = build + upload + attach; asc = App Store Connect listing, screenshots and state only; submit = asc + send to App Review', required: false, default: all }
+      mode: { description: 'all = build + upload + attach; asc = App Store Connect listing, screenshots and state only; submit = asc + send to App Review; simtest = simulator ad test only (no App Store Connect)', required: false, default: all }
 permissions:
   contents: write
 concurrency: { group: momnext-ios, cancel-in-progress: false }
@@ -19,6 +22,7 @@ env:
   MODE: ${{ inputs.mode || 'all' }}
 jobs:
   listing:
+    if: (inputs.mode || 'all') != 'simtest'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -41,7 +45,7 @@ jobs:
         with: { name: ios-notes-listing, path: notes, retention-days: 7 }
 
   unity:
-    if: (inputs.mode || 'all') == 'all'
+    if: (inputs.mode || 'all') == 'all' || inputs.mode == 'simtest'
     runs-on: ubuntu-24.04
     timeout-minutes: 170
     outputs: { ok: '${{ steps.build.outputs.ok }}' }
@@ -94,14 +98,16 @@ jobs:
         id: build
         run: |
           mkdir -p notes
+          METHOD=BuildXcode; OKLINE="iOS Xcode project Succeeded"
+          if [ "$MODE" = simtest ]; then METHOD=BuildXcodeSimTest; OKLINE="iOS Simulator ad test Xcode project Succeeded"; fi
           xvfb-run -a "$UE" -batchmode -nographics -quit -projectPath momnext/NextUnity -buildTarget iOS \
-            -executeMethod MomNext.EditorTools.IosBuild.BuildXcode -xcodePath Builds/iOS -versionName 2.0.0 -buildNumber $BUILD \
+            -executeMethod MomNext.EditorTools.IosBuild.$METHOD -xcodePath Builds/iOS -versionName 2.0.0 -buildNumber $BUILD \
             -logFile - > unity-ios.log 2>&1 || true
           { echo "--- unity errors"; grep -nE "error CS|Exception|BuildResult|Build (succeeded|failed)|Aborting|\[MomNext\]" unity-ios.log | cut -c1-400 | head -80
             echo "--- unity log end"; tail -60 unity-ios.log | cut -c1-400; } > notes/unity.txt
           cat notes/unity.txt
           P=momnext/NextUnity/Builds/iOS
-          if [ -d "$P/Unity-iPhone.xcodeproj" ] && grep -q "iOS Xcode project Succeeded" unity-ios.log; then
+          if [ -d "$P/Unity-iPhone.xcodeproj" ] && grep -q "$OKLINE" unity-ios.log; then
             echo "ok=true" >> $GITHUB_OUTPUT
             du -sh "$P"; ls "$P"
             tar -C momnext/NextUnity/Builds -cf - iOS | gzip -1 > ios-xcode.tgz; ls -la ios-xcode.tgz
@@ -118,7 +124,7 @@ jobs:
 
   mac:
     needs: unity
-    if: needs.unity.outputs.ok == 'true'
+    if: needs.unity.outputs.ok == 'true' && (inputs.mode || 'all') == 'all'
     runs-on: macos-15-intel
     timeout-minutes: 200
     outputs: { up: '${{ steps.up.outcome }}' }
@@ -197,7 +203,7 @@ jobs:
 
   finish:
     needs: [listing, unity, mac]
-    if: always()
+    if: always() && (inputs.mode || 'all') != 'simtest'
     runs-on: ubuntu-latest
     timeout-minutes: 130
     steps:
@@ -247,3 +253,181 @@ jobs:
           gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/momnext/ios-result.txt" -f message="MomNext iOS build result [skip ci]" \
             -f content="$(base64 -w0 /tmp/result.txt)" -f branch="$GITHUB_REF_NAME" ${SHA:+-f sha=$SHA} --jq .commit.sha || echo "result not committed"
           head -40 /tmp/result.txt || true
+
+  simtest:
+    # iOS Simulator ad test (mode simtest only): Google's public test units, unsigned, own bundle id; never App Store Connect
+    needs: unity
+    if: needs.unity.outputs.ok == 'true' && inputs.mode == 'simtest'
+    runs-on: macos-15
+    timeout-minutes: 170
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: ios-xcode, path: /tmp/xc }
+      - name: Tools and project
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios || true
+          which pod || sudo gem install cocoapods
+          pod --version
+          python3 -m venv /tmp/py && /tmp/py/bin/pip install -q pillow
+          tar -C "$RUNNER_TEMP" -xzf /tmp/xc/ios-xcode.tgz && rm -f /tmp/xc/ios-xcode.tgz
+          echo "P=$RUNNER_TEMP/iOS" >> $GITHUB_ENV
+          O="$RUNNER_TEMP/simtest"; mkdir -p "$O/shots"; echo "OUT=$O" >> $GITHUB_ENV
+      - name: Only the test build (Google's test app id, its own bundle id)
+        run: |
+          cd "$P"
+          { echo "GADApplicationIdentifier: $(/usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' Info.plist)"
+            grep -m2 "PRODUCT_BUNDLE_IDENTIFIER" Unity-iPhone.xcodeproj/project.pbxproj
+            grep -c "MOM_TEST_ADS=1" Unity-iPhone.xcodeproj/project.pbxproj | sed 's/^/MOM_TEST_ADS=1 in project: /'
+            L=$(find . -name "libiPhone-lib.a" | head -1); echo "unity lib: $L"; lipo -info "$L"; } 2>&1 | tee "$OUT/build.txt"
+          grep -q "ca-app-pub-3940256099942544~1458002511" "$OUT/build.txt" || { echo "::error::not the simulator test build"; exit 1; }
+          L=$(find . -name "libiPhone-lib.a" | head -1)
+          if lipo -info "$L" | grep -q arm64; then echo "ARCH=arm64" >> $GITHUB_ENV; else echo "ARCH=x86_64" >> $GITHUB_ENV; fi
+      - name: pod install (Google Mobile Ads)
+        run: |
+          cd "$P"
+          pod install > pod.log 2>&1 || { tail -60 pod.log; exit 1; }
+          tail -8 pod.log
+      - name: Build for the iOS Simulator (no signing)
+        run: |
+          cd "$P"
+          echo "arch: $ARCH" | tee -a "$OUT/build.txt"
+          if ! xcodebuild -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release -sdk iphonesimulator \
+               -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=$ARCH ONLY_ACTIVE_ARCH=NO \
+               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1; then
+            { echo "--- BUILD FAILED"; grep -nE " error: |error: |Undefined symbol|ld: |\*\* BUILD FAILED" build.log | cut -c1-400 | head -60; tail -30 build.log | cut -c1-400; } | tee -a "$OUT/build.txt"
+            cp build.log "$OUT/"; exit 1
+          fi
+          tail -3 build.log | tee -a "$OUT/build.txt"
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app | head -1); echo "app: $APP" | tee -a "$OUT/build.txt"
+          echo "APP=$APP" >> $GITHUB_ENV
+      - name: Boot an iPhone simulator, run the game by itself, a screenshot every 5 s
+        timeout-minutes: 25
+        run: |
+          /tmp/py/bin/python - > /tmp/dev.txt <<'PY'
+          import json, subprocess
+          d = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          best = None
+          for rt, devs in d["devices"].items():
+              if ".iOS-" not in rt: continue
+              key = tuple(int(p) for p in rt.split(".iOS-")[-1].split("-") if p.isdigit())
+              for x in devs:
+                  if x["name"].startswith("iPhone") and "Pro Max" not in x["name"] and (best is None or key > best[0]):
+                      best = (key, x["udid"], x["name"], rt)
+          print(best[1], best[2].replace(" ", "_"), best[3])
+          PY
+          read UDID NAME RT < /tmp/dev.txt
+          echo "device: $NAME $RT $UDID" | tee -a "$OUT/build.txt"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          EXE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$APP/Info.plist")
+          echo "bundle $BID executable $EXE" | tee -a "$OUT/build.txt"
+          case "$BID" in *.simtest) ;; *) echo "::error::not the simulator test bundle id"; exit 1;; esac
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl spawn "$UDID" log stream --level debug --style compact --predicate "process == \"$EXE\"" > "$OUT/oslog.txt" 2>&1 &
+          LOGPID=$!
+          sleep 3
+          xcrun simctl launch --console --terminate-running-process "$UDID" "$BID" > "$OUT/console.txt" 2>&1 &
+          APPPID=$!
+          START=$(date +%s)
+          while :; do
+            T=$(( $(date +%s) - START ))
+            xcrun simctl io "$UDID" screenshot --type=png "$OUT/shots/s$(printf %03d $T).png" > /dev/null 2>&1 || echo "screenshot failed at $T s"
+            if grep -q "\[simtest\].* done " "$OUT/console.txt" "$OUT/oslog.txt" 2>/dev/null; then echo "game says done at $T s"; sleep 3; break; fi
+            [ $T -ge 480 ] && { echo "time up at $T s"; break; }
+            sleep 4
+          done
+          xcrun simctl io "$UDID" screenshot --type=png "$OUT/shots/s999-final.png" > /dev/null 2>&1 || true
+          xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate "process == \"$EXE\"" > "$OUT/oslog-show.txt" 2>&1 || true
+          C=$(xcrun simctl get_app_container "$UDID" "$BID" data 2>/dev/null || true)
+          [ -n "$C" ] && find "$C" \( -name "*.log" -o -name "Player*.txt" \) -size -8M -exec cp {} "$OUT/" \; || true
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "$EXE" | head -3 | while read f; do head -80 ~/Library/Logs/DiagnosticReports/"$f" > "$OUT/crash-$f.txt"; done || true
+          kill $APPPID $LOGPID 2>/dev/null || true
+          ls -la "$OUT" | head -40; ls "$OUT/shots" | wc -l
+      - name: Summary per ad format, contact sheet
+        if: always()
+        run: |
+          /tmp/py/bin/python - <<'PY'
+          import glob, os, re
+          out = os.environ["OUT"]
+          text = ""
+          for f in ["console.txt", "oslog.txt", "oslog-show.txt"] + [os.path.basename(x) for x in glob.glob(out + "/*.log")]:
+              p = os.path.join(out, f)
+              if os.path.exists(p): text += open(p, errors="replace").read() + "\n"
+          lines = text.splitlines()
+          def grab(pat):
+              r = re.compile(pat); seen = []; 
+              for l in lines:
+                  if r.search(l) and l not in seen: seen.append(l)
+              return seen
+          rep = ["=== MomNext iOS Simulator ad test (Google's public test units; nothing to App Store Connect)"]
+          b = os.path.join(out, "build.txt")
+          if os.path.exists(b): rep += ["--- build", open(b).read().strip()]
+          rep.append("--- per format: loaded / shown (impression) / failed")
+          for f in ["banner", "app_open", "interstitial", "rewarded", "rewarded_interstitial", "native"]:
+              k = re.escape("[MomAds] " + f + " ")
+              loaded = grab(k + "loaded"); imp = grab(k + "IMPRESSION"); fail = grab(k + ".*FAILED"); shown = grab(k + "(show$|show |presenting|card shown)")
+              rep.append(f"{f}: loaded {len(loaded)} shown {len(shown)} impressions {len(imp)} failures {len(fail)}" + (f"  first failure: {fail[0][-260:]}" if fail else ""))
+          rep.append("--- [simtest] steps"); rep += [l[-300:] for l in grab(r"\[simtest\]")]
+          rep.append("--- [MomAds] lines"); rep += [l[-300:] for l in grab(r"\[MomAds\]")][:220]
+          rep.append("--- [MomNext] ad lines"); rep += [l[-300:] for l in grab(r"\[MomNext\].*(rewarded|interstitial|bonus|app open|ads|monetize|consent|simtest)")][:80]
+          rep.append("--- errors / exceptions"); rep += [l[-300:] for l in grab(r"Exception|EXC_|Terminating|fatal|crash")][:40]
+          for c in glob.glob(out + "/crash-*.txt"): rep += ["--- " + os.path.basename(c), open(c, errors="replace").read()[:3000]]
+          open(os.path.join(out, "summary.txt"), "w").write("\n".join(rep) + "\n")
+          print("\n".join(rep[:80]))
+          from PIL import Image, ImageDraw
+          shots = sorted(glob.glob(out + "/shots/s*.png"))
+          os.makedirs(out + "/small", exist_ok=True)
+          thumbs = []
+          for s in shots:
+              try: im = Image.open(s).convert("RGB")
+              except Exception: continue
+              name = os.path.splitext(os.path.basename(s))[0]
+              w = 390; sm = im.resize((w, int(im.height * w / im.width))); sm.save(f"{out}/small/{name}.jpg", quality=70)
+              t = im.resize((150, int(im.height * 150 / im.width))); d = ImageDraw.Draw(t); d.rectangle([0, 0, 60, 16], fill=(0, 0, 0)); d.text((3, 2), name, fill=(255, 255, 0)); thumbs.append(t)
+          if thumbs:
+              cols = 10; th = max(t.height for t in thumbs); per = cols * 4
+              for k in range(0, len(thumbs), per):
+                  part = thumbs[k:k + per]; rows = (len(part) + cols - 1) // cols
+                  sheet = Image.new("RGB", (cols * 152, rows * (th + 2)), (40, 40, 40))
+                  for i, t in enumerate(part): sheet.paste(t, ((i % cols) * 152, (i // cols) * (th + 2)))
+                  sheet.save(f"{out}/contact-{k // per + 1}.jpg", quality=72)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-simtest, path: '${{ env.OUT }}', retention-days: 7, if-no-files-found: ignore }
+      - name: Write momnext/ios/simtest/ (summary, contact sheets, small screenshots) in one commit
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          R=$GITHUB_REPOSITORY; BR=$GITHUB_REF_NAME
+          cd "$OUT"; [ -f summary.txt ] || echo "no summary (build failed before the run)" > summary.txt
+          { echo "run ${GITHUB_RUN_ID} at $(date -u +%FT%TZ) commit ${GITHUB_SHA::7}"; cat summary.txt; } > /tmp/s2.txt && mv /tmp/s2.txt summary.txt
+          ls contact-*.jpg small/*.jpg summary.txt 2>/dev/null > /tmp/files.txt || true
+          [ -f build.log ] && { tail -c 60000 build.log > build-end.txt; echo build-end.txt >> /tmp/files.txt; }
+          : > /tmp/entries.txt
+          while read f; do
+            SHA=$(base64 -i "$f" | gh api "repos/$R/git/blobs" -F encoding=base64 -F content=@- --jq .sha) || continue
+            echo "$f $SHA" >> /tmp/entries.txt
+          done < /tmp/files.txt
+          for try in 1 2 3; do
+            HEAD=$(gh api "repos/$R/git/ref/heads/$BR" --jq .object.sha)
+            BASE=$(gh api "repos/$R/git/commits/$HEAD" --jq .tree.sha)
+            OLD=$(for d in momnext/ios/simtest momnext/ios/simtest/small; do gh api "repos/$R/contents/$d?ref=$HEAD" --jq '.[] | select(.type=="file") | .path' 2>/dev/null; done || true)
+            HEAD="$HEAD" BASE="$BASE" OLD="$OLD" /tmp/py/bin/python - > /tmp/tree.json <<'PY'
+          import json, os
+          new = {}
+          for l in open("/tmp/entries.txt"):
+              f, sha = l.split(); new["momnext/ios/simtest/" + f] = sha
+          tree = [{"path": p, "mode": "100644", "type": "blob", "sha": s} for p, s in new.items()]
+          tree += [{"path": p, "mode": "100644", "type": "blob", "sha": None} for p in os.environ["OLD"].split() if p not in new]
+          print(json.dumps({"base_tree": os.environ["BASE"], "tree": tree}))
+          PY
+            T=$(gh api "repos/$R/git/trees" --input /tmp/tree.json --jq .sha) || continue
+            jq -n --arg t "$T" --arg p "$HEAD" --arg m "MomNext iOS simulator ad test result [skip ci]" '{message:$m, tree:$t, parents:[$p]}' > /tmp/commit.json
+            C=$(gh api "repos/$R/git/commits" --input /tmp/commit.json --jq .sha) || continue
+            if gh api -X PATCH "repos/$R/git/refs/heads/$BR" -f sha="$C" --jq .object.sha; then echo "committed $C"; break; fi
+            sleep 5
+          done
+          head -60 summary.txt
