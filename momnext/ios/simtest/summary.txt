@@ -1,0 +1,77 @@
+run 51123949752 at 2026-12-22T18:25:39Z commit 58c4dc7
+=== MomNext iOS Simulator ad test (Google's public test units; nothing to App Store Connect)
+--- build
+GADApplicationIdentifier: ca-app-pub-3940256099942544~1458002511
+				PRODUCT_BUNDLE_IDENTIFIER = com.techevo.runfromyourmom.simtest;
+				PRODUCT_BUNDLE_IDENTIFIER = com.techevo.runfromyourmom.simtest;
+MOM_TEST_ADS=1 in project: 4
+Architectures in the fat file: ./Libraries/baselib.a are: x86_64 arm64 
+arch: arm64
+--- arm64 build failed, trying x86_64:
+6230:ld: warning: search path '/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.NYNBo3/Metal.xctoolchain/usr/lib/swift/iphonesimulator' not found
+6355:ld: warning: search path '/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.NYNBo3/Metal.xctoolchain/usr/lib/swift/iphonesimulator' not found
+6356:ld: warning: Could not find or use auto-linked library 'swiftCompatibility56': library 'swiftCompatibility56' not found
+6357:ld: warning: Could not find or use auto-linked library 'swiftCompatibilityConcurrency': library 'swiftCompatibilityConcurrency' not found
+6358:ld: warning: Could not find or use auto-linked library 'swiftCompatibilityPacks': library 'swiftCompatibilityPacks' not found
+6359:ld: warning: Could not find or use auto-linked framework 'CoreAudioTypes': framework 'CoreAudioTypes' not found
+6360:ld: warning: Could not find or use auto-linked framework 'UIUtilities': framework 'UIUtilities' not found
+6361:Undefined symbols for architecture arm64:
+6366:ld: symbol(s) not found for architecture arm64
+6367:clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+--- BUILD FAILED
+2426:ld: warning: search path '/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.NYNBo3/Metal.xctoolchain/usr/lib/swift/iphonesimulator' not found
+2495:ld: warning: search path '/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.3.7003.10.NYNBo3/Metal.xctoolchain/usr/lib/swift/iphonesimulator' not found
+2496:ld: warning: Could not find or use auto-linked library 'swiftCompatibility50': library 'swiftCompatibility50' not found
+2497:ld: warning: Could not find or use auto-linked library 'swiftCompatibility51': library 'swiftCompatibility51' not found
+2498:ld: warning: Could not find or use auto-linked library 'swiftCompatibility56': library 'swiftCompatibility56' not found
+2499:ld: warning: Could not find or use auto-linked library 'swiftCompatibilityConcurrency': library 'swiftCompatibilityConcurrency' not found
+2500:ld: warning: Could not find or use auto-linked library 'swiftCompatibilityDynamicReplacements': library 'swiftCompatibilityDynamicReplacements' not found
+2501:ld: warning: Could not find or use auto-linked library 'swiftCompatibilityPacks': library 'swiftCompatibilityPacks' not found
+2502:ld: warning: Could not find or use auto-linked framework 'CoreAudioTypes': framework 'CoreAudioTypes' not found
+2503:ld: warning: Could not find or use auto-linked framework 'UIUtilities': framework 'UIUtilities' not found
+2504:Undefined symbols for architecture x86_64:
+2515:ld: symbol(s) not found for architecture x86_64
+2516:clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+2520:** BUILD FAILED **
+ld: warning: Could not find or use auto-linked library 'swiftCompatibility51': library 'swiftCompatibility51' not found
+ld: warning: Could not find or use auto-linked library 'swiftCompatibility56': library 'swiftCompatibility56' not found
+ld: warning: Could not find or use auto-linked library 'swiftCompatibilityConcurrency': library 'swiftCompatibilityConcurrency' not found
+ld: warning: Could not find or use auto-linked library 'swiftCompatibilityDynamicReplacements': library 'swiftCompatibilityDynamicReplacements' not found
+ld: warning: Could not find or use auto-linked library 'swiftCompatibilityPacks': library 'swiftCompatibilityPacks' not found
+ld: warning: Could not find or use auto-linked framework 'CoreAudioTypes': framework 'CoreAudioTypes' not found
+ld: warning: Could not find or use auto-linked framework 'UIUtilities': framework 'UIUtilities' not found
+Undefined symbols for architecture x86_64:
+  "__swift_FORCE_LOAD_$_swiftCompatibility50", referenced from:
+      __swift_FORCE_LOAD_$_swiftCompatibility50_$_GoogleMobileAds in GoogleMobileAds[x86_64][401](GADMarketplaceKitSignals.o)
+  "__swift_FORCE_LOAD_$_swiftCompatibility51", referenced from:
+      __swift_FORCE_LOAD_$_swiftCompatibility51_$_GoogleMobileAds in GoogleMobileAds[x86_64][401](GADMarketplaceKitSignals.o)
+  "__swift_FORCE_LOAD_$_swiftCompatibility56", referenced from:
+      __swift_FORCE_LOAD_$_swiftCompatibility56_$_GoogleMobileAds in GoogleMobileAds[x86_64][401](GADMarketplaceKitSignals.o)
+  "__swift_FORCE_LOAD_$_swiftCompatibilityConcurrency", referenced from:
+      __swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_$_GoogleMobileAds in GoogleMobileAds[x86_64][401](GADMarketplaceKitSignals.o)
+  "__swift_FORCE_LOAD_$_swiftCompatibilityDynamicReplacements", referenced from:
+      __swift_FORCE_LOAD_$_swiftCompatibilityDynamicReplacements_$_GoogleMobileAds in GoogleMobileAds[x86_64][401](GADMarketplaceKitSignals.o)
+ld: symbol(s) not found for architecture x86_64
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+/Users/runner/work/_temp/iOS/Unity-iPhone.xcodeproj: warning: tasks in 'Copy Headers' are delayed by unsandboxed script phases; set ENABLE_USER_SCRIPT_SANDBOXING=YES to enable sandboxing (in target 'UnityFramework' from project 'Unity-iPhone')
+warning: Run script build phase 'Run Script' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'GameAssembly' from project 'Unity-iPhone')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	Ld /Users/runner/work/_temp/dd/Build/Products/Release-iphonesimulator/RunfromMom.app/RunfromMom normal (in target 'Unity-iPhone' from project 'Unity-iPhone')
+	Building workspace Unity-iPhone with scheme Unity-iPhone and configuration Release
+(2 failures)
+--- per format: loaded / shown (impression) / failed
+banner: loaded 0 shown 0 impressions 0 failures 0
+app_open: loaded 0 shown 0 impressions 0 failures 0
+interstitial: loaded 0 shown 0 impressions 0 failures 0
+rewarded: loaded 0 shown 0 impressions 0 failures 0
+rewarded_interstitial: loaded 0 shown 0 impressions 0 failures 0
+native: loaded 0 shown 0 impressions 0 failures 0
+--- [simtest] steps
+--- [MomAds] lines
+--- [MomNext] ad lines
+--- Google SDK / network lines
+--- errors / exceptions
