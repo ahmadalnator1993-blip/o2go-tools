@@ -13,7 +13,7 @@ namespace MomNext
     public static partial class Monetize
     {
         public const string MoreAdsClass = "com.techevo.momnext.MomMoreAds";
-#if UNITY_IOS && MOM_TEST_ADS
+#if UNITY_IOS && (MOM_TEST_ADS || MOM_AD_PREVIEW)
         // iOS Simulator ad test only (IosBuild.BuildXcodeSimTest): Google's public iOS sample units, never in a store build
         public const string BannerUnit = "ca-app-pub-3940256099942544/2435281174";        // Google's iOS test adaptive banner
         public const string AppOpenUnit = "ca-app-pub-3940256099942544/5575463023";       // Google's iOS test app open

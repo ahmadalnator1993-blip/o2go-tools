@@ -27,10 +27,11 @@ namespace MomNext.EditorTools
         [MenuItem("MomNext/Build iOS Xcode project (App Store)")]
         public static void BuildXcode()
         {
-#if MOM_TEST_ADS
-            throw new Exception("MomNext iOS: MOM_TEST_ADS is set: a store build never carries the simulator ad test");
+#if MOM_TEST_ADS || MOM_AD_PREVIEW
+            throw new Exception("MomNext iOS: a test-ads define is set: a store build never carries Google's test ads");
 #endif
-            if (PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.iOS).Contains(SimTestDefine) || _simTest)
+            var defs = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.iOS);
+            if (defs.Contains(SimTestDefine) || defs.Contains(PreviewDefine) || _simTest || _preview)
                 throw new Exception("MomNext iOS: MOM_TEST_ADS is set: a store build never carries the simulator ad test");
             if (!File.Exists(HaraSceneBuilder.ScenePath)) HaraSceneBuilder.Build();
             if (Monetize.RewardedUnit.StartsWith(TestPublisher) || AdMobAppId.StartsWith(TestPublisher))
@@ -74,6 +75,54 @@ namespace MomNext.EditorTools
         /// Google's public iOS sample AdMob app id (only in the simulator ad test).
         public const string TestAppId = "ca-app-pub-3940256099942544~1458002511";
         static bool _simTest;
+
+        // ------------------------------------------------------------------ TestFlight ad preview (never the store)
+
+        public const string PreviewDefine = "MOM_AD_PREVIEW";
+        static bool _preview;
+
+        /// A TestFlight-only build for the owner's own iPhone: the real bundle id and signing (so TestFlight can install it),
+        /// but Google's public test ad units and app id, and no ad pacing (no first day, a forced ad after every run, the
+        /// bonus on odd runs), so every format shows at its first chance even while AdMob does not fill the real units.
+        /// Built by .github/workflows/momnext-ios.yml in mode preview only, uploaded to TestFlight and never put on an App
+        /// Store version (the finish job only waits for processing). BuildXcode refuses MOM_AD_PREVIEW.
+        public static void BuildXcodeAdPreview()
+        {
+            if (!File.Exists(HaraSceneBuilder.ScenePath)) HaraSceneBuilder.Build();
+            var ios = NamedBuildTarget.iOS;
+            PlayerSettings.SetApplicationIdentifier(ios, BundleId);
+            PlayerSettings.productName = "Run from Mom";
+            PlayerSettings.companyName = "TechEvo";
+            PlayerSettings.bundleVersion = Arg("-versionName") ?? "2.0.1";
+            PlayerSettings.iOS.buildNumber = Arg("-buildNumber") ?? "200";
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.statusBarHidden = true;
+            PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
+            PlayerSettings.iOS.targetOSVersionString = MinIos;
+            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
+            PlayerSettings.iOS.appleEnableAutomaticSigning = false;
+            EditorUserBuildSettings.development = false;
+            string outPath = Arg("-xcodePath") ?? "Builds/iOS";
+            Directory.CreateDirectory(Path.GetFullPath(outPath));
+            _preview = true;
+            try
+            {
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { HaraSceneBuilder.ScenePath },
+                    locationPathName = outPath,
+                    target = BuildTarget.iOS,
+                    targetGroup = BuildTargetGroup.iOS,
+                    extraScriptingDefines = new[] { PreviewDefine },
+                    options = BuildOptions.None
+                });
+                var s = report.summary;
+                Debug.Log($"[MomNext] iOS ad preview Xcode project {s.result} size {s.totalSize} bytes errors {s.totalErrors} -> {outPath} (version {PlayerSettings.bundleVersion} build {PlayerSettings.iOS.buildNumber})");
+                if (s.result != BuildResult.Succeeded) throw new Exception("MomNext iOS ad preview build failed: " + s.result);
+            }
+            finally { _preview = false; }
+        }
 
         /// The simulator ad test: an Xcode project for the iOS Simulator SDK (unsigned), its own bundle id, Google's public
         /// test ad units and app id (Monetize under MOM_TEST_ADS), no ad pacing, and SimAdTest playing the game by itself.
@@ -146,7 +195,7 @@ namespace MomNext.EditorTools
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
             var root = plist.root;
-            root.SetString("GADApplicationIdentifier", _simTest ? TestAppId : AdMobAppId);
+            root.SetString("GADApplicationIdentifier", (_simTest || _preview) ? TestAppId : AdMobAppId);
             root.SetString("NSUserTrackingUsageDescription", "This lets us show you more relevant ads and keep Run from Mom free.");
             root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             root.SetString("CFBundleDevelopmentRegion", "en");

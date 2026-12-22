@@ -19,7 +19,7 @@ namespace MomNext
         public static Action BonusEarned;
 
         /// The player's first day of play: no forced ads then.
-#if MOM_TEST_ADS
+#if MOM_TEST_ADS || MOM_AD_PREVIEW
         public static bool FirstDay => false;   // iOS Simulator ad test: every format at its first chance
         static int _simRuns;
 #else
@@ -29,7 +29,7 @@ namespace MomNext
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() {
-#if MOM_TEST_ADS
+#if MOM_TEST_ADS || MOM_AD_PREVIEW
             _simRuns = 0;
 #endif
             _p = null; _due = _showing = _watched = _bonus = false; _countedFor = 0; BonusIntro = null; BonusEarned = null; }
@@ -46,7 +46,7 @@ namespace MomNext
             _countedFor = game;
             _due = P.RunEnded(AdPacer.DayOf(DateTime.Now), Monetize.NoAds, _watched);
             _bonus = P.BonusDue;
-#if MOM_TEST_ADS
+#if MOM_TEST_ADS || MOM_AD_PREVIEW
             // iOS Simulator ad test (SimAdTest): no first day, no every-3-runs; odd runs offer the bonus rewarded
             // interstitial (the interstitial when it isn't loaded), even runs the interstitial
             _simRuns++; _due = true; _bonus = _simRuns % 2 == 1;

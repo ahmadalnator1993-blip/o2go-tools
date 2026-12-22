@@ -102,7 +102,7 @@ jobs:
           METHOD=BuildXcode; OKLINE="iOS Xcode project Succeeded"
           if [ "$MODE" = simtest ]; then METHOD=BuildXcodeSimTest; OKLINE="iOS Simulator ad test Xcode project Succeeded"; fi
           xvfb-run -a "$UE" -batchmode -nographics -quit -projectPath momnext/NextUnity -buildTarget iOS \
-            -executeMethod MomNext.EditorTools.IosBuild.$METHOD -xcodePath Builds/iOS -versionName 2.0.0 -buildNumber $BUILD \
+            -executeMethod MomNext.EditorTools.IosBuild.$METHOD -xcodePath Builds/iOS -versionName $(python3 -c "import json;print(json.load(open('momnext/ios/meta.json'))['version'])") -buildNumber $BUILD \
             -logFile - > unity-ios.log 2>&1 || true
           { echo "--- unity errors"; grep -nE "error CS|Exception|BuildResult|Build (succeeded|failed)|Aborting|\[MomNext\]" unity-ios.log | cut -c1-400 | head -80
             echo "--- unity log end"; tail -60 unity-ios.log | cut -c1-400; } > notes/unity.txt

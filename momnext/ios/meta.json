@@ -1,18 +1,18 @@
 {
  "bundle": "com.techevo.runfromyourmom",
- "version": "2.0.0",
+ "version": "2.0.1",
  "locales": {
   "en-US": {
    "subtitle": "Dodge Mom's Flying Slipper",
    "keywords": "mom,slipper,runner,escape,chase,endless,run,dodge,jump,funny,arab,kids,family,street,arcade,offline",
-   "whatsNew": "All-new game! Brand new streets and neighbourhoods, new moves (wall run, ropes, trampolines), Teta's rescue, ka'ek to bribe Mom, spring sandals and Eid balloons, and much more.",
+   "whatsNew": "Better ads across the game (menu, between runs, the bonus after a run and the results card), small fixes and stability improvements.",
    "description": "Mom caught you skipping homework, and her flying slipper is already in the air! Run, jump and slide through lively Arab neighbourhood streets in this funny endless runner.\n\n• Run along walls, swing on ropes and bounce on trampolines\n• Dodge carts, crates, cars and Mom's slippers, with close calls for extra coins\n• Bribe Mom with ka'ek to win a few seconds\n• Teta can save you when Mom catches you\n• Spring sandals, Eid balloons and more power-ups to upgrade\n• Every district has its own buildings, obstacles, vehicles and lights\n• Festive Ramadan and Eid streets\n• Unlock new heroes and climb the season pass\n\nHow far can you run before the slipper lands?"
   },
   "ar-SA": {
    "subtitle": "اهرب من شبشب أمك الطائر",
    "nameIfNew": "اهرب من أمك: الشبشب الطائر",
    "keywords": "امي,شبشب,حفاية,هروب,جري,ركض,مطاردة,لعبة,العاب,مضحكة,حارة,اطفال,قفز,تحدي,بدون نت",
-   "whatsNew": "لعبة جديدة بالكامل! شوارع وحارات جديدة، حركات جديدة (جري عالحيط، حبال، ترامبولين)، تيتا بتنقذك، كعك ترشي فيه أمك، صندل نوابض وبالون العيد، وكتير غيرهم.",
+   "whatsNew": "تحسينات بالإعلانات بكل أماكنها باللعبة (القائمة، بين الجولات، البونص بعد الجولة، وبطاقة النتيجة)، مع تصليحات صغيرة وتحسينات بالثبات.",
    "description": "أمك كشفتك هارب من الدراسة، والشبشب الطائر صار بالجو! اركض واقفز وانزلق بين شوارع الحارات العربية بأحلى لعبة جري ومطاردة مضحكة.\n\n• اركض عالحيط، تعلّق بالحبال، ونطّ عالترامبولين\n• تفادى العربيات والصناديق والسيارات وشباشب أمك، وخذ كوينز زيادة على كل نجاة قريبة\n• ارشي أمك بالكعك وكسّب كم ثانية\n• تيتا بتنقذك لما أمك تمسكك\n• صندل النوابض وبالون العيد وقوى تانية بتطوّرها\n• كل حارة إلها عماراتها وحواجزها وسياراتها وأضواءها\n• شوارع رمضان والعيد بزينتها\n• افتح أبطال جداد واطلع بمراحل الموسم\n\nلوين بتقدر توصل قبل ما ينزل الشبشب؟"
   }
  }
