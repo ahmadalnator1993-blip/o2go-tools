@@ -54,7 +54,7 @@ namespace MomNext.EditorTools
         /// in-app products. NOT signed with any production key: Unity's debug key signs it; the owner re-signs it with the
         /// upload key before uploading. Never run by CI. Nothing is uploaded or published.
         /// Batch: Unity -batchmode -quit -projectPath momnext/NextUnity -buildTarget Android -executeMethod MomNext.EditorTools.AndroidBuild.BuildReleaseAab
-        ///        [-aabPath Builds/Android/MomNext-release.aab] [-appId com.techevo.runfromyourmom] [-versionCode 1000] [-versionName 2.0.0] [-targetSdk 35]
+        ///        [-aabPath Builds/Android/MomNext-release.aab] [-appId com.techevo.runfromyourmom] [-versionCode 1001] [-versionName 2.0.1] [-targetSdk 36]
         [MenuItem("MomNext/Build Release AAB (real ads, unsigned for Play)")]
         public static void BuildReleaseAab()
         {
@@ -68,7 +68,8 @@ namespace MomNext.EditorTools
             if (int.TryParse(Arg("-targetSdk"), out var tsdk)) PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)tsdk;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+            // x86_64 too: Chromebooks, TVs and x86 tablets the 1.0 web build reached (Play splits by ABI, so phones download no more)
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.useCustomKeystore = false;     // never a production key here; the owner signs the AAB
             EditorUserBuildSettings.buildAppBundle = true;

@@ -9,9 +9,9 @@ on:
     paths: ['.github/workflows/momnext-aab.yml', 'momnext/aab-run.txt']
   workflow_dispatch:
     inputs:
-      versionCode: { description: 'versionCode (above the live Play build)', default: '1000' }
-      versionName: { description: 'versionName', default: '2.0.0' }
-      targetSdk: { description: 'targetSdkVersion', default: '35' }
+      versionCode: { description: 'versionCode (above the live Play build)', default: '1001' }
+      versionName: { description: 'versionName', default: '2.0.1' }
+      targetSdk: { description: 'targetSdkVersion', default: '36' }
 permissions:
   contents: write
 concurrency: { group: "momnext-aab-${{ github.ref }}", cancel-in-progress: false }
@@ -20,9 +20,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 170
     env:
-      VCODE: ${{ github.event.inputs.versionCode || '1000' }}
-      VNAME: ${{ github.event.inputs.versionName || '2.0.0' }}
-      TSDK: ${{ github.event.inputs.targetSdk || '35' }}
+      VCODE: ${{ github.event.inputs.versionCode || '1001' }}
+      VNAME: ${{ github.event.inputs.versionName || '2.0.1' }}
+      TSDK: ${{ github.event.inputs.targetSdk || '36' }}
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -67,7 +67,21 @@ jobs:
           echo "UE=$E" >> $GITHUB_ENV
           S="$(dirname "$E")/Data/PlaybackEngines/AndroidPlayer/SDK"
           echo "sdk platforms:"; ls "$S/platforms" || true; echo "build-tools:"; ls "$S/build-tools" || true
-          [ -d "$S/platforms/android-$TSDK" ] || echo "::warning::Android SDK platform android-$TSDK is not installed"
+          echo "SDK=$S" >> $GITHUB_ENV
+      - name: Android SDK platform for the target API (Play asks for 36)
+        run: |
+          [ -d "$SDK/platforms/android-$TSDK" ] && { echo "android-$TSDK already there"; exit 0; }
+          J=$(dirname "$UE")/Data/PlaybackEngines/AndroidPlayer/OpenJDK; export JAVA_HOME="$J"; export PATH="$J/bin:$PATH"
+          SM=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -z "$SM" ]; then
+            echo "no sdkmanager in Unity's SDK, getting Google's command-line tools"
+            curl -sSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            mkdir -p /tmp/clt && unzip -q /tmp/clt.zip -d /tmp/clt && SM=/tmp/clt/cmdline-tools/bin/sdkmanager
+          fi
+          echo "sdkmanager: $SM"
+          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SM" --sdk_root="$SDK" "platforms;android-$TSDK" | tail -3
+          ls "$SDK/platforms"; [ -d "$SDK/platforms/android-$TSDK" ] || { echo "::error::android-$TSDK not installed"; exit 1; }
       - name: Build release AAB (debug-signed)
         run: |
           echo "versionCode=$VCODE versionName=$VNAME targetSdk=$TSDK"
