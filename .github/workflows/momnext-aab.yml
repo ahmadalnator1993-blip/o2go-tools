@@ -9,7 +9,7 @@ on:
     paths: ['.github/workflows/momnext-aab.yml', 'momnext/aab-run.txt']
   workflow_dispatch:
     inputs:
-      versionCode: { description: 'versionCode (above the live Play build)', default: '1001' }
+      versionCode: { description: 'versionCode (above the live Play build)', default: '1002' }
       versionName: { description: 'versionName', default: '2.0.1' }
       targetSdk: { description: 'targetSdkVersion', default: '36' }
 permissions:
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 170
     env:
-      VCODE: ${{ github.event.inputs.versionCode || '1001' }}
+      VCODE: ${{ github.event.inputs.versionCode || '1002' }}
       VNAME: ${{ github.event.inputs.versionName || '2.0.1' }}
       TSDK: ${{ github.event.inputs.targetSdk || '36' }}
     steps:
@@ -48,7 +48,7 @@ jobs:
         run: touch momnext/NextUnity/ProjectSettings/ProjectSettings.asset
       - uses: buildalon/unity-setup@v2
         with:
-          unity-version: 6000.0.32f1
+          unity-version: 6000.0.58f2
           build-targets: Android
           auto-update-hub: false
       - name: Remove the placeholder so Unity makes the real ProjectSettings.asset
@@ -101,6 +101,12 @@ jobs:
           echo "--- AdMob app id in the manifests"; grep -rn "APPLICATION_ID" -A1 "$G"/*/src/main/AndroidManifest.xml || true
           M=$(find "$G/launcher/build/intermediates" -path '*merged_manifest*' -name AndroidManifest.xml 2>/dev/null | head -1)
           echo "--- merged manifest: $M"; [ -n "$M" ] && grep -nE "package=|versionCode|versionName|SdkVersion|APPLICATION_ID|ca-app-pub|BILLING|billingclient" "$M" | head -40 || true
+      - name: Unity runtime in the bundle must be 6000.0.58f2 or later (CVE-2025-59489 fix)
+        run: |
+          d=$(mktemp -d); unzip -q -o momnext/NextUnity/Builds/Android/MomNext-release.aab 'base/lib/*/libunity.so' -d "$d"
+          for f in "$d"/base/lib/*/libunity.so; do echo "$f: $(strings "$f" | grep -oE '6000\.0\.[0-9]+f[0-9]+' | sort -u | tr '\n' ' ')"; done
+          v=$(strings "$d"/base/lib/arm64-v8a/libunity.so | grep -oE '6000\.0\.[0-9]+' | sort -uV | tail -1); echo "runtime $v"
+          if [ -z "$v" ]; then echo "WARNING: no 6000.0.x version string found in libunity.so"; else n=${v##*.}; [ "$n" -ge 58 ] || { echo "Unity runtime $v is below 6000.0.58: not patched"; exit 1; }; fi
       - name: Keep the AAB in parts on this branch
         run: |
           f=momnext/NextUnity/Builds/Android/MomNext-release.aab

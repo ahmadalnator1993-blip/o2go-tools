@@ -54,7 +54,7 @@ namespace MomNext.EditorTools
         /// in-app products. NOT signed with any production key: Unity's debug key signs it; the owner re-signs it with the
         /// upload key before uploading. Never run by CI. Nothing is uploaded or published.
         /// Batch: Unity -batchmode -quit -projectPath momnext/NextUnity -buildTarget Android -executeMethod MomNext.EditorTools.AndroidBuild.BuildReleaseAab
-        ///        [-aabPath Builds/Android/MomNext-release.aab] [-appId com.techevo.runfromyourmom] [-versionCode 1001] [-versionName 2.0.1] [-targetSdk 36]
+        ///        [-aabPath Builds/Android/MomNext-release.aab] [-appId com.techevo.runfromyourmom] [-versionCode 1002] [-versionName 2.0.1] [-targetSdk 36]
         [MenuItem("MomNext/Build Release AAB (real ads, unsigned for Play)")]
         public static void BuildReleaseAab()
         {
