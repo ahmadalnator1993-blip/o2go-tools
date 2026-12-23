@@ -6,6 +6,7 @@
   const GIFTS = [50, 60, 80, 100, 120, 150, 250];
   const HINT_COST = 30, RAINBOW_COST = 120;
   const native = window.Android || null;
+  const APP_VERSION = '1.0.1';
 
   /* ---------------- saving ---------------- */
   const defaults = { level: 1, coins: 100, museum: [], daily: {}, gift: { last: '', streak: 0 }, set: { sound: true, music: true, vib: true, symbols: false }, noAds: false, cur: null, tips: {}, stars: {}, town: {}, weekly: {}, prices: {},
@@ -607,7 +608,8 @@
     const sw = (k, label) => '<label class="sw"><span>' + label + '</span><input type="checkbox" data-k="' + k + '"' + (S.set[k] ? ' checked' : '') + '><i></i></label>';
     modal('<h2>Settings</h2>' + sw('sound', 'Sound effects') + sw('music', 'Music') + sw('vib', 'Vibration') + sw('symbols', 'Color symbols (colorblind help)') +
       '<label class="sw"><span>' + T('Language') + '</span><select data-a="lang"><option value="">' + T('Automatic') + '</option><option value="en"' + (S.lang === 'en' ? ' selected' : '') + '>English</option><option value="ar"' + (S.lang === 'ar' ? ' selected' : '') + '>العربية</option></select></label>' +
-      (native && native.privacyOptions ? '<button class="link" data-a="privacy">Privacy choices</button>' : '') + '<button class="btn" data-a="x">Done</button>', (c) => {
+      (native && native.privacyOptions ? '<button class="link" data-a="privacy">Privacy choices</button>' : '') + '<button class="btn" data-a="x">Done</button>' +
+      '<p class="muted small" style="text-align:center;margin-top:10px">' + T('Version {v}', { v: APP_VERSION }) + '</p>', (c) => {
       c.querySelector('select').onchange = (e) => { S.lang = e.target.value; persist(); save(); location.reload(); };
       c.querySelectorAll('input').forEach((i) => { i.onchange = () => { S.set[i.dataset.k] = i.checked; save(); view.setSymbols(S.set.symbols); music.sync(); }; });
       c.addEventListener('click', (e) => { const a = e.target.closest('[data-a]'); if (!a || a.tagName === 'SELECT') return; if (a.dataset.a === 'privacy') native.privacyOptions(); else closeModal(); });

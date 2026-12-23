@@ -44,7 +44,7 @@
         const a = e.target.closest('[data-a]'); if (!a) return;
         if (a.dataset.a === 'pgs') {
           if (native && native.showLeaderboard) { native.showLeaderboard(); log('leaderboard_open'); }
-          else A.toast(T('The online leaderboard opens once the game is on Google Play.'));
+          else A.toast(T('The online leaderboard is coming in a future update.'));
           return;
         }
         A.closeModal();

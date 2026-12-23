@@ -59,7 +59,7 @@
     'Bag of coins': 'كيس عملات', '1,000 coins for hints and rainbow boats.': '1,000 عملة للتلميحات ومراكب قوس قزح.', 'Chest of coins': 'صندوق عملات', '3,000 coins. The best value.': '3,000 عملة. أحسن قيمة.',
     'Free coins': 'عملات ببلاش', 'Watch a short video for 40 coins.': 'شوف فيديو قصير وخذ 40 عملة.', 'The game never shows an ad unless you ask for one.': 'اللعبة ما بتعرض إعلان إلا إذا طلبته.',
     'Restore purchases': 'رجّع المشتريات', 'Boat styles': 'أشكال المراكب', 'Settings': 'الإعدادات', 'Sound effects': 'المؤثرات الصوتية', 'Music': 'الموسيقى', 'Vibration': 'الاهتزاز',
-    'Color symbols (colorblind help)': 'رموز الألوان (مساعدة لعمى الألوان)', 'Privacy choices': 'خيارات الخصوصية', 'Language': 'اللغة', 'Automatic': 'تلقائي',
+    'Color symbols (colorblind help)': 'رموز الألوان (مساعدة لعمى الألوان)', 'Privacy choices': 'خيارات الخصوصية', 'Language': 'اللغة', 'Automatic': 'تلقائي', 'Version {v}': 'النسخة {v}',
     // tips
     'Tap a boat. It sails around the picture and paints the grey tiles of its color that it can see.': 'اضغط على مركب. بيلف حوالين الصورة وبيلوّن المربعات الرمادية من لونه اللي بيشوفها.',
     'A boat with paint left parks in the harbor. Tap it to send it again. If all 5 spots fill up, the level is lost.': 'المركب اللي ضل فيه دهان بيصف بالميناء. اضغطه لتبعثه مرة ثانية. إذا امتلت الـ 5 أماكن بتخسر المرحلة.',
@@ -75,7 +75,7 @@
     // extra screens
     'Your records': 'أرقامك', 'Stars': 'النجوم', 'Highest level': 'أعلى مرحلة', 'Best combo': 'أفضل كومبو', 'Perfect boats': 'مراكب ممتازة', 'Colors mixed': 'ألوان مخلوطة',
     'Power boats used': 'مراكب قوة مستخدمة', 'Pictures': 'الصور', 'Weekly trophies': 'كؤوس أسبوعية', 'Albums finished': 'ألبومات مكتملة', 'Best rush times': 'أحسن أوقات التحدي',
-    'No rush times yet.': 'ما في أوقات لسا.', 'Google Play leaderboard': 'لوحة الصدارة على Google Play', 'The online leaderboard opens once the game is on Google Play.': 'لوحة الصدارة بتفتح لما تنزل اللعبة على Google Play.',
+    'No rush times yet.': 'ما في أوقات لسا.', 'Google Play leaderboard': 'لوحة الصدارة على Google Play', 'The online leaderboard is coming in a future update.': 'لوحة الصدارة رح تنزل بتحديث قريب.',
     'Daily missions': 'المهام اليومية', 'Three new missions every day. Finish all three for a bomb boat.': 'ثلاث مهام جديدة كل يوم. خلّصهم كلهم وخذ مركب قنبلة.', 'Mission done!': 'خلصت المهمة!',
     'Send {n} perfect boats': 'ابعت {n} مراكب ممتازة', 'Finish {n} pictures': 'خلّص {n} صور', 'Mix {n} new colors': 'اخلط {n} ألوان جديدة', 'Get 3 stars {n} times': 'خذ 3 نجوم {n} مرات',
     'Reach a combo of ×{n}': 'وصّل كومبو ×{n}', 'Use {n} power boats': 'استخدم {n} مراكب قوة', 'Paint today’s picture': 'لوّن صورة اليوم', 'Beat a rush level': 'اربح مرحلة تحدي وقت', 'Finish a calm level': 'خلّص مرحلة هدوء',

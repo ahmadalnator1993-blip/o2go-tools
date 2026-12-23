@@ -6,8 +6,8 @@ android {
         applicationId "com.techevo.tintharbor"
         minSdk 24
         targetSdk 36
-        versionCode 6
-        versionName "1.0.0"
+        versionCode 7
+        versionName "1.0.1"
     }
     signingConfigs {
         // Test-only key so each new test APK installs over the previous one. NOT the Play upload key.
