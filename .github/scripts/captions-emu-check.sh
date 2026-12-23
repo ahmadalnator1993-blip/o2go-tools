@@ -15,8 +15,10 @@ adb push /tmp/t.mp4 /sdcard/Movies/t.mp4 >/dev/null
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/t.mp4 >/dev/null
 sleep 3
 id=$(adb shell content query --uri content://media/external/video/media --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
-adb shell am start -W -a android.intent.action.SEND -t video/mp4 --grant-read-uri-permission --eu android.intent.extra.STREAM content://media/external/video/media/$id -n $P/.MainActivity >> $out/install.txt 2>&1
-sleep 10; adb exec-out screencap -p > $out/3-editor.png
+adb shell am start -W -a android.intent.action.VIEW -t video/mp4 -d content://media/external/video/media/$id --grant-read-uri-permission -n $P/.MainActivity >> $out/install.txt 2>&1
+sleep 8; python3 .github/scripts/captions_drive.py $out || echo "driver failed" >> $out/steps.txt
+v=$(adb shell ls /sdcard/Movies/TrustTalk/ | tr -d '\r' | grep mp4 | tail -1)
+[ -n "$v" ] && adb pull "/sdcard/Movies/TrustTalk/$v" /tmp/out.mp4 >/dev/null && ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,duration -of compact /tmp/out.mp4 > $out/probe.txt && ffmpeg -v error -y -ss 1 -i /tmp/out.mp4 -frames:v 1 -vf scale=270:-1 $out/7-saved-frame.jpg
 echo "pid at end: $(adb shell pidof $P)" >> $out/install.txt
 adb logcat -d > /tmp/lc.txt; grep -E "FATAL EXCEPTION|AndroidRuntime|chromium.*CONSOLE|ttcaptions.*(Exception|Error)" /tmp/lc.txt | head -80 > $out/crashes.txt
 exit 0
