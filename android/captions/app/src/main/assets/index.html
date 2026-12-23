@@ -88,6 +88,7 @@ input[type=range]{flex:1}
 #tut .nav button{flex:1;padding:14px}
 .foot{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px}
 .foot button{flex:1}
+#busyTxt{text-align:center;padding:0 24px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -98,15 +99,15 @@ input[type=range]{flex:1}
   <div class="hero">
     <div class="logo">CC</div>
     <h2>TrustTalk Captions</h2>
-    <p data-t>حط ترجمة متحركة على فيديوهاتك بأي لغة.</p>
+    <p data-t>أضِف ترجمة متحركة إلى فيديوهاتك بأي لغة.</p>
     <div class="demo"><div class="lang" id="demoLang">العربية</div><div class="face"></div><div class="cap" id="demoCap"></div></div>
-    <div class="feats"><span data-t>✨ كتابة تلقائية للكلام</span><span data-t>🌍 ترجمة لـ 30 لغة</span><span data-t>🔤 خطوط مودرن</span></div>
+    <div class="feats"><span data-t>✨ كتابة تلقائية للكلام</span><span data-t>🌍 ترجمة إلى 30 لغة</span><span data-t>🔤 خطوط عصرية</span></div>
   </div>
   <div class="cards">
-    <button class="card main" onclick="Android.recordVideo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span data-t>صوّر فيديو</span></button>
-    <button class="card" onclick="Android.pickVideo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span data-t>اختار من المعرض</span></button>
+    <button class="card main" onclick="Android.recordVideo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span data-t>تصوير فيديو</span></button>
+    <button class="card" onclick="Android.pickVideo()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span data-t>اختيار من المعرض</span></button>
   </div>
-  <p class="small" style="text-align:center;margin-top:14px"><a href="#" onclick="openTut();return false" style="color:var(--mut)" data-t>كيف بيشتغل التطبيق؟</a></p>
+  <p class="small" style="text-align:center;margin-top:14px"><a href="#" onclick="openTut();return false" style="color:var(--mut)" data-t>كيف يعمل التطبيق؟</a></p>
 </section>
 
 <!-- editor -->
@@ -114,26 +115,26 @@ input[type=range]{flex:1}
   <div id="stage"><video id="vid" playsinline loop></video><canvas id="ov"></canvas></div>
   <div class="row">
     <button onclick="togglePlay()" id="playBtn" data-t>تشغيل</button>
-    <button onclick="Android.pickVideo()" data-t>فيديو ثاني</button>
+    <button onclick="Android.pickVideo()" data-t>فيديو آخر</button>
   </div>
 
   <div class="step" id="step1">
-    <h4><span class="n">1</span><span data-t>اكتب كلامي تلقائياً</span></h4>
-    <button class="main bigbtn" onclick="doTranscribe()">✨ <span data-t>حوّل كلامي لكتابة</span></button>
-    <div class="act" style="margin-top:8px"><span class="small" data-t>لغة الكلام بالفيديو:</span><select id="srcLang"></select></div>
+    <h4><span class="n">1</span><span data-t>كتابة كلامي تلقائياً</span></h4>
+    <button class="main bigbtn" onclick="doTranscribe()">✨ <span data-t>تحويل كلامي إلى نص</span></button>
+    <div class="act" style="margin-top:8px"><span class="small" data-t>لغة الكلام في الفيديو:</span><select id="srcLang"></select></div>
   </div>
   <div class="step off" id="step2">
-    <h4><span class="n">2</span><span data-t>ترجم الكابشن (اختياري)</span></h4>
-    <div class="act"><select id="dstLang"></select><button class="bigbtn tr" style="width:auto;padding:12px 18px" onclick="onDst()">🌍 <span data-t>ترجم</span></button></div>
+    <h4><span class="n">2</span><span data-t>ترجمة النص (اختياري)</span></h4>
+    <div class="act"><select id="dstLang"></select><button class="bigbtn tr" style="width:auto;padding:12px 18px" onclick="onDst()">🌍 <span data-t>ترجمة</span></button></div>
   </div>
 
   <div class="tabs">
-    <button class="on" data-p="pStyle" data-t>الستايل</button>
+    <button class="on" data-p="pStyle" data-t>النمط</button>
     <button data-p="pFont" data-t>الخط</button>
     <button data-p="pLook" data-t>الألوان والمكان</button>
     <button data-p="pText" data-t>النص</button>
   </div>
-  <div class="pane on" id="pStyle"><p class="small" style="margin:2px 0 6px" data-t>قوالب جاهزة بكبسة</p><div class="grid" id="tpls"></div><p class="small" style="margin:10px 0 6px" data-t>أو اختار الستايل لحالك</p><div class="grid" id="styles"></div></div>
+  <div class="pane on" id="pStyle"><p class="small" style="margin:2px 0 6px" data-t>قوالب جاهزة بلمسة واحدة</p><div class="grid" id="tpls"></div><p class="small" style="margin:10px 0 6px" data-t>أو اختر النمط بنفسك</p><div class="grid" id="styles"></div></div>
   <div class="pane" id="pFont"><div class="grid fonts" id="fonts"></div></div>
   <div class="pane" id="pLook">
     <div class="row"><label data-t>لون النص</label><div id="cols" class="row" style="margin:0"></div></div>
@@ -144,15 +145,15 @@ input[type=range]{flex:1}
   </div>
   <div class="pane" id="pText">
     <div class="row">
-      <button onclick="manualText()" data-t>اكتب النص يدوي</button>
-      <span class="small" data-t>عدّل أي سطر، والتوقيت بيضل زي ما هو.</span>
+      <button onclick="manualText()" data-t>كتابة النص يدوياً</button>
+      <span class="small" data-t>عدّل أي سطر، وسيبقى التوقيت كما هو.</span>
     </div>
     <div id="segs"></div>
   </div>
 
   <div class="foot">
-    <button class="main" onclick="doExport(false)" data-t>احفظ الفيديو</button>
-    <button onclick="doExport(true)" data-t>احفظ وشارك</button>
+    <button class="main" onclick="doExport(false)" data-t>حفظ الفيديو</button>
+    <button onclick="doExport(true)" data-t>حفظ ومشاركة</button>
   </div>
 </section>
 
@@ -164,54 +165,54 @@ input[type=range]{flex:1}
 <div id="pay" onclick="if(event.target===this)closePay()">
   <div class="sheet">
     <h3 data-t>TrustTalk Captions Pro</h3>
-    <p class="small" data-t>كل الستايلات والخطوط المميزة، وبدون علامة مائية.</p>
+    <p class="small" data-t>جميع الأنماط والخطوط المميزة، ودون علامة مائية.</p>
     <button class="plan main" onclick="Android.buy('captions_yearly')"><b><span data-t>سنوي</span> <span id="pYear">$59.99</span></b><br><span id="tYear" data-t>جرّب 3 أيام مجاناً</span></button>
     <button class="plan" onclick="Android.buy('captions_monthly')"><b><span data-t>شهري</span> <span id="pMonth">$9.99</span></b><br><span id="tMonth" data-t>جرّب 3 أيام مجاناً</span></button>
-    <button class="plan" id="rwBtn" style="display:none;border-color:#3ddc97;color:#3ddc97" onclick="try{Android.reward('look')}catch(e){}" data-t>▶ شاهد إعلان وصدّر هالفيديو بهالشكل ببلاش</button>
-    <button class="plan" id="noAdsBtn" style="display:none" onclick="Android.buy('captions_noads')"><b><span data-t>بس بدون إعلانات</span> <span id="pNoAds">$0.99</span></b><br><span data-t>بالشهر، وبتلغيه بأي وقت</span></button>
-    <button class="plan" onclick="closePay()" data-t>مش هلأ</button>
+    <button class="plan" id="rwBtn" style="display:none;border-color:#3ddc97;color:#3ddc97" onclick="try{Android.reward('look')}catch(e){}" data-t>▶ شاهد إعلاناً وصدّر هذا الفيديو بهذا الشكل مجاناً</button>
+    <button class="plan" id="noAdsBtn" style="display:none" onclick="Android.buy('captions_noads')"><b><span data-t>إزالة الإعلانات فقط</span> <span id="pNoAds">$0.99</span></b><br><span data-t>شهرياً، ويمكنك الإلغاء في أي وقت</span></button>
+    <button class="plan" onclick="closePay()" data-t>ليس الآن</button>
     <p class="small" style="text-align:center;margin:6px 0 0">
-      <a href="#" style="color:var(--mut)" onclick="try{Android.restore()}catch(e){};return false" data-t>استرجاع الاشتراك</a> ·
+      <a href="#" style="color:var(--mut)" onclick="try{Android.restore()}catch(e){};return false" data-t>استعادة الاشتراك</a> ·
       <a href="#" style="color:var(--mut)" onclick="try{Android.manage()}catch(e){};return false" data-t>إدارة الاشتراك</a> ·
-      <a href="#" style="color:var(--mut)" onclick="document.getElementById('rcBox').style.display='flex';return false" data-t>عندك كود؟</a>
+      <a href="#" style="color:var(--mut)" onclick="document.getElementById('rcBox').style.display='flex';return false" data-t>لديك رمز؟</a>
     </p>
     <div id="rcBox" style="display:none;gap:6px;margin:6px 0">
       <input id="rcIn" dir="ltr" autocapitalize="characters" placeholder="CODE" style="flex:1;padding:10px;border-radius:10px;border:1px solid #444;background:#111;color:#fff">
       <button class="plan" style="width:auto;margin:0;padding:10px 14px" onclick="redeemCode()" data-t>تفعيل</button>
     </div>
-    <p class="small" style="text-align:center;font-size:11px" data-t>الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من Google Play.</p>
+    <p class="small" style="text-align:center;font-size:11px" data-t>يتجدد الاشتراك تلقائياً، ويمكنك إلغاؤه في أي وقت من Google Play.</p>
   </div>
 </div>
 
 <script>
 /* ---------- i18n: Arabic source strings + EN map ---------- */
 const EN={
- "حط ترجمة متحركة على فيديوهاتك بأي لغة.":"Put animated captions on your videos, in any language.",
- "صوّر فيديو":"Record a video","اختار فيديو من المعرض":"Pick a video from gallery","تشغيل":"Play","إيقاف":"Pause",
- "فيديو ثاني":"Another video","لغة الكلام":"Spoken language","استخرج الكلام":"Transcribe","لغة الترجمة":"Caption language",
- "الستايل":"Style","الخط":"Font","الألوان والمكان":"Colors & position","النص":"Text","لون النص":"Text color",
- "لون التمييز":"Highlight","الحجم":"Size","المكان":"Position","أحرف كبيرة":"Uppercase","اكتب النص يدوي":"Type text manually",
- "عدّل أي سطر، والتوقيت بيضل زي ما هو.":"Edit any line; timing is kept.","احفظ الفيديو":"Save video","احفظ وشارك":"Save & share",
- "كل الستايلات والخطوط المميزة، الترجمة لأي لغة، وبدون علامة مائية.":"All premium styles and fonts, captions in any language, no watermark.",
- "سنوي":"Yearly","قوالب جاهزة بكبسة":"Ready-made looks, one tap","أو اختار الستايل لحالك":"Or pick the style yourself","ريلز أصفر":"Yellow Reels","بودكاست هادي":"Calm podcast","حدود قوية":"Bold outline","صندوق أخبار":"News box","كاريوكي أخضر":"Green karaoke","نيون ليلي":"Night neon","آلة كاتبة":"Typewriter","عربي فخم":"Bold Arabic","كوفي مودرن":"Modern Kufi","▶ شاهد إعلان وصدّر هالفيديو بهالشكل ببلاش":"▶ Watch an ad and export this video with this look for free","انفتح لهالفيديو ✓ صدّره هلا":"Unlocked for this video ✓ export it now","ما في إعلان جاهز هلا، جرّب بعد شوي":"No ad ready right now, try again shortly","الفيديو المجاني لحد 60 ثانية — الفيديوهات الأطول مع Pro.":"Free videos are up to 60 seconds — longer videos need Pro.","بس بدون إعلانات":"Remove ads only","بالشهر، وبتلغيه بأي وقت":"per month, cancel anytime","تم — بدون إعلانات ✓":"Done — ads removed ✓","شهري":"Monthly","استرجاع الاشتراك":"Restore","عندك كود؟":"Have a code?","تفعيل":"Activate","تم تفعيل Pro ✅":"Pro activated ✅","الكود غلط":"Invalid code","إدارة الاشتراك":"Manage subscription",
- "الاشتراك بيتجدد تلقائياً، وبتقدر تلغيه بأي وقت من Google Play.":"Renews automatically. Cancel anytime in Google Play.",
- "كل الستايلات والخطوط المميزة، وبدون علامة مائية.":"All premium styles and fonts, and no watermark.",
- "الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.":"That style or font is Pro — subscribe or pick a free one.","أنت مشترك Pro ✓":"You're Pro ✓","جرّب 3 أيام مجاناً":"3-day free trial","مش هلأ":"Not now",
+ "أضِف ترجمة متحركة إلى فيديوهاتك بأي لغة.":"Put animated captions on your videos, in any language.",
+ "تصوير فيديو":"Record a video","اختيار فيديو من المعرض":"Pick a video from gallery","تشغيل":"Play","إيقاف":"Pause",
+ "فيديو آخر":"Another video","لغة الكلام":"Spoken language","استخرج الكلام":"Transcribe","لغة الترجمة":"Caption language",
+ "النمط":"Style","الخط":"Font","الألوان والمكان":"Colors & position","النص":"Text","لون النص":"Text color",
+ "لون التمييز":"Highlight","الحجم":"Size","المكان":"Position","أحرف كبيرة":"Uppercase","كتابة النص يدوياً":"Type text manually",
+ "عدّل أي سطر، وسيبقى التوقيت كما هو.":"Edit any line; timing is kept.","حفظ الفيديو":"Save video","حفظ ومشاركة":"Save & share",
+ "جميع الأنماط والخطوط المميزة، والترجمة إلى أي لغة، ودون علامة مائية.":"All premium styles and fonts, captions in any language, no watermark.",
+ "سنوي":"Yearly","قوالب جاهزة بلمسة واحدة":"Ready-made looks, one tap","أو اختر النمط بنفسك":"Or pick the style yourself","ريلز أصفر":"Yellow Reels","بودكاست هادي":"Calm podcast","حدود قوية":"Bold outline","صندوق أخبار":"News box","كاريوكي أخضر":"Green karaoke","نيون ليلي":"Night neon","آلة كاتبة":"Typewriter","عربي فخم":"Bold Arabic","كوفي عصري":"Modern Kufi","▶ شاهد إعلاناً وصدّر هذا الفيديو بهذا الشكل مجاناً":"▶ Watch an ad and export this video with this look for free","أصبح متاحاً لهذا الفيديو ✓ يمكنك تصديره الآن":"Unlocked for this video ✓ export it now","لا يوجد إعلان جاهز الآن، حاول بعد قليل":"No ad ready right now, try again shortly","الحد المجاني 60 ثانية — الفيديوهات الأطول متاحة مع Pro.":"Free videos are up to 60 seconds — longer videos need Pro.","إزالة الإعلانات فقط":"Remove ads only","شهرياً، ويمكنك الإلغاء في أي وقت":"per month, cancel anytime","تمت إزالة الإعلانات ✓":"Done — ads removed ✓","شهري":"Monthly","استعادة الاشتراك":"Restore","لديك رمز؟":"Have a code?","تفعيل":"Activate","تم تفعيل Pro ✅":"Pro activated ✅","الرمز غير صحيح":"Invalid code","إدارة الاشتراك":"Manage subscription",
+ "يتجدد الاشتراك تلقائياً، ويمكنك إلغاؤه في أي وقت من Google Play.":"Renews automatically. Cancel anytime in Google Play.",
+ "جميع الأنماط والخطوط المميزة، ودون علامة مائية.":"All premium styles and fonts, and no watermark.",
+ "النمط أو الخط الذي اخترته ضمن Pro — اشترك أو اختر نمطاً مجانياً.":"That style or font is Pro — subscribe or pick a free one.","أنت مشترك في Pro ✓":"You're Pro ✓","جرّب 3 أيام مجاناً":"3-day free trial","ليس الآن":"Not now",
  "نفس لغة الكلام":"Same as speech","تلقائي":"Auto detect","خط":"Line","صندوق":"Box","كاريوكي":"Karaoke","حدود":"Outline",
- "بسيط":"Minimal","نيون":"Neon","بوب":"Pop","كتابة":"Typewriter","عم نستخرج الصوت ونفرّغه…":"Extracting and transcribing audio…",
- "عم نترجم…":"Translating…","أول مرة: عم نحمّل نموذج التفريغ (حوالي 180 ميغا)…":"First time: downloading the speech model (~180 MB)…","أول مرة: عم نحمّل نموذج التفريغ…":"First time: downloading the speech model…","عم نجهّز النموذج…":"Loading the model…","عم نستخرج الصوت…":"Extracting audio…","عم نفرّغ الكلام…":"Transcribing…","ما لقينا كلام واضح بالفيديو. تقدر تكتبه يدوي.":"No clear speech found. You can type it manually.","الترجمة ما زبطت — تأكد إنك متصل بالنت أول مرة عشان ينزل نموذج اللغة. ":"Translation failed — make sure you are online the first time so the language model can download. ","عم نحمّل نموذج الترجمة…":"Downloading translation model…","عم نجهّز الفيديو…":"Rendering video…",
- "سيرفر التفريغ مش جاهز لسا. اكتب النص يدوي وبنوزّعه على مدة الفيديو.":"The transcription server isn't set up yet. Type the text and we'll spread it over the video.",
- "اكتب الكلام اللي بالفيديو:":"Type what is said in the video:","صار خطأ: ":"Error: ","ما في ترجمة بعد. استخرج الكلام أو اكتبه.":"No captions yet. Transcribe or type the text.",
- "اللغة هاي مش مدعومة للترجمة.":"This language isn't supported for translation.","انحفظ ✔":"Saved ✔",
- "✨ كتابة تلقائية للكلام":"✨ Auto speech-to-text","🌍 ترجمة لـ 30 لغة":"🌍 Translate to 30 languages","🔤 خطوط مودرن":"🔤 Modern fonts",
- "اختار من المعرض":"Pick from gallery","كيف بيشتغل التطبيق؟":"How does it work?","اكتب كلامي تلقائياً":"Auto-write my words",
- "حوّل كلامي لكتابة":"Turn my speech into captions","لغة الكلام بالفيديو:":"Language spoken:","ترجم الكابشن (اختياري)":"Translate captions (optional)","ترجم":"Translate",
- "اختار لغة الترجمة":"Choose a language","أول إشي: حوّل كلامك لكتابة من الخطوة 1.":"First turn your speech into captions in step 1.",
- "تخطّي":"Skip","التالي":"Next","يلا نبلّش":"Let's start",
- "صوّر أو اختار فيديو":"Record or pick a video","صوّر فيديو جديد، أو اختار فيديو جاهز من المعرض.":"Record a new video, or pick one from your gallery.",
- "الكلام بيصير كتابة":"Your speech becomes captions","اضغط «حوّل كلامي لكتابة» والتطبيق بيكتب كل كلمة بوقتها — حتى بدون نت.":"Tap “Turn my speech into captions” and every word is written at its moment — even offline.",
- "ترجم لأي لغة":"Translate to any language","اختار لغة واضغط «ترجم» — الكابشن بيطلع مترجم على نفس التوقيت.":"Pick a language and tap “Translate” — captions keep the same timing.",
- "ستايل واحفظ":"Style it and save","اختار الستايل والخط واللون، وبعدين «احفظ الفيديو» أو شاركه.":"Choose a style, font and color, then save or share your video."
+ "بسيط":"Minimal","نيون":"Neon","بوب":"Pop","كتابة":"Typewriter","جارٍ استخراج الصوت وتحويله إلى نص…":"Extracting and transcribing audio…",
+ "جارٍ الترجمة…":"Translating…","للمرة الأولى: جارٍ تنزيل نموذج تحويل الكلام (نحو 180 ميغابايت)…":"First time: downloading the speech model (~180 MB)…","للمرة الأولى: جارٍ تنزيل نموذج تحويل الكلام…":"First time: downloading the speech model…","جارٍ تجهيز النموذج…":"Loading the model…","جارٍ استخراج الصوت…":"Extracting audio…","جارٍ تحويل الكلام إلى نص…":"Transcribing…","لم نجد كلاماً واضحاً في الفيديو. يمكنك كتابته يدوياً.":"No clear speech found. You can type it manually.","تعذّرت الترجمة — تأكد من اتصالك بالإنترنت في المرة الأولى لتنزيل نموذج اللغة. ":"Translation failed — make sure you are online the first time so the language model can download. ","جارٍ تنزيل نموذج الترجمة…":"Downloading translation model…","جارٍ تجهيز الفيديو…":"Rendering video…",
+ "خدمة تحويل الكلام غير جاهزة بعد. اكتب النص يدوياً وسنوزّعه على مدة الفيديو.":"The transcription server isn't set up yet. Type the text and we'll spread it over the video.",
+ "اكتب الكلام الموجود في الفيديو:":"Type what is said in the video:","حدث خطأ: ":"Error: ","لا يوجد نص بعد. حوّل الكلام إلى نص أو اكتبه.":"No captions yet. Transcribe or type the text.",
+ "هذه اللغة غير مدعومة للترجمة.":"This language isn't supported for translation.","تم الحفظ ✔":"Saved ✔",
+ "✨ كتابة تلقائية للكلام":"✨ Auto speech-to-text","🌍 ترجمة إلى 30 لغة":"🌍 Translate to 30 languages","🔤 خطوط عصرية":"🔤 Modern fonts",
+ "اختيار من المعرض":"Pick from gallery","كيف يعمل التطبيق؟":"How does it work?","كتابة كلامي تلقائياً":"Auto-write my words",
+ "تحويل كلامي إلى نص":"Turn my speech into captions","لغة الكلام في الفيديو:":"Language spoken:","ترجمة النص (اختياري)":"Translate captions (optional)","ترجمة":"Translate",
+ "اختر لغة الترجمة":"Choose a language","أولاً، حوّل كلامك إلى نص من الخطوة 1.":"First turn your speech into captions in step 1.",
+ "تخطّي":"Skip","التالي":"Next","لنبدأ":"Let's start",
+ "صوّر فيديو أو اختره":"Record or pick a video","صوّر فيديو جديداً، أو اختر فيديو جاهزاً من المعرض.":"Record a new video, or pick one from your gallery.",
+ "كلامك يتحوّل إلى نص":"Your speech becomes captions","اضغط «تحويل كلامي إلى نص» وسيكتب التطبيق كل كلمة في وقتها — حتى دون إنترنت.":"Tap “Turn my speech into captions” and every word is written at its moment — even offline.",
+ "ترجم إلى أي لغة":"Translate to any language","اختر لغة واضغط «ترجمة» — ستظهر الترجمة بالتوقيت نفسه.":"Pick a language and tap “Translate” — captions keep the same timing.",
+ "اختر النمط واحفظ":"Style it and save","اختر النمط والخط واللون، ثم اضغط «حفظ الفيديو» أو شاركه.":"Choose a style, font and color, then save or share your video."
 };
 let UI=(()=>{try{return localStorage.getItem('ui')}catch(e){return null}})()||((window.Android&&Android.lang()||'ar').startsWith('ar')?'ar':'en');
 const tr=s=>UI==='en'?(EN[s]||s):s;
@@ -232,9 +233,9 @@ window.onStore=st=>{window.__st=st;try{document.getElementById('proBtn').textCon
   if(st.priceMonthly&&!st.trialMonthly)document.getElementById('tMonth').style.display='none';
   try{const nb=document.getElementById('noAdsBtn');if(st.priceNoAds)document.getElementById('pNoAds').textContent=st.priceNoAds;
     nb.style.display=(st.noAds&&!st.adFree&&!st.pro)?'':'none';
-    if(st.adFree&&!st.pro&&window.__hadAds&&document.getElementById('pay').classList.contains('on')){closePay();toast(tr('تم — بدون إعلانات ✓'))}
+    if(st.adFree&&!st.pro&&window.__hadAds&&document.getElementById('pay').classList.contains('on')){closePay();toast(tr('تمت إزالة الإعلانات ✓'))}
     window.__hadAds=!!st.noAds&&!st.adFree}catch(e){}
-  if(st.pro&&document.getElementById('pay').classList.contains('on')){closePay();toast(tr('أنت مشترك Pro ✓'))}
+  if(st.pro&&document.getElementById('pay').classList.contains('on')){closePay();toast(tr('أنت مشترك في Pro ✓'))}
   try{buildStyles();buildFonts();draw()}catch(e){}
 };
 function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;font-size:14px';document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
@@ -264,7 +265,7 @@ const TPLS=[
  ['نيون ليلي',{style:'neon',font:'bebas',color:'#ffffff',accent:'#b78cff',posY:.68,upper:true,size:.085}],
  ['آلة كاتبة',{style:'type',font:'oswald',color:'#ffffff',accent:'#ff8a00',posY:.75,upper:false,size:.065}],
  ['عربي فخم',{style:'pop',font:'lalezar',color:'#ffffff',accent:'#ffd84d',posY:.72,upper:false,size:.085}],
- ['كوفي مودرن',{style:'box',font:'reemkufi',color:'#ffffff',accent:'#ff4d6d',posY:.78,upper:false,size:.07}]];
+ ['كوفي عصري',{style:'box',font:'reemkufi',color:'#ffffff',accent:'#ff4d6d',posY:.78,upper:false,size:.07}]];
 const tplPro=t=>{const st=STYLES.find(x=>x[0]===t.style);const f=fonts.find(x=>x.id===t.font);return !!((st&&st[2])||(f&&f.pro))};
 const tplOn=t=>S.style===t.style&&S.font===t.font&&S.color===t.color&&S.accent===t.accent;
 function buildTpls(){const el=document.getElementById('tpls');if(!el)return;
@@ -296,7 +297,7 @@ async function loadFonts(){
 }
 
 /* ---------- start-screen demo (animated caption in several languages) ---------- */
-const DEMO=[['العربية','أهلاً فيكم بقناتي اليوم','rtl'],['English','Welcome to my channel today','ltr'],['हिन्दी','आज मेरे चैनल में स्वागत है','ltr'],['Français','Bienvenue sur ma chaîne','ltr']];
+const DEMO=[['العربية','أهلاً بكم في قناتي اليوم','rtl'],['English','Welcome to my channel today','ltr'],['हिन्दी','आज मेरे चैनल में स्वागत है','ltr'],['Français','Bienvenue sur ma chaîne','ltr']];
 let demoI=0,demoW=0;
 function demoTick(){
   const cap=document.getElementById('demoCap');if(!cap)return;
@@ -308,14 +309,14 @@ function demoTick(){
 setInterval(()=>{if(document.getElementById('sStart').classList.contains('on'))demoTick()},420);
 
 /* ---------- first-run tutorial ---------- */
-const TUT=[['🎬','صوّر أو اختار فيديو','صوّر فيديو جديد، أو اختار فيديو جاهز من المعرض.'],['✨','الكلام بيصير كتابة','اضغط «حوّل كلامي لكتابة» والتطبيق بيكتب كل كلمة بوقتها — حتى بدون نت.'],['🌍','ترجم لأي لغة','اختار لغة واضغط «ترجم» — الكابشن بيطلع مترجم على نفس التوقيت.'],['🎨','ستايل واحفظ','اختار الستايل والخط واللون، وبعدين «احفظ الفيديو» أو شاركه.']];
+const TUT=[['🎬','صوّر فيديو أو اختره','صوّر فيديو جديداً، أو اختر فيديو جاهزاً من المعرض.'],['✨','كلامك يتحوّل إلى نص','اضغط «تحويل كلامي إلى نص» وسيكتب التطبيق كل كلمة في وقتها — حتى دون إنترنت.'],['🌍','ترجم إلى أي لغة','اختر لغة واضغط «ترجمة» — ستظهر الترجمة بالتوقيت نفسه.'],['🎨','اختر النمط واحفظ','اختر النمط والخط واللون، ثم اضغط «حفظ الفيديو» أو شاركه.']];
 let tutI=0;
 function paintTut(){
   const t=TUT[tutI];
   document.getElementById('tutIc').textContent=t[0];document.getElementById('tutH').textContent=tr(t[1]);document.getElementById('tutP').textContent=tr(t[2]);
   document.getElementById('tutDots').innerHTML=TUT.map((_,i)=>`<i class="${i===tutI?'on':''}"></i>`).join('');
   document.getElementById('tutSkip').textContent=tr('تخطّي');
-  document.getElementById('tutNext').textContent=tr(tutI===TUT.length-1?'يلا نبلّش':'التالي');
+  document.getElementById('tutNext').textContent=tr(tutI===TUT.length-1?'لنبدأ':'التالي');
 }
 function openTut(){tutI=0;paintTut();document.getElementById('tut').classList.add('on')}
 function closeTut(){document.getElementById('tut').classList.remove('on');try{localStorage.setItem('tt_tut','1')}catch(e){}}
@@ -333,13 +334,13 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
 function busy(on,txt,p){const b=document.getElementById('busy');b.classList.toggle('on',!!on);if(txt!=null)document.getElementById('busyTxt').textContent=txt;document.querySelector('#bar i').style.width=(p||0)+'%'}
 window.onBusy=on=>busy(on,'');
 async function redeemCode(){const v=(document.getElementById('rcIn').value||'').trim();let ok=false;try{ok=Android.redeem(v);if(ok&&ok.then)ok=await ok}catch(e){}
-  if(ok){alert(tr('تم تفعيل Pro ✅'));closePay();try{buildStyles();buildFonts();draw()}catch(e){}}else alert(tr('الكود غلط'))}
+  if(ok){alert(tr('تم تفعيل Pro ✅'));closePay();try{buildStyles();buildFonts();draw()}catch(e){}}else alert(tr('الرمز غير صحيح'))}
 /* header PRO button: the plans for free users, subscription management for subscribers */
 function proTap(){if(PRO()){try{Android.manage()}catch(e){}}else openPay()}
 function openPay(){try{document.getElementById('rwBtn').style.display=(window.__st&&__st.reward&&!PRO()&&usesPremium()&&!window.__rw)?'':'none'}catch(e){}document.getElementById('pay').classList.add('on')}
-window.onReward=(k,ok)=>{if(!ok){toast(tr('ما في إعلان جاهز هلا، جرّب بعد شوي'));return}window.__rw=true;closePay();toast(tr('انفتح لهالفيديو ✓ صدّره هلا'))};
+window.onReward=(k,ok)=>{if(!ok){toast(tr('لا يوجد إعلان جاهز الآن، حاول بعد قليل'));return}window.__rw=true;closePay();toast(tr('أصبح متاحاً لهذا الفيديو ✓ يمكنك تصديره الآن'))};
 function closePay(){document.getElementById('pay').classList.remove('on')}
-function err(e){busy(false);alert(tr('صار خطأ: ')+e)}
+function err(e){busy(false);alert(tr('حدث خطأ: ')+e)}
 
 /* ---------- video ---------- */
 const V=document.getElementById('vid'),C=document.getElementById('ov'),X=C.getContext('2d');
@@ -365,29 +366,29 @@ V.ontimeupdate=()=>{if(V.paused)draw()};
 function doTranscribe(){
   if(!video)return;
   const first=Android.modelReady&&!Android.modelReady();
-  busy(true,first?tr('أول مرة: عم نحمّل نموذج التفريغ (حوالي 180 ميغا)…'):tr('عم نستخرج الصوت ونفرّغه…'),2);
+  busy(true,first?tr('للمرة الأولى: جارٍ تنزيل نموذج تحويل الكلام (نحو 180 ميغابايت)…'):tr('جارٍ استخراج الصوت وتحويله إلى نص…'),2);
   Android.transcribe(document.getElementById('srcLang').value);
 }
 window.onTranscript=r=>{
   if(r.progress){
     const p=r.pct|0;
-    if(r.progress==='model')busy(true,tr('أول مرة: عم نحمّل نموذج التفريغ…')+' '+p+'%',p);
-    else if(r.progress==='load')busy(true,tr('عم نجهّز النموذج…'),5);
-    else if(r.progress==='audio')busy(true,tr('عم نستخرج الصوت…'),8);
-    else busy(true,tr('عم نفرّغ الكلام…')+' '+p+'%',Math.max(10,p));
+    if(r.progress==='model')busy(true,tr('للمرة الأولى: جارٍ تنزيل نموذج تحويل الكلام…')+' '+p+'%',p);
+    else if(r.progress==='load')busy(true,tr('جارٍ تجهيز النموذج…'),5);
+    else if(r.progress==='audio')busy(true,tr('جارٍ استخراج الصوت…'),8);
+    else busy(true,tr('جارٍ تحويل الكلام إلى نص…')+' '+p+'%',Math.max(10,p));
     return;
   }
   if(!r.ok){busy(false);if(r.err==='noserver'){manualText();return}err(r.err);return}
   srcLangDetected=(r.language||'').slice(0,2);
   srcWords=(r.words||[]).map(x=>({w:String(x.w).trim(),start:+x.start,end:+x.end})).filter(x=>x.w);
   busy(false);
-  if(!srcWords.length){alert(tr('ما لقينا كلام واضح بالفيديو. تقدر تكتبه يدوي.'));return}
+  if(!srcWords.length){alert(tr('لم نجد كلاماً واضحاً في الفيديو. يمكنك كتابته يدوياً.'));return}
   rebuild();
 };
 function manualText(){
   if(!video)return;
   const cur=segs.map(s=>s.words.map(w=>w.w).join(' ')).join(' ');
-  const t=prompt(tr('اكتب الكلام اللي بالفيديو:'),cur);if(t==null||!t.trim())return;
+  const t=prompt(tr('اكتب الكلام الموجود في الفيديو:'),cur);if(t==null||!t.trim())return;
   const ws=t.trim().split(/\s+/),dur=video.dur||Math.max(1,V.duration||10),pad=Math.min(.3,dur*.05);
   const tot=ws.reduce((a,w)=>a+w.length+1,0);let t0=pad;const span=dur-2*pad;
   srcWords=ws.map(w=>{const d=span*(w.length+1)/tot;const o={w,start:t0,end:t0+d};t0+=d;return o});
@@ -412,20 +413,20 @@ function rebuild(){
   translateSegs(base,dst);
 }
 function onDst(){
-  if(!srcWords.length){alert(tr('أول إشي: حوّل كلامك لكتابة من الخطوة 1.'));return}
+  if(!srcWords.length){alert(tr('أولاً، حوّل كلامك إلى نص من الخطوة 1.'));return}
   rebuild();
 }
 
 /* ---------- translation (ML Kit, sentence level, timing spread by word length) ---------- */
 let pendingTr=null;
 function translateSegs(base,dst){
-  pendingTr={base,dst};busy(true,tr('عم نترجم…'),20);
+  pendingTr={base,dst};busy(true,tr('جارٍ الترجمة…'),20);
   Android.translate(JSON.stringify({from:srcLang(),to:dst,texts:base.map(s=>s.words.map(w=>w.w).join(' '))}));
 }
 window.onTranslated=r=>{
-  if(r.progress){busy(true,r.progress==='model'?tr('عم نحمّل نموذج الترجمة…'):tr('عم نترجم…')+' '+r.progress,50);return}
+  if(r.progress){busy(true,r.progress==='model'?tr('جارٍ تنزيل نموذج الترجمة…'):tr('جارٍ الترجمة…')+' '+r.progress,50);return}
   busy(false);
-  if(!r.ok){err(/unsupported/.test(r.err)?tr('اللغة هاي مش مدعومة للترجمة.'):tr('الترجمة ما زبطت — تأكد إنك متصل بالنت أول مرة عشان ينزل نموذج اللغة. ')+r.err);return}
+  if(!r.ok){err(/unsupported/.test(r.err)?tr('هذه اللغة غير مدعومة للترجمة.'):tr('تعذّرت الترجمة — تأكد من اتصالك بالإنترنت في المرة الأولى لتنزيل نموذج اللغة. ')+r.err);return}
   const {base,dst}=pendingTr;
   segs=base.map((s,i)=>spread(s.start,s.end,r.texts[i]||''));
   S.rtl=RTL.includes(dst);renderSegs();draw();
@@ -440,7 +441,7 @@ function spread(start,end,text){
 const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=(t%60).toFixed(1);return m+':'+(s<10?'0':'')+s};
 function renderSegs(){
   try{stepState()}catch(e){}
-  document.getElementById('segs').innerHTML=segs.length?segs.map((s,i)=>`<div class="seg" id="sg${i}"><div class="t" onclick="V.currentTime=${s.start};draw()">${fmt(s.start)}–${fmt(s.end)}</div><textarea dir="auto" oninput="editSeg(${i},this.value)">${esc(s.words.map(w=>w.w).join(' '))}</textarea></div>`).join(''):`<p class="small">${tr('ما في ترجمة بعد. استخرج الكلام أو اكتبه.')}</p>`;
+  document.getElementById('segs').innerHTML=segs.length?segs.map((s,i)=>`<div class="seg" id="sg${i}"><div class="t" onclick="V.currentTime=${s.start};draw()">${fmt(s.start)}–${fmt(s.end)}</div><textarea dir="auto" oninput="editSeg(${i},this.value)">${esc(s.words.map(w=>w.w).join(' '))}</textarea></div>`).join(''):`<p class="small">${tr('لا يوجد نص بعد. حوّل الكلام إلى نص أو اكتبه.')}</p>`;
 }
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function editSeg(i,v){const s=segs[i];segs[i]=spread(s.start,s.end,v);draw()}
@@ -497,18 +498,18 @@ function rr(x,y,w,h,r){X.beginPath();X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.
 
 /* ---------- export ---------- */
 function doExport(share){
-  if(!segs.length){alert(tr('ما في ترجمة بعد. استخرج الكلام أو اكتبه.'));return}
-  if(!PRO()&&(video&&video.dur||V.duration||0)>61){alert(tr('الفيديو المجاني لحد 60 ثانية — الفيديوهات الأطول مع Pro.'));openPay();return}
-  if(!PRO()&&usesPremium()&&!window.__rw){if(!(window.__st&&__st.reward))alert(tr('الستايل أو الخط اللي اخترته Pro — اشترك أو اختار ستايل مجاني.'));openPay();return}
-  V.pause();busy(true,tr('عم نجهّز الفيديو…'),0);
+  if(!segs.length){alert(tr('لا يوجد نص بعد. حوّل الكلام إلى نص أو اكتبه.'));return}
+  if(!PRO()&&(video&&video.dur||V.duration||0)>61){alert(tr('الحد المجاني 60 ثانية — الفيديوهات الأطول متاحة مع Pro.'));openPay();return}
+  if(!PRO()&&usesPremium()&&!window.__rw){if(!(window.__st&&__st.reward))alert(tr('النمط أو الخط الذي اخترته ضمن Pro — اشترك أو اختر نمطاً مجانياً.'));openPay();return}
+  V.pause();busy(true,tr('جارٍ تجهيز الفيديو…'),0);
   const spec={...S,mark:!PRO(),segs:segs.map(s=>({start:s.start,end:s.end,words:s.words}))};
   Android.exportVideo(JSON.stringify(spec),share);
 }
 window.onExport=r=>{
-  if(r.progress!=null){busy(true,tr('عم نجهّز الفيديو…')+' '+r.progress+'%',r.progress);return}
+  if(r.progress!=null){busy(true,tr('جارٍ تجهيز الفيديو…')+' '+r.progress+'%',r.progress);return}
   busy(false);if(!r.ok)err(r.err);else window.__rw=false;
 };
-window.onBack=()=>{if(document.getElementById('pay').classList.contains('on')){closePay();return true}if(document.getElementById('sEdit').classList.contains('on')){V.pause();show('sStart');return true}return false};
+window.onBack=()=>{if(document.getElementById('tut').classList.contains('on')){closeTut();return true}if(document.getElementById('pay').classList.contains('on')){closePay();return true}if(document.getElementById('sEdit').classList.contains('on')){V.pause();show('sStart');return true}return false};
 
 /* ---------- init ---------- */
 if(!window.Android)window.Android={lang:()=>navigator.language,isPro:()=>false,redeem:()=>false,buy:()=>{},restore(){},manage(){},state(){},serverReady:()=>true,modelReady:()=>true,pickVideo(){},recordVideo(){},transcribe(){},translate(){},exportVideo(){}};
