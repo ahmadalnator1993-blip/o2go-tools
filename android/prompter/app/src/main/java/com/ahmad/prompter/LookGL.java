@@ -18,7 +18,7 @@ final class LookGL {
         return (oes ? "#extension GL_OES_EGL_image_external : require\n" : "")
             + "precision highp float;varying vec2 uv;uniform " + (oes ? "samplerExternalOES" : "sampler2D") + " I;uniform mat4 uST;\n"
             + "uniform vec2 uOut,uSrc;uniform float uScale;uniform sampler2D uLut,uMark;\n"
-            + "uniform float uLutOn,uBri,uCon,uSat,uWarm,uVig,uGrain,uTime,uGlow,uInt,uMarkOn;uniform vec4 uMarkR;\n"
+            + "uniform float uLutOn,uBri,uCon,uSat,uWarm,uVig,uGrain,uTime,uGlow,uInt,uMarkOn,uSkin;uniform vec4 uMarkR;\n"
             + "float L(vec3 c){return dot(c,vec3(.299,.587,.114));}\n"
             + "vec3 sl(vec3 a,vec3 b){return mix(2.*a*b+a*a*(1.-2.*b),2.*a*(1.-b)+sqrt(a)*(2.*b-1.),step(.5,b));}\n"
             + "float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}\n"
@@ -30,9 +30,11 @@ final class LookGL {
             + " vec2 O=uv*uOut; vec2 t=((O-uOut*.5)/uScale+uSrc*.5)/uSrc;\n"
             + " if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}\n"
             + " vec3 c=S(t);\n"
-            + " if(uGlow>0.){vec3 s=vec3(0.);float w=0.;for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a)*.0046,sin(a)*.0026);\n"
-            + "  vec3 k=S(t+o);float ww=exp(-dot(k-c,k-c)*36.);s+=k*ww;w+=ww;}vec3 bl=(s+c)/(w+1.);c=mix(c,max(c,bl*1.06),uGlow*.25);}\n"
-            + " vec3 c0=clamp(c,0.,1.); c*=uBri; if(uLutOn>0.) c=lut(c);\n"
+            + " vec3 c1=c;if(uGlow>0.){vec3 s=vec3(0.);float w=0.;for(int i=0;i<16;i++){float f=float(i)+.5,a=f*2.39996,q=sqrt(f/16.);vec2 o=vec2(cos(a),sin(a)*uSrc.x/uSrc.y)*q*.028;\n"
+            + "  float ww=1.-.6*q;s+=S(t+o)*ww;w+=ww;}s/=w;s*=smoothstep(.12,.75,L(s));c=mix(c,1.-(1.-c)*(1.-s*.55),uGlow*.55);c=mix(vec3(L(c)),c,1.+.14*uGlow);}\n"
+            + " vec3 c0=clamp(c,0.,1.); c*=uBri; if(uLutOn>0.){vec3 k=lut(c);if(uSkin>0.){float Y=L(c1);float cr=(c1.r-Y)/max(Y,.08),cb=(c1.b-Y)/max(Y,.08);\n"
+            + "  float m=smoothstep(.08,.2,cr)*(1.-smoothstep(.6,.95,cr))*smoothstep(.06,.18,-cb)*smoothstep(.08,.25,Y);\n"
+            + "  vec3 g=c*(L(k)/max(L(c),.02));k=mix(k,g+g*(1.-clamp(g,0.,1.))*.16,m*uSkin);}c=k;}\n"
             + " c=(c-.5)*uCon+.5; c=mix(vec3(L(c)),c,uSat); c=clamp(c,0.,1.);\n"
             + " if(uWarm!=0.) c=mix(c,sl(c,uWarm>0.?vec3(1.,.59,.2):vec3(.16,.47,1.)),abs(uWarm)*1.8);\n"
             + " vec2 dd=t-vec2(.5,.45); dd.x*=uSrc.x/uSrc.y; c*=1.-uVig*smoothstep(.25,.85,length(dd)*1.25);\n"
@@ -80,6 +82,7 @@ final class LookGL {
         GLES20.glUniform1f(u("uVig"), (float) p.optDouble("vig", 0)); GLES20.glUniform1f(u("uGrain"), (float) p.optDouble("grain", 0));
         GLES20.glUniform1f(u("uGlow"), (float) p.optDouble("glow", 0)); GLES20.glUniform1f(u("uInt"), (float) p.optDouble("int", 1));
         GLES20.glUniform1f(u("uTime"), (System.nanoTime() / 1_000_000) % 1000);
+        String ln = p.optString("lut", ""); GLES20.glUniform1f(u("uSkin"), ln.startsWith("bw") || ln.equals("noir") || ln.equals("oldcinema") ? 0 : .5f);
         boolean mark = p.optBoolean("mark", false);
         float mw = .30f, mh = mw * (96f / 420f) * ((float) srcW / srcH);
         GLES20.glUniform1f(u("uMarkOn"), mark ? 1 : 0); GLES20.glUniform4f(u("uMarkR"), .04f, .955f - mh, mw, mh);

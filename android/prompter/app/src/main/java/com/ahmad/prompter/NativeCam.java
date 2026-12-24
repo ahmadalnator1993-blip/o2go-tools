@@ -282,7 +282,7 @@ final class NativeCam {
         + "precision highp float;varying vec2 uv;uniform samplerExternalOES T;uniform mat4 uST;\n"
         + "uniform vec2 uOut,uVid,uTx;uniform float uScale,uRot,uMir,uBri,uCon,uSat,uWarm,uVig,uGrain,uTime,uSm,uGlow,uInt;\n"
         + "uniform sampler2D uLut,uMark;uniform float uLutOn,uSharp,uMarkOn;uniform vec4 uMarkR;\n"
-        + "uniform float uFace,uJawK,uTeeth,uFound,uUnder,uDbg,uMkOn;uniform sampler2D uMk;uniform vec4 uMkMap,uLipC,uBlC,uShC,uMk2;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;\n"
+        + "uniform float uFace,uJawK,uTeeth,uFound,uUnder,uDbg,uMkOn,uPre,uBase,uTone,uEyeB;uniform sampler2D uB;uniform sampler2D uMk;uniform vec4 uMkMap,uLipC,uBlC,uShC,uMk2;uniform vec2 uFC,uDown;uniform vec3 uJaw;uniform vec4 uEyeL,uEyeR,uMouth,uFaceE;\n"
         + "vec2 eye(vec2 P,vec4 e){vec2 d=P-e.xy;float r=length(d);if(r<e.z){float f=1.-r/e.z;P=e.xy+d*(1.-e.w*f*f*(3.-2.*f));}return P;}\n"
         + "float ell(vec2 P,vec2 c,vec2 rr,vec2 dn){vec2 d=P-c;vec2 rt=vec2(-dn.y,dn.x);vec2 q=vec2(dot(d,rt)/rr.x,dot(d,dn)/rr.y);return 1.-smoothstep(.75,1.,length(q));}\n"
         + "float L(vec3 c){return dot(c,vec3(.299,.587,.114));}\n"
@@ -294,6 +294,7 @@ final class NativeCam {
         + "vec3 lut(vec3 c){c=clamp(c,0.,1.);float b=c.b*63.;float b0=floor(b),b1=min(b0+1.,63.);vec2 rg=(c.rg*63.+.5)/512.;\n"
         + " vec2 t0=vec2(mod(b0,8.),floor(b0/8.))*.125,t1=vec2(mod(b1,8.),floor(b1/8.))*.125;\n"
         + " return mix(texture2D(uLut,t0+rg).rgb,texture2D(uLut,t1+rg).rgb,b-b0);}\n"
+        + "vec3 B(vec2 o){vec2 q=o/uOut;return texture2D(uB,vec2(q.x,1.-q.y)).rgb;}\n"
         + "void main(){\n"
         + " vec2 O=uv*uOut;\n"
         + " if(uFace>0.){vec2 rt=vec2(-uDown.y,uDown.x);vec2 d=O-uFC;float vd=dot(d,uDown),vr=dot(d,rt);\n"
@@ -301,13 +302,31 @@ final class NativeCam {
         + "  vr=vr/(1.+uJawK*wy*wx*uFace);O=uFC+rt*vr+uDown*vd;O=eye(O,vec4(uEyeL.xyz,uEyeL.w*uFace));O=eye(O,vec4(uEyeR.xyz,uEyeR.w*uFace));}\n"
         + " vec2 q=(O/uOut-.5)*uOut/uScale; q.x*=uMir; float cs=cos(-uRot),sn=sin(-uRot); q=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y);\n"
         + " vec2 P=q+uVid*.5; vec2 t=P/uVid; if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){gl_FragColor=vec4(0,0,0,1);return;}\n"
-        + " vec3 c=S(t);\n"
-        + " if(uSharp>0.){vec3 nb=S(t+vec2(uTx.x,0.))+S(t-vec2(uTx.x,0.))+S(t+vec2(0.,uTx.y))+S(t-vec2(0.,uTx.y));c=clamp(c+(c-nb*.25)*uSharp*1.6,0.,1.);}\n"
-        + " float fm=uFace>0.?ell(O,uFaceE.xy,uFaceE.zw,uDown):0.;\n"
-        + " if(uSm>0.||uGlow>0.||uFound*fm*uFace>0.){vec3 s=vec3(0.);float w=0.;\n"
-        + "  for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 o=vec2(cos(a),sin(a))*uTx*5.;vec3 k=S(t+o);float ww=exp(-dot(k-c,k-c)*36.);s+=k*ww;w+=ww;}\n"
-        + "  vec3 bl=(s+c)/(w+1.);float Y=L(c),cr=(c.r-Y)*.713;float skin=smoothstep(.015,.05,cr)*(1.-smoothstep(.17,.24,cr));\n"
-        + "  float m=clamp(uSm*(.35+.65*skin)+uFound*fm*uFace*(.5+.5*skin),0.,.9);c=mix(c,bl,m);c=mix(c,c*1.03+.01,uFound*fm*uFace*.6);c=mix(c,max(c,bl*1.06),uGlow*.25);}\n"
+        + " if(uPre>0.){vec2 e=uTx*uPre;gl_FragColor=vec4((S(t+e)+S(t-e)+S(t+vec2(e.x,-e.y))+S(t+vec2(-e.x,e.y)))*.25,1.);return;}\n"
+        + " vec3 c=S(t),sh=vec3(0.);float bm=0.;\n"
+        + " if(uSharp>0.){vec3 nb=S(t+vec2(uTx.x,0.))+S(t-vec2(uTx.x,0.))+S(t+vec2(0.,uTx.y))+S(t-vec2(0.,uTx.y));sh=(c-nb*.25)*uSharp*1.6;}\n"
+        // beauty: b = the skin without its texture (edge-preserving blur made in small passes, sized to the face); the skin keeps only
+        // a little of the texture on top of it, its colour is evened toward the cheek colour, then it is lit. Eyes, lips, brows, beard stay.
+        + " if(uBase>0.){vec3 b=B(uv*uOut);vec3 d=c-b;float Yb=L(b);\n"
+        + "  if(uFace>0.){vec2 rt=vec2(-uDown.y,uDown.x);float z=.5*(uEyeL.z+uEyeR.z);\n"
+        + "   vec3 r=.5*(B(uEyeL.xy+uDown*z*1.35)+B(uEyeR.xy+uDown*z*1.35));float Yr=max(L(r),.05);\n"
+        + "   float sk=1.-smoothstep(.15,.36,length((b.rb-Yb)/max(Yb,.05)-(r.rb-Yr)/Yr));sk*=smoothstep(.25,.52,Yb/Yr);\n"
+        + "   vec2 o=O-uFaceE.xy;float ly=dot(o,uDown)/uFaceE.w;float l=length(vec2(dot(o,rt)/uFaceE.z,ly*(ly>0.?.72:1.)));\n"
+        + "   float ey=max(ell(O,uEyeL.xy,vec2(z*.64,z*.36),uDown),ell(O,uEyeR.xy,vec2(z*.64,z*.36),uDown));\n"
+        + "   float lp=ell(O,uMouth.xy,vec2(uMouth.z*1.3,uMouth.z*.7),uDown);\n"
+        + "   bm=sk*(1.-smoothstep(1.08,1.5,l))*(1.-ey)*(1.-.7*lp)*uFace;\n"
+        + "   float a=bm*(1.-smoothstep(.10,.24,abs(L(d))/(Yr*.8+.1)));\n"
+        + "   c=mix(c,b+d*(1.-.8*uFound),a);c=mix(c,r*(L(c)/Yr),a*.3*uFound);\n"
+        + "   vec2 em=.5*(uEyeL.xy+uEyeR.xy);\n"
+        + "   float li=soft(O,uEyeL.xy+uDown*z*.95,vec2(z*.95,z*.7),uDown)+soft(O,uEyeR.xy+uDown*z*.95,vec2(z*.95,z*.7),uDown)\n"
+        + "    +.8*soft(O,em-uDown*z*1.15,vec2(z*1.5,z*.8),uDown)+.7*soft(O,em+uDown*z*.6,vec2(z*.22,z*1.),uDown);\n"
+        + "   float k=uTone*(bm*.8+.2*uFace*(1.-smoothstep(.8,1.05,l)));\n"
+        + "   c=clamp(c,0.,1.);c+=c*(1.-c)*(.5*k+.32*uTone*bm*min(li,1.));c*=mix(vec3(1.),vec3(1.02,.995,1.012),k);\n"
+        + "   c=mix(c,mix(vec3(L(c)),c,1.18),lp*uTone*uFace);\n"
+        + "   ey*=uEyeB*uFace;c+=d*.7*ey;c+=c*(1.-c)*.4*ey*smoothstep(.25,.7,Yb/Yr);\n"
+        + "  }else{float cr=(b.r-Yb)*.713;bm=uSm*smoothstep(.02,.06,cr)*(1.-smoothstep(.17,.24,cr));\n"
+        + "   c=mix(c,b+d*.3,bm*(1.-smoothstep(.06,.16,abs(L(d)))));}}\n"
+        + " c=clamp(c+sh*(1.-bm*.95),0.,1.);\n"
         + " if(uUnder>0.&&uFace>0.){vec2 rt=vec2(-uDown.y,uDown.x);\n"
         + "  for(int e=0;e<2;e++){vec4 E=e==0?uEyeL:uEyeR;float z=E.z;float m=soft(O,E.xy+uDown*z*.6,vec2(z*.74,z*.36),uDown)*uUnder*uFace;\n"
         + "   if(m>.004){vec2 ck=E.xy+uDown*z*1.35;vec3 rf=(S(o2t(ck))+S(o2t(ck+rt*z*.28))+S(o2t(ck-rt*z*.28))+S(o2t(ck+uDown*z*.2))+S(o2t(ck-uDown*z*.14)))*.2;\n"
@@ -356,7 +375,7 @@ final class NativeCam {
         EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
 
         prog = program(VS, FS); uc.clear();
-        look2d = new LookGL(false); copyProg = program(VS, COPY_FS); fbo = 0; fboTex = 0; fboW = fboH = 0;
+        look2d = new LookGL(false); copyProg = program(VS, COPY_FS); blurProg = program(VS, BLUR_FS); bFbo[0] = bFbo[1] = 0; bW = bH = 0; fbo = 0; fboTex = 0; fboW = fboH = 0;
         pboPrimed = false;
         if (es3) {
             try {
@@ -449,6 +468,13 @@ final class NativeCam {
     private LookGL look2d;
     static final String COPY_FS = "precision mediump float;varying vec2 uv;uniform sampler2D I;void main(){gl_FragColor=texture2D(I,vec2(uv.x,1.-uv.y));}";
 
+    // edge-preserving blur, one direction per pass (differences are measured against the local brightness so dark scenes work too)
+    static final String BLUR_FS = "precision highp float;varying vec2 uv;uniform sampler2D I;uniform vec2 uStep;\n"
+        + "void main(){vec2 t=vec2(uv.x,1.-uv.y);vec3 c=texture2D(I,t).rgb;float n=dot(c,vec3(.299,.587,.114))+.12;n=13./(n*n);vec3 s=c;float w=1.;\n"
+        + " for(int i=1;i<7;i++){float f=float(i),g=exp(-.074*f*f);vec3 a=texture2D(I,t+uStep*f).rgb,b=texture2D(I,t-uStep*f).rgb;\n"
+        + "  float x=g*exp(-dot(a-c,a-c)*n),y=g*exp(-dot(b-c,b-c)*n);s+=a*x+b*y;w+=x+y;}\n"
+        + " gl_FragColor=vec4(s/w,1.);}";
+
     private void ensureFbo(int w, int h) {
         if (fbo != 0 && fboW == w && fboH == h) return;
         if (fbo != 0) { GLES20.glDeleteFramebuffers(1, new int[]{fbo}, 0); GLES20.glDeleteTextures(1, new int[]{fboTex}, 0); }
@@ -464,6 +490,48 @@ final class NativeCam {
         fboW = w; fboH = h;
     }
 
+    // small textures for the beauty blur: about the same cost whatever the recording size is
+    private final int[] bFbo = new int[2], bTex = new int[2]; private int bW = 0, bH = 0, blurProg = 0; private float faceK = 0; private boolean baseOn = false;
+
+    private static boolean wantsBase(JSONObject p) { return p.optDouble("found", 0) > 0 || p.optDouble("tone", 0) > 0 || p.optDouble("eyeb", 0) > 0; }
+
+    /** the picture without its fine texture (camera with the face geometry, small, then an edge-preserving blur sized to the face) */
+    private void makeBase(int W, int H, JSONObject p) {
+        baseOn = false;
+        if (!wantsBase(p)) return;
+        int w = Math.min(432, W), h = Math.max(1, Math.round(w * H / (float) W));
+        if (bFbo[0] == 0 || bW != w || bH != h) {
+            if (bFbo[0] != 0) { GLES20.glDeleteFramebuffers(2, bFbo, 0); GLES20.glDeleteTextures(2, bTex, 0); }
+            GLES20.glGenTextures(2, bTex, 0); GLES20.glGenFramebuffers(2, bFbo, 0);
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE4);
+            for (int i = 0; i < 2; i++) {
+                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, bTex[i]); texParams(GLES20.GL_TEXTURE_2D);
+                GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, w, h, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, null);
+                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, bFbo[i]);
+                GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, bTex[i], 0);
+            }
+            bW = w; bH = h;
+        }
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE4); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, 0);
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, bFbo[0]);
+        faceK = 0; draw(w, h, p, false, true);
+        float[] F = faceDraw != null ? faceDraw : faceF;
+        float fw = F != null && faceK > 0 ? F[19] * 2 * faceK : w * .42f, st = Math.max(1f, fw * .034f / 2.6f);
+        GLES20.glUseProgram(blurProg);
+        int a = GLES20.glGetAttribLocation(blurProg, "p"), us = GLES20.glGetUniformLocation(blurProg, "uStep");
+        GLES20.glEnableVertexAttribArray(a); GLES20.glVertexAttribPointer(a, 2, GLES20.GL_FLOAT, false, 0, quad);
+        GLES20.glUniform1i(GLES20.glGetUniformLocation(blurProg, "I"), 4);
+        for (int d = 0; d < 2; d++) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, bFbo[1 - d]); GLES20.glViewport(0, 0, w, h);
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE4); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, bTex[d]);
+            GLES20.glUniform2f(us, d == 0 ? st / w : 0, d == 1 ? st / h : 0);
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+        }
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, bTex[0]); GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+        baseOn = true;
+    }
+
     private void copy(int W, int H) {
         GLES20.glViewport(0, 0, W, H);
         GLES20.glUseProgram(copyProg);
@@ -475,7 +543,8 @@ final class NativeCam {
     }
 
     /** the beauty pass: camera, geometry, face, makeup, sharpening. The colour look is left out (it is drawn later by LookGL). */
-    private void draw(int W, int H, JSONObject p, boolean neutral) {
+    private void draw(int W, int H, JSONObject p, boolean neutral) { draw(W, H, p, neutral, false); }
+    private void draw(int W, int H, JSONObject p, boolean neutral, boolean pre) {
         boolean side = sensorRot == 90 || sensorRot == 270;
         float vw = side ? camSize.getHeight() : camSize.getWidth(), vh = side ? camSize.getWidth() : camSize.getHeight();
         int rot = p.optInt("rot", 0) % 360; boolean rs = rot == 90 || rot == 270;
@@ -491,7 +560,8 @@ final class NativeCam {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE2); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, markTex);
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
         GLES20.glActiveTexture(GLES20.GL_TEXTURE3); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mkTex); GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
-        GLES20.glUniform1i(u("T"), 0); GLES20.glUniform1i(u("uLut"), 1); GLES20.glUniform1i(u("uMark"), 2); GLES20.glUniform1i(u("uMk"), 3);
+        GLES20.glUniform1i(u("T"), 0); GLES20.glUniform1i(u("uLut"), 1); GLES20.glUniform1i(u("uMark"), 2); GLES20.glUniform1i(u("uMk"), 3); GLES20.glUniform1i(u("uB"), 4);
+        GLES20.glUniform1f(u("uPre"), pre ? .25f / scale : 0); GLES20.glUniform1f(u("uBase"), !pre && !neutral && baseOn ? 1 : 0);
         GLES20.glUniformMatrix4fv(u("uST"), 1, false, stm, 0);
         GLES20.glUniform2f(u("uOut"), W, H); GLES20.glUniform2f(u("uVid"), vw, vh); GLES20.glUniform2f(u("uTx"), 1f / vw, 1f / vh);
         GLES20.glUniform1f(u("uScale"), scale); GLES20.glUniform1f(u("uRot"), (float) Math.toRadians(rot));
@@ -508,7 +578,9 @@ final class NativeCam {
             // cover scales - a plain W/FW stretch puts every feature too high on tall screens.
             float fs = faceScale > 0 ? faceScale : scale * FW / W;
             float k = scale / fs, ox = W * .5f - FW * .5f * k, oy = H * .5f - FH * .5f * k;
+            if (pre) faceK = k;
             GLES20.glUniform1f(u("uFace"), fa); GLES20.glUniform1f(u("uSm"), 0);
+            GLES20.glUniform1f(u("uTone"), (float) p.optDouble("tone", 0)); GLES20.glUniform1f(u("uEyeB"), (float) p.optDouble("eyeb", 0));
             GLES20.glUniform2f(u("uFC"), F[0] * k + ox, F[1] * k + oy); GLES20.glUniform2f(u("uDown"), F[2], F[3]);
             GLES20.glUniform3f(u("uJaw"), F[4] * k, F[5] * k, F[6] * k); GLES20.glUniform1f(u("uJawK"), (float) p.optDouble("jaw", 0));
             float ey = (float) p.optDouble("eyes", 0);
@@ -528,7 +600,7 @@ final class NativeCam {
         } else {
             GLES20.glUniform1f(u("uDbg"), 0); GLES20.glUniform1f(u("uMkOn"), 0);
             GLES20.glUniform1f(u("uFace"), 0); GLES20.glUniform1f(u("uTeeth"), 0); GLES20.glUniform1f(u("uJawK"), 0);
-            GLES20.glUniform1f(u("uFound"), 0); GLES20.glUniform1f(u("uUnder"), 0);
+            GLES20.glUniform1f(u("uFound"), 0); GLES20.glUniform1f(u("uUnder"), 0); GLES20.glUniform1f(u("uTone"), 0); GLES20.glUniform1f(u("uEyeB"), 0);
         }
         GLES20.glUniform1f(u("uInt"), 1);
         GLES20.glUniform1f(u("uLutOn"), 0); GLES20.glUniform1f(u("uSharp"), neutral ? 0 : (float) p.optDouble("sharp", 0));
@@ -545,7 +617,7 @@ final class NativeCam {
             int bw = rec ? outW : prevW, bh = rec ? outH : prevH;
             if (bw > 0 && bh > 0) {
                 EGL14.eglMakeCurrent(dpy, pbuf, pbuf, eglCtx);
-                ensureFbo(bw, bh);
+                ensureFbo(bw, bh); makeBase(bw, bh, P);
                 GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, fbo);
                 draw(bw, bh, P, false);
                 GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
