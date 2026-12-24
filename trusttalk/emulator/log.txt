@@ -1,150 +1,150 @@
-12-19 07:41:03.107  2912  3724 D zzawd   : File /data/user/0/com.ahmad.trusttalk/cache/1727730429792.dex not found. No need for deletion
-12-19 07:41:03.144  2912  3801 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.158  2912  3799 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.158  2912  3800 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.158  2912  3795 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.159  2912  3796 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.160  2912  3794 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.161  2912  3797 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.161  2912  3793 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.166   523  1248 D ConnectivityService: requestNetwork for uid/pid:10192/2912 activeRequest: null callbackRequest: 93 [NetworkRequest [ REQUEST id=94, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-19 07:41:03.167  2912  3792 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.168  2912  3798 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.168  2912  3791 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.170  2912  3790 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.170   523   757 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=94, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
-12-19 07:41:03.204  2912  3807 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.204  2912  3806 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.204  2912  3789 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.207  2912  3805 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.221  2912  3815 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.221  2912  3819 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.223  2912  3804 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.267  2912  3810 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.271  2912  3808 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.271  2912  3809 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.296  2912  3812 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.297   523   757 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=94, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
-12-19 07:41:03.301   523   757 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=94, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
-12-19 07:41:03.305   523   757 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=94, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
-12-19 07:41:03.310  2912  3814 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.312  2912  3816 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.314  2912  3817 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.319  2912  3811 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.319  2912  3813 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.319  2912  3818 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.327  2912  3018 I ahmad.trusttalk: Background concurrent copying GC freed 88447(5279KB) AllocSpace objects, 45(2960KB) LOS objects, 49% free, 8220KB/16MB, paused 28us,28us total 1.184s
-12-19 07:41:03.412  2912  3801 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on Background for 268.232ms
-12-19 07:41:03.412  2912  3799 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.412  2912  3800 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.413  2912  3795 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.413  2912  3796 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.413  2912  3794 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.413  2912  3797 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.414  2912  3793 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.414  2912  3792 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.414  2912  3798 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.414  2912  3791 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.414  2912  3790 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.414  2912  3807 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.414  2912  3806 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.414  2912  3789 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.418  2912  3805 I ahmad.trusttalk: Waiting for a blocking GC ClassLinker
-12-19 07:41:03.421  2912  3819 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 200.387ms
-12-19 07:41:03.427  2912  3810 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 160.101ms
-12-19 07:41:03.428  2912  3808 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 157.050ms
-12-19 07:41:03.428  2912  3812 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 131.769ms
-12-19 07:41:03.428  2912  3816 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 115.581ms
-12-19 07:41:03.428  2912  3811 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 109.028ms
-12-19 07:41:03.428  2912  3818 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 108.811ms
-12-19 07:41:03.429  2912  3804 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 205.835ms
-12-19 07:41:03.430  2912  3799 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 272.057ms
-12-19 07:41:03.431  2912  3800 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 272.148ms
-12-19 07:41:03.431  2912  3795 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 272.176ms
-12-19 07:41:03.431  2912  3793 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 269.729ms
-12-19 07:41:03.431  2912  3792 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 263.403ms
-12-19 07:41:03.431  2912  3798 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 262.864ms
-12-19 07:41:03.431  2912  3791 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 262.486ms
-12-19 07:41:03.431  2912  3790 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 261.141ms
-12-19 07:41:03.431  2912  3807 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 226.983ms
-12-19 07:41:03.431  2912  3806 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 226.845ms
-12-19 07:41:03.431  2912  3789 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 226.600ms
-12-19 07:41:03.431  2912  3805 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 223.758ms
-12-19 07:41:03.431  2912  3797 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 270.338ms
-12-19 07:41:03.431  2912  3814 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 121.193ms
-12-19 07:41:03.431  2912  3817 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 117.456ms
-12-19 07:41:03.431  2912  3815 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 210.554ms
-12-19 07:41:03.431  2912  3809 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 160.577ms
-12-19 07:41:03.431  2912  3813 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 112.146ms
-12-19 07:41:03.436   523   596 D ConnectivityService: requestNetwork for uid/pid:10192/2912 activeRequest: null callbackRequest: 95 [NetworkRequest [ REQUEST id=96, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
-12-19 07:41:03.443  2912  3796 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 283.885ms
-12-19 07:41:03.443  2912  3794 I ahmad.trusttalk: WaitForGcToComplete blocked ClassLinker on ClassLinker for 283.461ms
-12-19 07:41:03.455   523   757 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=96, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
-12-19 07:41:03.459   523   757 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=96, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
-12-19 07:41:03.459   523   757 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=96, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
-12-19 07:41:03.461   523   757 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=96, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
-12-19 07:41:04.997  2912  3818 W ahmad.trusttalk: Long monitor contention with owner gads-21 (3808) at void com.google.android.gms.internal.ads.zzawr.zza()(com.google.android.gms:play-services-ads@@23.6.0:33) waiters=0 in void com.google.android.gms.internal.ads.zzawr.zza() for 1.188s
-12-19 07:41:04.999  2912  3809 W ahmad.trusttalk: Long monitor contention with owner gads-21 (3808) at void com.google.android.gms.internal.ads.zzawr.zza()(com.google.android.gms:play-services-ads@@23.6.0:33) waiters=1 in void com.google.android.gms.internal.ads.zzawr.zza() for 1.011s
-12-19 07:41:05.001  2912  3795 W ahmad.trusttalk: Long monitor contention with owner gads-21 (3808) at void com.google.android.gms.internal.ads.zzawr.zza()(com.google.android.gms:play-services-ads@@23.6.0:33) waiters=2 in void com.google.android.gms.internal.ads.zzawr.zza() for 908ms
-12-19 07:41:05.361  1641  1641 I AiAiEcho: AppFetcherImpl onPackageChanged com.ahmad.trusttalk.
-12-19 07:41:05.371  1641  2479 I AiAiEcho: AppIndexer Package:[com.ahmad.trusttalk] UserProfile:[0] Enabled:[true].
-12-19 07:41:05.371  1641  2479 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.ahmad.trusttalk], userId:[0], reason:[package is updated.].
-12-19 07:41:06.522  1466  2989 W FA-SVC  : Config not found. Using empty config. appId: com.ahmad.trusttalk
-12-19 07:41:08.624   523   536 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{e089e4d com.google.android.gm/10142} BLOCKED
-12-19 07:41:10.298   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{10c5fad com.android.camera2/10148} BLOCKED
-12-19 07:41:10.298   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{439a2e2 com.google.android.gm/10142} BLOCKED
-12-19 07:41:10.298   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{8f76673 com.google.android.devicelockcontroller/10190} BLOCKED
-12-19 07:41:10.299   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{27fd930 com.google.android.rkpdapp/10179} BLOCKED
-12-19 07:41:10.299   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{1165dd4 com.google.android.projection.gearhead/10123} BLOCKED
-12-19 07:41:11.895   523  1882 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{362a6b4 com.google.android.settings.intelligence/10118} BLOCKED
-12-19 07:41:11.897   523  1716 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{30402dd com.google.android.settings.intelligence/10118} BLOCKED
-12-19 07:41:13.384  2912  4508 E EGL_emulation: tid 4508: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
-12-19 07:41:13.566   455  2530 I CameraService: CameraService::connect call (PID 2912 "com.ahmad.trusttalk", camera ID 1) and Camera API version 2
-12-19 07:41:13.570   455  2530 I Camera2ClientBase: Camera 1: Opened. Client: com.ahmad.trusttalk (PID 2912, UID 10192)
-12-19 07:41:21.039   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{dfdc8dd com.google.android.googlequicksearchbox/10131} BLOCKED
-12-19 07:41:21.069   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{300c52 com.google.android.gm/10142} BLOCKED
-12-19 07:41:21.069   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{ede7820 com.google.android.settings.intelligence/10118} BLOCKED
-12-19 07:41:22.968  2912  3022 W ahmad.trusttalk: Long monitor contention with owner main (2912) at android.view.InputDevice android.hardware.input.InputManagerGlobal.getInputDevice(int)(InputManagerGlobal.java:195) waiters=0 in void android.hardware.input.InputManagerGlobal.onInputDevicesChanged(int[]) for 231ms
-12-19 07:41:27.492  2912  4643 W ahmad.trusttalk: Verification of void com.google.android.gms.internal.ads.zzfbo.<init>(android.util.JsonReader) took 361.199ms (9424.16 bytecodes/s) (77648B approximate peak alloc)
-12-19 07:41:39.355  2912  2912 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.ahmad.trusttalk
-12-19 07:41:42.939  1466  4881 I BlockstoreStorage: Clearing Blockstore Data for package com.ahmad.trusttalk [CONTEXT service_id=258 ]
-12-19 07:41:43.002  2912  3389 W ahmad.trusttalk: Verification of java.lang.String com.google.android.datatransport.cct.internal.AutoValue_NetworkConnectionInfo.toString() took 167.101ms (245.36 bytecodes/s) (2072B approximate peak alloc)
-12-19 07:41:46.307  2912  3018 W ahmad.trusttalk: Suspending all threads took: 28.108ms
-12-19 07:41:46.760  2912  3018 I ahmad.trusttalk: Background young concurrent copying GC freed 98946(5284KB) AllocSpace objects, 46(3024KB) LOS objects, 41% free, 9673KB/16MB, paused 22.310ms,103.315ms total 2.999s
-12-19 07:41:56.985  2912  3018 W ahmad.trusttalk: Suspending all threads took: 9.482ms
-12-19 07:41:56.987  2912  3018 I ahmad.trusttalk: Background concurrent copying GC freed 27449(1600KB) AllocSpace objects, 29(4496KB) LOS objects, 49% free, 10MB/20MB, paused 274.065ms,9.550ms total 1.586s
-12-19 07:42:00.343   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{15d6eb8 com.google.android.contacts/10154} BLOCKED
-12-19 07:42:07.057  2912  3018 W ahmad.trusttalk: Suspending all threads took: 21.463ms
-12-19 07:42:07.320  2912  3018 I ahmad.trusttalk: Background young concurrent copying GC freed 22548(1729KB) AllocSpace objects, 16(5436KB) LOS objects, 0% free, 22MB/22MB, paused 5.435ms,21.814ms total 703.490ms
-12-19 07:42:09.915  2912  3018 I ahmad.trusttalk: Background concurrent copying GC freed 4396(337KB) AllocSpace objects, 9(11MB) LOS objects, 49% free, 11MB/22MB, paused 43us,24us total 2.582s
-12-19 07:42:12.340   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{bc00021 com.google.android.contacts/10154} BLOCKED
-12-19 07:42:14.860   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{33b0705 com.google.android.contacts/10154} BLOCKED
-12-19 07:42:16.251   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{205f2db com.google.android.googlequicksearchbox/10131} BLOCKED
-12-19 07:42:24.864   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{22d6bdb com.google.android.youtube/10139} BLOCKED
-12-19 07:42:24.864   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{c6dd99a com.google.android.apps.maps/10155} BLOCKED
-12-19 07:42:27.077   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{64c69b3 com.google.android.as/10124} BLOCKED
-12-19 07:42:27.677  2912  3300 W ahmad.trusttalk: Long monitor contention with owner main (2912) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1457) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 5.259s
-12-19 07:42:27.870  2912  5433 E EGL_emulation: tid 5433: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
-12-19 07:42:28.398  2912  3248 D ahmad.trusttalk: PlayerBase::PlayerBase()
-12-19 07:42:29.145  2912  2912 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5044) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 285ms
-12-19 07:42:29.147  2912  3610 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5044) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=1 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 128ms
-12-19 07:42:29.683  2912  2912 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5044) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 315ms
-12-19 07:42:30.974  2912  3248 D AudioTrack: stop(21): called with 63087 frames delivered
-12-19 07:42:31.865  2912  3248 D AudioTrack: stop(21): called with 16048 frames delivered
-12-19 07:42:33.036   469  3427 D AudioTrack: getTimestamp_l(20): device stall time corrected using current time 146878271083
-12-19 07:42:47.993   523  1954 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{d9c768b com.google.android.settings.intelligence/10118} BLOCKED
-12-19 07:42:48.310   469  5449 D AudioTrack: stop(20): called with 0 frames delivered
-12-19 07:42:48.805   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{3deaca8 com.google.android.googlequicksearchbox/10131} BLOCKED
-12-19 07:42:52.510   469  5830 D AudioTrack: getTimestamp_l(22): device stall time corrected using current time 166352695757
-12-19 07:42:53.951   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{74b2706 com.google.android.contacts/10154} BLOCKED
-12-19 07:42:54.905  2912  5840 E EGL_emulation: tid 5840: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
-12-19 07:42:55.474   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{7c3f07b com.google.android.as/10124} BLOCKED
-12-19 07:43:00.320  1652  1670 I MediaProvider: Open with lower FS for /storage/emulated/0/Movies/TrustTalk/TrustTalk_20261219_074300.mp4. Uid: 10192
-12-19 07:43:03.708  2912  5448 D AudioTrack: stop(19): called with 131072 frames delivered
-12-19 07:43:03.829   523   576 I AppsFilter: interaction: PackageSetting{c8fd3d4 com.ahmad.trusttalk/10192} -> PackageSetting{44c6241 com.google.android.contacts/10154} BLOCKED
-12-19 07:43:04.622  2912  6011 E EGL_emulation: tid 6011: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
-12-19 07:43:04.637   523  1956 W NotificationService: Toast already killed. pkg=com.ahmad.trusttalk token=android.os.BinderProxy@eec26c7
-12-19 07:43:04.992   455  2530 I CameraService: CameraService::connect call (PID 2912 "com.ahmad.trusttalk", camera ID 1) and Camera API version 2
-12-19 07:43:05.000   455  2530 I Camera2ClientBase: Camera 1: Opened. Client: com.ahmad.trusttalk (PID 2912, UID 10192)
-12-19 07:43:17.167  2912  5044 W ahmad.trusttalk: Long monitor contention with owner Thread-13 (6013) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=1 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 928ms
-12-19 07:43:19.022  2912  2912 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5044) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 231ms
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{637128f com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{6b4a91c com.google.android.nearby.halfsheet/10189} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{e1ab925 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{d684afa com.google.android.safetycenter.resources/10186} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{39c48ab com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{6f13b08 com.android.internal.systemui.navbar.transparent/10029} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{4e2c2a1 com.google.android.connectivity.resources/10188} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{5601cc6 com.android.providers.contacts.auto_generated_rro_product__/10019} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{9d4c487 com.google.android.feedback/10162} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{ae2ffb4 com.google.android.printservice.recommendation/10109} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{5c7e7dd com.google.android.apps.photos/10140} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{b13f52 com.google.android.documentsui/10098} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{82f2223 com.android.systemui.emulation.pixel_3a_xl/10021} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{28a6320 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{9e024d9 com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{87ffe9e com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{a47bd7f com.google.mainline.telemetry/10151} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{b82914c com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{ba53595 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{1e966aa com.android.wallpaper.livepicker/10090} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{f24b29b com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{fed7638 com.android.phone.auto_generated_rro_vendor__/10081} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{9709611 com.google.mainline.adservices/10136} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{4cf4376 com.android.imsserviceentitlement/10117} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{611dd77 com.google.android.healthconnect.controller/10190} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{81fbde4 com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{3b7824d com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{3642102 com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{d3cda13 com.android.internal.emulation.pixel_fold/10006} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{b0cd450 com.android.bookmarkprovider/10115} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{306f649 com.google.android.overlay.pixelconfigcommon/10014} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{e774b4e com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{e11046f com.android.systemui.emulation.pixel_3a/10013} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{972e57c com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{1bfae05 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{280ce5a com.android.systemui.emulation.pixel_7a/10017} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{353788b com.google.android.settings.intelligence/10118} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{5dccf5 com.google.android.projection.gearhead/10123} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{fc6dd68 com.google.android.uwb.resources/10175} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{ad976bf com.android.cts.ctsshim/10171} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{5922581 com.google.android.wifi.resources/10183} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{96d7626 com.google.android.wifi.dialog/10185} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{4ff1267 com.google.android.apps.wallpaper/10161} BLOCKED
+12-24 08:39:04.087   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{ae06814 com.google.android.odad/10122} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{4ba98bd com.android.settings.auto_generated_rro_product__/10028} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{d2aceb2 com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{5e06e03 com.google.android.apps.youtube.music/10156} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{b65f180 com.android.bluetoothmidiservice/10107} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{2fd03b9 com.android.storagemanager.auto_generated_rro_product__/10026} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{6f323fe com.google.android.cellbroadcastreceiver/10172} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{ef1e75f com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{3f8a5ac android.auto_generated_rro_product__/10069} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{2612275 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{759820a com.google.android.inputmethod.latin/10146} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{4779a7b android.auto_generated_rro_vendor__/10075} BLOCKED
+12-24 08:39:04.088   524  1989 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{e207098 com.google.android.apps.restore/10120} BLOCKED
+12-24 08:39:04.091   524  2110 D ConnectivityService: requestNetwork for uid/pid:10192/3627 activeRequest: null callbackRequest: 111 [NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 08:39:04.092   524   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-24 08:39:04.092   524   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-24 08:39:04.092   524   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-24 08:39:04.092   524   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=112, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-24 08:39:04.147   524  2757 D ConnectivityService: requestNetwork for uid/pid:10192/3627 activeRequest: null callbackRequest: 113 [NetworkRequest [ REQUEST id=114, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 08:39:04.151   524   759 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=114, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-24 08:39:04.151   524   759 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=114, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-24 08:39:04.151   524   759 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=114, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-24 08:39:04.151   524   759 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=114, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.ahmad.trusttalk UnderlyingNetworks: Null] ]
+12-24 08:39:05.174  1658  1658 I AiAiEcho: AppFetcherImpl onPackageChanged com.ahmad.trusttalk.
+12-24 08:39:05.387  1658  3118 I AiAiEcho: AppIndexer Package:[com.ahmad.trusttalk] UserProfile:[0] Enabled:[true].
+12-24 08:39:05.390  1658  3118 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.ahmad.trusttalk], userId:[0], reason:[package is updated.].
+12-24 08:39:06.577  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 141809(8219KB) AllocSpace objects, 42(1988KB) LOS objects, 49% free, 6151KB/12MB, paused 88us,37us total 168.217ms
+12-24 08:39:06.927  3627  4570 D ProfileInstaller: Installing profile for com.ahmad.trusttalk
+12-24 08:39:08.668   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{c8d5e9e com.google.android.googlequicksearchbox/10132} BLOCKED
+12-24 08:39:08.670   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{99f91ce com.android.camera2/10145} BLOCKED
+12-24 08:39:08.671   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{7399d7f com.google.android.gm/10141} BLOCKED
+12-24 08:39:08.671   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{460cffc com.google.android.devicelockcontroller/10182} BLOCKED
+12-24 08:39:08.671   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{57f8685 com.google.android.rkpdapp/10174} BLOCKED
+12-24 08:39:08.672   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{5dccf5 com.google.android.projection.gearhead/10123} BLOCKED
+12-24 08:39:09.305   524   908 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{8534aaf com.google.android.settings.intelligence/10118} BLOCKED
+12-24 08:39:09.313   524   908 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{e924ebc com.google.android.settings.intelligence/10118} BLOCKED
+12-24 08:39:09.521  3794  3918 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.ahmad.trusttalk/com.ahmad.prompter.MainActivity}
+12-24 08:39:10.799  1455  3047 I BlockstoreStorage: Clearing Blockstore Data for package com.ahmad.trusttalk [CONTEXT service_id=258 ]
+12-24 08:39:14.089  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 43250(2649KB) AllocSpace objects, 33(2452KB) LOS objects, 27% free, 8875KB/12MB, paused 1.965ms,43us total 205.445ms
+12-24 08:39:15.876  1455  2703 W FA-SVC  : Config not found. Using empty config. appId: com.ahmad.trusttalk
+12-24 08:39:16.008  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 37772(2317KB) AllocSpace objects, 37(4540KB) LOS objects, 49% free, 8569KB/16MB, paused 67us,21us total 990ms
+12-24 08:39:18.470  3627  5149 E EGL_emulation: tid 5149: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-24 08:39:18.668   465  3628 I CameraService: CameraService::connect call (PID 3627 "com.ahmad.trusttalk", camera ID 1) and Camera API version 2
+12-24 08:39:18.718   465  3628 I Camera2ClientBase: Camera 1: Opened. Client: com.ahmad.trusttalk (PID 3627, UID 10192)
+12-24 08:39:18.926  3627  3926 D ahmad.trusttalk: PlayerBase::PlayerBase()
+12-24 08:39:19.144   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{e3c0598 com.google.android.settings.intelligence/10118} BLOCKED
+12-24 08:39:21.171  3627  3926 D AudioTrack: stop(18): called with 81980 frames delivered
+12-24 08:39:25.129  3627  5149 W ahmad.trusttalk: Verification of void com.google.android.gms.internal.mlkit_vision_face.zzkt.<clinit>() took 209.331ms (11087.65 bytecodes/s) (42608B approximate peak alloc)
+12-24 08:39:25.971  3627  5254 W ahmad.trusttalk: Verification of void com.google.android.gms.internal.mlkit_vision_face.zzix.configure(com.google.firebase.encoders.config.EncoderConfig) took 335.943ms (2545.07 bytecodes/s) (29880B approximate peak alloc)
+12-24 08:39:26.096  3627  5254 W ahmad.trusttalk: Verification of void com.google.android.gms.internal.mlkit_vision_common.zzgh.configure(com.google.firebase.encoders.config.EncoderConfig) took 107.774ms (7933.22 bytecodes/s) (29888B approximate peak alloc)
+12-24 08:39:26.553  3627  3627 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 170ms
+12-24 08:39:26.604  3627  3659 W ahmad.trusttalk: Suspending all threads took: 15.169ms
+12-24 08:39:26.615  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 48603(2650KB) AllocSpace objects, 13(2556KB) LOS objects, 11% free, 14MB/16MB, paused 41us,15.291ms total 979.687ms
+12-24 08:39:29.934   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{bf660ef com.google.android.contacts/10154} BLOCKED
+12-24 08:39:31.038  3627  5254 W ahmad.trusttalk: Verification of java.util.Iterator com.google.android.gms.internal.mlkit_vision_face.zzay.iterator() took 175.799ms (136.52 bytecodes/s) (1992B approximate peak alloc)
+12-24 08:39:35.604  3627  5151 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=2 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 292ms
+12-24 08:39:36.540  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 32753(1412KB) AllocSpace objects, 3(3080KB) LOS objects, 49% free, 14MB/28MB, paused 74us,36us total 546.205ms
+12-24 08:39:36.916   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{a9080f5 com.google.android.contacts/10154} BLOCKED
+12-24 08:39:37.088  3627  5151 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=1 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 109ms
+12-24 08:39:38.642   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{5452d1f com.google.android.as/10126} BLOCKED
+12-24 08:39:39.978  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 9123(535KB) AllocSpace objects, 9(10MB) LOS objects, 40% free, 16MB/28MB, paused 116us,1.309ms total 174.560ms
+12-24 08:39:40.694  3627  5151 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=1 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 141ms
+12-24 08:39:43.180  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 7912(444KB) AllocSpace objects, 21(16MB) LOS objects, 49% free, 13MB/27MB, paused 31us,38us total 289.997ms
+12-24 08:39:46.065  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 6730(455KB) AllocSpace objects, 8(10MB) LOS objects, 40% free, 16MB/27MB, paused 74us,39us total 225.606ms
+12-24 08:39:48.437  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 7241(475KB) AllocSpace objects, 18(13MB) LOS objects, 49% free, 13MB/27MB, paused 35us,31us total 228.336ms
+12-24 08:39:51.914  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 6393(439KB) AllocSpace objects, 8(10MB) LOS objects, 39% free, 16MB/27MB, paused 199us,61us total 178.114ms
+12-24 08:39:54.661  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 6588(349KB) AllocSpace objects, 10(13MB) LOS objects, 49% free, 13MB/27MB, paused 66us,22us total 417.669ms
+12-24 08:40:03.540  3627  3627 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 176ms
+12-24 08:40:03.604  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 8357(435KB) AllocSpace objects, 10(13MB) LOS objects, 49% free, 13MB/27MB, paused 12.012ms,31us total 368.288ms
+12-24 08:40:06.315   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{59fc043 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-24 08:40:06.499  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 7177(407KB) AllocSpace objects, 8(10MB) LOS objects, 39% free, 16MB/27MB, paused 48us,36us total 314.625ms
+12-24 08:40:09.498  3627  5151 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=1 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 173ms
+12-24 08:40:10.018  3627  3627 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 364ms
+12-24 08:40:10.301  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 7724(423KB) AllocSpace objects, 10(13MB) LOS objects, 49% free, 16MB/33MB, paused 79us,26us total 917.987ms
+12-24 08:40:11.763  3627  3627 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 185ms
+12-24 08:40:18.154  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 12063(614KB) AllocSpace objects, 12(16MB) LOS objects, 49% free, 16MB/33MB, paused 729us,34us total 998.950ms
+12-24 08:40:19.530   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{93911fe com.google.android.contacts/10154} BLOCKED
+12-24 08:40:20.083  3627  5151 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=1 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 155ms
+12-24 08:40:23.806  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 20724(922KB) AllocSpace objects, 16(19MB) LOS objects, 49% free, 13MB/27MB, paused 32us,18us total 871.534ms
+12-24 08:40:25.931   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{c7815a4 com.google.android.contacts/10154} BLOCKED
+12-24 08:40:36.986  3627  5070 W ahmad.trusttalk: Long monitor contention with owner Thread-12 (5151) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=1 in boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long) for 191ms
+12-24 08:40:37.170  3627  3627 W ahmad.trusttalk: Long monitor contention with owner pool-14-thread-1 (5070) at boolean android.os.MessageQueue.enqueueMessage(android.os.Message, long)(MessageQueue.java:600) waiters=0 in android.os.Message android.os.MessageQueue.next() for 113ms
+12-24 08:40:37.648   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{7741fe7 com.google.android.youtube/10138} BLOCKED
+12-24 08:40:37.648   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{e06b1bc com.google.android.apps.maps/10155} BLOCKED
+12-24 08:40:43.326   524  2762 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{f2d86f2 com.google.android.settings.intelligence/10118} BLOCKED
+12-24 08:40:45.270  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 26525(1177KB) AllocSpace objects, 8(10MB) LOS objects, 39% free, 16MB/27MB, paused 10.953ms,32us total 598.417ms
+12-24 08:40:51.256  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 11662(626KB) AllocSpace objects, 12(16MB) LOS objects, 49% free, 11MB/22MB, paused 31us,13us total 160.489ms
+12-24 08:40:54.380  3627  4522 W ahmad.trusttalk: Long monitor contention with owner main (3627) at void android.hardware.camera2.impl.CameraDeviceImpl.stopRepeating()(CameraDeviceImpl.java:1374) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 1.364s
+12-24 08:40:55.285  3627  5872 E EGL_emulation: tid 5872: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-24 08:40:59.140   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{a2b1d3b com.google.android.as/10126} BLOCKED
+12-24 08:41:02.695   474  5894 D AudioTrack: stop(20): called with 143360 frames delivered
+12-24 08:41:09.919   474  5894 D AudioTrack: stop(20): called with 0 frames delivered
+12-24 08:41:12.241   474  5894 W AudioTrack: pauseAndWait: timeout expired state:7 still pausing:7 after 40 ms
+12-24 08:41:12.313   474  5894 D AudioTrack: getTimestamp_l(20): device stall time corrected using current time 183912757936
+12-24 08:41:12.483   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{4c367b5 com.google.android.contacts/10154} BLOCKED
+12-24 08:41:13.601  3627  6523 E EGL_emulation: tid 6523: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-24 08:41:16.215  1640  1712 I MediaProvider: Open with lower FS for /storage/emulated/0/Movies/TrustTalk/TrustTalk_20261224_084116.mp4. Uid: 10192
+12-24 08:41:17.515  3627  5892 D AudioTrack: stop(19): called with 14336 frames delivered
+12-24 08:41:17.750  3627  6587 E EGL_emulation: tid 6587: eglQueryContext(2146): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-24 08:41:17.911   465  3685 I CameraService: CameraService::connect call (PID 3627 "com.ahmad.trusttalk", camera ID 1) and Camera API version 2
+12-24 08:41:17.918   465  3685 I Camera2ClientBase: Camera 1: Opened. Client: com.ahmad.trusttalk (PID 3627, UID 10192)
+12-24 08:41:24.994   524   575 I AppsFilter: interaction: PackageSetting{2ef2839 com.ahmad.trusttalk/10192} -> PackageSetting{f1ddd7b com.google.android.contacts/10154} BLOCKED
+12-24 08:41:25.952   524  2755 W NotificationService: Toast already killed. pkg=com.ahmad.trusttalk token=android.os.BinderProxy@bd2ac16
+12-24 08:41:36.260  3627  3659 W ahmad.trusttalk: Suspending all threads took: 21.613ms
+12-24 08:41:36.262  3627  3659 I ahmad.trusttalk: Background young concurrent copying GC freed 89143(4702KB) AllocSpace objects, 13(6132KB) LOS objects, 35% free, 14MB/22MB, paused 34us,21.687ms total 423.599ms
+12-24 08:41:40.020  3627  3659 I ahmad.trusttalk: Background concurrent copying GC freed 15126(913KB) AllocSpace objects, 8(8488KB) LOS objects, 49% free, 13MB/27MB, paused 34us,27us total 1.020s
+12-24 08:41:40.021   465   465 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.ahmad.trusttalk (PID 3627, UID 10192)

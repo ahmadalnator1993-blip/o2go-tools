@@ -4,7 +4,7 @@ Starting: Intent { cmp=com.ahmad.trusttalk/com.ahmad.prompter.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.ahmad.trusttalk/com.ahmad.prompter.MainActivity
-TotalTime: 6411
-WaitTime: 6491
+TotalTime: 6318
+WaitTime: 6386
 Complete
-pid 2912
+pid 3627

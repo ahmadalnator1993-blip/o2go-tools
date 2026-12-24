@@ -1,23 +1,23 @@
 lang en
 camera open (native): True
-fps chip: HD • 1 fps
+fps chip: HD • 2 fps
 size bar shown: True size 38
 size after +3: 44 p fontSize 44px
 recording: True
 fps chip while recording: HD • 1 fps
 review shown: True ed mode: True
-duration label: 00:14 fmt: MP4 • 1080×1920 (9:16) • 30 fps • ready for Reels
+duration label: 00:09 fmt: MP4 • 1080×1920 (9:16) • 30 fps • ready for Reels
 playing: ❚❚ time: 00:02
-after seek to 50%: 00:07 slider 500
+after seek to 50%: 00:04 slider 500
 voice on: echo upsell open: False
-export took 7.9s
-export messages: ['Preparing video…', 'Preparing video… 3%', 'Preparing video… 12%'] ... ['Preparing video… 56%', 'Preparing video… 88%', 'Saved to gallery: Movies/TrustTalk']
-files: total 1420
-drwx------ 2 u0_a192 u0_a192   4096 2026-12-19 07:42 .
-drwxrwx--x 3 u0_a192 u0_a192   4096 2026-12-19 07:41 ..
--rw------- 1 u0_a192 u0_a192 199406 2026-12-19 07:42 rec_1797666125780.mp4
--rw------- 1 u0_a192 u0_a192 405504 2026-12-19 07:42 rec_1797666125780.pcm
--rw------- 1 u0_a192 u0_a192 810004 2026-12-19 07:42 rec_1797666125780_ex1.mp4
+export took 4.2s
+export messages: ['Preparing video… 0%', 'Preparing video… 12%', 'Preparing video… 22%'] ... ['Preparing video… 22%', 'Preparing video… 77%', 'Saved to gallery: Movies/TrustTalk']
+files: total 856
+drwx------ 2 u0_a192 u0_a192   4096 2026-12-24 08:41 .
+drwxrwx--x 3 u0_a192 u0_a192   4096 2026-12-24 08:39 ..
+-rw------- 1 u0_a192 u0_a192 122065 2026-12-24 08:40 rec_1798101640622.mp4
+-rw------- 1 u0_a192 u0_a192 288768 2026-12-24 08:40 rec_1798101640622.pcm
+-rw------- 1 u0_a192 u0_a192 425857 2026-12-24 08:41 rec_1798101640622_ex1.mp4
 
 camera again: True
 page errors: []
