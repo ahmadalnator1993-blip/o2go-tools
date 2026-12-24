@@ -1,0 +1,7 @@
+tap Text [714, 1776, 855, 1878]
+tap Type text manually [34, 1918, 443, 2033]
+tap OK [810, 926, 978, 1068]
+tap Save video [34, 2201, 530, 2314]
+total 888
+-rwxrwx--- 1 u0_a170 media_rw 904403 2026-12-23 06:14 TrustTalkCaptions_1798006441292.mp4
+

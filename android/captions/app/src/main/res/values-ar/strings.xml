@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="saved">انحفظ الفيديو بالمعرض (Movies/TrustTalk)</string>
-    <string name="share">شارك الفيديو</string>
+    <string name="saved">تم حفظ الفيديو في المعرض (Movies/TrustTalk)</string>
+    <string name="share">مشاركة الفيديو</string>
     <string name="pro_soon">الاشتراكات قريباً</string>
-    <string name="store_not_ready">المتجر مش جاهز لسا — جرّب كمان شوي</string>
-    <string name="restoring">عم نتأكد من اشتراكك…</string>
+    <string name="store_not_ready">المتجر غير جاهز بعد — حاول بعد قليل</string>
+    <string name="restoring">جارٍ التحقق من اشتراكك…</string>
 </resources>
