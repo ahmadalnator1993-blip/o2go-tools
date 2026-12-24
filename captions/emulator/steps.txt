@@ -1,7 +1,5 @@
-tap Text [714, 1776, 855, 1878]
-tap Type text manually [34, 1918, 443, 2033]
-tap OK [810, 926, 978, 1068]
-tap Save video [34, 2201, 530, 2314]
-total 888
--rwxrwx--- 1 u0_a170 media_rw 904403 2026-12-23 06:14 TrustTalkCaptions_1798006441292.mp4
+tap Text [714, 2012, 855, 2115]
+tap Type text manually [34, 2136, 443, 2251]
+NOT FOUND OK ['TrustTalk Captions', 'TrustTalk Captions', 'PRO', 'ع', 'Play', 'Another video', '1 Auto-write my words', '✨ Turn my speech into captions', 'Language spoken:', 'Auto detect', '2 Translate captions (optional)', 'Same as speech', '&#127757; Translate', 'Style', 'Font', 'Colors &amp; position', 'Text', 'Type text manually', 'Edit any line; timing is kept.', 'No captions yet. Transcribe or type the text.', 'Save video', 'Save &amp; share']
+tap Save video [34, 2162, 530, 2277]
 

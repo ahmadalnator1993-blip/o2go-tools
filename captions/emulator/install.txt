@@ -2,23 +2,23 @@ Serving...
 All files should be loaded. Notifying the device.
 Performing Incremental Install
 Success
-Install command complete in 3384 ms
+Install command complete in 4525 ms
     versionCode=6 minSdk=26 targetSdk=36
     versionName=0.6.0
 Starting: Intent { cmp=com.ahmad.ttcaptions/.MainActivity }
 Status: ok
 LaunchState: COLD
 Activity: com.ahmad.ttcaptions/.MainActivity
-TotalTime: 4307
-WaitTime: 4360
+TotalTime: 5572
+WaitTime: 5654
 Complete
-pid after back: 3528
+pid after back: 3152
 Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=video/mp4 flg=0x1 cmp=com.ahmad.ttcaptions/.MainActivity }
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
 Status: ok
 LaunchState: UNKNOWN (0)
 Activity: com.ahmad.ttcaptions/.MainActivity
 TotalTime: 0
-WaitTime: 61
+WaitTime: 416
 Complete
-pid at end: 3528
+pid at end: 3152
